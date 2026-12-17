@@ -108,6 +108,12 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--mcp-dir", dest="work_dir", help="工具/临时文件工作目录，默认 <out>/api")
     serve.add_argument("--verbose", action="store_true", help="输出 HTTP 访问日志")
 
+    scan = sub.add_parser("scan", help="本地静态扫描源码 ZIP/目录（内置引擎 + semgrep-core），输出候选发现")
+    scan.add_argument("--source", required=True, help="源码 ZIP 或目录")
+    scan.add_argument("--description", help="可选：代码说明文件（TXT/MD/DOCX）")
+    scan.add_argument("--out", dest="output", help="可选：结果 JSON 输出路径")
+    scan.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
     demo.add_argument("--out", dest="output_dir", default="demo_run")
 
@@ -191,6 +197,28 @@ def main(argv: list[str] | None = None) -> int:
             config.engine = "local"
         return run_server(config, host=args.host, port=args.port, work_dir=args.work_dir,
                           verbose=args.verbose)
+
+    if args.command == "scan":
+        from policyguard_engine.scanning import ScannerError
+
+        from .scan import scan_source
+
+        try:
+            result = scan_source(args.source, description=args.description, output=args.output)
+        except (ScannerError, FileNotFoundError, ValueError) as exc:
+            print(f"扫描失败：{getattr(exc, 'message', None) or exc}", file=sys.stderr)
+            return 1
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(f"引擎：{result['engine']} 状态：{result['status']} 已扫描文件：{result['files_scanned']}")
+            for finding in result["findings"]:
+                print(f"{finding['file']}:{finding['line']} {finding['vuln_type']} "
+                      f"(rule={finding['rule_id']}, language={finding['language']})")
+            print(f"发现 {len(result['findings'])} 条候选；未发现问题不代表代码安全")
+            for warning in result.get("warnings", [])[:5]:
+                print("警告：" + str(warning))
+        return 0
 
     if args.command == "demo":
         from .demo import run_demo

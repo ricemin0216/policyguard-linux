@@ -224,6 +224,9 @@ sh install.sh
 # 3) 只读检查交付包
 ./run.sh inspect runs/<run_dir>/packages/<defectId>
 
+# 3b) 本地静态扫描（使用包内 semgrep-core 与规则，结果为候选发现）
+./run.sh scan --source examples/demo_project/source.zip
+
 # 4) 本地 HTTP API（127.0.0.1:27100，默认即本地引擎）
 ./run.sh serve --port 27100
 curl -F externalProjectId=demo -F file=@examples/demo_project/source.zip http://127.0.0.1:27100/api/v1/project/upload

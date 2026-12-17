@@ -134,6 +134,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg-agent inspect <package_dir>` | 只读检查已解压交付包 |
 | `pg-agent mcp` | 启动 stdio MCP 服务 |
 | `pg-agent serve` | 启动本地 HTTP API（默认 `127.0.0.1:27100`，默认本地引擎；`--engine remote` 可转发远程服务） |
+| `pg-agent scan --source <zip\|dir> [--description FILE] [--out scan.json]` | 本地静态扫描（内置引擎 + semgrep-core），输出候选发现 |
 | `pg-agent demo` | 离线自检 |
 
 常用参数：`--engine local|remote`、`--engine-data DIR`、`--workers`、`--task-timeout`、`--poll-initial/--poll-max`、`--retries`、
@@ -278,3 +279,6 @@ policyguard-agent/
 - MCP 目前是 stdio；需要 HTTP/SSE 传输可在 `mcp_server.py` 外加一层，不影响工具层。
 - 可选的 LLM 审核（CLI `--advise` 或 MCP `pg_advise`，`PG_AGENT_LLM_*`）只输出提示，不参与执行，不改变确定性与审批/部署行为。
 - 交付包会保留在运行目录，源码 ZIP 由服务端持久化；上线前需约定保留期与访问控制。
+- 本地引擎（`--engine local`）是 PolicyGuard 0.5.7 的 vendor 副本；`pg-agent scan` / `POST /api/v1/scan` 需要 `semgrep-core`；
+  0.5.7 网页批量上传与修订工作流（`/api/v1/code/scan` 的 patches/revision 版本化接口）未迁移为本地 HTTP 路由。
+- Windows 离线包脚本 `scripts/build_offline_bundle.ps1` 已提供但尚未在 Windows 实机验证。

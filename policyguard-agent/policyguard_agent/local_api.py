@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 from .errors import PolicyGuardError
 from .models import load_defects
 from .orchestrator import Orchestrator
+from policyguard_engine.scanning import ScannerError
 
 MAX_BODY = 120 * 1024 * 1024
 
@@ -154,6 +155,8 @@ class _Handler(BaseHTTPRequestHandler):
             self._error(exc.status, exc.message)
         except PolicyGuardError as exc:
             self._error(exc.status or 500, exc.message)
+        except ScannerError as exc:
+            self._json(422, {"message": exc.message, "code": exc.code})
         except FileNotFoundError as exc:
             self._error(404, str(exc))
         except ValueError as exc:
@@ -198,6 +201,9 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/run":
             self._run()
+            return
+        if path == "/api/v1/scan":
+            self._scan()
             return
         if path.startswith("/api/v1/tools/"):
             self._tool(path[len("/api/v1/tools/"):])
@@ -258,6 +264,39 @@ class _Handler(BaseHTTPRequestHandler):
         if not isinstance(arguments, dict):
             raise ApiError(400, "tool arguments must be a JSON object")
         self._json(200, self.state.tools.call(name, arguments))
+
+    def _scan(self) -> None:
+        from .scan import scan_source
+
+        content_type = self.headers.get("Content-Type", "")
+        if content_type.split(";")[0].strip().lower() != "multipart/form-data":
+            raise ApiError(400, "multipart source zip is required")
+        fields, files = _parse_multipart(content_type, self._read_body())
+        if "source" not in files:
+            raise ApiError(400, "source zip is required")
+        safe_name = Path(str(files["source"][0]).replace("\\", "/")).name or "source.zip"
+        stamp = uuid.uuid4().hex
+        scratch = self.state.work_dir / "scratch"
+        scratch.mkdir(parents=True, exist_ok=True)
+        source_path = scratch / f"{stamp}-{safe_name}"
+        if source_path.suffix.lower() != ".zip":
+            source_path = source_path.with_suffix(".zip")
+        description_path = None
+        try:
+            source_path.write_bytes(files["source"][1])
+            if "description" in files:
+                desc_name = Path(str(files["description"][0]).replace("\\", "/")).name or "description.txt"
+                description_path = scratch / f"{stamp}-desc-{desc_name}"
+                description_path.write_bytes(files["description"][1])
+            elif fields.get("description"):
+                description_path = scratch / f"{stamp}-description.txt"
+                description_path.write_text(fields["description"], encoding="utf-8")
+            result = scan_source(source_path, description=description_path)
+        finally:
+            source_path.unlink(missing_ok=True)
+            if description_path is not None:
+                description_path.unlink(missing_ok=True)
+        self._json(200, result)
 
     def _run(self) -> None:
         content_type = self.headers.get("Content-Type", "")

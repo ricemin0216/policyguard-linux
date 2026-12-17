@@ -1,0 +1,90 @@
+"""Local static scan (pg-agent scan / POST /api/v1/scan) using the vendored engine."""
+
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+
+from policyguard_agent.cli import main
+from policyguard_agent.config import AgentConfig
+from policyguard_agent.demo import build_demo_assets
+from policyguard_agent.local_api import start_local_api, stop_local_api
+from policyguard_agent.scan import scan_source
+from policyguard_engine.scanning import discover_core
+
+pytestmark = pytest.mark.skipif(
+    discover_core() is None, reason="semgrep-core not available; set PG_AGENT_SEMGREP_CORE"
+)
+
+
+def test_scan_source_zip_finds_sql_injection(tmp_path):
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    result = scan_source(zip_path)
+    assert result["engine"] == "semgrep-ce"
+    assert result["status"] == "completed"
+    hits = {(f["vuln_type"], f["file"], f["line"]) for f in result["findings"]}
+    assert ("sql_injection", "app.py", 12) in hits
+    assert result["source"] == str(zip_path)
+
+
+def test_scan_source_directory_with_description(tmp_path):
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "app.py").write_text(
+        'def run(db, name):\n    db.execute("SELECT * FROM t WHERE n = \'" + name + "\'")\n',
+        encoding="utf-8",
+    )
+    desc = tmp_path / "notes.txt"
+    desc.write_text("app.py:2 SQL注入\n", encoding="utf-8")
+    result = scan_source(source, description=desc, output=tmp_path / "out.json")
+    matches = [f for f in result["findings"] if f["file"] == "app.py" and f["vuln_type"] == "sql_injection"]
+    assert matches
+    assert result["description_assistance"]["recognized"] >= 1
+    saved = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))
+    assert saved["source"] == str(source)
+
+
+def test_scan_rejects_missing_and_non_zip(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        scan_source(tmp_path / "missing.zip")
+    other = tmp_path / "app.py"
+    other.write_text("print(1)\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        scan_source(other)
+
+
+def test_cli_scan_zip(tmp_path, capsys):
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    out = tmp_path / "scan.json"
+    assert main(["scan", "--source", str(zip_path), "--out", str(out)]) == 0
+    printed = capsys.readouterr().out
+    assert "sql_injection" in printed
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["files_scanned"] >= 1
+    assert main(["scan", "--source", str(tmp_path / "nope.zip")]) == 1
+
+
+@pytest.fixture
+def api(tmp_path):
+    config = AgentConfig(engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "out")
+    server, url, _thread = start_local_api(config, host="127.0.0.1", port=0, work_dir=tmp_path / "api")
+    try:
+        with httpx.Client(base_url=url, timeout=60.0, trust_env=False) as client:
+            yield client, tmp_path
+    finally:
+        stop_local_api(server)
+
+
+def test_api_scan_route(api):
+    client, tmp_path = api
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    with open(zip_path, "rb") as handle:
+        response = client.post("/api/v1/scan", files={"source": ("source.zip", handle, "application/zip")})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    hits = {(f["vuln_type"], f["file"], f["line"]) for f in data["findings"]}
+    assert ("sql_injection", "app.py", 12) in hits
+    bad = client.post("/api/v1/scan", json={})
+    assert bad.status_code == 400

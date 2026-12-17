@@ -253,3 +253,8 @@ bash deploy/linux/stop.sh
 | 离线包：构建 + `install.sh`（仅本地 wheel）+ 死代理环境 `health/run/inspect` | 成功，无出站请求；TEMPLATE=2，包 10 文件 |
 | 离线包内置 semgrep-core 扫描 `examples/demo_project` | `sql_injection app.py:11`（engine=semgrep-ce, status=completed） |
 | 离线包 `serve` + curl | `/healthz`、`/api/v1/run`、`/api/v1/tools/pg_health` 正常（engine=local） |
+
+补充（同日二轮）：
+- 新增本地静态扫描入口：`policyguard_agent/scan.py` + `pg-agent scan` + `POST /api/v1/scan`（候选发现，需要 semgrep-core；测试 5 项）；`POST /api/v1/scan` 与未迁移的 0.5.7 网页修订工作流区别见本地引擎文档。
+- 新增 Windows 离线包脚本 `policyguard-agent/scripts/build_offline_bundle.ps1`（含 `install.ps1` / `run.cmd` 模板；未在 Windows 实机验证，待 CI 验证）。
+- Agent 全量 pytest 更新为 **236 passed, 3 skipped**。
