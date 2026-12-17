@@ -1,0 +1,39 @@
+services:
+  policyguard:
+    build:
+      context: ../../../monitor
+      dockerfile: Dockerfile
+    image: policy-guard:0.5.7
+    container_name: policyguard
+    restart: unless-stopped
+    environment:
+      POLICY_GUARD_DATA_DIR: /data
+      POLICY_GUARD_TASK_WORKERS: ${POLICY_GUARD_TASK_WORKERS:-4}
+      POLICY_GUARD_TASK_TIMEOUT_SECONDS: ${POLICY_GUARD_TASK_TIMEOUT_SECONDS:-120}
+    volumes:
+      - policyguard-data:/data
+    expose:
+      - "27080"
+    # 不发布 27080 到宿主机；唯一入口是 proxy:8443。
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: policyguard-proxy
+    depends_on:
+      - policyguard
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    environment:
+      PG_PROXY_TOKEN: ${PG_PROXY_TOKEN:?set PG_PROXY_TOKEN in .env}
+      PG_UPSTREAM: http://policyguard:27080
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ./certs:/etc/nginx/certs:ro
+      - nginx-logs:/var/log/nginx
+    command: >
+      /bin/sh -c "envsubst '$$PG_PROXY_TOKEN $$PG_UPSTREAM' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'"
+
+volumes:
+  policyguard-data:
+  nginx-logs:

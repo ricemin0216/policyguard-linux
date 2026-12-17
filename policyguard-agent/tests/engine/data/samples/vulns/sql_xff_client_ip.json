@@ -1,0 +1,20 @@
+{
+  "vuln_id": "VULN-2026-0037",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "用户信息接口 SQL 注入（XFF 记录来源 IP）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/user/info?id=1%27%20OR%20%271%27%3D%271",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "X-Forwarded-For": "203.0.113.99, 10.0.0.2",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {"id": "1' OR '1'='1"},
+    "client_ip": ""
+  },
+  "description": "边界样本：PoC 未记录 client_ip，从 X-Forwarded-For 首跳提取来源 IP 生成封禁规则"
+}

@@ -1,0 +1,136 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:54221b19-96e0-46ce-83d6-2bb88809795a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T08:58:06Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "com.diffplug.spotless"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "spotless-plugin-gradle-3.20.0.jar\\nwar-deps-sAwR4q\\spotless-plugin-gradle-3.20.0.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "com.diffplug.spotless",
+      "name": "spotless-plugin-gradle",
+      "version": "3.20.0",
+      "bom-ref": "pkg:maven/com.diffplug.spotless/spotless-plugin-gradle@3.20.0",
+      "purl": "pkg:maven/com.diffplug.spotless/spotless-plugin-gradle@3.20.0",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "com.diffplug.spotless",
+      "name": "spotless-plugin-gradle",
+      "version": "3.20.0",
+      "purl": "pkg:maven/com.diffplug.spotless/spotless-plugin-gradle@3.20.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.diffplug.spotless/spotless-plugin-gradle@3.20.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-sAwR4q\\spotless-plugin-gradle-3.20.0.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "com.diffplug.gradle.spotless.FreshMarkExtension\ncom.diffplug.gradle.spotless.KotlinExtension\ncom.diffplug.gradle.spotless.HasBuiltinDelimiterForLicense\ncom.diffplug.gradle.spotless.FormatExtension$NeverUpToDateBetweenRuns\ncom.diffplug.gradle.spotless.FormatExtension$LicenseFileHeaderConfig\ncom.diffplug.gradle.spotless.GroovyExtension\ncom.diffplug.gradle.spotless.FormatExtension$LicenseHeaderConfig\ncom.diffplug.gradle.spotless.ScalaExtension\ncom.diffplug.gradle.spotless.GroovyExtension$GrEclipseConfig\ncom.diffplug.gradle.spotless.FormatExtension\ncom.diffplug.gradle.spotless.CssExtension$EclipseConfig\ncom.diffplug.gradle.spotless.SpotlessExtension\ncom.diffplug.gradle.spotless.SpotlessPlugin\ncom.diffplug.gradle.spotless.SqlExtension$DBeaverSQLFormatterConfig\ncom.diffplug.gradle.spotless.CppExtension$EclipseConfig\ncom.diffplug.gradle.spotless.XmlExtension\ncom.diffplug.gradle.spotless.KotlinGradleExtension$KotlinFormatExtension\ncom.diffplug.gradle.spotless.KotlinGradleExtension\ncom.diffplug.gradle.spotless.SerializableMisc\ncom.diffplug.gradle.spotless.SpotlessTask\ncom.diffplug.gradle.spotless.FormatExtension$PrettierConfig\ncom.diffplug.gradle.spotless.TypescriptExtension\ncom.diffplug.gradle.spotless.XmlExtension$EclipseConfig\ncom.diffplug.gradle.spotless.TypescriptExtension$TypescriptFormatExtension\ncom.diffplug.gradle.spotless.KotlinExtension$KotlinFormatExtension\ncom.diffplug.gradle.spotless.JavaExtension$GoogleJavaFormatConfig\ncom.diffplug.gradle.spotless.SpotlessTask$LastApply\ncom.diffplug.gradle.spotless.SqlExtension\ncom.diffplug.gradle.spotless.FormatExtension$EclipseWtpConfig\ncom.diffplug.gradle.spotless.FormatExtension$LicenseStringHeaderConfig\ncom.diffplug.gradle.spotless.GradleProvisioner\ncom.diffplug.gradle.spotless.JavaExtension$EclipseConfig\ncom.diffplug.gradle.spotless.ScalaExtension$ScalaFmtConfig\ncom.diffplug.gradle.spotless.SpotlessPlugin$1\ncom.diffplug.gradle.spotless.TypescriptExtension$TypescriptPrettierConfig\ncom.diffplug.gradle.spotless.CssExtension\ncom.diffplug.gradle.spotless.GroovyGradleExtension\ncom.diffplug.gradle.spotless.CppExtension\ncom.diffplug.gradle.spotless.JavaExtension\ncom.diffplug.gradle.spotless.PaddedCellGradle\ncom.diffplug.gradle.spotless.FormatExtension$NpmStepConfig\ncom.diffplug.gradle.spotless.PluginGradlePreconditions"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "hash-comparison",
+                "confidence": 0.5,
+                "value": "spotless-plugin-gradle-3.20.0.jar"
+              }
+            ],
+            "concludedValue": "spotless-plugin-gradle-3.20.0.jar"
+          }
+        ]
+      },
+      "tags": [
+        "sql",
+        "xml"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:54221b19-96e0-46ce-83d6-2bb88809795a"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T08:58:06Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'com.diffplug.spotless' described under components. The components were identified from the source files: spotless-plugin-gradle-3.20.0.jar, war-deps-sAwR4q\\spotless-plugin-gradle-3.20.0.jar."
+    }
+  ]
+}

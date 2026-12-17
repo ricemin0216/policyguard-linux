@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:22:03+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "get-npm-package-version",
+      "version": "1.0.7",
+      "purl": "pkg:npm/get-npm-package-version@1.0.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "af9e6db3d08fb3a29c1a6d1017ce40a44467546852c11d72c0a2391823ab8dc9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/get-npm-package-version/-/get-npm-package-version-1.0.7.tgz"
+        }
+      ]
+    }
+  ]
+}

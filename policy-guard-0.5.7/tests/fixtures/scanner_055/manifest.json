@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "id": "java_changed_to_plain",
+      "group": "boundary",
+      "expected": []
+    },
+    {
+      "id": "java_writer_reassigned",
+      "group": "boundary",
+      "expected": []
+    },
+    {
+      "id": "java_html_encoder_in_script",
+      "group": "boundary",
+      "expected": [
+        {
+          "file": "App.java",
+          "line": 6,
+          "type": "xss",
+          "route": "/java_html_encoder_in_script"
+        }
+      ]
+    },
+    {
+      "id": "java_html_header",
+      "group": "boundary",
+      "expected": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "type": "xss",
+          "route": "/header-html"
+        }
+      ]
+    },
+    {
+      "id": "java_printf",
+      "group": "boundary",
+      "expected": [
+        {
+          "file": "App.java",
+          "line": 6,
+          "type": "xss",
+          "route": "/java_printf"
+        }
+      ]
+    },
+    {
+      "id": "python_keyword_argument",
+      "group": "boundary",
+      "expected": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "type": "sql_injection",
+          "route": "/python_keyword_argument",
+          "sinks": [
+            {
+              "file": "helper.py",
+              "line": 2,
+              "role": "sql_sink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python_import_shadowed",
+      "group": "boundary",
+      "expected": []
+    },
+    {
+      "id": "python_partial_numeric_guard",
+      "group": "boundary",
+      "expected": [
+        {
+          "file": "app.py",
+          "line": 8,
+          "type": "sql_injection",
+          "route": "/python_partial_numeric_guard",
+          "sinks": [
+            {
+              "file": "helper.py",
+              "line": 2,
+              "role": "sql_sink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python_relative_import",
+      "group": "boundary",
+      "expected": [
+        {
+          "file": "pkg/app.py",
+          "line": 5,
+          "type": "sql_injection",
+          "route": "/relative",
+          "sinks": [
+            {
+              "file": "pkg/helper.py",
+              "line": 2,
+              "role": "sql_sink"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

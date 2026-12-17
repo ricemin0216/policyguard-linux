@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0042",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "订单查询接口表单报文时间盲注",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/order/query",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "id=1;SELECT SLEEP(5)",
+    "client_ip": "198.51.100.190"
+  },
+  "description": "边界样本：分号分隔导致键值解析无参数结果，报文体特征匹配生成 RASP 检测规则"
+}

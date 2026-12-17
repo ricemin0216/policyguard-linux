@@ -1,0 +1,22 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.5.2"
+  },
+  "default_expanded": true,
+  "inline_server_markdown": true,
+  "complete_code_blocks": 6,
+  "report_footer_present": true,
+  "download_preserved": true,
+  "ordered_instructions": 7,
+  "failure_reason_visible": true,
+  "load_failure_retry": true,
+  "stale_report_cannot_replace_latest": true,
+  "browser_errors": [],
+  "report_file": "防护报告.md",
+  "instructions_file": "临时防护配置使用说明.txt",
+  "report_title": "防护报告",
+  "instructions_title": "临时防护配置使用说明",
+  "zip_names_titles_and_references_verified": true,
+  "standalone_download_name_verified": true
+}

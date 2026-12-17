@@ -1,0 +1,166 @@
+# 临时防护策略生成工具 0.5.7
+
+0.5.7 配置包采用“配置包清单.json”和“防护策略.json”，原提醒位置展示中文漏洞类型与严重等级；缺失等级显示“未评级”。验证范围说明保留在报告及使用说明的“验证说明”中。历史包需重新生成才会使用新名称。
+
+0.5.6 对齐上游接口文件：项目仅按路径 ID 选择，可选 body.projectId 不再触发额外一致性拒绝；五个对接接口 JSON 成功与错误响应显式声明 UTF-8。交付契约 2.1.2 保留原始文件供对照，并消除原 YAML 的冲突响应定义重叠。
+
+0.5.5 根据扩展样例修正 Java MIME 变更、Writer 覆盖、setHeader/格式化输出和原始脚本上下文；完善 Python 关键词参数、相对导入、函数绑定覆盖及分支合并。新生成配置统一 IPv6 主机、动态路径及请求方法限制，被整路由隔离覆盖的细粒度建议作为未激活备选写入报告，避免重复配置。
+
+0.5.4 增加 Servlet HTML 响应中的 Java 反射型 XSS 检测，支持直接输出和本地 Writer 别名；对 HTML 编码、纯文本及常量输出做对照验证。Python 跨文件 SQL 流程按请求调用位置分别报告，保留 SQL 执行点和静态调用链，避免共享辅助函数的多个接口被合并。页面及防护报告同步显示实际 SQL 执行点。检测仅覆盖有界静态模式，不能据此保证所有 Java XSS 或动态 Python 调用均可识别。
+
+0.5.3 在配置包使用说明和页面报告中加入 ModSecurity、OpenRASP、APISIX 的具体加载、验收及撤回步骤，并按本包实际配置列出可部署内容。
+
+0.5.2 将新配置包的文档统一命名为 `防护报告.md` 和 `临时防护配置使用说明.txt`，同步报告标题、内部引用、页面预览及独立下载名称。
+
+0.5.1 恢复结果页的完整 Markdown 报告预览，默认展开；页面预览与下载使用同一份服务器报告，保留下载、加载失败重试及旧版本响应隔离。
+
+0.5.0 新增项目源码上传、单缺陷异步任务、状态查询、任务 ZIP 下载与取消接口，兼容上游 cobot 接口契约。包含源码快照、任务持久化、超时及重启恢复。参见 [对接说明](docs/integration/README.md) 和 [OpenAPI 契约](docs/integration/openapi.yaml)。五个对接接口按受信内网协议免登录，原网页认证保留。
+
+0.4.0 增加多文件上传、必选代码说明、逐缺陷自动生成和独立报告。源码/ZIP 可留空目标地址或使用演示地址，系统会标记为待绑定模板。历史账号与业务数据继续使用原数据目录。
+
+## 源码、ZIP 与漏洞 JSON 的使用流程
+
+1. 启动程序，按启动窗口显示的地址打开浏览器。首次创建管理员，随后用账号密码登录。
+2. 多选源码、ZIP 或漏洞 JSON。文件数量无固定上限，默认每批上传总量 25 MiB、源码解压总量 100 MiB、单个源文件或 JSON 2 MiB。
+3. 包含源码或 ZIP 时必须上传 TXT、MD 或 DOCX 代码说明（最大 2 MiB），每条位置使用相对路径、具体行号或范围和漏洞类型。例如 `app.py:11 命令执行`。服务器会验证路径和行号，来源相同且路径重复的文件需先整理为一个 ZIP。
+4. 目标业务地址可选。JSON 优先读取自身目标或请求 URI，源码可自动提取受支持的路由注解。缺少真实主机或接口时输出待绑定模板（`.template.txt`），填写真实地址及接口后重新生成。
+5. 处理完成后，每条发现会自动生成配置包或明确的失败结果。成功条目提供独立 ZIP、README 和详细 Markdown 报告，失败条目只提供原因和报告。
+6. 源码发现保留 candidate 标记，JSON 作为已确认输入处理。生成状态包括 success、template、failed。界面区分这些状态，产品不支持时在报告中列明。
+7. 在核对页面更新接口，在上传页面修改目标后，可选择条目重新生成同项目的新版本。历史版本继续可查阅。
+8. 包含组合冲突的批次会取消合并包下载，仍可查看各条结果和组合校验报告。加载规则前需验证真实业务范围、产品版本、正常请求和撤回步骤。
+
+可用环境变量 `POLICY_GUARD_MAX_UPLOAD_BYTES`、`POLICY_GUARD_MAX_UNPACKED_BYTES` 调整批次字节上限。每次扫描默认超时 60 秒。源码仅解析，不执行或安装依赖。
+
+演示代码位于 `samples/code-upload-demo.zip`，同时上传 `samples/code-upload-demo说明.md`。
+
+## 上传与结果接口
+
+`POST /api/v1/code/scan` 接收 multipart 表单，支持重复的 `files` 字段，兼容旧 `file` 字段。源码需附 `description_file`。返回扫描记录及 `generation` 逐项结果。工具调用者可用 `auto_generate=false` 单独扫描，再调用 `POST /api/v1/code/patches`。
+
+`POST /api/v1/code/patches` 支持 `target_base_url` 和逐项 `route_overrides`。返回条目的 `download_url` 和 `report_url`。失败条目的 `download_url` 为 null。批次也有 `report_url`，且仅在存在可用配置并通过组合检查时提供合并包入口。
+
+## 扫描方法、样本与当前结果
+
+扫描器使用 21 条本地 Semgrep CE taint 基础规则、两种有界函数摘要和一组有界类别语义：
+
+- Python AST 参数到 SQL sink 摘要，支持同文件和直接绝对导入的跨文件调用，最多 8 轮不动点迭代。
+- Java、JavaScript/TypeScript、PHP 的同文件 Semgrep helper 摘要，支持声明式函数/方法并最多检查前 4 个参数。
+- `category_analysis.py` 用 Python AST 及限定 Java、JavaScript/TypeScript、C 函数或路由块识别 13 类特定语义，包括释放后访问、整数溢出、认证/租户边界、会话轮换、敏感日志、弱随机、反序列化、消息来源、TLS、资金状态、文件竞态和请求控制正则。
+
+摘要与类别语义只补充或佐证 Semgrep 原发现，不替换或抑制原结果。它们只覆盖已写明的语法结构，不是完整程序分析。Python 跨文件摘要保留调用链并报告真实 sink 行；上传代码只被解析，不执行、不构建、不安装依赖。
+
+当前共有 278 个内部合成扫描案例，其中 249 个属于已声明支持面，29 个为保留的历史能力缺口。15 类开发扩样 30 例在本轮改进后达到 30/30 精确一致；另增 26 例独立语义验证，在改进引擎首次观察前冻结源码、13 个双候选正例、13 个安全对照和精确标签，primary 为 26 TP、0 FP、0 FN、26/26 精确一致，首验后未修改分析器。86 个带分类元数据的案例均精确一致，但这不表示 15 类已具备完整检测能力。50 例附代码说明，识别 25 条提示并佐证 25 项源码发现，新增候选 0 项，源码发现全部保留；说明辅助指标单独统计。
+
+| 口径 | 发现 TP/FP/FN | 精确率 | 召回率 | 精确案例一致率 |
+|---|---:|---:|---:|---:|
+| 15 类开发扩样 30 例，改进前 | 4/0/26 | 100% | 13.33% | 56.67% |
+| 15 类开发扩样 30 例，改进后回归 | 30/0/0 | 100% | 100% | 100% |
+| 新冻结语义验证 26 例，primary | 26/0/0 | 100% | 100% | 100% |
+| 当前支持面 249 例 | 156/0/0 | 100% | 100% | 100% |
+| 当前全部 278 例，包含历史缺口 | 170/1/2 | 99.42% | 98.84% | 99.28% |
+
+全部案例仅剩两个非精确案例：`java_gap_reflected_xss` 仍有 1 个 FN；`python_gap_crossfile_sql` 在 `helper.py:2` 报告真实 sink，而历史标签是调用点 `app.py:5`，形成 1 个位置差异 FP/FN。未为追求指标修改标签。既有 252 例回归、新集 primary、最终分层结果和哈希见 `reports/security-category-semantics-improvement-2026-11-02.json`；首轮函数摘要和 PHP 冻结验证历史报告继续单独保留。
+
+同期确认记录为 119/119 生成成功，101/101 策略案例与精确金标准一致，15/15 上传工作流通过，RASP 38/38 脚本加载与注册检查通过。新增多候选上传实例实际返回 `rce` 和 `sql_injection` 两个候选，并完成草案、版本和 ZIP 下载检查；macOS 完整 pytest 为 97 passed、1 skipped、1 warning，Windows x64 完整 pytest 为 98 passed、1 warning（0.3.1 复验同值）。静态发现标记为 `candidate`，尚未确认可利用性；无发现不表示代码安全。当前结果来自内部合成样本，不是第三方独立基准或生产准确率承诺。
+
+## 临时防护的含义
+
+源码/ZIP 上传流程生成限定目标、路径与方法的**临时隔离草案**：WAF/网关可暂停受影响接口；支持的 RASP 检测点可在该路由触达 sink 时阻断。隔离会影响合法调用，缺少真实 PoC 时只校验结构与规则冲突，不宣称已验证漏洞覆盖。首页漏洞 JSON 与 `/policies/generate` 均使用已确认漏洞和真实 PoC 的精确策略生成链，但完整性与冲突校验仍不代替动态拦截验收。
+
+程序只保存本地配置包，不自动连接生产设备或下发配置。实际部署需要对应产品连接信息、权限和业务验证。源代码修复、依赖漏洞清单和动态漏洞验证不在当前验收范围内。
+
+- WAF：生成带目标 Host 限定的 ModSecurity 请求规则；响应重写与限速不伪装成 SecRule。
+- RASP：对已核对的检测点生成独立 OpenRASP JavaScript 插件，带 Host、路径和到期检查。
+- API 网关：生成 APISIX 路由范围、IP/URI 阻断、限速、鉴权及响应替换建议，需结合现有路由和合法调用方。
+- 临时性：默认 TTL 72 小时；RASP 插件到期自动忽略，WAF/APISIX 配置需部署方撤除。
+
+上传源码在临时目录读取，扫描后删除；持久化仅保存发现位置/元数据和补丁版本，去除源码摘录。默认数据目录为 Windows `%LOCALAPPDATA%/PolicyGuard`、macOS `~/Library/Application Support/PolicyGuard`，可通过 `POLICY_GUARD_DATA_DIR` 指定。
+
+## macOS 源码运行
+
+需要 Python 3.11+。当前目录已有 `.venv-macos`：
+
+```sh
+.venv-macos/bin/python -m app.launcher
+```
+
+在另一台 Mac 上首次配置：
+
+```sh
+python3 -m venv .venv-macos
+.venv-macos/bin/python -m pip install -e '.[dev,build]'
+python3 -m venv .venv-scanner
+.venv-scanner/bin/python -m pip install semgrep==1.182.1
+.venv-macos/bin/python -m app.launcher
+```
+
+服务只监听 `127.0.0.1`，默认从 27080 端口开始选择。停止时按 Ctrl+C。登录会话有效期为 12 小时，密码使用 PBKDF2-HMAC-SHA256 哈希存储；管理后台位于 `/admin`，面向开发者的在线 API 文档界面已关闭。
+
+## Linux 源码运行（无 Docker）
+
+适用于没有 Docker 的 Linux 服务器/信创环境，需要 Python 3.11+（含 `python3-venv`）：
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev,build]'
+python3 -m venv .venv-scanner
+.venv-scanner/bin/python -m pip install semgrep==1.182.1
+.venv/bin/python -m app.launcher --host 127.0.0.1 --port 27080 --no-browser
+```
+
+扫描器按 `POLICY_GUARD_SEMGREP_CORE` 环境变量、`.venv-scanner/lib/python*/site-packages/semgrep/bin/semgrep-core` 和 `PATH` 顺序查找 `semgrep-core`（见 `app/scanning/scanner.py` 的 `discover_core`）；离线环境可用 `--scanner-core` 指定本机引擎。数据目录默认 `~/.local/share/policy-guard`（遵循 `XDG_DATA_HOME`），可用 `POLICY_GUARD_DATA_DIR` 覆盖。
+
+免登录的五个对接接口默认仅监听 `127.0.0.1`，需要其他主机访问时通过 `deploy/linux/` 的 systemd 单元 + 反向代理（例如 `policyguard-agent/deploy/prod/` 的 nginx TLS/Token 网关）暴露，不要把 `--host 0.0.0.0` 直接暴露到不可信网络。systemd 与免 systemd 的启停脚本见 `deploy/linux/README.md`。
+
+## Windows 源码运行
+
+不要复制 macOS 虚拟环境到 Windows；在 Windows 上创建本机环境：
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev,build]"
+py -3 -m venv .venv-scanner
+.venv-scanner\Scripts\python.exe -m pip install semgrep==1.182.1
+.venv\Scripts\python.exe -m app.launcher
+```
+
+## Docker 部署（Linux/AMD64 容器环境）
+
+适用于有 Docker 的目标机（Linux 服务器、运维环境），镜像内置 Semgrep CE 1.182.1 引擎，无需安装 Python：
+
+```sh
+docker compose up -d --build     # 构建并启动，浏览器访问 http://<主机IP>:27080/
+docker compose logs -f           # 查看日志
+docker compose down              # 停止（数据卷保留）
+```
+
+或直接 `docker build -t policy-guard:0.5.7 .` 后 `docker run -p 27080:27080 -v policy-guard-data:/data policy-guard:0.5.7`。主机端口被占用时用 `PG_PORT=27082 docker compose up -d` 换映射端口。账号、扫描元数据和历史防护包全部保存在挂载卷 `/data`，重建容器不丢数据；备份/迁移即复制该卷。对接项目的源码和任务数据保存在 `/data/integration`，也需包含在备份中。
+
+容器模式与单机交付形态的区别：
+
+- 服务绑定 `0.0.0.0` 供端口映射，多人可经网络访问同一实例；登录传输是 HTTP 明文，**仅限可信内网使用**，对外暴露前必须置于反向代理 + TLS 之后。
+- 引擎为 Linux 版 semgrep-core（与 Windows/macOS 交付包同版本 1.182.1），规则与样本与源码一致；/docs、/redoc、/openapi.json 同样关闭。
+- 首次访问仍按页面引导创建管理员；Windows 裸机验收场景（目标机无 Docker）继续使用 exe/zip 交付包。
+
+镜像已在 Windows 11 + Docker Desktop（Linux 容器，AMD64）实测：健康检查、管理初始化、上传扫描（Linux semgrep-core 检出 rce）、防护包生成与下载、包内评估 119/119 与 101/101、`/docs` 404、数据卷重启持久化全部通过（2026-11-12）。
+
+## 验证与打包
+
+macOS：
+
+```sh
+.venv-macos/bin/python -m pytest -q --junitxml reports/test-results-0.3.0.xml
+.venv-macos/bin/python eval/run_eval.py --output reports/evaluation-0.3.0.json
+.venv-macos/bin/python eval/run_scan_eval.py --output reports/scanning-acceptance-0.3.0.json
+.venv-macos/bin/python eval/run_workflow_eval.py
+POLICY_GUARD_NODE=/path/to/node .venv-macos/bin/python eval/run_rasp_eval.py
+.venv-macos/bin/python packaging/build.py --onefile
+.venv-macos/bin/python packaging/smoke_onefile.py --output reports/onefile-smoke-0.3.0.json
+.venv-macos/bin/python packaging/make_zip.py --source
+```
+
+Windows 使用本机 `.venv\Scripts\python.exe` 和本机 Semgrep core 执行对应脚本。生成的 JavaScript 行为测试需要 Node.js；不在 PATH 时设置 `POLICY_GUARD_NODE`。缺引擎、超时或解析失败必须记录，不能按无漏洞计成功。
+
+构建输出按系统隔离到 `dist/macos-arm64/`、`dist/macos-x86_64/` 或 `dist/win64/`。单文件构建见 `packaging/跨平台构建.md`；macOS 原生构建需要 Xcode Command Line Tools。
+
+真实防护效果、配置加载兼容性、合法业务误拦率、动态漏洞确认、设备自动下发及 Windows 原生运行仍需在目标环境验收。详细定义见 `验收说明.md` 和 `验收口径与边界.md`。

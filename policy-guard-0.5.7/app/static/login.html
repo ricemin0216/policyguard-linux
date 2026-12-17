@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · 临时防护策略生成工具</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/auth.css">
+  <script src="/static/login.js" defer></script>
+</head>
+<body class="auth-body">
+  <main class="auth-layout">
+    <section class="auth-intro">
+      <p class="eyebrow">本地代码检测 · 临时防护策略</p>
+      <h1>临时防护策略生成工具</h1>
+      <p>登录后上传源码或漏洞 JSON，生成 WAF、RASP 和 API 网关临时防护配置包。</p>
+    </section>
+    <section class="panel auth-card" aria-labelledby="auth-heading">
+      <p id="auth-kicker" class="step-label">用户登录</p>
+      <h2 id="auth-heading">登录系统</h2>
+      <p id="auth-copy" class="auth-copy">使用管理员分配的账号登录。</p>
+      <div id="auth-status" class="status" role="alert" hidden></div>
+      <form id="auth-form">
+        <div class="field">
+          <label for="username">用户名</label>
+          <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[-A-Za-z0-9._]+" autofocus>
+          <small>3–32 位字母、数字、点、下划线或连字符。</small>
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+          <small>密码至少 12 个字符。</small>
+        </div>
+        <div id="confirm-field" class="field" hidden>
+          <label for="confirm-password">确认密码</label>
+          <input id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128">
+        </div>
+        <button id="auth-submit" class="button primary auth-submit" type="submit">登录</button>
+      </form>
+      <p class="auth-note">账号仅保存在当前本地服务的数据目录中，密码使用 PBKDF2 哈希存储。</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:21:05+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "morgan",
+      "version": "1.9.1",
+      "purl": "pkg:npm/morgan@1.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a899f9b6e5e755f0aa9e34c5cd78e1ce1efe90ff0b1a29d8bce1d9d377370669"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/morgan/-/morgan-1.9.1.tgz"
+        }
+      ]
+    }
+  ]
+}

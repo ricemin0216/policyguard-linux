@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0059",
+  "vuln_type": "idor",
+  "cwe": "CWE-639",
+  "title": "资源访问接口 GUID 越权（IDOR）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "res.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://res.example.com/api/resource/550e8400-e29b-41d4-a716-446655440000",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://res.example.com/"
+    },
+    "query": {},
+    "client_ip": "203.0.113.123"
+  },
+  "description": "边界样本：GUID 资源标识越权，default 兜底组合"
+}

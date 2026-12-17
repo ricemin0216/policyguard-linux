@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:22+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "commons-text",
+      "version": "1.9",
+      "purl": "pkg:maven/org.apache.commons/commons-text@1.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9f9216cfc944dca782e6311d62757fd77164fe67da29b58f015687fa09f44050"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/commons/commons-text/1.9/commons-text-1.9.pom"
+        }
+      ],
+      "group": "org.apache.commons"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+trailofbits/fickling,CWE-502,"10-050, 10-052",0.1.6,fickling,PyPI,pip 环境或 SBOM,pip show fickling
+adi928/ipycache,CWE-94,03-013,修复提交 c73a7267（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+celery/celery,CWE-94,03-030,5.2.2,celery,PyPI,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+cvandeplas/pystemon,CWE-502,10-103,修复提交 dbeb87af（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+deepset-ai/haystack,CWE-1336,03-142,v2.11.2,haystack-ai,PyPI,pip 环境或 SBOM,pip show haystack-ai
+facebookresearch/ParlAI,CWE-502,10-091,v1.1.0,parlai,PyPI,pip 环境或 SBOM,pip show parlai
+gitpython-developers/GitPython,CWE-94,03-052,3.1.32,GitPython,PyPI,pip 环境或 SBOM,pip show GitPython
+gventuri/pandas-ai,CWE-94,03-051,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+hydralabs/pyamf,CWE-611,10-138,v0.8.0,PyAMF,PyPI,pip 环境或 SBOM,pip show PyAMF
+iterative/PyDrive2,CWE-502,10-097,1.16.2,PyDrive2,PyPI,pip 环境或 SBOM,pip show PyDrive2
+KBNLresearch/digger,CWE-611,10-136,修复提交 6697d126（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+kovidgoyal/calibre,CWE-502,10-112,v6.10.0,（应用自身）,应用,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+petl-developers/petl,CWE-611,10-137,1.68,petl,PyPI,pip 环境或 SBOM,pip show petl
+pydata/numexpr,CWE-94,03-050,v2.8.5,numexpr,PyPI,pip 环境或 SBOM,pip show numexpr
+pytorch/pytorch,CWE-502,10-141,修复提交（tag 过多，需专项核对）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+Qiskit/qiskit-ibm-runtime,CWE-502,10-099,0.21.2,qiskit-ibm-runtime,PyPI,pip 环境或 SBOM,pip show qiskit-ibm-runtime
+rohe/pysaml2,CWE-611,10-068,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+snowflakedb/snowflake-connector-python,CWE-94,03-049,3.0.2,snowflake.connector.arrow_iterator,PyPI,pip 环境或 SBOM,pip show snowflake.connector.arrow_iterator
+Tencent/MedicalNet,CWE-502,10-140,修复提交 1679f7ce（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+tensorflow/tensorflow,CWE-502,10-089,v2.7.0,tensorflow,PyPI,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+zmister2016/mrdoc,CWE-502,10-107,v0.9.3,（应用自身）,应用,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+zwczou/weixin-python,CWE-611,10-071,v0.5.5,weixin-python,PyPI,pip 环境或 SBOM,pip show weixin-python

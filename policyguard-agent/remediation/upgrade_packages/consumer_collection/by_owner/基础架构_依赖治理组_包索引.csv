@@ -1,0 +1,11 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+2,严重,apache/camel,CWE-502,4.14.6; 4.18.2; 4.20.0,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.camel:camel,Maven,pom.xml,
+4,严重,apache/tika,CWE-611,3.3.2,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.tika:tika-core; org.apache.tika:tika-parser-miscoffice-module,Maven,Maven Central 坐标核对,覆盖 10-022 与 10-047；两个模块均需升级到 3.3.2
+9,严重,apache/camel,CWE-611,camel-4.22.0,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.camel:camel,Maven,pom.xml,
+10,严重,apache/commons-text,CWE-94,1.10.0,Java,Maven/Gradle,基础架构/依赖治理组,commons-text,Maven,pom.xml,
+11,严重,apache/dolphinscheduler,CWE-94,3.2.1,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.dolphinscheduler:dolphinscheduler,Maven,pom.xml,
+12,严重,apache/dubbo,CWE-502,2.7.13,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.dubbo:dubbo-parent,Maven,pom.xml,
+13,严重,apache/logging-log4j2,CWE-502,2.8.2,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.logging.log4j:log4j,Maven,pom.xml,
+14,严重,apache/lucene-solr,CWE-611,4.1.0,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.solr:solr-core,Maven,Maven Central 坐标核对,目标 4.1 规范化为 4.1.0（4.1 目录不存在）
+17,严重,apache/tomee,CWE-502,tomee-project-10.0.0,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.tomee:tomee-project,Maven,pom.xml,
+18,严重,apache/xmlgraphics-batik,CWE-611,1.9,Java,Maven/Gradle,基础架构/依赖治理组,org.apache.xmlgraphics:batik,Maven,pom.xml,

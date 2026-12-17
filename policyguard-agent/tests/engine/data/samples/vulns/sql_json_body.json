@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0027",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "用户查询接口 JSON 报文 SQL 注入",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/user/search",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/json",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "{\"username\": \"' OR 1=1 --\"}",
+    "client_ip": "198.51.100.130"
+  },
+  "description": "边界样本：JSON 报文体载荷，键值解析无参数结果，依赖报文体特征匹配生成 RASP 检测规则"
+}

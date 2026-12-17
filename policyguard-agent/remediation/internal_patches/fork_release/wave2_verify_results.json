@@ -1,0 +1,93 @@
+[
+  {
+    "repo": "ansible/ansible",
+    "branch": "policyguard/CVE-2021-3583-8aa850e3",
+    "tag": "policyguard-CVE-2021-3583-8aa850e3",
+    "fork": "git@github.com:ricemin0216/ansible.git",
+    "status": "verified",
+    "tip": "ffc85dbacb18b22c1371c34b29388af303256ac5",
+    "parent": "67d2d139975eed0b0c38ce3e0255d5ad06716d47",
+    "commits": 1,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T13:46:59.565791+00:00"
+  },
+  {
+    "repo": "eggjs/egg-scripts",
+    "branch": "policyguard/CVE-2018-3786-b98fd03d",
+    "tag": "policyguard-CVE-2018-3786-b98fd03d",
+    "fork": "git@github.com:ricemin0216/scripts.git",
+    "status": "verified",
+    "tip": "d24150253f7dd21b2a79444d813aaeadaf4733f3",
+    "parent": "08f8ea9429ee9727f5047af856d41c67de8ba23c",
+    "commits": 1,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T13:47:10.398504+00:00"
+  },
+  {
+    "repo": "korzio/djv",
+    "branch": "policyguard/CVE-2020-28464-c2a5adef",
+    "tag": "policyguard-CVE-2020-28464-c2a5adef",
+    "fork": "git@github.com:ricemin0216/djv.git",
+    "status": "verified",
+    "tip": "8aca3de405dd0cb311a2dd2293368ca5357faf07",
+    "parent": "5227a0637abff6654c60bdf7cf94881260a35c76",
+    "commits": 1,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T13:47:19.160527+00:00"
+  },
+  {
+    "repo": "mooz/node-pdf-image",
+    "branch": "policyguard/CVE-2020-8132-15c13846",
+    "tag": "policyguard-CVE-2020-8132-15c13846",
+    "fork": "git@github.com:ricemin0216/node-pdf-image.git",
+    "status": "verified",
+    "tip": "6661d22cf55ac7d69016e2a592c65cbd29a5ab1f",
+    "parent": "5803471830e0227df33a4b645aefd6521ff441e0",
+    "commits": 1,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T13:47:28.169094+00:00"
+  },
+  {
+    "repo": "rohe/pysaml2",
+    "branch": "policyguard/CVE-2016-10149-6e09a25d",
+    "tag": "policyguard-CVE-2016-10149-6e09a25d",
+    "fork": "git@github.com:ricemin0216/pysaml2.git",
+    "status": "verified",
+    "tip": "59a7f3bfd41317b6f91f1fab201934cde6384ec9",
+    "parent": "78261b9ae13c3855b33009cb1c5abc2c45839828",
+    "commits": 1,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T13:47:36.190692+00:00"
+  },
+  {
+    "repo": "TupleAustin/access-policy",
+    "branch": "policyguard/CVE-2020-7674-b5b12e22",
+    "tag": "policyguard-CVE-2020-7674-b5b12e22",
+    "fork": "git@github.com:ricemin0216/access-policy.git",
+    "status": "verified",
+    "tip": "86ad3a0a6ea11427d2ca6d7946ce63177fce5fde",
+    "parent": "64d9bdbc32227b59560918d2771d0a446616de77",
+    "commits": 4,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T16:22:31.052186+00:00"
+  },
+  {
+    "repo": "UmbraEngineering/ps",
+    "branch": "policyguard/CVE-2018-16460-47e6f381",
+    "tag": "policyguard-CVE-2018-16460-47e6f381",
+    "fork": "git@github.com:ricemin0216/ps.git",
+    "status": "verified",
+    "tip": "b1371facad154d1e09058011e564a65d16777a6f",
+    "parent": "facfbce24c0dc5505edbae759f4bb991f2724979",
+    "commits": 1,
+    "patch_id_match": true,
+    "error": "",
+    "at": "2026-12-14T13:47:54.105378+00:00"
+  }
+]

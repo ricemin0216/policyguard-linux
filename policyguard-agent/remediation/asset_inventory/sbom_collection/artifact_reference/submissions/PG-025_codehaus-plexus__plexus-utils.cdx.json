@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:e8a52e5d-f14d-4ae0-bad2-2ff6bcc03aa6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T09:56:24Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "org.codehaus.plexus"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "plexus-utils-3.0.16.jar\\nwar-deps-HRdWX9\\plexus-utils-3.0.16.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "org.codehaus.plexus",
+      "name": "plexus-utils",
+      "version": "3.0.16",
+      "bom-ref": "pkg:maven/org.codehaus.plexus/plexus-utils@3.0.16",
+      "purl": "pkg:maven/org.codehaus.plexus/plexus-utils@3.0.16",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "org.codehaus.plexus",
+      "name": "plexus-utils",
+      "version": "3.0.16",
+      "purl": "pkg:maven/org.codehaus.plexus/plexus-utils@3.0.16?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.codehaus.plexus/plexus-utils@3.0.16?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-HRdWX9\\plexus-utils-3.0.16.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "org.codehaus.plexus.util.AbstractScanner\norg.codehaus.plexus.util.Base64\norg.codehaus.plexus.util.CachedMap\norg.codehaus.plexus.util.cli.AbstractStreamHandler\norg.codehaus.plexus.util.cli.Arg\norg.codehaus.plexus.util.cli.Commandline$Argument\norg.codehaus.plexus.util.cli.Commandline$Marker\norg.codehaus.plexus.util.cli.Commandline\norg.codehaus.plexus.util.cli.CommandLineCallable\norg.codehaus.plexus.util.cli.CommandLineException\norg.codehaus.plexus.util.cli.CommandLineTimeOutException\norg.codehaus.plexus.util.cli.CommandLineUtils$1\norg.codehaus.plexus.util.cli.CommandLineUtils$ProcessHook\norg.codehaus.plexus.util.cli.CommandLineUtils$StringStreamConsumer\norg.codehaus.plexus.util.cli.CommandLineUtils\norg.codehaus.plexus.util.cli.DefaultConsumer\norg.codehaus.plexus.util.cli.EnhancedStringTokenizer\norg.codehaus.plexus.util.cli.shell.BourneShell\norg.codehaus.plexus.util.cli.shell.CmdShell\norg.codehaus.plexus.util.cli.shell.CommandShell\norg.codehaus.plexus.util.cli.shell.Shell\norg.codehaus.plexus.util.cli.ShutdownHookUtils\norg.codehaus.plexus.util.cli.StreamConsumer\norg.codehaus.plexus.util.cli.StreamFeeder\norg.codehaus.plexus.util.cli.StreamPumper\norg.codehaus.plexus.util.cli.WriterStreamConsumer\norg.codehaus.plexus.util.CollectionUtils\norg.codehaus.plexus.util.dag.CycleDetectedException\norg.codehaus.plexus.util.dag.CycleDetector\norg.codehaus.plexus.util.dag.DAG\norg.codehaus.plexus.util.dag.TopologicalSorter\norg.codehaus.plexus.util.dag.Vertex\norg.codehaus.plexus.util.DirectoryScanner\norg.codehaus.plexus.util.DirectoryWalker$DirStackEntry\norg.codehaus.plexus.util.DirectoryWalker\norg.codehaus.plexus.util.DirectoryWalkListener\norg.codehaus.plexus.util.ExceptionUtils\norg.codehaus.plexus.util.Expand\norg.codehaus.plexus.util.FastMap$1\norg.codehaus.plexus.util.FastMap$EntryImpl\norg.codehaus.plexus.util.FastMap$EntrySet$1\norg.codehaus.plexus.util.FastMap$EntrySet\norg.codehaus.plexus.util.FastMap$KeySet$1\norg.codehaus.plexus.util.FastMap$KeySet\norg.codehaus.plexus.util.FastMap$Values$1\norg.codehaus.plexus.util.FastMap$Values\norg.codehaus.plexus.util.FastMap\norg.codehaus.plexus.util.FileUtils$FilterWrapper\norg.codehaus.plexus.util.FileUtils\norg.codehaus.plexus.util.InterpolationFilterReader\norg.codehaus.plexus.util.introspection.ClassMap$1\norg.codehaus.plexus.util.introspection.ClassMap$CacheMiss\norg.codehaus.plexus.util.introspection.ClassMap$MethodInfo\norg.codehaus.plexus.util.introspection.ClassMap\norg.codehaus.plexus.util.introspection.MethodMap$AmbiguousException\norg.codehaus.plexus.util.introspection.MethodMap\norg.codehaus.plexus.util.introspection.ReflectionValueExtractor$Tokenizer\norg.codehaus.plexus.util.introspection.ReflectionValueExtractor\norg.codehaus.plexus.util.io.InputStreamFacade\norg.codehaus.plexus.util.io.RawInputStreamFacade\norg.codehaus.plexus.util.io.URLInputStreamFacade\norg.codehaus.plexus.util.IOUtil\norg.codehaus.plexus.util.Java7Detector\norg.codehaus.plexus.util.Java7FileUtil\norg.codehaus.plexus.util.LineOrientedInterpolatingReader\norg.codehaus.plexus.util.MatchPattern\norg.codehaus.plexus.util.MatchPatterns\norg.codehaus.plexus.util.Os\norg.codehaus.plexus.util.PathTool\norg.codehaus.plexus.util.PropertyUtils\norg.codehaus.plexus.util.ReaderFactory\norg.codehaus.plexus.util.reflection.Reflector\norg.codehaus.plexus.util.reflection.ReflectorException\norg.codehaus.plexus.util.ReflectionUtils\norg.codehaus.plexus.util.Scanner\norg.codehaus.plexus.util.SelectorUtils\norg.codehaus.plexus.util.StringInputStream\norg.codehaus.plexus.util.StringOutputStream\norg.codehaus.plexus.util.StringUtils\norg.codehaus.plexus.util.SweeperPool$Sweeper\norg.codehaus.plexus.util.SweeperPool\norg.codehaus.plexus.util.TypeFormat\norg.codehaus.plexus.util.WriterFactory\norg.codehaus.plexus.util.xml.CompactXMLWriter\norg.codehaus.plexus.util.xml.PrettyPrintXMLWriter\norg.codehaus.plexus.util.xml.pull.EntityReplacementMap\norg.codehaus.plexus.util.xml.pull.MXParser\norg.codehaus.plexus.util.xml.pull.MXSerializer\norg.codehaus.plexus.util.xml.pull.XmlPullParser\norg.codehaus.plexus.util.xml.pull.XmlPullParserException\norg.codehaus.plexus.util.xml.pull.XmlSerializer\norg.codehaus.plexus.util.xml.SerializerXMLWriter\norg.codehaus.plexus.util.xml.XmlReader\norg.codehaus.plexus.util.xml.XmlReaderException\norg.codehaus.plexus.util.xml.XmlStreamReader\norg.codehaus.plexus.util.xml.XmlStreamReaderException\norg.codehaus.plexus.util.xml.XmlStreamWriter\norg.codehaus.plexus.util.xml.XmlUtil\norg.codehaus.plexus.util.xml.XMLWriter\norg.codehaus.plexus.util.xml.XmlWriterUtil\norg.codehaus.plexus.util.xml.Xpp3Dom\norg.codehaus.plexus.util.xml.Xpp3DomBuilder\norg.codehaus.plexus.util.xml.Xpp3DomUtils\norg.codehaus.plexus.util.xml.Xpp3DomWriter"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.5,
+                "value": "plexus-utils-3.0.16.jar"
+              }
+            ],
+            "concludedValue": "plexus-utils-3.0.16.jar"
+          }
+        ]
+      },
+      "tags": [
+        "xml"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:e8a52e5d-f14d-4ae0-bad2-2ff6bcc03aa6"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T09:56:24Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'org.codehaus.plexus' described under components. The components were identified from the source files: plexus-utils-3.0.16.jar, war-deps-HRdWX9\\plexus-utils-3.0.16.jar."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-06",
+    "vuln_id": "VULN-CASE-06",
+    "vuln_type": "sql_injection",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api/login(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 0,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "TTL_MISSING"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "TTL_MISSING",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

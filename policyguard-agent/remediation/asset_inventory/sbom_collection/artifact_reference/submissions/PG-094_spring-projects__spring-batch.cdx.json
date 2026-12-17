@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:c7e6169b-e634-4019-a637-6e054f1b458c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T09:01:18Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "org.springframework.batch"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "spring-batch-core-2.0.0.RC1.jar\\nwar-deps-8bltWD\\spring-batch-core-2.0.0.RC1.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "org.springframework.batch",
+      "name": "spring-batch-core",
+      "version": "2.0.0.RC1",
+      "bom-ref": "pkg:maven/org.springframework.batch/spring-batch-core@2.0.0.RC1",
+      "purl": "pkg:maven/org.springframework.batch/spring-batch-core@2.0.0.RC1",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "org.springframework.batch",
+      "name": "spring-batch-core",
+      "version": "2.0.0.RC1",
+      "purl": "pkg:maven/org.springframework.batch/spring-batch-core@2.0.0.RC1?type=jar",
+      "type": "framework",
+      "bom-ref": "pkg:maven/org.springframework.batch/spring-batch-core@2.0.0.RC1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-8bltWD\\spring-batch-core-2.0.0.RC1.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "org.springframework.batch.core.step.AbstractStep\norg.springframework.batch.core.step.ThreadStepInterruptionPolicy\norg.springframework.batch.core.step.item.SimpleRetryExceptionHandler\norg.springframework.batch.core.step.item.FaultTolerantStepFactoryBean$2\norg.springframework.batch.core.step.item.SimpleStepFactoryBean$1\norg.springframework.batch.core.step.item.FaultTolerantStepFactoryBean\norg.springframework.batch.core.step.item.Chunk\norg.springframework.batch.core.step.item.BatchRetryTemplate$InnerRetryTemplate\norg.springframework.batch.core.step.item.FaultTolerantChunkProcessor$3\norg.springframework.batch.core.step.item.ChunkOrientedTasklet\norg.springframework.batch.core.step.item.SimpleChunkProvider\norg.springframework.batch.core.step.item.ChunkProvider\norg.springframework.batch.core.step.item.FaultTolerantChunkProvider\norg.springframework.batch.core.step.item.SimpleChunkProcessor\norg.springframework.batch.core.step.item.BatchListenerFactoryHelper$1\norg.springframework.batch.core.step.item.BatchRetryTemplate$BatchRetryContext\norg.springframework.batch.core.step.item.BatchRetryTemplate\norg.springframework.batch.core.step.item.BatchRetryTemplate$BatchRetryState\norg.springframework.batch.core.step.item.SimpleStepFactoryBean\norg.springframework.batch.core.step.item.FaultTolerantChunkProcessor\norg.springframework.batch.core.step.item.FaultTolerantStepFactoryBean$1\norg.springframework.batch.core.step.item.BatchRetryTemplate$1\norg.springframework.batch.core.step.item.FaultTolerantChunkProcessor$4\norg.springframework.batch.core.step.item.FaultTolerantChunkProcessor$2\norg.springframework.batch.core.step.item.SimpleChunkProvider$1\norg.springframework.batch.core.step.item.FaultTolerantChunkProcessor$5\norg.springframework.batch.core.step.item.BatchListenerFactoryHelper\norg.springframework.batch.core.step.item.ChunkProcessor\norg.springframework.batch.core.step.item.Chunk$ChunkIterator\norg.springframework.batch.core.step.item.FaultTolerantChunkProcessor$1\norg.springframework.batch.core.step.item.SimpleStepFactoryBean$2\norg.springframework.batch.core.step.item.DefaultItemFailureHandler\norg.springframework.batch.core.step.item.SkipWrapper\norg.springframework.batch.core.step.StepHolder\norg.springframework.batch.core.step.tasklet.SystemCommandTasklet\norg.springframework.batch.core.step.tasklet.MethodInvokingTaskletAdapter\norg.springframework.batch.core.step.tasklet.SystemProcessExitCodeMapper\norg.springframework.batch.core.step.tasklet.CallableTaskletAdapter\norg.springframework.batch.core.step.tasklet.TaskletStep\norg.springframework.batch.core.step.tasklet.TaskletStep$1\norg.springframework.batch.core.step.tasklet.SystemCommandTasklet$1\norg.springframework.batch.core.step.tasklet.TaskletStep$2\norg.springframework.batch.core.step.tasklet.SystemCommandException\norg.springframework.batch.core.step.tasklet.SimpleSystemProcessExitCodeMapper\norg.springframework.batch.core.step.tasklet.Tasklet\norg.springframework.batch.core.step.tasklet.ConfigurableSystemProcessExitCodeMapper\norg.springframework.batch.core.step.NoWorkFoundStepExecutionListener\norg.springframework.batch.core.step.skip.NeverSkipItemSkipPolicy\norg.springframework.batch.core.step.skip.SkipLimitExceededException\norg.springframework.batch.core.step.skip.SkipPolicy\norg.springframework.batch.core.step.skip.AlwaysSkipItemSkipPolicy\norg.springframework.batch.core.step.skip.NonSkippableReadException\norg.springframework.batch.core.step.skip.LimitCheckingItemSkipPolicy\norg.springframework.batch.core.step.skip.SkipListenerFailedException\norg.springframework.batch.core.step.StepLocator\norg.springframework.batch.core.step.StepInterruptionPolicy\norg.springframework.batch.core.step.AbstractStep$FatalException\norg.springframework.batch.core.JobParameter$ParameterType\norg.springframework.batch.core.ItemProcessListener\norg.springframework.batch.core.StepExecution\norg.springframework.batch.core.StepExecutionListener\norg.springframework.batch.core.ItemReadListener\norg.springframework.batch.core.ExitStatus\norg.springframework.batch.core.converter.JobParametersConverter\norg.springframework.batch.core.converter.DefaultJobParametersConverter\norg.springframework.batch.core.Job\norg.springframework.batch.core.ChunkListener\norg.springframework.batch.core.JobParameter\norg.springframework.batch.core.ItemWriteListener\norg.springframework.batch.core.Entity\norg.springframework.batch.core.resource.StepExecutionSimpleCompletionPolicy\norg.springframework.batch.core.resource.StepExecutionPreparedStatementSetter\norg.springframework.batch.core.listener.StepListenerFactoryBean$NullIgnoringSet\norg.springframework.batch.core.listener.StepExecutionListenerSupport\norg.springframework.batch.core.listener.StepListenerMetaData\norg.springframework.batch.core.listener.CompositeChunkListener\norg.springframework.batch.core.listener.StepListenerFactoryBean$1\norg.springframework.batch.core.listener.CompositeExecutionJobListener\norg.springframework.batch.core.listener.StepListenerFactoryBean\norg.springframework.batch.core.listener.ItemListenerSupport\norg.springframework.batch.core.listener.CompositeStepExecutionListener\norg.springframework.batch.core.listener.JobListenerFactoryBean$NullIgnoringSet\norg.springframework.batch.core.listener.CompositeItemWriteListener\norg.springframework.batch.core.listener.StepListenerFailedException\norg.springframework.batch.core.listener.JobListenerFactoryBean\norg.springframework.batch.core.listener.ChunkListenerSupport\norg.springframework.batch.core.listener.MulticasterBatchListener\norg.springframework.batch.core.listener.CompositeItemReadListener\norg.springframework.batch.core.listener.JobListenerFactoryBean$1\norg.springframework.batch.core.listener.MethodInvokerMethodInterceptor\norg.springframework.batch.core.listener.StepListenerSupport\norg.springframework.batch.core.listener.CompositeItemProcessListener\norg.springframework.batch.core.listener.ExecutionContextPromotionListener\norg.springframework.batch.core.listener.OrderedComposite\norg.springframework.batch.core.listener.JobListenerMetaData\norg.springframework.batch.core.listener.SkipListenerSupport\norg.springframework.batch.core.listener.JobExecutionListenerSupport\norg.springframework.batch.core.listener.CompositeSkipListener\norg.springframework.batch.core.SkipListener\norg.springframework.batch.core.JobParameters\norg.springframework.batch.core.scope.context.StepScopeManager\norg.springframework.batch.core.scope.context.ChunkContext\norg.springframework.batch.core.scope.context.StepContext\norg.springframework.batch.core.scope.context.StepContextRepeatCallback\norg.springframework.batch.core.scope.context.StepSynchronizationManager\norg.springframework.batch.core.scope.StepScope$Scopifier$1\norg.springframework.batch.core.scope.StepScope\norg.springframework.batch.core.scope.util.StepContextFactory\norg.springframework.batch.core.scope.util.PlaceholderProxyFactoryBean\norg.springframework.batch.core.scope.util.PlaceholderTargetSource$3\norg.springframework.batch.core.scope.util.PlaceholderTargetSource$2\norg.springframework.batch.core.scope.util.ContextFactory\norg.springframework.batch.core.scope.util.PlaceholderTargetSource$1\norg.springframework.batch.core.scope.util.PlaceholderTargetSource\norg.springframework.batch.core.scope.StepScope$Scopifier\norg.springframework.batch.core.JobExecution\norg.springframework.batch.core.JobParametersBuilder\norg.springframework.batch.core.BatchStatus\norg.springframework.batch.core.repository.JobExecutionAlreadyRunningException\norg.springframework.batch.core.repository.JobRepository\norg.springframework.batch.core.repository.dao.JdbcJobInstanceDao$JobInstanceRowMapper\norg.springframework.batch.core.repository.dao.JdbcExecutionContextDao$1\norg.springframework.batch.core.repository.dao.ExecutionContextDao\norg.springframework.batch.core.repository.dao.JdbcJobInstanceDao$3\norg.springframework.batch.core.repository.dao.JdbcJobInstanceDao\norg.springframework.batch.core.repository.dao.JdbcJobExecutionDao$JobExecutionRowMapper\norg.springframework.batch.core.repository.dao.MapJobExecutionDao$1\norg.springframework.batch.core.repository.dao.JobInstanceDao\norg.springframework.batch.core.repository.dao.JdbcJobInstanceDao$2\norg.springframework.batch.core.repository.dao.JdbcJobExecutionDao$1\norg.springframework.batch.core.repository.dao.ExecutionContextStringSerializer\norg.springframework.batch.core.repository.dao.AbstractJdbcBatchMetadataDao\norg.springframework.batch.core.repository.dao.JdbcStepExecutionDao$StepExecutionRowMapper\norg.springframework.batch.core.repository.dao.NoSuchObjectException\norg.springframework.batch.core.repository.dao.MapJobInstanceDao$1\norg.springframework.batch.core.repository.dao.MapStepExecutionDao$1\norg.springframework.batch.core.repository.dao.JdbcExecutionContextDao$ExecutionContextRowMapper\norg.springframework.batch.core.repository.dao.JdbcJobExecutionDao\norg.springframework.batch.core.repository.dao.MapStepExecutionDao\norg.springframework.batch.core.repository.dao.StepExecutionDao\norg.springframework.batch.core.repository.dao.MapJobInstanceDao\norg.springframework.batch.core.repository.dao.JdbcStepExecutionDao\norg.springframework.batch.core.repository.dao.JobExecutionDao\norg.springframework.batch.core.repository.dao.MapExecutionContextDao\norg.springframework.batch.core.repository.dao.MapJobExecutionDao\norg.springframework.batch.core.repository.dao.XStreamExecutionContextStringSerializer\norg.springframework.batch.core.repository.dao.JdbcExecutionContextDao\norg.springframework.batch.core.repository.dao.JdbcJobInstanceDao$1\norg.springframework.batch.core.repository.JobInstanceAlreadyCompleteException\norg.springframework.batch.core.repository.JobRestartException\norg.springframework.batch.core.repository.support.AbstractJobRepositoryFactoryBean\norg.springframework.batch.core.repository.support.MapJobRepositoryFactoryBean\norg.springframework.batch.core.repository.support.SimpleJobRepository\norg.springframework.batch.core.repository.support.JobRepositoryFactoryBean\norg.springframework.batch.core.partition.PartitionHandler\norg.springframework.batch.core.partition.support.Partitioner\norg.springframework.batch.core.partition.support.SimpleStepExecutionSplitter\norg.springframework.batch.core.partition.support.StepExecutionAggregator\norg.springframework.batch.core.partition.support.TaskExecutorPartitionHandler\norg.springframework.batch.core.partition.support.TaskExecutorPartitionHandler$1\norg.springframework.batch.core.partition.support.PartitionStep\norg.springframework.batch.core.partition.support.SimplePartitioner\norg.springframework.batch.core.partition.StepExecutionSplitter\norg.springframework.batch.core.job.AbstractJob\norg.springframework.batch.core.job.SimpleJob\norg.springframework.batch.core.job.flow.FlowJob$JobFlowExecutor\norg.springframework.batch.core.job.flow.FlowExecutionStatus$Status\norg.springframework.batch.core.job.flow.JobExecutionDecider\norg.springframework.batch.core.job.flow.FlowJob\norg.springframework.batch.core.job.flow.Flow\norg.springframework.batch.core.job.flow.State\norg.springframework.batch.core.job.flow.support.SimpleFlow\norg.springframework.batch.core.job.flow.support.StateTransition\norg.springframework.batch.core.job.flow.support.state.EndState\norg.springframework.batch.core.job.flow.support.state.AbstractState\norg.springframework.batch.core.job.flow.support.state.SplitState$1\norg.springframework.batch.core.job.flow.support.state.StepState\norg.springframework.batch.core.job.flow.support.state.FlowExecutionAggregator\norg.springframework.batch.core.job.flow.support.state.DecisionState\norg.springframework.batch.core.job.flow.support.state.SplitState\norg.springframework.batch.core.job.flow.support.state.MaxValueFlowExecutionAggregator\norg.springframework.batch.core.job.flow.FlowExecutor\norg.springframework.batch.core.job.flow.FlowExecutionStatus\norg.springframework.batch.core.job.flow.FlowExecution\norg.springframework.batch.core.job.flow.FlowExecutionException\norg.springframework.batch.core.job.flow.FlowJob$1\norg.springframework.batch.core.configuration.ListableJobRegistry\norg.springframework.batch.core.configuration.JobLocator\norg.springframework.batch.core.configuration.JobRegistry\norg.springframework.batch.core.configuration.DuplicateJobException\norg.springframework.batch.core.configuration.util.AnnotationMethodResolver$1\norg.springframework.batch.core.configuration.util.MethodResolver\norg.springframework.batch.core.configuration.util.AnnotationMethodResolver\norg.springframework.batch.core.configuration.util.MethodInvokerUtils\norg.springframework.batch.core.configuration.util.MethodInvokerUtils$1\norg.springframework.batch.core.configuration.util.SimpleMethodInvoker\norg.springframework.batch.core.configuration.util.MethodInvoker\norg.springframework.batch.core.configuration.support.ClassPathXmlApplicationContextFactory$ResourceXmlApplicationContext\norg.springframework.batch.core.configuration.support.ReferenceJobFactory\norg.springframework.batch.core.configuration.support.JobFactoryRegistrationListener\norg.springframework.batch.core.configuration.support.ApplicationContextJobFactory$ContextClosingJob\norg.springframework.batch.core.configuration.support.MapJobRegistry\norg.springframework.batch.core.configuration.support.ApplicationContextFactory\norg.springframework.batch.core.configuration.support.ClassPathXmlApplicationContextFactory\norg.springframework.batch.core.configuration.support.JobRegistryBeanPostProcessor\norg.springframework.batch.core.configuration.support.ClassPathXmlApplicationContextFactory$1\norg.springframework.batch.core.configuration.support.ClassPathXmlJobRegistry\norg.springframework.batch.core.configuration.support.ApplicationContextJobFactory\norg.springframework.batch.core.configuration.support.OsgiBundleXmlApplicationContextFactory\norg.springframework.batch.core.configuration.JobFactory\norg.springframework.batch.core.configuration.xml.DelegatingStep\norg.springframework.batch.core.configuration.xml.CoreNamespaceUtils\norg.springframework.batch.core.configuration.xml.JobParser\norg.springframework.batch.core.configuration.xml.JobExecutionListenerParser\norg.springframework.batch.core.configuration.xml.TopLevelStepParser\norg.springframework.batch.core.configuration.xml.SplitParser\norg.springframework.batch.core.configuration.xml.AbstractStepParser\norg.springframework.batch.core.configuration.xml.InlineStepParser\norg.springframework.batch.core.configuration.xml.StandaloneStepParser\norg.springframework.batch.core.configuration.xml.CoreNamespaceHandler\norg.springframework.batch.core.configuration.xml.TaskletElementParser\norg.springframework.batch.core.configuration.xml.FlowParser\norg.springframework.batch.core.configuration.xml.DecisionParser\norg.springframework.batch.core.configuration.xml.JobRepositoryParser\norg.springframework.batch.core.launch.JobExecutionNotFailedException\norg.springframework.batch.core.launch.JobExecutionNotRunningException\norg.springframework.batch.core.launch.JobOperator\norg.springframework.batch.core.launch.NoSuchJobException\norg.springframework.batch.core.launch.NoSuchJobInstanceException\norg.springframework.batch.core.launch.support.RuntimeExceptionTranslator\norg.springframework.batch.core.launch.support.SimpleJobLauncher$1\norg.springframework.batch.core.launch.support.CommandLineJobRunner\norg.springframework.batch.core.launch.support.SimpleJobLauncher\norg.springframework.batch.core.launch.support.JvmSystemExiter\norg.springframework.batch.core.launch.support.JobRegistryBackgroundJobRunner\norg.springframework.batch.core.launch.support.SimpleJobOperator\norg.springframework.batch.core.launch.support.SystemExiter\norg.springframework.batch.core.launch.support.ScheduledJobParametersFactory\norg.springframework.batch.core.launch.support.SimpleJvmExitCodeMapper\norg.springframework.batch.core.launch.support.JobRegistryBackgroundJobRunner$1\norg.springframework.batch.core.launch.support.ExitCodeMapper\norg.springframework.batch.core.launch.JobParametersNotFoundException\norg.springframework.batch.core.launch.NoSuchJobExecutionException\norg.springframework.batch.core.launch.JobLauncher\norg.springframework.batch.core.launch.JobInstanceAlreadyExistsException\norg.springframework.batch.core.annotation.OnSkipInRead\norg.springframework.batch.core.annotation.BeforeRead\norg.springframework.batch.core.annotation.OnSkipInProcess\norg.springframework.batch.core.annotation.BeforeJob\norg.springframework.batch.core.annotation.BeforeStep\norg.springframework.batch.core.annotation.OnSkipInWrite\norg.springframework.batch.core.annotation.AfterChunk\norg.springframework.batch.core.annotation.BeforeProcess\norg.springframework.batch.core.annotation.OnReadError\norg.springframework.batch.core.annotation.AfterWrite\norg.springframework.batch.core.annotation.OnWriteError\norg.springframework.batch.core.annotation.AfterRead\norg.springframework.batch.core.annotation.OnProcessError\norg.springframework.batch.core.annotation.AfterStep\norg.springframework.batch.core.annotation.BeforeWrite\norg.springframework.batch.core.annotation.AfterJob\norg.springframework.batch.core.annotation.AfterProcess\norg.springframework.batch.core.annotation.BeforeChunk\norg.springframework.batch.core.StartLimitExceededException\norg.springframework.batch.core.JobInstance\norg.springframework.batch.core.StepContribution\norg.springframework.batch.core.JobInterruptedException\norg.springframework.batch.core.JobExecutionException\norg.springframework.batch.core.JobParametersIncrementer\norg.springframework.batch.core.UnexpectedJobExecutionException\norg.springframework.batch.core.Step\norg.springframework.batch.core.JobExecutionListener\norg.springframework.batch.core.StepListener\norg.springframework.batch.core.explore.JobExplorer\norg.springframework.batch.core.explore.support.MapJobExplorerFactoryBean\norg.springframework.batch.core.explore.support.SimpleJobExplorer\norg.springframework.batch.core.explore.support.JobExplorerFactoryBean$1\norg.springframework.batch.core.explore.support.JobExplorerFactoryBean\norg.springframework.batch.core.explore.support.AbstractJobExplorerFactoryBean"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.5,
+                "value": "spring-batch-core-2.0.0.RC1.jar"
+              }
+            ],
+            "concludedValue": "spring-batch-core-2.0.0.RC1.jar"
+          }
+        ]
+      },
+      "tags": [
+        "framework"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:c7e6169b-e634-4019-a637-6e054f1b458c"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T09:01:18Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'org.springframework.batch' described under components. The components were identified from the source files: spring-batch-core-2.0.0.RC1.jar, war-deps-8bltWD\\spring-batch-core-2.0.0.RC1.jar."
+    }
+  ]
+}

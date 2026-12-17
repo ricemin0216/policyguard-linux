@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0067",
+  "vuln_type": "deserialization",
+  "cwe": "CWE-502",
+  "title": "数据加载接口 ysoserial 反序列化",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/data/load",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-java-serialized-object",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "rO0ABXNyADJzdW4ucmVmbGVjdC5hbm5vdGF0aW9uLkFubm90YXRpb25JbnZvY2F0aW9uSGFuZGxlcg==",
+    "client_ip": "203.0.113.123"
+  },
+  "description": "变体样本：ysoserial 生成序列化流（base64），命中 rO0AB 特征生成 RASP 检测点"
+}

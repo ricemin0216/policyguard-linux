@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:31:38+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "logkitty",
+      "version": "0.7.1",
+      "purl": "pkg:npm/logkitty@0.7.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "599e1fab83fd2426fb8a378115ab7b48a6314888f27ad8f952c8aaab1377ba32"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/logkitty/-/logkitty-0.7.1.tgz"
+        }
+      ]
+    }
+  ]
+}

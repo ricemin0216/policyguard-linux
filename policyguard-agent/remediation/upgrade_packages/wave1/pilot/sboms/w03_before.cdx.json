@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:19+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "apache-airflow",
+      "version": "2.9.2",
+      "purl": "pkg:pypi/apache-airflow@2.9.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6fd6501b1622ab58f4a3c1fc5bed4c216bd36915243bb9445b54415c3e625200"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/02/2b/982217eab772d5e969c04614f6b77c158aee9699201a616cc00c1645326e/apache_airflow-2.9.2-py3-none-any.whl"
+        }
+      ]
+    }
+  ]
+}

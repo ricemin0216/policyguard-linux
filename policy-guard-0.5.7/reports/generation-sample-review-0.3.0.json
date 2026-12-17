@@ -1,0 +1,969 @@
+{
+  "evaluated_at_utc": "2026-10-26T12:35:39.830149+00:00",
+  "dataset_version": "0.3.0-acceptance-generation",
+  "dataset_provenance": "Internally authored synthetic confirmed-vulnerability record inputs; no target system contacted and no exploit replay performed.",
+  "labeling_method": "Required strategy families, payload field semantics, forbidden guessed IP blocks and IPv6 /128 expectations were written from fixture semantics before generated output was compared. Labels were not changed to match output.",
+  "previous_count": 85,
+  "added_count": 19,
+  "total_count": 104,
+  "added_type_count": 19,
+  "added_counts_by_type": {
+    "clickjacking": 1,
+    "crlf_injection": 1,
+    "csrf": 1,
+    "deserialization": 1,
+    "file_upload": 1,
+    "idor": 1,
+    "ldap_injection": 1,
+    "nosql_injection": 1,
+    "open_redirect": 1,
+    "path_traversal": 1,
+    "prototype_pollution": 1,
+    "rce": 1,
+    "sql_injection": 1,
+    "ssrf": 1,
+    "ssti": 1,
+    "unauthorized_access": 1,
+    "xpath_injection": 1,
+    "xss": 1,
+    "xxe": 1
+  },
+  "original_generation_criterion": {
+    "success": 104,
+    "total": 104,
+    "rate": 1.0,
+    "distinct_strategy_types": 8
+  },
+  "new_fixture_required_strategy_agreement": {
+    "correct": 19,
+    "total": 19
+  },
+  "new_fixture_semantic_expectation_agreement": {
+    "correct": 19,
+    "total": 19,
+    "rate": 1.0
+  },
+  "rendered_suggestion_presence_counts": {
+    "gateway_plugins": 19,
+    "waf_secrule": 18,
+    "rasp_plugin": 5
+  },
+  "failures": [],
+  "boundaries": [
+    "Original generation success is an internal structural/PoC-match result, not independent evidence of product loading, exploit blocking, bypass resistance or legal-traffic availability.",
+    "New payload-field expectations catch wrong parameter locations even when the original generator and coverage checker agree with each other.",
+    "Generated confirmed-record policies currently scope Host/path but generally leave target_method unset; URI isolation may affect other methods at the same path.",
+    "RASP rendered-plugin presence is reported separately from IR rasp_hook suggestions; unsupported sink types retain manual guidance.",
+    "IPv6 and .example.test records are documentation fixtures, not live validated hosts or addresses.",
+    "No source-upload scanning detection metric is inferred from these confirmed-record generation samples."
+  ],
+  "details": [
+    {
+      "sample": "acceptance_030_clickjacking_iframe_navigation.json",
+      "sha256": "e70e9c22d57eac26b9490c0087250e4dc1c4d3e3c0f71e23b7828f2b3d77ea43",
+      "vuln_id": "VULN-2026-0104",
+      "vuln_type": "clickjacking",
+      "rationale": "模拟确认页响应未设置frame-ancestors或X-Frame-Options；复现证据属于响应条件。期望响应头防护建议，不要求IP封禁或整页URI阻断。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "response_filter"
+      ],
+      "actual_strategy_types": [
+        "response_filter"
+      ],
+      "expected_payload_condition_fields": [],
+      "actual_payload_condition_fields": [],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "GET",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": false,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_crlf_injection_decoded_query.json",
+      "sha256": "cbd5730907f1fbfdefb9f5bfd713a2574410bb245f94361b0bf388271f78a8a0",
+      "vuln_id": "VULN-2026-0097",
+      "vuln_type": "crlf_injection",
+      "rationale": "模拟returnTo参数URL解码后进入响应头；poc.query记录解码后的CRLF，uri记录实际编码，规则应覆盖参数本身。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "param:returnTo"
+      ],
+      "actual_payload_condition_fields": [
+        "param:returnTo"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "GET",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_csrf_text_plain_cross_origin.json",
+      "sha256": "eaddd359a6a5431d88d2ab2ddd0bd43a755b900704d43c5e625d21a9c7a429e5",
+      "vuln_id": "VULN-2026-0102",
+      "vuln_type": "csrf",
+      "rationale": "模拟状态修改接口接受浏览器简单跨域text/plain请求且无CSRF校验；Origin头使用小写拼写，临时来源规则应覆盖外站来源。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "header_validate",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "header_validate",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [],
+      "actual_payload_condition_fields": [],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_deserialization_raw_java_stream.json",
+      "sha256": "8a3415049bc2280f2eb7d691ae39575ca96ef03ca0027b655d38d793f5bfaf49",
+      "vuln_id": "VULN-2026-0095",
+      "vuln_type": "deserialization",
+      "rationale": "模拟已由上游确认不安全对象反序列化的入口；固定内容仅保留Java序列化魔数以测试原始流策略，不包含可执行gadget链。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_file_upload_put_raw_with_filename.json",
+      "sha256": "77632f24d939dd700fa4b538c01c0bbd340b13463d86ccde023672f01572f491",
+      "vuln_id": "VULN-2026-0091",
+      "vuln_type": "file_upload",
+      "rationale": "模拟原始PUT上传且服务端使用filename作为可执行文件名；包含非默认端口和原始请求体，参数校验至少应覆盖危险扩展名。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "param:filename"
+      ],
+      "actual_payload_condition_fields": [
+        "param:filename"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "PUT",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": true,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_idor_delete_cross_tenant.json",
+      "sha256": "11ce0a4f65503979f914fad31e1dcd88ba6acd7451d9ec14098e2c90b7b5ab3e",
+      "vuln_id": "VULN-2026-0103",
+      "vuln_type": "idor",
+      "rationale": "模拟合法租户一凭据可删除租户二资源。鉴权头存在不能证明资源归属；暂时URI隔离可阻断复现，但最终必须修复对象授权，当前建议可能影响该路径的所有方法。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [],
+      "actual_payload_condition_fields": [],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "DELETE",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_ldap_injection_post_filter_form.json",
+      "sha256": "bfd25bb90048a35b64d5cab7ba48ca5940ff4cb40b088f8dfc4d2e957934f0f2",
+      "vuln_id": "VULN-2026-0099",
+      "vuln_type": "ldap_injection",
+      "rationale": "模拟表单filter未经LDAP转义拼接到目录查询；查询不再放于GET URL，验证表单解码与攻击特征。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "param:filter"
+      ],
+      "actual_payload_condition_fields": [
+        "param:filter"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_nosql_injection_nested_json_operators.json",
+      "sha256": "0c1bf1217e5f1d09d44bdeb60237ae216584ba9dd7abdf9e48aa3efa5e07cdb9",
+      "vuln_id": "VULN-2026-0096",
+      "vuln_type": "nosql_injection",
+      "rationale": "模拟用户嵌套JSON对象直接进入NoSQL查询。该输入使用$regex/$ne操作符且不含表单键值对，原始体规则是固定语义期望。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_open_redirect_post_absolute_return.json",
+      "sha256": "34177e3daa69dd32e15c26167f184a34cafb308f30935043c3bc4347986c0293",
+      "vuln_id": "VULN-2026-0101",
+      "vuln_type": "open_redirect",
+      "rationale": "模拟服务端直接使用POST字段作为重定向目的地；绝对外域URL经表单解码后应生成参数特征建议，完整域名白名单仍须业务提供。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "param:redirect_uri"
+      ],
+      "actual_payload_condition_fields": [
+        "param:redirect_uri"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_path_traversal_windows_form_body.json",
+      "sha256": "649ff9aa4dd969d60edc59bcaec26f0a7c8c25500fce8171a3292d1a3b077c15",
+      "vuln_id": "VULN-2026-0090",
+      "vuln_type": "path_traversal",
+      "rationale": "模拟表单路径控制文件读取；反斜线在表单中编码，解码后应识别Windows遍历路径。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook"
+      ],
+      "expected_payload_condition_fields": [
+        "param:path"
+      ],
+      "actual_payload_condition_fields": [
+        "param:path"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": true,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_prototype_pollution_json_proto_key.json",
+      "sha256": "69789520b2b9bfe6a2f145080a1ccf94ad8201af9598b287df220ddc09da2ff2",
+      "vuln_id": "VULN-2026-0098",
+      "vuln_type": "prototype_pollution",
+      "rationale": "模拟递归合并JSON时未拒绝__proto__键。PATCH嵌套JSON字段用于原始体特征策略验证，不运行目标JavaScript。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "PATCH",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_rce_form_subshell.json",
+      "sha256": "b333e863bd8d649eaa2dfe6e1b4c842c4038fdaa1023d88c80b82ae1da4b793e",
+      "vuln_id": "VULN-2026-0088",
+      "vuln_type": "rce",
+      "rationale": "模拟表单task字段拼接到shell命令；URL编码请求体需要先按表单解码，然后匹配命令替换特征。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "param:task"
+      ],
+      "actual_payload_condition_fields": [
+        "param:task"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": true,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_sql_injection_patch_json_ipv6.json",
+      "sha256": "45c25e396c76a05c6fa40d9c055c68a1ce0619f6538ca20a2ec128d0962d0d27",
+      "vuln_id": "VULN-2026-0086",
+      "vuln_type": "sql_injection",
+      "rationale": "模拟JSON筛选内容拼入SQL。PATCH方法、JSON原始体与IPv6源地址均为输入变体；期望对原始JSON体匹配攻击特征，不能把JSON片段误当表单参数名。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_ip",
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_ip",
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": "2001:db8:30::86/128",
+      "actual_ip_cidrs": [
+        "2001:db8:30::86/128"
+      ],
+      "poc_method": "PATCH",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": true,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_ssrf_ipv6_destination_source.json",
+      "sha256": "8325e74715b7a3684f2eea76060b9643d19c131f10d3b96e0387addc20a79a98",
+      "vuln_id": "VULN-2026-0089",
+      "vuln_type": "ssrf",
+      "rationale": "模拟服务端抓取用户提供URL且未限制回环目标；目标URL与验证源均为IPv6变体，验证源应生成/128而不是IPv4的/32。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_ip",
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_ip",
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "param:endpoint"
+      ],
+      "actual_payload_condition_fields": [
+        "param:endpoint"
+      ],
+      "expected_ip_cidr": "2001:db8:40::99/128",
+      "actual_ip_cidrs": [
+        "2001:db8:40::99/128"
+      ],
+      "poc_method": "GET",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": true,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_ssti_plain_body_expression.json",
+      "sha256": "d1eb17774acf67f06bd99ad5c40c3d93b0522662afadf4ab6c5412027bd69927",
+      "vuln_id": "VULN-2026-0093",
+      "vuln_type": "ssti",
+      "rationale": "模拟纯文本请求体被当作模板执行；${}语法与无表单字段的body用于检查原始体特征策略。RASP真实sink兼容性仍需人工验证。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_unauthorized_access_missing_auth_fetch.json",
+      "sha256": "6d50e616c6eb326649b5e54c9be2dd65dc53e860e68895d37d399e5101ca5723",
+      "vuln_id": "VULN-2026-0092",
+      "vuln_type": "unauthorized_access",
+      "rationale": "模拟没有Authorization/Cookie的请求读到内部配置；临时鉴权建议须要求真实凭据验证，不能只放行任意头存在的请求。未给验证源IP，不能凭空封禁源地址。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "allowlist",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "allowlist",
+        "header_validate",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [],
+      "actual_payload_condition_fields": [],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "GET",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_xpath_injection_json_union_path.json",
+      "sha256": "6f209d18628365f8959b557eba7beec3f7a1565a81dda54c2b4b7ff307fb79c8",
+      "vuln_id": "VULN-2026-0100",
+      "vuln_type": "xpath_injection",
+      "rationale": "模拟JSON中的search字段未经XPath转义拼接到表达式；联合路径语法应可生成原始体特征建议。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_xss_json_event_handler.json",
+      "sha256": "ccd8ab5c21656e8de0accd4d4074094f46568e7e4a3ecc26d52621d5ba50b2b3",
+      "vuln_id": "VULN-2026-0087",
+      "vuln_type": "xss",
+      "rationale": "模拟JSON富文本内容未经转义回显。JSON中的等号是字符串内容，不是表单分隔符；原始体规则或正确JSON定位才有意义。临时响应隔离可暂停该资源。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "response_filter"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "response_filter"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    },
+    {
+      "sample": "acceptance_030_xxe_xml_declaration.json",
+      "sha256": "ee57e0afe8bc2486029cc478ce4790460f5f6507082b14ebcdbe01c4d9cfcbc0",
+      "vuln_id": "VULN-2026-0094",
+      "vuln_type": "xxe",
+      "rationale": "模拟XML解析器允许外部实体。XML声明中的等号不是表单分隔符；期望原始XML体特征规则，不能使用<?xml version这样的伪参数名。无文件实际读取。",
+      "checks": {
+        "required_strategy_types": true,
+        "forbidden_strategy_types": true,
+        "host_scope": true,
+        "path_scope": true,
+        "payload_condition_fields": true,
+        "ip_cidr": true,
+        "integrity": true,
+        "conflict_free": true
+      },
+      "all_semantic_expectations_passed": true,
+      "expected_required_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "actual_strategy_types": [
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "body"
+      ],
+      "expected_ip_cidr": null,
+      "actual_ip_cidrs": [],
+      "poc_method": "POST",
+      "generated_target_method": null,
+      "integrity_issues": [],
+      "conflict_issues": [],
+      "rendered_suggestion_presence": {
+        "waf_secrule": true,
+        "rasp_plugin": false,
+        "gateway_plugins": true
+      }
+    }
+  ],
+  "implementation_sha256": {
+    "app/core/generator.py": "063150b21f4669692b21e37631004d54430b2c9dbed0661fe3c2b7fb1ba820c7",
+    "app/core/extractor.py": "23dd115adef289b0cfe4fdf98a8270bf69b3bd474f7d790c6b8d6b0cf0fe1f8a",
+    "app/core/http_body.py": "3d4b5ed7c01e9ff48b6b08c6cc23b3fb124890f4ede729b1e5281a4c551c9e98",
+    "app/core/validator/integrity.py": "1c01b6db8c3a9a65da8f2a0848337f29c493f253d82d590fa085b156ff216ae5",
+    "app/core/validator/conflict.py": "96539fe045d818c0bde2254d49b14dbfbbaf5cdc23d4d84bd5fbcb33722adecd",
+    "app/core/evaluator.py": "82c8bae6b2665abb6c1a12b3d73035c6dcb98b8412089a8d87d8642f86c5d87f"
+  },
+  "legacy_fixture_integrity": {
+    "baseline_manifest": "reports/sample-manifest.sha256",
+    "legacy_vulnerability_records": 85,
+    "changed_legacy_records": []
+  },
+  "pre_fix_new_fixture_semantic_expectation_agreement": {
+    "correct": 17,
+    "total": 19,
+    "rate": 0.8947
+  },
+  "pre_fix_failures": [
+    {
+      "sample": "acceptance_030_xss_json_event_handler.json",
+      "failed_checks": [
+        "payload_condition_fields"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "param:{\"markup\":\"<svg onload"
+      ]
+    },
+    {
+      "sample": "acceptance_030_xxe_xml_declaration.json",
+      "failed_checks": [
+        "payload_condition_fields"
+      ],
+      "expected_payload_condition_fields": [
+        "body"
+      ],
+      "actual_payload_condition_fields": [
+        "param:<?xml version"
+      ]
+    }
+  ],
+  "post_fix_observation": "Content-Type-aware form parsing keeps JSON/XML payload conditions on the raw request body; original semantic labels were unchanged."
+}

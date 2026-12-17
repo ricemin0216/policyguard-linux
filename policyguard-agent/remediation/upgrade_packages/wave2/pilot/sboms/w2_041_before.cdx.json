@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:21:00+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "limdu",
+      "version": "0.9.4",
+      "purl": "pkg:npm/limdu@0.9.4",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "da593e338f40e6cc650c4247478d676ccfc172cabb5d53a41466f5619b6752d4"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/limdu/-/limdu-0.9.4.tgz"
+        }
+      ]
+    }
+  ]
+}

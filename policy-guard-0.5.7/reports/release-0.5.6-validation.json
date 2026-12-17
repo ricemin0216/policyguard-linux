@@ -1,0 +1,35 @@
+{
+  "version": "0.5.6",
+  "contract_version": "2.1.2",
+  "regression_passed": 194,
+  "original_files_preserved_sha256": {
+    "openapi.yaml": "cbd2761fda1edb15ccd9f76033a86f2bc1feffb2317b59e0428d4fdecf75006c",
+    "01-后续工具接口设计.md": "5838328ca14899e64242659b381db326a0dc2fa65daf978c3d6acdd496b9a209"
+  },
+  "real_artifacts": [
+    {
+      "platform": "Windows_EXE",
+      "application_version": "0.5.6",
+      "json_responses_checked": 188,
+      "delivered_conflict_schema_validated": true,
+      "workflow_checks_passed": 32,
+      "nullable_fields_passed": 20
+    },
+    {
+      "platform": "Linux_Docker",
+      "application_version": "0.5.6",
+      "json_responses_checked": 108,
+      "delivered_conflict_schema_validated": true,
+      "workflow_checks_passed": 32,
+      "nullable_fields_passed": 20
+    }
+  ],
+  "full_report_browser_check": [
+    "Windows_EXE",
+    "Linux_Docker"
+  ],
+  "kylin_thread_bootstrap_checked_in_docker": true,
+  "physical_hygon_kylin_verified": false,
+  "production_waf_rasp_gateway_verified": false,
+  "original_yaml_409_oneof_overlap": "原文件保留；交付契约按设计文档直接引用 TaskStateError。"
+}

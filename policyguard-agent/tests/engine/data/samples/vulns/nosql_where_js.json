@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0079",
+  "vuln_type": "nosql_injection",
+  "cwe": "CWE-943",
+  "title": "搜索接口 NoSQL $where 脚本注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/user/search?q=%24where%20this.isAdmin%20%3D%3D%20true",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {"q": "$where this.isAdmin == true"},
+    "client_ip": "203.0.113.135"
+  },
+  "description": "新增漏洞类型：$where 表达式执行任意 JS 条件，参数值命中特征生成参数校验与 RASP 检测点"
+}

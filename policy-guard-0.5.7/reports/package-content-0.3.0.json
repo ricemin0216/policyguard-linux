@@ -1,0 +1,29 @@
+{
+  "checked_at_utc": "2026-11-02T15:56:37.533867+00:00",
+  "native_executable": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-macos-arm64",
+  "native_sha256": "0458af570e0780a4bb9f70c5fd345cdaf2eac6705d1e077aa4135cacb8b4dece",
+  "embedded_sample_files_compared": 556,
+  "embedded_samples_exact_bytes": true,
+  "embedded_confirmed_records": 119,
+  "embedded_policy_cases": 101,
+  "embedded_scanning_cases": 278,
+  "embedded_supported_surface_cases": 249,
+  "embedded_declared_gap_cases": 29,
+  "embedded_security_category_expansion_cases": 30,
+  "embedded_security_category_semantics_validation_cases": 26,
+  "embedded_description_files": 50,
+  "embedded_rules_exact_bytes": true,
+  "base_rules": 21,
+  "embedded_python_modules": [
+    "app.scanning.scanner",
+    "app.scanning.python_summary",
+    "app.scanning.helper_summary",
+    "app.scanning.category_analysis"
+  ],
+  "source_archive": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-source.zip",
+  "source_sample_files_compared": 556,
+  "source_samples_exact_bytes": true,
+  "source_analyzers_and_rules_exact_bytes": true,
+  "acceptance_documents_exact_bytes": true,
+  "package_content_comparison": "exact_bytes_against_current_source"
+}

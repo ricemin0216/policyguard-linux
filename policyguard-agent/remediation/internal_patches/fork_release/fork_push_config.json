@@ -1,0 +1,10 @@
+{
+  "owner": "ricemin0216",
+  "host": "github.com",
+  "protocol": "ssh",
+  "map_file": "fork_remotes.csv",
+  "waves_file": "publish_waves.csv",
+  "push_tags": true,
+  "never_force": true,
+  "comment": "28 个内部补丁的 fork 目标。若 fork 放在其他账号/组织或改用 HTTPS，修改 owner/host/protocol 后重跑 make_fork_remotes.py；不要在本文件写 token。"
+}

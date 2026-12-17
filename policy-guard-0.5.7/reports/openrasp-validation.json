@@ -1,0 +1,558 @@
+{
+  "evaluated_at_utc": "2026-10-26T10:27:57.193340+00:00",
+  "node_version": "v24.22.1",
+  "total_vulnerability_samples": 85,
+  "plugin_supported_samples": 33,
+  "manual_rasp_suggestion_samples": 26,
+  "samples_without_rasp_rule": 26,
+  "syntax_and_registration_scan": {
+    "passed": true,
+    "source_count": 33,
+    "registered_callback_count": 38,
+    "method": "Node vm evaluates each generated plugin; RegExp constructors execute during checkpoint registration"
+  },
+  "behavior_tests": {
+    "file": "tests/test_openrasp.py",
+    "cases": [
+      "malicious SQL sink block",
+      "benign SQL ignore",
+      "different host ignore",
+      "different path ignore",
+      "expired policy ignore"
+    ]
+  },
+  "native_openrasp_agent_validation": "not performed; target Java/PHP application and compatible agent required",
+  "references": [
+    "https://rasp.baidu.com/doc/dev/api/rasp.html",
+    "https://rasp.baidu.com/doc/dev/data.html",
+    "https://rasp.baidu.com/doc/dev/api/context.html"
+  ],
+  "supported": [
+    {
+      "sample": "file_upload",
+      "vuln_type": "file_upload",
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_double_ext",
+      "vuln_type": "file_upload",
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_multipart",
+      "vuln_type": "file_upload",
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_no_headers",
+      "vuln_type": "file_upload",
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_war",
+      "vuln_type": "file_upload",
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "path_traversal",
+      "vuln_type": "path_traversal",
+      "checkpoints": [
+        "directory",
+        "readFile"
+      ]
+    },
+    {
+      "sample": "path_traversal_absolute",
+      "vuln_type": "path_traversal",
+      "checkpoints": [
+        "directory",
+        "readFile"
+      ]
+    },
+    {
+      "sample": "path_traversal_double_encode",
+      "vuln_type": "path_traversal",
+      "checkpoints": [
+        "directory",
+        "readFile"
+      ]
+    },
+    {
+      "sample": "path_traversal_encoded",
+      "vuln_type": "path_traversal",
+      "checkpoints": [
+        "directory",
+        "readFile"
+      ]
+    },
+    {
+      "sample": "path_traversal_windows",
+      "vuln_type": "path_traversal",
+      "checkpoints": [
+        "directory",
+        "readFile"
+      ]
+    },
+    {
+      "sample": "rce_backtick",
+      "vuln_type": "rce",
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "rce_command",
+      "vuln_type": "rce",
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "rce_pipe",
+      "vuln_type": "rce",
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "rce_subshell",
+      "vuln_type": "rce",
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "sql_comment_only",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_hex_encoded",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_body",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_query",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_time_based",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_union",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_json_body",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_no_client_ip",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_no_headers",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_order_by",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_time_body",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_union_body",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_xff_client_ip",
+      "vuln_type": "sql_injection",
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "ssrf_aws_metadata",
+      "vuln_type": "ssrf",
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_dns_metadata",
+      "vuln_type": "ssrf",
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_fetch",
+      "vuln_type": "ssrf",
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_ipv6_loopback",
+      "vuln_type": "ssrf",
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_localhost",
+      "vuln_type": "ssrf",
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_zeronet",
+      "vuln_type": "ssrf",
+      "checkpoints": [
+        "ssrf"
+      ]
+    }
+  ],
+  "manual": [
+    {
+      "sample": "crlf_encoded_token",
+      "vuln_type": "crlf_injection",
+      "reasons": [
+        "VULN-2026-0082-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "crlf_filename_header",
+      "vuln_type": "crlf_injection",
+      "reasons": [
+        "VULN-2026-0081-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "crlf_location_split",
+      "vuln_type": "crlf_injection",
+      "reasons": [
+        "VULN-2026-0080-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "deserialization_default",
+      "vuln_type": "deserialization",
+      "reasons": [
+        "VULN-2026-0033-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "deserialization_ysoserial",
+      "vuln_type": "deserialization",
+      "reasons": [
+        "VULN-2026-0067-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "nosql_login_ne",
+      "vuln_type": "nosql_injection",
+      "reasons": [
+        "VULN-2026-0077-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "nosql_query_gt",
+      "vuln_type": "nosql_injection",
+      "reasons": [
+        "VULN-2026-0078-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "nosql_where_js",
+      "vuln_type": "nosql_injection",
+      "reasons": [
+        "VULN-2026-0079-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "prototype_pollution_dotpath",
+      "vuln_type": "prototype_pollution",
+      "reasons": [
+        "VULN-2026-0085-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "prototype_pollution_merge",
+      "vuln_type": "prototype_pollution",
+      "reasons": [
+        "VULN-2026-0083-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "prototype_pollution_query",
+      "vuln_type": "prototype_pollution",
+      "reasons": [
+        "VULN-2026-0084-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "ssti_body_newline",
+      "vuln_type": "ssti",
+      "reasons": [
+        "VULN-2026-0064-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "ssti_dollar_brace",
+      "vuln_type": "ssti",
+      "reasons": [
+        "VULN-2026-0051-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "ssti_render",
+      "vuln_type": "ssti",
+      "reasons": [
+        "VULN-2026-0026-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_attribute",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0014-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_dom",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0013-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_iframe_javascript",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0048-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_img_onerror",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0056-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_jsonp_callback",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0060-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_reflected",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0003-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_stored",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0009-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_stored_json",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0039-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xss_svg_onload",
+      "vuln_type": "xss",
+      "reasons": [
+        "VULN-2026-0043-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xxe_billion_laughs",
+      "vuln_type": "xxe",
+      "reasons": [
+        "VULN-2026-0052-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xxe_oob",
+      "vuln_type": "xxe",
+      "reasons": [
+        "VULN-2026-0076-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    },
+    {
+      "sample": "xxe_unknown",
+      "vuln_type": "xxe",
+      "reasons": [
+        "VULN-2026-0010-rasp_hook：该漏洞类型尚无已验证的 OpenRASP sink 映射，需人工编写插件"
+      ]
+    }
+  ],
+  "without_rasp_rule": [
+    {
+      "sample": "clickjacking",
+      "vuln_type": "clickjacking"
+    },
+    {
+      "sample": "clickjacking_iframe_embed",
+      "vuln_type": "clickjacking"
+    },
+    {
+      "sample": "clickjacking_no_csp",
+      "vuln_type": "clickjacking"
+    },
+    {
+      "sample": "csrf_no_headers",
+      "vuln_type": "csrf"
+    },
+    {
+      "sample": "csrf_origin_spoof",
+      "vuln_type": "csrf"
+    },
+    {
+      "sample": "csrf_samesite_none",
+      "vuln_type": "csrf"
+    },
+    {
+      "sample": "csrf_transfer",
+      "vuln_type": "csrf"
+    },
+    {
+      "sample": "deserialization_hessian",
+      "vuln_type": "deserialization"
+    },
+    {
+      "sample": "idor_default",
+      "vuln_type": "idor"
+    },
+    {
+      "sample": "idor_guid",
+      "vuln_type": "idor"
+    },
+    {
+      "sample": "idor_uuid",
+      "vuln_type": "idor"
+    },
+    {
+      "sample": "ldap_encoded_filter",
+      "vuln_type": "ldap_injection"
+    },
+    {
+      "sample": "ldap_injection",
+      "vuln_type": "ldap_injection"
+    },
+    {
+      "sample": "ldap_or_injection",
+      "vuln_type": "ldap_injection"
+    },
+    {
+      "sample": "open_redirect",
+      "vuln_type": "open_redirect"
+    },
+    {
+      "sample": "open_redirect_double_encode",
+      "vuln_type": "open_redirect"
+    },
+    {
+      "sample": "open_redirect_protocol_relative",
+      "vuln_type": "open_redirect"
+    },
+    {
+      "sample": "path_in_uri",
+      "vuln_type": "path_traversal"
+    },
+    {
+      "sample": "sql_header_injection",
+      "vuln_type": "sql_injection"
+    },
+    {
+      "sample": "unauthorized_access",
+      "vuln_type": "unauthorized_access"
+    },
+    {
+      "sample": "unauthorized_access_actuator",
+      "vuln_type": "unauthorized_access"
+    },
+    {
+      "sample": "unauthorized_jwt_none",
+      "vuln_type": "unauthorized_access"
+    },
+    {
+      "sample": "xpath_bracket_bypass",
+      "vuln_type": "xpath_injection"
+    },
+    {
+      "sample": "xpath_count_bypass",
+      "vuln_type": "xpath_injection"
+    },
+    {
+      "sample": "xpath_injection",
+      "vuln_type": "xpath_injection"
+    },
+    {
+      "sample": "xss_referer_payload",
+      "vuln_type": "xss"
+    }
+  ]
+}

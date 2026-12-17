@@ -1,0 +1,664 @@
+{
+  "summary": {
+    "started": "2026-12-14T12:14:08+00:00",
+    "finished": "2026-12-14T12:14:49+00:00",
+    "scope": "Wave 1 artifact-level pilot against public registries; not a production asset upgrade or application build",
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "pg_verified": 7,
+    "generic_checked": 5
+  },
+  "groups": [
+    {
+      "seq": 1,
+      "repo": "apache/camel",
+      "cwe": "CWE-502",
+      "ecosystem": "Maven",
+      "package": "org.apache.camel:camel-core",
+      "target_version": "4.14.6",
+      "pg_group": null,
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/maven-metadata.xml",
+      "before_version": "4.14.5",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.14.5/camel-core-4.14.5.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.14.5/camel-core-4.14.5.jar",
+          "filename": "maven_camel-core_4.14.5.pom",
+          "sha256": "c700977436209a71a3b573fd802e2379b6dc4e45fc9c4ccf1e05cc0aeb7acbbb",
+          "size": 7960,
+          "jar_http": 200,
+          "jar_size": "3999",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.14.6/camel-core-4.14.6.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.14.6/camel-core-4.14.6.jar",
+          "filename": "maven_camel-core_4.14.6.pom",
+          "sha256": "6024854fbac094edbf4a4cf6b3f404dfe56bc8ec10a15d70dfb937fdcb336c58",
+          "size": 7960,
+          "jar_http": 200,
+          "jar_size": "3999",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w01_before.cdx.json",
+        "after": "sboms/w01_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": "4.14.6"
+      }
+    },
+    {
+      "seq": 2,
+      "repo": "alanshaw/markdown-pdf",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "markdown-pdf",
+      "target_version": "9.0.0",
+      "pg_group": "PG-005",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/markdown-pdf",
+      "before_version": "8.1.1",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/markdown-pdf/-/markdown-pdf-8.1.1.tgz",
+          "filename": "npm_markdown-pdf_8.1.1.tgz",
+          "sha256": "51a1048107ee2f18a659aef275fa2ec711d7014f24d2b7134b8b9c1dd1f34297",
+          "size": 87293,
+          "shasum": "25c025d4f4f91869ac0f3f6fd7f7d32237669438",
+          "metadata_check": "package.json markdown-pdf@8.1.1"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/markdown-pdf/-/markdown-pdf-9.0.0.tgz",
+          "filename": "npm_markdown-pdf_9.0.0.tgz",
+          "sha256": "8f8636a25b407aef921c16deb0293336af1c83b3eca8f4446edd374efc0d402d",
+          "size": 87148,
+          "shasum": "d699f29c3b6c41da4b9a2ec7d09ea8895daef146",
+          "metadata_check": "package.json markdown-pdf@9.0.0"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w02_before.cdx.json",
+        "after": "sboms/w02_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-005",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "8.1.1"
+        ],
+        "after_versions": [
+          "9.0.0"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 8.1.1 is below all target branches"
+        ],
+        "result_file": "verify/w02_PG-005.json"
+      },
+      "install_smoke": {
+        "ran": true,
+        "ok": true,
+        "tool": "npm",
+        "before_install_rc": 0,
+        "after_install_rc": 0,
+        "installed_before": "8.1.1",
+        "installed_after": "9.0.0",
+        "lockfile_version": "9.0.0",
+        "node": "D:\\Nodejs\\node.EXE"
+      }
+    },
+    {
+      "seq": 3,
+      "repo": "apache/airflow",
+      "cwe": "CWE-94",
+      "ecosystem": "PyPI",
+      "package": "apache-airflow",
+      "target_version": "2.9.3",
+      "pg_group": "PG-008",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://pypi.org/pypi/apache-airflow/json",
+      "before_version": "2.9.2",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://files.pythonhosted.org/packages/02/2b/982217eab772d5e969c04614f6b77c158aee9699201a616cc00c1645326e/apache_airflow-2.9.2-py3-none-any.whl",
+          "filename": "apache_airflow-2.9.2-py3-none-any.whl",
+          "sha256": "6fd6501b1622ab58f4a3c1fc5bed4c216bd36915243bb9445b54415c3e625200",
+          "size": 13296520,
+          "packagetype": "bdist_wheel",
+          "metadata_check": "METADATA apache-airflow@2.9.2"
+        },
+        "after": {
+          "url": "https://files.pythonhosted.org/packages/f2/52/bac9f8a7cf28d7f9d57712ac26dc47936f9b3d55ab547d9c083ed255a27d/apache_airflow-2.9.3-py3-none-any.whl",
+          "filename": "apache_airflow-2.9.3-py3-none-any.whl",
+          "sha256": "4a36cb5dbd9925448ef171b72f2db0656121383e16306eded723331963d169db",
+          "size": 13297104,
+          "packagetype": "bdist_wheel",
+          "metadata_check": "METADATA apache-airflow@2.9.3"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w03_before.cdx.json",
+        "after": "sboms/w03_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-008",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "2.9.2"
+        ],
+        "after_versions": [
+          "2.9.3"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 2.9.2 is below all target branches"
+        ],
+        "result_file": "verify/w03_PG-008.json"
+      }
+    },
+    {
+      "seq": 4,
+      "repo": "apache/camel",
+      "cwe": "CWE-611",
+      "ecosystem": "Maven",
+      "package": "org.apache.camel:camel-core",
+      "target_version": "4.22.0",
+      "pg_group": "PG-009",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/maven-metadata.xml",
+      "before_version": "4.21.0",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.21.0/camel-core-4.21.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.21.0/camel-core-4.21.0.jar",
+          "filename": "maven_camel-core_4.21.0.pom",
+          "sha256": "d46505a00c440e8d67eff27d28b93aa6fc79b3bc145d7d9308cd27253e5c8dc7",
+          "size": 7960,
+          "jar_http": 200,
+          "jar_size": "4002",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.22.0/camel-core-4.22.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.22.0/camel-core-4.22.0.jar",
+          "filename": "maven_camel-core_4.22.0.pom",
+          "sha256": "0d02d85bbfb330464d2e7bbde4f628837cd897073a0783efb64b0f3b28dc4d91",
+          "size": 7960,
+          "jar_http": 200,
+          "jar_size": "4004",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w04_before.cdx.json",
+        "after": "sboms/w04_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-009",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "4.21.0"
+        ],
+        "after_versions": [
+          "4.22.0"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 4.21.0 is below all target branches"
+        ],
+        "result_file": "verify/w04_PG-009.json"
+      }
+    },
+    {
+      "seq": 5,
+      "repo": "apache/commons-text",
+      "cwe": "CWE-94",
+      "ecosystem": "Maven",
+      "package": "org.apache.commons:commons-text",
+      "target_version": "1.10.0",
+      "pg_group": null,
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/commons/commons-text/maven-metadata.xml",
+      "before_version": "1.9",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/commons/commons-text/1.9/commons-text-1.9.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/commons/commons-text/1.9/commons-text-1.9.jar",
+          "filename": "maven_commons-text_1.9.pom",
+          "sha256": "9f9216cfc944dca782e6311d62757fd77164fe67da29b58f015687fa09f44050",
+          "size": 16860,
+          "jar_http": 200,
+          "jar_size": "216211",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/commons/commons-text/1.10.0/commons-text-1.10.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/commons/commons-text/1.10.0/commons-text-1.10.0.jar",
+          "filename": "maven_commons-text_1.10.0.pom",
+          "sha256": "388dd52348ba1842aa38aeb897c91d270b14661eb875a20fd98031535ab27567",
+          "size": 20824,
+          "jar_http": 200,
+          "jar_size": "238400",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w05_before.cdx.json",
+        "after": "sboms/w05_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": "1.10.0"
+      }
+    },
+    {
+      "seq": 6,
+      "repo": "apache/dolphinscheduler",
+      "cwe": "CWE-94",
+      "ecosystem": "Maven",
+      "package": "org.apache.dolphinscheduler:dolphinscheduler-api",
+      "target_version": "3.2.1",
+      "pg_group": "PG-010",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/dolphinscheduler/dolphinscheduler-api/maven-metadata.xml",
+      "before_version": "3.2.0",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/dolphinscheduler/dolphinscheduler-api/3.2.0/dolphinscheduler-api-3.2.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/dolphinscheduler/dolphinscheduler-api/3.2.0/dolphinscheduler-api-3.2.0.jar",
+          "filename": "maven_dolphinscheduler-api_3.2.0.pom",
+          "sha256": "341f9b4b6cb94f87e811c63cf44f7173cd9f35e8787082f9e819068c13a0194a",
+          "size": 10035,
+          "jar_http": 200,
+          "jar_size": "846189",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/dolphinscheduler/dolphinscheduler-api/3.2.1/dolphinscheduler-api-3.2.1.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/dolphinscheduler/dolphinscheduler-api/3.2.1/dolphinscheduler-api-3.2.1.jar",
+          "filename": "maven_dolphinscheduler-api_3.2.1.pom",
+          "sha256": "25a4a92c300e5167464ea35551993e9056913f118aa223fdd0df8ae0db0ca93c",
+          "size": 10712,
+          "jar_http": 200,
+          "jar_size": "814140",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w06_before.cdx.json",
+        "after": "sboms/w06_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-010",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "3.2.0"
+        ],
+        "after_versions": [
+          "3.2.1"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 3.2.0 is below all target branches"
+        ],
+        "result_file": "verify/w06_PG-010.json"
+      }
+    },
+    {
+      "seq": 7,
+      "repo": "apache/dubbo",
+      "cwe": "CWE-502",
+      "ecosystem": "Maven",
+      "package": "org.apache.dubbo:dubbo",
+      "target_version": "2.7.13",
+      "pg_group": "PG-011",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/dubbo/dubbo/maven-metadata.xml",
+      "before_version": "2.7.12",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/dubbo/dubbo/2.7.12/dubbo-2.7.12.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/dubbo/dubbo/2.7.12/dubbo-2.7.12.jar",
+          "filename": "maven_dubbo_2.7.12.pom",
+          "sha256": "1c9a09a71cea92c5b0f1a58912629d0d2cd45c52297c9aeaeafe0986e31ab0b2",
+          "size": 45090,
+          "jar_http": 200,
+          "jar_size": "3094985",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/dubbo/dubbo/2.7.13/dubbo-2.7.13.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/dubbo/dubbo/2.7.13/dubbo-2.7.13.jar",
+          "filename": "maven_dubbo_2.7.13.pom",
+          "sha256": "78f3bbd58910bf3ed8213719d8761132fe1a1cab0c2362075283bf23e8a5504e",
+          "size": 45425,
+          "jar_http": 200,
+          "jar_size": "3113893",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w07_before.cdx.json",
+        "after": "sboms/w07_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-011",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "2.7.12"
+        ],
+        "after_versions": [
+          "2.7.13"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 2.7.12 is below all target branches"
+        ],
+        "result_file": "verify/w07_PG-011.json"
+      }
+    },
+    {
+      "seq": 8,
+      "repo": "apache/logging-log4j2",
+      "cwe": "CWE-502",
+      "ecosystem": "Maven",
+      "package": "org.apache.logging.log4j:log4j-core",
+      "target_version": "2.8.2",
+      "pg_group": null,
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/maven-metadata.xml",
+      "before_version": "2.8.1",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.8.1/log4j-core-2.8.1.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.8.1/log4j-core-2.8.1.jar",
+          "filename": "maven_log4j-core_2.8.1.pom",
+          "sha256": "6efbf3a19b80fb812392ac99a113138f1e909d85dfa44c0813c1c69737b82c52",
+          "size": 19378,
+          "jar_http": 200,
+          "jar_size": "1402925",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.8.2/log4j-core-2.8.2.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.8.2/log4j-core-2.8.2.jar",
+          "filename": "maven_log4j-core_2.8.2.pom",
+          "sha256": "256da7d1f451f09161fe294891a274310049dfdcdc57911a06b6e69aea38baf2",
+          "size": 19123,
+          "jar_http": 200,
+          "jar_size": "1407853",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w08_before.cdx.json",
+        "after": "sboms/w08_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": "2.8.2"
+      }
+    },
+    {
+      "seq": 9,
+      "repo": "apache/lucene-solr",
+      "cwe": "CWE-611",
+      "ecosystem": "Maven",
+      "package": "org.apache.solr:solr-core",
+      "target_version": "4.1.0",
+      "pg_group": "PG-013",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/solr/solr-core/maven-metadata.xml",
+      "before_version": "4.0.0",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/solr/solr-core/4.0.0/solr-core-4.0.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/solr/solr-core/4.0.0/solr-core-4.0.0.jar",
+          "filename": "maven_solr-core_4.0.0.pom",
+          "sha256": "bebc81307e688f64d8df9e305caaae993d02d76c9f0c8f8b9d219c77e52e82f5",
+          "size": 7812,
+          "jar_http": 200,
+          "jar_size": "1898799",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/solr/solr-core/4.1.0/solr-core-4.1.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/solr/solr-core/4.1.0/solr-core-4.1.0.jar",
+          "filename": "maven_solr-core_4.1.0.pom",
+          "sha256": "e11e007ef1e8391d75b39e4b21dea9498fc37ff8662334a9261c4431269f0632",
+          "size": 7812,
+          "jar_http": 200,
+          "jar_size": "2021853",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w09_before.cdx.json",
+        "after": "sboms/w09_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-013",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "4.0.0"
+        ],
+        "after_versions": [
+          "4.1.0"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 4.0.0 is below all target branches"
+        ],
+        "result_file": "verify/w09_PG-013.json"
+      }
+    },
+    {
+      "seq": 10,
+      "repo": "apache/pinot",
+      "cwe": "CWE-94",
+      "ecosystem": "Maven",
+      "package": "org.apache.pinot:pinot-broker",
+      "target_version": "0.11.0",
+      "pg_group": "PG-014",
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://repo1.maven.org/maven2/org/apache/pinot/pinot-broker/maven-metadata.xml",
+      "before_version": "0.10.0",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://repo1.maven.org/maven2/org/apache/pinot/pinot-broker/0.10.0/pinot-broker-0.10.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/pinot/pinot-broker/0.10.0/pinot-broker-0.10.0.jar",
+          "filename": "maven_pinot-broker_0.10.0.pom",
+          "sha256": "cde0fbe36c3c1212d02b3592628e6338f439f93f0cb86feac2383e48b95dc592",
+          "size": 4855,
+          "jar_http": 200,
+          "jar_size": "185040",
+          "metadata_check": "pom ok"
+        },
+        "after": {
+          "url": "https://repo1.maven.org/maven2/org/apache/pinot/pinot-broker/0.11.0/pinot-broker-0.11.0.pom",
+          "jar_url": "https://repo1.maven.org/maven2/org/apache/pinot/pinot-broker/0.11.0/pinot-broker-0.11.0.jar",
+          "filename": "maven_pinot-broker_0.11.0.pom",
+          "sha256": "0d896845a6d3f0226c3be3cf0bd6b76cfa3bd1ce9bc296422f7affac0e30fbd0",
+          "size": 4919,
+          "jar_http": 200,
+          "jar_size": "221488",
+          "metadata_check": "pom ok"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w10_before.cdx.json",
+        "after": "sboms/w10_after.cdx.json"
+      },
+      "verification": {
+        "mode": "verify_upgrade.py:PG-014",
+        "status": "passed",
+        "positive_rc": 0,
+        "positive_status": "passed",
+        "before_versions": [
+          "0.10.0"
+        ],
+        "after_versions": [
+          "0.11.0"
+        ],
+        "negative_rc": 1,
+        "negative_status": "failed",
+        "negative_errors": [
+          "after version 0.10.0 is below all target branches"
+        ],
+        "result_file": "verify/w10_PG-014.json"
+      }
+    },
+    {
+      "seq": 11,
+      "repo": "apache/superset",
+      "cwe": "CWE-89",
+      "ecosystem": "PyPI",
+      "package": "apache-superset",
+      "target_version": "2.1.2",
+      "pg_group": null,
+      "status": "passed",
+      "error": "",
+      "notes": [],
+      "registry_url": "https://pypi.org/pypi/apache-superset/json",
+      "before_version": "2.1.1",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://files.pythonhosted.org/packages/dc/f3/2c97fbe0925ae290f8d112479f4b713eb1e279c6aac1182ab4f7494b35dc/apache-superset-2.1.1.tar.gz",
+          "filename": "apache-superset-2.1.1.tar.gz",
+          "sha256": "84f4cf986438f4eb3a8b2f6e924e4217e7f1b2eb5a2904731f154e1f99d601d9",
+          "size": 46893922,
+          "packagetype": "sdist",
+          "metadata_check": "METADATA apache-superset@2.1.1"
+        },
+        "after": {
+          "url": "https://files.pythonhosted.org/packages/4d/f0/4a7b649c4d1887c5b5350c20d16150acf3ecbeb04845ae828b4cd3dac608/apache-superset-2.1.2.tar.gz",
+          "filename": "apache-superset-2.1.2.tar.gz",
+          "sha256": "242c263f92598b89c8fd1d470703724e51c8cb3b1925198f4beeecda4980b719",
+          "size": 46893328,
+          "packagetype": "sdist",
+          "metadata_check": "METADATA apache-superset@2.1.2"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w11_before.cdx.json",
+        "after": "sboms/w11_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": "2.1.2"
+      }
+    },
+    {
+      "seq": 12,
+      "repo": "strapi/strapi",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "strapi",
+      "target_version": "3.0.0",
+      "pg_group": null,
+      "status": "passed",
+      "error": "",
+      "notes": [
+        "PG-097 模板包名为 strapi-monorepo（参考 SBOM 为 0.0.2），与升级工单 npm 包 strapi 3.0.0 不一致；改用通用版本校验并需后续修正模板"
+      ],
+      "registry_url": "https://registry.npmjs.org/strapi",
+      "before_version": "2.0.2",
+      "before_basis": "nearest plain published version below target (pilot baseline, not asset version)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/strapi/-/strapi-2.0.2.tgz",
+          "filename": "npm_strapi_2.0.2.tgz",
+          "sha256": "506f729c0d98143541786f12cd142cae1a9c1842106e71f8566e8b6b16877aa5",
+          "size": 32126,
+          "shasum": "65034494d077f542045c06ab1778bb4dee88fed5",
+          "metadata_check": "package.json strapi@2.0.2"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/strapi/-/strapi-3.0.0.tgz",
+          "filename": "npm_strapi_3.0.0.tgz",
+          "sha256": "6a90eeb8c4c21385c7972c133568ab1d44ba921c36e8b5d276d9dcf72ad2be64",
+          "size": 58810,
+          "shasum": "edecee00e3ccfd5e96c3127c1ababb9aa97432b6",
+          "metadata_check": "package.json strapi@3.0.0"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w12_before.cdx.json",
+        "after": "sboms/w12_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": "3.0.0"
+      }
+    }
+  ]
+}

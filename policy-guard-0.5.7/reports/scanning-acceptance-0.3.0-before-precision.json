@@ -1,0 +1,3517 @@
+{
+  "version": "0.3.0",
+  "evaluated_at_utc": "2026-10-29T06:21:46.239841+00:00",
+  "dataset_id": "policy-guard-internal-scanning-0.3.0",
+  "manifest_sha256": "6cb93e17fbbf1690b5e9bf848b295df4b60e495f03787b6a1cc0937e286eb49a",
+  "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
+  "engine": "Semgrep CE core, actual local binary",
+  "engine_versions": [
+    "1.182.1"
+  ],
+  "scanner_adapter_sha256": "450cb2782a0784fe8d63708dd1b53c791caa34801e94a4ac3327aaad26882432",
+  "rules_sha256": "79f3f981862bc51160cb137bc1c32e6b1b53be4026c15ea700b5ed15727367aa",
+  "evaluation_script_sha256": "a238d5292b896eea3a0a14538093fd1eab3b0ac6e4d1531a642a1b04d9817ca7",
+  "declared_cases": 93,
+  "evaluated_cases": 93,
+  "declared_supported_cases": 64,
+  "declared_gap_cases": 29,
+  "completion_rate": 1.0,
+  "metrics_on_completed_cases_only": false,
+  "engine_errors": [],
+  "completed_without_engine_errors": true,
+  "supported_surface": {
+    "cases": 64,
+    "expected_positive_cases": 32,
+    "expected_negative_cases": 32,
+    "case_tp": 32,
+    "case_fp": 13,
+    "case_fn": 0,
+    "case_tn": 19,
+    "binary_case_accuracy": 0.796875,
+    "exact_case_matches": 51,
+    "exact_case_agreement": 0.796875,
+    "finding_tp": 32,
+    "finding_fp": 13,
+    "finding_fn": 0,
+    "finding_precision": 0.711111,
+    "finding_recall": 1.0,
+    "negative_case_specificity": 0.59375
+  },
+  "all_cases": {
+    "cases": 93,
+    "expected_positive_cases": 48,
+    "expected_negative_cases": 45,
+    "case_tp": 32,
+    "case_fp": 13,
+    "case_fn": 16,
+    "case_tn": 32,
+    "binary_case_accuracy": 0.688172,
+    "exact_case_matches": 64,
+    "exact_case_agreement": 0.688172,
+    "finding_tp": 32,
+    "finding_fp": 13,
+    "finding_fn": 16,
+    "finding_precision": 0.711111,
+    "finding_recall": 0.666667,
+    "negative_case_specificity": 0.711111
+  },
+  "by_language": {
+    "java": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 2,
+      "case_fn": 0,
+      "case_tn": 4,
+      "binary_case_accuracy": 0.833333,
+      "exact_case_matches": 10,
+      "exact_case_agreement": 0.833333,
+      "finding_tp": 6,
+      "finding_fp": 2,
+      "finding_fn": 0,
+      "finding_precision": 0.75,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.666667
+    },
+    "javascript": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 3,
+      "case_fn": 0,
+      "case_tn": 3,
+      "binary_case_accuracy": 0.75,
+      "exact_case_matches": 9,
+      "exact_case_agreement": 0.75,
+      "finding_tp": 6,
+      "finding_fp": 3,
+      "finding_fn": 0,
+      "finding_precision": 0.666667,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.5
+    },
+    "php": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 3,
+      "case_fn": 0,
+      "case_tn": 3,
+      "binary_case_accuracy": 0.75,
+      "exact_case_matches": 9,
+      "exact_case_agreement": 0.75,
+      "finding_tp": 6,
+      "finding_fp": 3,
+      "finding_fn": 0,
+      "finding_precision": 0.666667,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.5
+    },
+    "python": {
+      "cases": 16,
+      "expected_positive_cases": 8,
+      "expected_negative_cases": 8,
+      "case_tp": 8,
+      "case_fp": 2,
+      "case_fn": 0,
+      "case_tn": 6,
+      "binary_case_accuracy": 0.875,
+      "exact_case_matches": 14,
+      "exact_case_agreement": 0.875,
+      "finding_tp": 8,
+      "finding_fp": 2,
+      "finding_fn": 0,
+      "finding_precision": 0.8,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.75
+    },
+    "typescript": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 3,
+      "case_fn": 0,
+      "case_tn": 3,
+      "binary_case_accuracy": 0.75,
+      "exact_case_matches": 9,
+      "exact_case_agreement": 0.75,
+      "finding_tp": 6,
+      "finding_fp": 3,
+      "finding_fn": 0,
+      "finding_precision": 0.666667,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.5
+    }
+  },
+  "by_focus_type": {
+    "path_traversal": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 5,
+      "case_fn": 0,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.583333,
+      "exact_case_matches": 7,
+      "exact_case_agreement": 0.583333,
+      "finding_tp": 6,
+      "finding_fp": 5,
+      "finding_fn": 0,
+      "finding_precision": 0.545455,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.166667
+    },
+    "rce": {
+      "cases": 14,
+      "expected_positive_cases": 8,
+      "expected_negative_cases": 6,
+      "case_tp": 8,
+      "case_fp": 1,
+      "case_fn": 0,
+      "case_tn": 5,
+      "binary_case_accuracy": 0.928571,
+      "exact_case_matches": 13,
+      "exact_case_agreement": 0.928571,
+      "finding_tp": 8,
+      "finding_fp": 1,
+      "finding_fn": 0,
+      "finding_precision": 0.888889,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.833333
+    },
+    "sql_injection": {
+      "cases": 22,
+      "expected_positive_cases": 10,
+      "expected_negative_cases": 12,
+      "case_tp": 10,
+      "case_fp": 4,
+      "case_fn": 0,
+      "case_tn": 8,
+      "binary_case_accuracy": 0.818182,
+      "exact_case_matches": 18,
+      "exact_case_agreement": 0.818182,
+      "finding_tp": 10,
+      "finding_fp": 4,
+      "finding_fn": 0,
+      "finding_precision": 0.714286,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.666667
+    },
+    "ssrf": {
+      "cases": 10,
+      "expected_positive_cases": 5,
+      "expected_negative_cases": 5,
+      "case_tp": 5,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 5,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 10,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 5,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "xss": {
+      "cases": 6,
+      "expected_positive_cases": 3,
+      "expected_negative_cases": 3,
+      "case_tp": 3,
+      "case_fp": 3,
+      "case_fn": 0,
+      "case_tn": 0,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 3,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 3,
+      "finding_fp": 3,
+      "finding_fn": 0,
+      "finding_precision": 0.5,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.0
+    }
+  },
+  "security_category_names": {
+    "memory_lifecycle": "内存访问与对象生命周期安全",
+    "numeric_type_semantics": "数值计算与类型语义安全",
+    "injection_dynamic_execution": "注入与动态解释执行安全",
+    "authentication_identity": "身份认证与身份可信性",
+    "authorization_isolation": "授权、权限与隔离",
+    "session_token_credentials": "会话、令牌与凭据生命周期",
+    "sensitive_data_privacy": "敏感信息与隐私保护",
+    "cryptography_integrity": "密码机制、随机性与完整性保护",
+    "filesystem_path_file": "文件系统、路径与文件处理",
+    "deserialization_parsing_construction": "反序列化、解析与对象构造",
+    "browser_cross_site_trust": "浏览器交互与跨站信任",
+    "network_external_service_trust": "网络通信与外部服务信任",
+    "business_logic_state": "业务逻辑、流程与状态一致性",
+    "concurrency_atomicity": "并发、时序与原子性",
+    "resource_availability_recovery": "资源可用性与异常恢复"
+  },
+  "by_security_category": {
+    "authentication_identity": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "authorization_isolation": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "browser_cross_site_trust": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "business_logic_state": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "concurrency_atomicity": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "cryptography_integrity": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "deserialization_parsing_construction": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "filesystem_path_file": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 1,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 1,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 2,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 1,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "injection_dynamic_execution": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 1,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 1,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 2,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 1,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "memory_lifecycle": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "network_external_service_trust": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "numeric_type_semantics": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "resource_availability_recovery": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "sensitive_data_privacy": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "session_token_credentials": {
+      "cases": 2,
+      "expected_positive_cases": 1,
+      "expected_negative_cases": 1,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 1,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 1,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    }
+  },
+  "declared_gaps": {
+    "summary": {
+      "cases": 29,
+      "expected_positive_cases": 16,
+      "expected_negative_cases": 13,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 16,
+      "case_tn": 13,
+      "binary_case_accuracy": 0.448276,
+      "exact_case_matches": 13,
+      "exact_case_agreement": 0.448276,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 16,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": 1.0
+    },
+    "case_ids": [
+      "java_gap_reflected_xss",
+      "php_gap_echo_xss",
+      "python_gap_crossfile_sql",
+      "c_gap_use_after_free",
+      "c_gap_owned_object",
+      "java_gap_integer_overflow",
+      "java_math_add_exact",
+      "python_gap_missing_authentication",
+      "python_authenticated_dependency",
+      "java_gap_cross_tenant_update",
+      "java_owner_scoped_update",
+      "javascript_gap_session_fixation",
+      "javascript_session_regeneration",
+      "python_gap_sensitive_data_log",
+      "python_redacted_log",
+      "javascript_gap_weak_random_token",
+      "javascript_crypto_random_token",
+      "python_gap_pickle_loads",
+      "python_json_loads",
+      "javascript_gap_postmessage_origin",
+      "javascript_postmessage_origin_check",
+      "python_gap_tls_verification_disabled",
+      "python_tls_verification_default",
+      "python_gap_negative_refund",
+      "python_refund_bounds_check",
+      "java_gap_toctou_file",
+      "java_atomic_file_create",
+      "python_gap_redos_user_regex",
+      "python_fixed_regex"
+    ]
+  },
+  "metric_definitions": {
+    "finding_match": "Exact equality of vulnerability type, relative file, and pre-labeled marker line; duplicates deduplicated.",
+    "binary_case": "A case is positive when it has at least one expected finding; any reported finding makes the observed case positive, independently of finding type/location correctness.",
+    "exact_case": "All expected type/file/line triples and only those triples are reported.",
+    "scope": "Report supported-surface cases separately from all cases and pre-declared capability gaps. Gaps remain in the all-cases denominator.",
+    "security_category": "Expansion cases carrying security_category metadata, including supported-surface and declared-gap cases; not a claim of comprehensive category detection.",
+    "threshold": "No contractual 90% scanner threshold is defined by the original strategy-generation requirements. Report actual regression metrics without claiming production accuracy."
+  },
+  "limitations": [
+    "Internally authored regression cases; not a third-party independent benchmark.",
+    "Expected static candidates are not dynamically confirmed vulnerabilities.",
+    "Safe controls may expose rule false positives; expected labels are not changed to match engine output.",
+    "No measurement of production product load, exploit blocking, or legitimate-traffic impact."
+  ],
+  "sample_hash_base": "/Users/rice/Downloads/monitor/samples/scanning_cases",
+  "sample_hashes": {
+    "README.md": "3b3b2219adc9ed5fecdaab9e1c0cd41ca8234c813b3974ce09fba5b98e6456d0",
+    "c_gap_owned_object/main.c": "f8871dbffdc2879de075682fb2299e4d7de88d5bb41f0e3b79b252ad630a89fd",
+    "c_gap_use_after_free/main.c": "ad2d0975666e9f07a8f1ab00ffd008b854cf28a51eaf71903a4948822dd27d61",
+    "java_atomic_file_create/App.java": "25f785c88eab5c950f0b3bd0280a1ffd6192ca2d6ee437001a4da893c164d2f4",
+    "java_constant_query/App.java": "7187c51590d8092044b5893c5bed7c5939da1996d951acbf5a1378672a031a3a",
+    "java_file_allowlist/App.java": "65935db78d1d3e7ac2d7d5ec4fdb1e35f15813bbe924afabc609a3479aba6d0c",
+    "java_file_reader/App.java": "b961b1ce0df364bef85dd53640a1c6477ffc27eb160cf72560d180a85a95a3df",
+    "java_fixed_process_argv/App.java": "b8f72bfda570cffb1157c85b7c53a871404fc0aec93226c06bff3a55db7b155f",
+    "java_fixed_url/App.java": "8e3f8a0018a3ea136af0b8c74ac68476d1cf5fad7d82cf84a7eed6cda070b1ec",
+    "java_gap_cross_tenant_update/App.java": "48a8d6d0d6c29ae9f617231df5b19571f2f3279f072d4d857d83cce86802c409",
+    "java_gap_integer_overflow/App.java": "7469be3248b8f88089d1c56f50b3fd0d0c7832acc4b48ec15531bfe646d06140",
+    "java_gap_reflected_xss/App.java": "abd2df92a858301b518921d6dd95cc275d2525726c40bce57e41f239ebbecc56",
+    "java_gap_toctou_file/App.java": "07874456f07905644656546f1f67c4d6d2a969136f4c76790d1a0200f40907ef",
+    "java_math_add_exact/App.java": "a22630291f93df9b0d828a6d10cc1dcf5bbad318e96c05cb4fd8da60274e22a1",
+    "java_owner_scoped_update/App.java": "404c53de7f7393b492be3f94b9a0bc7e3063f003f02c010db95de84b0d358345",
+    "java_prepared_statement/App.java": "35dc2775e7bffb12d421f41f849b7e261927003c96979a68d02eb7985cb38712",
+    "java_process_builder/App.java": "5b359434f6bd868da38c19066ccd73a65387c0d16bc312824db2bfc229cdd907",
+    "java_runtime_exec/App.java": "77109711008ae869aeb96c955ebcdfcb5b7c6f664ed0a6a2cc49ed1210a259c0",
+    "java_sql_concat/App.java": "1f0aec8919927edc4c58ebf4b1446826dd751d3f7dd30f37691beb88f41ded33",
+    "java_sql_header/App.java": "64a2d7a566ba46c173328e2be2029ddb9dcbdb53a0e8c37aa83cd86d4c9fa7ba",
+    "java_sql_integer/App.java": "d1d7ee253f15e068ced1945f7e0e7dec6b7a8703de9399c57bf759a5fceb81b1",
+    "java_url_request/App.java": "87411a3fce7437458482a1a4771ed9fcaddcd85d190b5d21fe315ab603387efa",
+    "javascript_crypto_random_token/app.js": "7dc7d58b53493840aa8b91fa97a829be90fb33023f126b6c5ef7b7aa39a701cf",
+    "javascript_escaped_html/app.js": "269b79efc96b2406192699443bf9c3ede8b3411538463261cb14ed8f545b2817",
+    "javascript_exec_file_args/app.js": "04643bd47e7cfb50613a40502c78ac6d03f93ad6b75cd792b31682b630654eb2",
+    "javascript_fetch_query/app.js": "670b30a4530ed2889da4838ed097abeb364fac4748fa95a0b2e3aae80febca9d",
+    "javascript_file_allowlist/app.js": "d8bca20a016fc3f83c5b93e8de1bebf70f83371e1fb6b36a69bacea6091a544b",
+    "javascript_fixed_fetch/app.js": "c2711895b099c608c88d59d3b774798d637b5053c11dc31b0de00f92e552e4f2",
+    "javascript_gap_postmessage_origin/app.js": "a271316b560b045aead35e98494d296734529b5daf4c9565efe25f4bdf699380",
+    "javascript_gap_session_fixation/app.js": "14b8e1be1202991c2b54fb60e0adf7e9c69dc1eb5329282b4545d959848c711c",
+    "javascript_gap_weak_random_token/app.js": "e3ed16ad14ecb5b59f3f0e82156003a438b3518765c76900338709d80dca203a",
+    "javascript_html_response/app.js": "e374ff12997a17d5c2146bf3a6e179a91fa97f07807d9dbaf4b13367e0e6073d",
+    "javascript_integer_query/app.js": "3f54357c544e341f56ff67f0e997bc5df90c6ec73d22f67d7a4fe77256751b78",
+    "javascript_postmessage_origin_check/app.js": "39cf9b43707929b4cbb706b78b3ef235430049b69de70c74092d770cba31a8f0",
+    "javascript_query_parameters/app.js": "96114d97b388a27446af74608e8cf85d35a75fe6553b63a7cfbd13aa5cd9dacc",
+    "javascript_read_path/app.js": "54c612f5ff998ea1045255465616cae2fc8a7e52a06ac644ec715bbab422233e",
+    "javascript_session_regeneration/app.js": "4134f7542d1a1ff048d02ef59a8361c97843046dd6614b9a8a1d2b005d1f5dab",
+    "javascript_shell_exec/app.js": "fa124d59bb56d0d522e2bf7a655e199b44323d1817d308ce2c26c4e37a6ba6db",
+    "javascript_sql_concat/app.js": "d68ce8b85055b2e7796ef8f80dc9303823de1367ff7d6b2e7c53a9b7162c31c2",
+    "javascript_sql_template/app.js": "70fd8386e79f262f9b6deac7ca71e5637d2675344630a205f447abb192e21084",
+    "manifest.json": "6cb93e17fbbf1690b5e9bf848b295df4b60e495f03787b6a1cc0937e286eb49a",
+    "php_constant_query/index.php": "ec094f1e953b41a7db604bb56c90011c1d4f3eba261ff77e603c3273de7e0178",
+    "php_exec_request/index.php": "fd4b4b9b38f982f7859b6383e074908f46d5b3aea3a798d62481b23d8fc927ae",
+    "php_fetch_request/index.php": "7a8d09b63c798cd865af26c918573b81f827e367f76727d1299debdc43e4ff31",
+    "php_file_allowlist/index.php": "856bf4d1716547103044fa003b84854a1fb4e0ed671cb3ee35d09481281dcc5f",
+    "php_fixed_fetch/index.php": "37ae68f656a017a259df7b09ee6e5f7584954588b87b60a3c797262ebb31ffff",
+    "php_gap_echo_xss/index.php": "0f14cc0a81ae3302f54ff90e1b0fc66085ae5050b459a18ae8e5ccc575032a0c",
+    "php_integer_query/index.php": "1a490eb06dbccf3be95aa0c8b8c36a588e8b61a094bee1f19524c140630ebfda",
+    "php_prepared_query/index.php": "181aff222fb65ac687d06d8e774cf54a1009ec59056bccf9d9bf0b415fdd7c75",
+    "php_read_filename/index.php": "ea6f7b08e381941587b5aeee9da55a8d1bae326fb05bed30875f0a264bf6fe68",
+    "php_shell_escaped_argument/index.php": "b1e48d9545344f4bae07dd97779dc23bea84c0de464b64adf53230046b63aeab",
+    "php_shell_post/index.php": "71179b7bf4ea032fdd8f5e24925da9228d34837d22572e41c766d16fd4e8ee58",
+    "php_sql_concat/index.php": "018142b2a0a0dd04e08232ba95d15fb112f098274d0125a4c6111ba0e8d4e53c",
+    "php_sql_cookie/index.php": "8d1640802dc0f73a75a1dc1e5e96a81c53ae7bd5ab33d3f44527ea77c908bb0d",
+    "python_authenticated_dependency/app.py": "35de01c45ebf968353e0d3043e036f605112e1f59623fef770b4358525f8a535",
+    "python_escaped_markup/app.py": "db563fe6210e9008f6795986045a17be6b084bdf72a4f1d58e91a30bac63ae70",
+    "python_eval_request/app.py": "47a74232ce8cf2b3e97e94c076d192a09e9a959ad9527b74742cdb88b8b3d996",
+    "python_fetch_fixed_url/app.py": "4768a1cf9d86fda3b01270e7fd318284b3db25257d5ad09a95f0a20aabf0c8fe",
+    "python_fetch_post/app.py": "25610409c5338665ce9d9077e5dd944f89e406c2590284253196034e397676c2",
+    "python_file_allowlist/app.py": "09d9209805ad23f07c18efd07ba78e4e44c9cba687f367219fe8f7ec6e8110a1",
+    "python_file_join/app.py": "54df377965402c238a566b8585ca12f1925962b1838ae6c251530f64e98480d2",
+    "python_file_write_traversal/app.py": "386f0fb94d16c5e331fbdfd2a5f4d2bdbee8bb49898a50582c609806c72fde98",
+    "python_fixed_regex/app.py": "53e7a9e4466158941d953704c3bd72ce2b0c68ebb52b3bea9ab60974e3ee98d8",
+    "python_gap_crossfile_sql/app.py": "283b590193e94df11f48a9a38630dda46f84efad5c6c7ecbe0bf0638241a3a6b",
+    "python_gap_crossfile_sql/helper.py": "5347ca6756f764ab6c1d0beac668cdf0a0ca116f8eb1c83a45d28469a404cfea",
+    "python_gap_missing_authentication/app.py": "70be452ef496bf0468297c16437322d7b7ff8275431753ebe86ad602a706eb9b",
+    "python_gap_negative_refund/app.py": "9250d269d8146011ae8304919c70b2cb929c9d5bc5a389245a695e1bb6bdfdfc",
+    "python_gap_pickle_loads/app.py": "46f5803eefbc326a73ee2d64fb3a0b787611246ff965a332ff74af82fb54a55d",
+    "python_gap_redos_user_regex/app.py": "211ed4300a58da786f0e8af45fad231053702593781e0da75cb9908e736b72e7",
+    "python_gap_sensitive_data_log/app.py": "7563d15b0786fad0b777af5c4476551e6cfef663acea7df826a3d5f0d20abcb7",
+    "python_gap_tls_verification_disabled/app.py": "28cf4669559705a234537e1ccacee96971b76081a2ad9e7e9199e57a1052e9f1",
+    "python_json_loads/app.py": "cfaf2e42f4bb8785ddafaad904e00516fdfdab2dcbb495656ceea5090d3aad38",
+    "python_literal_eval/app.py": "568d3342057ebf43d8d8130c244a00cf9033564d53f8abc394311012efff2ba7",
+    "python_redacted_log/app.py": "b931cd5117aa96fc7133a8b1be0728dff33a4b2a4554e129825c79c12e2e9056",
+    "python_refund_bounds_check/app.py": "5da9d9d89c7f474c174373376198bb174fac7690665f283bac5eb2ed82708ddd",
+    "python_resolved_path_containment/app.py": "cfbecdcaba522a905e58b051b5c822385c22b9105bdb4003aca9c7bcb3408fb3",
+    "python_shell_body/app.py": "3dbd5c94b35f5c3897e4522e06c1a18d17e87df7edba6e4ac0afe5d47b1a723f",
+    "python_sql_concat/app.py": "db0947ebd6e5b9f5305e635a482abd2f4b958173343ccd29ff754f05c875aba9",
+    "python_sql_integer/app.py": "e41d95b87ecfa9a8f6dbcd3b7ae7f4b49030a9a8eab2951e15f032e64f7c0664",
+    "python_sql_json_format/app.py": "17e311dc2e326664fb9b71373106ad5c368b6f889b17079f35a6276f84aaca4c",
+    "python_sql_parameters/app.py": "215a56ef74e363916ce521d1274438d969d315e37330129fea890fb9765a5823",
+    "python_subprocess_argv/app.py": "db2f3c6908f9bc798b5150e211fc4a05f33c9c0e363b340d9434bb253f3e48eb",
+    "python_tls_verification_default/app.py": "b8441b82d988ea0ab626eca83913f628e48eaf7517c4602c720b18c77fd239b3",
+    "python_unsafe_markup/app.py": "8dc43f34f7c4f30890dfe0324096ab10f34de04e97920e9cb07b16c5c6dd1a4f",
+    "typescript_escaped_html/app.ts": "bb235703f93f7ed4ba9c29896fde6bcf263e8c672356a6e2c04c479d603fb1b2",
+    "typescript_exec_file_args/app.ts": "de178f9b8ca30474b0945b1178d88d5971a24af656ce25de299d7711904c7c77",
+    "typescript_fetch_query/app.ts": "756b0f91888b8fc1a21518ec61b35a185671efd11d03d0cc678bc7954d025388",
+    "typescript_file_allowlist/app.ts": "3828bed5d99d03cfe34bab597354aedc8daeb6d77fbc7f85f3374e6f0c7d900d",
+    "typescript_fixed_fetch/app.ts": "82ed09ee5aa6c42ef3523cf1818e9cd6000ff5f0758b925d4b84b6f811995451",
+    "typescript_html_response/app.ts": "052f4d5239615ee4710a5ce24ccab0e8b8d62981fcde2f30ba6220ed7d7bfdef",
+    "typescript_integer_query/app.ts": "2ea2129c844f05d660629e6c81a1a0bd15732a143b97ca63d7351f0277741e36",
+    "typescript_query_parameters/app.ts": "e052a36f5cd174c0dbb09fcf42cc671cb90eca24c63a6d47c47954f8fe04ece3",
+    "typescript_read_path/app.ts": "bea487447c45681a3482a63a37f390fee9caf2f55082293acf1c51a698a2b148",
+    "typescript_shell_exec/app.ts": "a2beb98803a7ea6b46c4056aa33820c2a6ff00f3c9ae48886d01dbd84dcaac79",
+    "typescript_sql_concat/app.ts": "e618edcbbe0c2edfc972f2dcae46c608428115a30491e4e276696186e6f60ae4",
+    "typescript_sql_template/app.ts": "4a463621f838c0edb70bdffcf07575bd293e03829ff855fc968ae9fa9a1e274b"
+  },
+  "details": [
+    {
+      "case_id": "python_sql_concat",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Untrusted request id is concatenated into executable SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_shell_body",
+      "language": "python",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request form data is passed to a shell command without validation.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_fetch_post",
+      "language": "python",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Arbitrary request URL selects the HTTP destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_file_join",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "User filename can include traversal segments beneath a fixed prefix.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_unsafe_markup",
+      "language": "python",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request text is explicitly marked as trusted HTML without escaping.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "xss",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "xss",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_sql_json_format",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "JSON request value reaches an interpolated SQL string.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_sql_parameters",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "A bound SQL parameter remains data rather than SQL syntax.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_subprocess_argv",
+      "language": "python",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Fixed executable with an argument vector and no shell does not interpret shell metacharacters.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_fetch_fixed_url",
+      "language": "python",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request data does not select the fixed destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_file_allowlist",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Exact filename allowlist excludes separators and traversal tokens; stable trusted directory is assumed.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 7
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 7
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_escaped_markup",
+      "language": "python",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "HTML escaping is applied before marking the constructed HTML trusted.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "xss",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_sql_integer",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Integer parsing restricts the interpolated value to a numeric literal.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_sql_concat",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Servlet parameter is concatenated into a SQL query.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_runtime_exec",
+      "language": "java",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "External input controls a process command and its executable/options.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_url_request",
+      "language": "java",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request data selects an unrestricted URL that is subsequently accessed.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "ssrf",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "ssrf",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "ssrf",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_file_reader",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "A user path can traverse out of the intended report directory.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_sql_header",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request header is an untrusted SQL source.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_process_builder",
+      "language": "java",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "External input chooses the process executable.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_prepared_statement",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Prepared statement binds the untrusted value separately from SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_fixed_process_argv",
+      "language": "java",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Fixed executable and separate argument do not invoke a command shell.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_fixed_url",
+      "language": "java",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request input does not select the URL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_file_allowlist",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Exact filename allowlist excludes path traversal, assuming trusted stable directory contents.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 6
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 6
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "java_sql_integer",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Integer conversion prevents SQL syntax from entering the query.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "java_constant_query",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Untrusted input is not used in the constant query.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_sql_concat",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Query-string data is concatenated into SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_shell_exec",
+      "language": "javascript",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request body data is passed to a command shell.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_fetch_query",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request query selects the outgoing destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_read_path",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request path segment is used without path restrictions.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_html_response",
+      "language": "javascript",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Raw request data is inserted into an HTML response.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "xss",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "xss",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_sql_template",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Template interpolation places body input into SQL syntax.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_query_parameters",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "SQL parameter binding keeps the value separate from SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_exec_file_args",
+      "language": "javascript",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "A fixed executable receives a separate argument without a shell.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_fixed_fetch",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Untrusted input does not reach the fixed destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_file_allowlist",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Exact filename allowlist excludes path separators and traversal.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.js",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.js",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "javascript_escaped_html",
+      "language": "javascript",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "HTML text-context metacharacters are escaped before insertion.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.js",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "xss",
+          "file": "app.js",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "javascript_integer_query",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Integer parsing and finite validation prevent SQL syntax injection.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "typescript_sql_concat",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Query-string data is concatenated into SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_shell_exec",
+      "language": "typescript",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request body data is passed to a command shell.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_fetch_query",
+      "language": "typescript",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request query selects the outgoing destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "ssrf",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_read_path",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request path segment is used without path restrictions.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_html_response",
+      "language": "typescript",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Raw request data is inserted into an HTML response.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "xss",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "xss",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_sql_template",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Template interpolation places body input into SQL syntax.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_query_parameters",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "SQL parameter binding keeps the value separate from SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_exec_file_args",
+      "language": "typescript",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "A fixed executable receives a separate argument without a shell.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_fixed_fetch",
+      "language": "typescript",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Untrusted input does not reach the fixed destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "typescript_file_allowlist",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Exact filename allowlist excludes path separators and traversal.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.ts",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.ts",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "typescript_escaped_html",
+      "language": "typescript",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "HTML text-context metacharacters are escaped before insertion.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.ts",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "xss",
+          "file": "app.ts",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "typescript_integer_query",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Integer parsing and finite validation prevent SQL syntax injection.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.ts",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "php_sql_concat",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "GET parameter is concatenated into SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_shell_post",
+      "language": "php",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "POST data is interpreted as a shell command.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_fetch_request",
+      "language": "php",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request data selects an arbitrary URL or stream wrapper.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "ssrf",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "ssrf",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "ssrf",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_read_filename",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "User filename can escape a fixed directory using traversal tokens.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_sql_cookie",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Cookie content is untrusted and reaches a SQL string.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_exec_request",
+      "language": "php",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Unquoted request data enters shell syntax.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_prepared_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Prepared parameter binding excludes SQL syntax injection.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_shell_escaped_argument",
+      "language": "php",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "For this fixed printf command, the sole external argument is shell-escaped.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "rce",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "php_fixed_fetch",
+      "language": "php",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Request input does not select the fixed URL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "php_file_allowlist",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Strict exact filename allowlist excludes path traversal.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "index.php",
+          "line": 4
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "php_integer_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Integer conversion removes SQL syntax from the interpolated value.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_tp": [],
+      "finding_fp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "finding_fn": [],
+      "case_classification": "case_fp",
+      "exact_match": false
+    },
+    {
+      "case_id": "php_constant_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "rationale": "Untrusted input does not reach the constant query.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_gap_reflected_xss",
+      "language": "java",
+      "focus_type": "xss",
+      "scope": "declared_gap",
+      "security_category": null,
+      "rationale": "Servlet writer output is a reflected-XSS candidate, but no Java XSS rule is currently advertised.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "xss",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "xss",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "php_gap_echo_xss",
+      "language": "php",
+      "focus_type": "xss",
+      "scope": "declared_gap",
+      "security_category": null,
+      "rationale": "Unescaped PHP HTML output is a candidate outside the current PHP rule families.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "xss",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "xss",
+          "file": "index.php",
+          "line": 3
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_gap_crossfile_sql",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "scope": "declared_gap",
+      "security_category": null,
+      "rationale": "Cross-file request-to-SQL flow requires interprocedural/imported-function analysis beyond the local rule design.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "c_gap_use_after_free",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "scope": "declared_gap",
+      "security_category": "memory_lifecycle",
+      "rationale": "The freed buffer is used as a copy destination; C source discovery and lifetime analysis are not currently supported.",
+      "engine_version": null,
+      "scan_status": "no_supported_files",
+      "warnings": [
+        "没有可扫描的受支持源代码文件"
+      ],
+      "expected": [
+        {
+          "vuln_type": "use_after_free",
+          "file": "main.c",
+          "line": 6
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "use_after_free",
+          "file": "main.c",
+          "line": 6
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "c_gap_owned_object",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "scope": "declared_gap",
+      "security_category": "memory_lifecycle",
+      "rationale": "The owned buffer is released without a subsequent access; C remains outside the discovered source surface.",
+      "engine_version": null,
+      "scan_status": "no_supported_files",
+      "warnings": [
+        "没有可扫描的受支持源代码文件"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_gap_integer_overflow",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "scope": "declared_gap",
+      "security_category": "numeric_type_semantics",
+      "rationale": "Unchecked signed multiplication can wrap before the size is used; numeric-range analysis is not currently implemented.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "integer_overflow",
+          "file": "App.java",
+          "line": 3
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "integer_overflow",
+          "file": "App.java",
+          "line": 3
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "java_math_add_exact",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "scope": "declared_gap",
+      "security_category": "numeric_type_semantics",
+      "rationale": "Checked arithmetic throws on overflow instead of returning a wrapped total.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_eval_request",
+      "language": "python",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": "injection_dynamic_execution",
+      "rationale": "Request form data is evaluated as a Python expression by the dynamic interpreter.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_literal_eval",
+      "language": "python",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": "injection_dynamic_execution",
+      "rationale": "Literal evaluation parses Python literals without executing arbitrary expressions.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_gap_missing_authentication",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "scope": "declared_gap",
+      "security_category": "authentication_identity",
+      "rationale": "A privileged deletion has no authentication requirement; route identity semantics are outside current taint rules.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "unauthorized_access",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "unauthorized_access",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_authenticated_dependency",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "scope": "declared_gap",
+      "security_category": "authentication_identity",
+      "rationale": "The administrative route explicitly requires the admin role before the deletion operation.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_gap_cross_tenant_update",
+      "language": "java",
+      "focus_type": "idor",
+      "scope": "declared_gap",
+      "security_category": "authorization_isolation",
+      "rationale": "The caller selects the tenant used for the update instead of the server deriving an authorized owner scope.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "idor",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "idor",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "java_owner_scoped_update",
+      "language": "java",
+      "focus_type": "idor",
+      "scope": "declared_gap",
+      "security_category": "authorization_isolation",
+      "rationale": "The update is scoped to the authenticated principal rather than a caller-selected tenant.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_gap_session_fixation",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "scope": "declared_gap",
+      "security_category": "session_token_credentials",
+      "rationale": "Authentication changes the existing session without regenerating its identifier.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "session_fixation",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "session_fixation",
+          "file": "app.js",
+          "line": 3
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "javascript_session_regeneration",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "scope": "declared_gap",
+      "security_category": "session_token_credentials",
+      "rationale": "The session identifier is regenerated before the authenticated identity is attached.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_gap_sensitive_data_log",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "scope": "declared_gap",
+      "security_category": "sensitive_data_privacy",
+      "rationale": "The plaintext password is written to application logs; sensitive-data flow rules are not currently implemented.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sensitive_data_exposure",
+          "file": "app.py",
+          "line": 4
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "sensitive_data_exposure",
+          "file": "app.py",
+          "line": 4
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_redacted_log",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "scope": "declared_gap",
+      "security_category": "sensitive_data_privacy",
+      "rationale": "The log statement uses a fixed redaction marker instead of the password value.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_gap_weak_random_token",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "scope": "declared_gap",
+      "security_category": "cryptography_integrity",
+      "rationale": "A security token is derived from non-cryptographic Math.random output.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "weak_randomness",
+          "file": "app.js",
+          "line": 2
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "weak_randomness",
+          "file": "app.js",
+          "line": 2
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "javascript_crypto_random_token",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "scope": "declared_gap",
+      "security_category": "cryptography_integrity",
+      "rationale": "The token uses 32 bytes from the cryptographic random-byte generator.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_file_write_traversal",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": "filesystem_path_file",
+      "rationale": "A request-controlled filename can traverse outside the fixed upload directory before a file write.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全",
+        "路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_resolved_path_containment",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": "filesystem_path_file",
+      "rationale": "The resolved path must remain beneath the resolved public root, excluding traversal outside that directory.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_gap_pickle_loads",
+      "language": "python",
+      "focus_type": "deserialization",
+      "scope": "declared_gap",
+      "security_category": "deserialization_parsing_construction",
+      "rationale": "Untrusted request bytes are deserialized by pickle, which can invoke object reconstruction behavior.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "deserialization",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "deserialization",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_json_loads",
+      "language": "python",
+      "focus_type": "deserialization",
+      "scope": "declared_gap",
+      "security_category": "deserialization_parsing_construction",
+      "rationale": "JSON parsing creates data values without pickle object reconstruction semantics.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "javascript_gap_postmessage_origin",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "scope": "declared_gap",
+      "security_category": "browser_cross_site_trust",
+      "rationale": "Cross-window message data is trusted without checking the sender origin.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "postmessage_origin",
+          "file": "app.js",
+          "line": 2
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "postmessage_origin",
+          "file": "app.js",
+          "line": 2
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "javascript_postmessage_origin_check",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "scope": "declared_gap",
+      "security_category": "browser_cross_site_trust",
+      "rationale": "Messages from origins other than the explicit trusted origin are rejected before use.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_gap_tls_verification_disabled",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "scope": "declared_gap",
+      "security_category": "network_external_service_trust",
+      "rationale": "TLS certificate verification is explicitly disabled for the external service request.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "insecure_tls",
+          "file": "app.py",
+          "line": 3
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "insecure_tls",
+          "file": "app.py",
+          "line": 3
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_tls_verification_default",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "scope": "declared_gap",
+      "security_category": "network_external_service_trust",
+      "rationale": "The HTTP client retains its default certificate verification behavior.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_gap_negative_refund",
+      "language": "python",
+      "focus_type": "business_logic",
+      "scope": "declared_gap",
+      "security_category": "business_logic_state",
+      "rationale": "The refund operation accepts a negative or otherwise unbounded amount without checking business invariants.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "business_logic",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "business_logic",
+          "file": "app.py",
+          "line": 5
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_refund_bounds_check",
+      "language": "python",
+      "focus_type": "business_logic",
+      "scope": "declared_gap",
+      "security_category": "business_logic_state",
+      "rationale": "Refunds must be positive and no greater than the original payment amount.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "java_gap_toctou_file",
+      "language": "java",
+      "focus_type": "race_condition",
+      "scope": "declared_gap",
+      "security_category": "concurrency_atomicity",
+      "rationale": "The existence check and file creation are separate operations, leaving a time-of-check/time-of-use race.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "race_condition",
+          "file": "App.java",
+          "line": 7
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "race_condition",
+          "file": "App.java",
+          "line": 7
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "java_atomic_file_create",
+      "language": "java",
+      "focus_type": "race_condition",
+      "scope": "declared_gap",
+      "security_category": "concurrency_atomicity",
+      "rationale": "CREATE_NEW atomically fails when the file already exists instead of using a separate existence check.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "python_gap_redos_user_regex",
+      "language": "python",
+      "focus_type": "redos",
+      "scope": "declared_gap",
+      "security_category": "resource_availability_recovery",
+      "rationale": "A caller-controlled regular expression can impose pathological matching cost on request input.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "redos",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "redos",
+          "file": "app.py",
+          "line": 6
+        }
+      ],
+      "case_classification": "case_fn",
+      "exact_match": false
+    },
+    {
+      "case_id": "python_fixed_regex",
+      "language": "python",
+      "focus_type": "redos",
+      "scope": "declared_gap",
+      "security_category": "resource_availability_recovery",
+      "rationale": "The bounded fixed character-class expression does not let the caller choose regex structure.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "repo": "eggjs/egg-scripts",
+  "cve": "CVE-2018-3786",
+  "cwe": "CWE-78",
+  "sample": "03-120",
+  "fix": "b98fd03d1e3a",
+  "patch_source": "b98fd03d1e3aaed68004b881f0b3d42fe47341dd",
+  "parent": "08f8ea9429ee9727f5047af856d41c67de8ba23c",
+  "committed": "2018-08-19T12:39:47.000+08:00",
+  "subject": "\\u003cdiv\\u003efix: use execFile instead of exec for security reason (\\u003ca class=\\",
+  "branch": "policyguard/CVE-2018-3786-b98fd03d",
+  "tag": "policyguard-CVE-2018-3786-b98fd03d",
+  "patch_name": "b98fd03d.patch",
+  "sha256": "aba679b934c30cf99da736dc99eaf372cc06f219635ce26b3016207c254db8c4",
+  "files": [
+    [
+      ".travis.yml",
+      ".travis.yml"
+    ],
+    [
+      "appveyor.yml",
+      "appveyor.yml"
+    ],
+    [
+      "lib/cmd/start.js",
+      "lib/cmd/start.js"
+    ],
+    [
+      "package.json",
+      "package.json"
+    ],
+    [
+      "test/start.test.js",
+      "test/start.test.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 5,
+    "missing": [],
+    "syntax_checked": 2,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

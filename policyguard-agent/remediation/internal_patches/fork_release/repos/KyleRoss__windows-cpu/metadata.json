@@ -1,0 +1,30 @@
+{
+  "repo": "KyleRoss/windows-cpu",
+  "cve": "CVE-2017-1000219",
+  "cwe": "CWE-78",
+  "sample": "03-101",
+  "fix": "b75e19aa2f74",
+  "patch_source": "b75e19aa2f7459a9506bceb577ba2341fe273117",
+  "parent": "da656c1a9d5edbf4e8bf0640f349aeb714a4f1a0",
+  "committed": "2017-04-13T00:32:09.000-04:00",
+  "subject": "\\u003cdiv\\u003eES6 Refactor + fix vulnerability\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2017-1000219-b75e19aa",
+  "tag": "policyguard-CVE-2017-1000219-b75e19aa",
+  "patch_name": "b75e19aa.patch",
+  "sha256": "2b9f9c03abaf629f322d82729c863292e59af465641d2d8f1ff823ca0de55bdb",
+  "files": [
+    [
+      "index.js",
+      "index.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

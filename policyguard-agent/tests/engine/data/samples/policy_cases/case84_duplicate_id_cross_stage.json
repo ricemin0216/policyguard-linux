@@ -1,0 +1,46 @@
+{
+  "policy": {
+    "policy_id": "P84",
+    "vuln_id": "V84",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "same",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "deny",
+        "stage": "request"
+      },
+      {
+        "rule_id": "same",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "deny",
+        "stage": "response"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [
+    {
+      "a": "same",
+      "b": "same",
+      "code": "REDUNDANT"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "规则ID在策略内必须唯一，不能由执行阶段消除重复ID。"
+}

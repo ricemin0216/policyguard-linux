@@ -1,0 +1,26 @@
+{
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "python": "3.12.14 (main, Aug 25 2026, 13:50:33) [Clang 22.1.3 ]",
+  "executable": "/Users/rice/Downloads/monitor/.venv-macos/bin/python",
+  "python_packages": {
+    "fastapi": "0.162.0",
+    "uvicorn": "0.54.0",
+    "pydantic": "2.14.1",
+    "httpx": "0.28.1",
+    "pytest": "9.1.1",
+    "python-docx": "1.2.0",
+    "python-multipart": "0.0.32",
+    "pyinstaller": "6.22.3"
+  },
+  "commands_on_path": {
+    "node": null,
+    "docker": null,
+    "apisix": null,
+    "modsecurity": null
+  },
+  "macos_command_line_tools": "/Library/Developer/CommandLineTools",
+  "python_test_environment_ready": true,
+  "scanner_core": "/Users/rice/Downloads/monitor/.venv-scanner/lib/python3.12/site-packages/semgrep/bin/semgrep-core",
+  "local_scanning_ready": true,
+  "native_product_validation": "requires the target ModSecurity/APISIX service and a Java/PHP application with compatible OpenRASP agent"
+}

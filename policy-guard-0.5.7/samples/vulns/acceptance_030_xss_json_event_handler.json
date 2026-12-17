@@ -1,0 +1,44 @@
+{
+  "vuln_id": "VULN-2026-0087",
+  "vuln_type": "xss",
+  "title": "JSON富文本字段事件处理器XSS",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-xss.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "POST",
+    "uri": "https://acceptance-xss.example.test/v3/comments/preview",
+    "headers": {
+      "Content-Type": "application/json",
+      "Referer": "https://acceptance-xss.example.test/editor"
+    },
+    "query": {},
+    "body": "{\"markup\":\"<svg onload=alert(17)>\"}"
+  },
+  "description": "模拟JSON富文本内容未经转义回显。JSON中的等号是字符串内容，不是表单分隔符；原始体规则或正确JSON定位才有意义。临时响应隔离可暂停该资源。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "response_filter"
+  ],
+  "expected_target_host": "acceptance-xss.example.test",
+  "expected_target_path": "/v3/comments/preview",
+  "acceptance_rationale": "模拟JSON富文本内容未经转义回显。JSON中的等号是字符串内容，不是表单分隔符；原始体规则或正确JSON定位才有意义。临时响应隔离可暂停该资源。",
+  "cwe": "CWE-79",
+  "expected_payload_condition_fields": [
+    "body"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

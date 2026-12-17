@@ -1,0 +1,30 @@
+{
+  "repo": "cvandeplas/pystemon",
+  "cve": "CVE-2021-27213",
+  "cwe": "CWE-502",
+  "sample": "10-103",
+  "fix": "dbeb87afefdb",
+  "patch_source": "dbeb87afefdb63de2f4cff69b6f10c5965d14b54",
+  "parent": "8ea148589d3b8c860436b816b85b99b25fae9995",
+  "committed": "2021-02-13T23:06:38.000+05:30",
+  "subject": "\\u003cdiv\\u003eFixed code execution bug using SafeLoader()\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2021-27213-dbeb87af",
+  "tag": "policyguard-CVE-2021-27213-dbeb87af",
+  "patch_name": "dbeb87af.patch",
+  "sha256": "3656be097b0d3a1350a182cd89dc40ec08723d21bb931fbcb26aa0c61fdfb86b",
+  "files": [
+    [
+      "pystemon/config.py",
+      "pystemon/config.py"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

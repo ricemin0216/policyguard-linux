@@ -1,0 +1,17 @@
+{
+  "group": "PG-010",
+  "repo": "apache/dolphinscheduler",
+  "package": "org.apache.dolphinscheduler:dolphinscheduler",
+  "target": "3.2.1",
+  "before_versions": [],
+  "after_versions": [
+    "3.2.0"
+  ],
+  "matched_by": [
+    "org.apache.dolphinscheduler:dolphinscheduler-api(家族匹配)"
+  ],
+  "status": "failed",
+  "errors": [
+    "after version 3.2.0 is below all target branches"
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "dataset_version": "security_category_semantics_improvement_2026_11_02",
+  "compared_at_utc": "2026-11-02T14:13:07.338507+00:00",
+  "scope": "Internal synthetic static-candidate regression; not third-party benchmarking, dynamic exploit confirmation, or production accuracy.",
+  "before": {
+    "supported_surface": {
+      "cases": 197,
+      "expected_positive_cases": 102,
+      "expected_negative_cases": 95,
+      "case_tp": 102,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 95,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 197,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 104,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "all_cases": {
+      "cases": 252,
+      "expected_positive_cases": 131,
+      "expected_negative_cases": 121,
+      "case_tp": 104,
+      "case_fp": 0,
+      "case_fn": 27,
+      "case_tn": 121,
+      "binary_case_accuracy": 0.892857,
+      "exact_case_matches": 224,
+      "exact_case_agreement": 0.888889,
+      "finding_tp": 105,
+      "finding_fp": 1,
+      "finding_fn": 41,
+      "finding_precision": 0.990566,
+      "finding_recall": 0.719178,
+      "negative_case_specificity": 1.0
+    },
+    "security_category_expansion": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 2,
+      "case_fp": 0,
+      "case_fn": 13,
+      "case_tn": 15,
+      "binary_case_accuracy": 0.566667,
+      "exact_case_matches": 17,
+      "exact_case_agreement": 0.566667,
+      "finding_tp": 4,
+      "finding_fp": 0,
+      "finding_fn": 26,
+      "finding_precision": 1.0,
+      "finding_recall": 0.133333,
+      "negative_case_specificity": 1.0
+    }
+  },
+  "development_after": {
+    "cases": 30,
+    "expected_positive_cases": 15,
+    "expected_negative_cases": 15,
+    "case_tp": 15,
+    "case_fp": 0,
+    "case_fn": 0,
+    "case_tn": 15,
+    "binary_case_accuracy": 1.0,
+    "exact_case_matches": 30,
+    "exact_case_agreement": 1.0,
+    "finding_tp": 30,
+    "finding_fp": 0,
+    "finding_fn": 0,
+    "finding_precision": 1.0,
+    "finding_recall": 1.0,
+    "negative_case_specificity": 1.0
+  },
+  "existing_252_regression": {
+    "supported_surface": {
+      "cases": 197,
+      "expected_positive_cases": 102,
+      "expected_negative_cases": 95,
+      "case_tp": 102,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 95,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 197,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 104,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "all_cases": {
+      "cases": 252,
+      "expected_positive_cases": 131,
+      "expected_negative_cases": 121,
+      "case_tp": 130,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 121,
+      "binary_case_accuracy": 0.996032,
+      "exact_case_matches": 250,
+      "exact_case_agreement": 0.992063,
+      "finding_tp": 144,
+      "finding_fp": 1,
+      "finding_fn": 2,
+      "finding_precision": 0.993103,
+      "finding_recall": 0.986301,
+      "negative_case_specificity": 1.0
+    }
+  },
+  "independent_primary": {
+    "split": "security_category_semantics_validation_2026_11_02",
+    "labels_frozen_before_improved_engine_observation": true,
+    "post_primary_analyzer_fixes": 0,
+    "metrics": {
+      "cases": 26,
+      "expected_positive_cases": 13,
+      "expected_negative_cases": 13,
+      "case_tp": 13,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 13,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 26,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 26,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "report": "reports/scanning-category-semantics-primary-0.3.0.json",
+    "frozen_manifest": "reports/scanning-manifest-0.3.0-category-semantics-labels-frozen.json",
+    "implementation_freeze": "reports/category-semantics-primary-freeze-0.3.0.sha256"
+  },
+  "final": {
+    "supported_surface": {
+      "cases": 249,
+      "expected_positive_cases": 128,
+      "expected_negative_cases": 121,
+      "case_tp": 128,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 121,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 249,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 156,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "all_cases": {
+      "cases": 278,
+      "expected_positive_cases": 144,
+      "expected_negative_cases": 134,
+      "case_tp": 143,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 134,
+      "binary_case_accuracy": 0.996403,
+      "exact_case_matches": 276,
+      "exact_case_agreement": 0.992806,
+      "finding_tp": 170,
+      "finding_fp": 1,
+      "finding_fn": 2,
+      "finding_precision": 0.994152,
+      "finding_recall": 0.988372,
+      "negative_case_specificity": 1.0
+    },
+    "declared_gaps": {
+      "cases": 29,
+      "expected_positive_cases": 16,
+      "expected_negative_cases": 13,
+      "case_tp": 15,
+      "case_fp": 0,
+      "case_fn": 1,
+      "case_tn": 13,
+      "binary_case_accuracy": 0.965517,
+      "exact_case_matches": 27,
+      "exact_case_agreement": 0.931034,
+      "finding_tp": 14,
+      "finding_fp": 1,
+      "finding_fn": 2,
+      "finding_precision": 0.933333,
+      "finding_recall": 0.875,
+      "negative_case_specificity": 1.0
+    },
+    "security_category_cases": 86,
+    "security_category_non_exact_cases": []
+  },
+  "implementation": {
+    "analyzer": "app/scanning/category_analysis.py",
+    "method": "Bounded additive category semantics using Python AST and bounded Java/JavaScript/TypeScript/C function or route blocks.",
+    "new_candidate_types": [
+      "use_after_free",
+      "integer_overflow",
+      "unauthorized_access",
+      "idor",
+      "session_fixation",
+      "sensitive_data_exposure",
+      "weak_randomness",
+      "deserialization",
+      "postmessage_origin",
+      "insecure_tls",
+      "business_logic",
+      "race_condition",
+      "redos"
+    ],
+    "base_semgrep_rules_unchanged": true,
+    "analyzer_sha256": "70dac7523cfc3e3f8bf6e5fbba1bc8ac7386ab0991dc0468d83af5cc33ba2015",
+    "old_development_cases_reclassified": 26,
+    "expected_finding_labels_changed": false
+  },
+  "remaining_differences": [
+    {
+      "case_id": "java_gap_reflected_xss",
+      "finding_fp": [],
+      "finding_fn": [
+        {
+          "vuln_type": "xss",
+          "file": "App.java",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "case_id": "python_gap_crossfile_sql",
+      "finding_fp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "helper.py",
+          "line": 2
+        }
+      ],
+      "finding_fn": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 5
+        }
+      ]
+    }
+  ],
+  "evidence_sha256": {
+    "scanning-prior-252-regression-category-semantics-final-0.3.0.json": "35583875338afd4beb9e419a30f90b7b15a82dd0121571b42814165f2c74c3ff",
+    "scanning-category-semantics-primary-0.3.0.json": "f33d20f5f10e4e5aa7702d356eca8908d25f4fe23456e2250926556c5cac4912",
+    "scanning-acceptance-0.3.0.json": "e32c1bd9b5e877691d0ea75ddff03f6580b6cfce987b0e60f39dbeaf6af03eb2",
+    "scanning-manifest-0.3.0-category-semantics-labels-frozen.json": "2d7c487c991f8bfe5d3f312f05be89ef465557980814d3f643ce4344735a7314",
+    "category-semantics-primary-freeze-0.3.0.sha256": "76249264ea326736e80d3ee887e07ec0cee11ef644fcd3715234b2b4042a43f7"
+  },
+  "limitations": [
+    "All 86 categorized cases match exactly in this corpus, but this does not establish comprehensive detection for the 15 security categories.",
+    "Twenty-nine historical declared-gap cases remain in all_cases; supported-surface 100% does not hide them.",
+    "Static findings remain candidates; no uploaded sample was executed, deployed, or dynamically confirmed."
+  ]
+}

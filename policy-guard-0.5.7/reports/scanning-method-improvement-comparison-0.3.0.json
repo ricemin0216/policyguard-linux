@@ -1,0 +1,122 @@
+{
+  "version": "0.3.0",
+  "comparison_id": "method-improvement-and-validation-2026-11-01",
+  "scope": "Internal synthetic source cases; source execution and dynamic exploit confirmation were not performed.",
+  "development_iteration": {
+    "split": "method_improvement_2026_11_01",
+    "cases": 30,
+    "labels_frozen_before_engine_observation": true,
+    "before": {
+      "report": "reports/scanning-acceptance-0.3.0-method-improvement-before.json",
+      "case_tp": 2,
+      "case_fp": 11,
+      "case_fn": 13,
+      "case_tn": 4,
+      "finding_precision": 0.153846,
+      "finding_recall": 0.133333,
+      "exact_case_agreement": 0.2
+    },
+    "after": {
+      "report": "reports/scanning-acceptance-0.3.0-method-improvement-dual.json",
+      "case_tp": 15,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 15,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "exact_case_agreement": 1.0
+    },
+    "supported_surface_before": {
+      "cases": 173,
+      "finding_tp": 77,
+      "finding_fp": 16,
+      "finding_fn": 13,
+      "finding_precision": 0.827957,
+      "finding_recall": 0.855556,
+      "exact_case_agreement": 0.83237
+    },
+    "supported_surface_after": {
+      "cases": 173,
+      "finding_tp": 90,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "exact_case_agreement": 1.0
+    },
+    "interpretation": "Targeted development regression after rule and analyzer changes, not independent generalization evidence."
+  },
+  "frozen_validation": {
+    "split": "method_validation_2026_11_01",
+    "cases": 20,
+    "labels_frozen_before_engine_observation": true,
+    "frozen_manifest_sha256": "e92b6f6a32fd23cf9f847ee3ab01d979dbf0574dc7d1fd89f93bbc5cd146bf99",
+    "primary": {
+      "report": "reports/scanning-acceptance-0.3.0-method-validation-primary.json",
+      "rules_sha256": "67a07a56ac695e66613f07a61e46521a541d9d8e356fbe609ce835801b63100f",
+      "case_tp": 10,
+      "case_fp": 2,
+      "case_fn": 0,
+      "case_tn": 8,
+      "finding_precision": 0.833333,
+      "finding_recall": 1.0,
+      "exact_case_agreement": 0.9,
+      "false_positives": [
+        "validation_php_sql_numeric_exit_safe",
+        "validation_php_file_exact_exit_safe"
+      ]
+    },
+    "postfix_regression": {
+      "report": "reports/scanning-acceptance-0.3.0-method-validation-postfix-regression.json",
+      "rules_sha256": "98b995f84df17ccab2f495ecf6dc7938634df608127b24419cc6633d020cb8ea",
+      "case_tp": 10,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 10,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "exact_case_agreement": 1.0,
+      "interpretation": "Same-set regression after adding exit/die rejecting guards; not a new independent validation."
+    }
+  },
+  "current_default_report": {
+    "report": "reports/scanning-acceptance-0.3.0.json",
+    "supported_surface": {
+      "cases": 193,
+      "finding_tp": 100,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "exact_case_agreement": 1.0
+    },
+    "all_cases": {
+      "cases": 222,
+      "finding_tp": 101,
+      "finding_fp": 1,
+      "finding_fn": 15,
+      "finding_precision": 0.990196,
+      "finding_recall": 0.87069,
+      "exact_case_agreement": 0.932432
+    },
+    "description_assistance": {
+      "declared_cases": 50,
+      "evaluated_cases": 50,
+      "recognized_hints": 25,
+      "matched_source_findings": 25,
+      "added_candidates": 0,
+      "all_source_findings_retained": true,
+      "formats": {
+        "md": 23,
+        "txt": 24,
+        "docx": 3
+      }
+    }
+  },
+  "remaining_limits": [
+    "Twenty-nine pre-declared capability-gap cases remain in all_cases and are not presented as supported detection coverage.",
+    "Python cross-file SQL summary reports the real sink in helper.py:2 while the historical label names caller app.py:5; the label was not changed to improve metrics.",
+    "Cross-language helper summaries are same-file, declarative functions/methods, and inspect at most four parameters.",
+    "Internal synthetic cases are not a third-party benchmark or production accuracy estimate."
+  ]
+}

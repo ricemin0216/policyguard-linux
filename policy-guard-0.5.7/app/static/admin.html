@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>管理后台 · 临时防护策略生成工具</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/auth.css">
+  <link rel="stylesheet" href="/static/admin.css">
+  <script src="/static/admin.js" defer></script>
+</head>
+<body>
+  <header class="topbar admin-topbar">
+    <a class="brand" href="/">临时防护策略生成工具</a>
+    <nav class="topbar-actions" aria-label="账号操作">
+      <a class="quiet-link" href="/">返回工具</a>
+      <span id="current-user" class="current-user"></span>
+      <button id="logout-button" class="text-button logout-button" type="button">退出登录</button>
+    </nav>
+  </header>
+  <main class="admin-main">
+    <div class="admin-heading">
+      <div><p class="eyebrow">ADMINISTRATION</p><h1>管理后台</h1><p class="hero-copy">管理登录用户，查看本地扫描与防护版本概况。</p></div>
+      <button id="refresh-button" class="button secondary" type="button">刷新数据</button>
+    </div>
+    <div id="admin-status" class="status" role="status" aria-live="polite" hidden></div>
+    <section class="admin-stats" aria-label="系统数据概览">
+      <article><strong id="stat-users">—</strong><span>登录用户</span></article>
+      <article><strong id="stat-scans">—</strong><span>扫描记录</span></article>
+      <article><strong id="stat-projects">—</strong><span>项目数量</span></article>
+      <article><strong id="stat-revisions">—</strong><span>防护版本</span></article>
+    </section>
+    <div class="admin-grid">
+      <section class="panel">
+        <div class="section-heading"><div><p class="step-label">USER MANAGEMENT</p><h2>用户管理</h2></div></div>
+        <form id="create-user-form" class="create-user-form">
+          <div class="field"><label for="new-username">用户名</label><input id="new-username" required minlength="3" maxlength="32" pattern="[-A-Za-z0-9._]+" autocomplete="off"></div>
+          <div class="field"><label for="new-password">初始密码</label><input id="new-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"><small>至少 12 个字符，请通过安全方式告知用户。</small></div>
+          <div class="field"><label for="new-role">角色</label><select id="new-role"><option value="user">普通用户</option><option value="admin">管理员</option></select></div>
+          <button id="create-user-button" class="button primary" type="submit">创建用户</button>
+        </form>
+        <div class="table-wrap admin-user-table"><table><thead><tr><th>用户</th><th>角色</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead><tbody id="users-body"></tbody></table></div>
+      </section>
+      <aside class="panel storage-panel">
+        <div class="section-heading"><div><p class="step-label">LOCAL STORAGE</p><h2>本地存储</h2></div></div>
+        <p>账号、扫描元数据和历史防护包均保存在当前服务的数据目录中。</p>
+        <code id="data-directory">正在读取…</code>
+        <p class="storage-warning">删除或迁移该目录前请先备份。后台不会自动向防护设备下发配置。</p>
+      </aside>
+    </div>
+    <section class="panel">
+      <div class="section-heading"><div><p class="step-label">RECENT REVISIONS</p><h2>最近防护版本</h2></div></div>
+      <div id="recent-revisions" class="recent-revisions"><p class="muted">正在读取…</p></div>
+    </section>
+  </main>
+</body>
+</html>

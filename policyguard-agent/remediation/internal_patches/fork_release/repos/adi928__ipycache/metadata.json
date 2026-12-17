@@ -1,0 +1,37 @@
+{
+  "repo": "adi928/ipycache",
+  "cve": "CVE-2019-7539",
+  "cwe": "CWE-94",
+  "sample": "03-013",
+  "fix": "c73a726744c9",
+  "patch_source": "c73a726744c90cc2cb200b159edbaf5deddcb753",
+  "parent": "2c334c5885b9136ade0010770e3c895aa9075e80",
+  "committed": "2020-02-03T21:27:30.000-05:00",
+  "subject": "\\u003cdiv\\u003eFix for arbitrary code execution while unpickling in ipycache.load_vars() method.\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2019-7539-c73a7267",
+  "tag": "policyguard-CVE-2019-7539-c73a7267",
+  "patch_name": "c73a7267.patch",
+  "sha256": "89b1694f131ceba6c283ef687f04c4d6645d46eb492413491a5307cd1d74f75e",
+  "files": [
+    [
+      "ipycache.py",
+      "ipycache.py"
+    ],
+    [
+      "test_ipycache.py",
+      "test_ipycache.py"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 2,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布",
+  "commits": 2,
+  "backport_fix_commit": "afa551c8eb345ca13022330935aaa1c386ce8bee",
+  "backport_fix_note": "fix backport: use restricted_loads result when loading cached variables"
+}

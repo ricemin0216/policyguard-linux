@@ -1,0 +1,17 @@
+{
+  "group": "PG-008",
+  "repo": "apache/airflow",
+  "package": "apache-airflow",
+  "target": "2.9.3",
+  "before_versions": [],
+  "after_versions": [
+    "2.9.2"
+  ],
+  "matched_by": [
+    "apache-airflow(精确匹配)"
+  ],
+  "status": "failed",
+  "errors": [
+    "after version 2.9.2 is below all target branches"
+  ]
+}

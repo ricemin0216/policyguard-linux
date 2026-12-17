@@ -1,0 +1,30 @@
+{
+  "repo": "garimpeiro-it/node-key-sender",
+  "cve": "CVE-2020-7627",
+  "cwe": "CWE-94",
+  "sample": "03-019",
+  "fix": "bea7d317576e",
+  "patch_source": "07f00574fa453cf84d37ea907ccf28d54b1ca439",
+  "parent": "795eafea5f136c555fa247b5ed3be5bcd42046a8",
+  "committed": "2020-08-24T23:43:51.000+05:30",
+  "subject": "\\u003cdiv\\u003eFixed command injection in node-key-sender\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2020-7627-bea7d317",
+  "tag": "policyguard-CVE-2020-7627-bea7d317",
+  "patch_name": "bea7d317.patch",
+  "sha256": "a2add757526dac4c27feb9c6e1c06ed98ddde2fc2aa0b5cfc75a9cdace126b42",
+  "files": [
+    [
+      "key-sender.js",
+      "key-sender.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

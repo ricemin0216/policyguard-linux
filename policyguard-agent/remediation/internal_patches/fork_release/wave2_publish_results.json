@@ -1,0 +1,75 @@
+[
+  {
+    "repo": "ansible/ansible",
+    "branch": "policyguard/CVE-2021-3583-8aa850e3",
+    "tag": "policyguard-CVE-2021-3583-8aa850e3",
+    "fork": "git@github.com:ricemin0216/ansible.git",
+    "status": "published",
+    "commit": "ffc85dbacb18b22c1371c34b29388af303256ac5",
+    "error": "",
+    "at": "2026-12-14T13:42:32.742507+00:00"
+  },
+  {
+    "repo": "eggjs/egg-scripts",
+    "branch": "policyguard/CVE-2018-3786-b98fd03d",
+    "tag": "policyguard-CVE-2018-3786-b98fd03d",
+    "fork": "git@github.com:ricemin0216/scripts.git",
+    "status": "published",
+    "commit": "d24150253f7dd21b2a79444d813aaeadaf4733f3",
+    "error": "",
+    "at": "2026-12-14T13:43:38.533529+00:00"
+  },
+  {
+    "repo": "korzio/djv",
+    "branch": "policyguard/CVE-2020-28464-c2a5adef",
+    "tag": "policyguard-CVE-2020-28464-c2a5adef",
+    "fork": "git@github.com:ricemin0216/djv.git",
+    "status": "published",
+    "commit": "8aca3de405dd0cb311a2dd2293368ca5357faf07",
+    "error": "",
+    "at": "2026-12-14T13:43:53.236934+00:00"
+  },
+  {
+    "repo": "mooz/node-pdf-image",
+    "branch": "policyguard/CVE-2020-8132-15c13846",
+    "tag": "policyguard-CVE-2020-8132-15c13846",
+    "fork": "git@github.com:ricemin0216/node-pdf-image.git",
+    "status": "published",
+    "commit": "6661d22cf55ac7d69016e2a592c65cbd29a5ab1f",
+    "error": "",
+    "at": "2026-12-14T13:44:10.717747+00:00"
+  },
+  {
+    "repo": "rohe/pysaml2",
+    "branch": "policyguard/CVE-2016-10149-6e09a25d",
+    "tag": "policyguard-CVE-2016-10149-6e09a25d",
+    "fork": "git@github.com:ricemin0216/pysaml2.git",
+    "status": "published",
+    "commit": "59a7f3bfd41317b6f91f1fab201934cde6384ec9",
+    "error": "",
+    "at": "2026-12-14T13:44:23.103104+00:00"
+  },
+  {
+    "repo": "TupleAustin/access-policy",
+    "branch": "policyguard/CVE-2020-7674-b5b12e22",
+    "tag": "policyguard-CVE-2020-7674-b5b12e22",
+    "fork": "git@github.com:ricemin0216/access-policy.git",
+    "status": "published",
+    "commit": "86ad3a0a6ea11427d2ca6d7946ce63177fce5fde",
+    "error": "",
+    "at": "2026-12-14T13:44:42.700386+00:00",
+    "previous_commit": "39f79b140d062ebc98b93d853c12d2311a9acafe",
+    "corrected_at": "2026-12-14T16:23:03+00:00",
+    "correction": "fix backport: replace eval-based template with safe property-path lookup"
+  },
+  {
+    "repo": "UmbraEngineering/ps",
+    "branch": "policyguard/CVE-2018-16460-47e6f381",
+    "tag": "policyguard-CVE-2018-16460-47e6f381",
+    "fork": "git@github.com:ricemin0216/ps.git",
+    "status": "published",
+    "commit": "b1371facad154d1e09058011e564a65d16777a6f",
+    "error": "",
+    "at": "2026-12-14T13:44:56.740976+00:00"
+  }
+]

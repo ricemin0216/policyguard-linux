@@ -1,0 +1,34 @@
+{
+  "policy": {
+    "policy_id": "P83",
+    "vuln_id": "V83",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "method",
+            "op": "contains",
+            "value": "POST"
+          }
+        ],
+        "action": "deny"
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "SYNTAX_ERROR"
+  ],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "SYNTAX_ERROR",
+      "severity": "error"
+    }
+  ],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "本IR的method字段不支持contains。"
+}

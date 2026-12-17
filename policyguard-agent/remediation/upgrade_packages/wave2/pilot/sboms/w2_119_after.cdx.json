@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:51+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "growl",
+      "version": "1.10.2",
+      "purl": "pkg:npm/growl@1.10.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "029f4dc1453660503e5223aeb0ace758706507731df6090492c0ad3a23246c4d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/growl/-/growl-1.10.2.tgz"
+        }
+      ]
+    }
+  ]
+}

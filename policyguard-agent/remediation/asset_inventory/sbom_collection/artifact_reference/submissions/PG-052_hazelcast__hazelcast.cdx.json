@@ -1,0 +1,569 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:88039c74-b196-43e3-b0a6-ec0429ce5290",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T09:55:09Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "com.fasterxml.jackson.core\\ncom.google.code.findbugs\\njavax.cache\\njunit\\nnet.bytebuddy\\nnl.jqno.equalsverifier\\norg.apache.commons\\norg.apache.logging.log4j\\norg.mockito\\norg.openjdk.jmh\\norg.powermock\\norg.reflections"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "cache\\pg-art-zw7oauti\\pom.xml"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "com.hazelcast",
+      "name": "hazelcast-root",
+      "version": "3.11",
+      "bom-ref": "pkg:maven/com.hazelcast/hazelcast-root@3.11",
+      "purl": "pkg:maven/com.hazelcast/hazelcast-root@3.11",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "javax.cache",
+      "name": "cache-api",
+      "version": "1.1.0",
+      "scope": "optional",
+      "purl": "pkg:maven/javax.cache/cache-api@1.1.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/javax.cache/cache-api@1.1.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "junit",
+      "name": "junit",
+      "version": "4.12",
+      "scope": "optional",
+      "purl": "pkg:maven/junit/junit@4.12?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/junit/junit@4.12?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      },
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "group": "org.mockito",
+      "name": "mockito-core",
+      "version": "2.19.0",
+      "scope": "optional",
+      "purl": "pkg:maven/org.mockito/mockito-core@2.19.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.mockito/mockito-core@2.19.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.powermock",
+      "name": "powermock-api-mockito2",
+      "version": "2.0.0-beta.5",
+      "scope": "optional",
+      "purl": "pkg:maven/org.powermock/powermock-api-mockito2@2.0.0-beta.5?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.powermock/powermock-api-mockito2@2.0.0-beta.5?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.powermock",
+      "name": "powermock-module-junit4",
+      "version": "2.0.0-beta.5",
+      "scope": "optional",
+      "purl": "pkg:maven/org.powermock/powermock-module-junit4@2.0.0-beta.5?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.powermock/powermock-module-junit4@2.0.0-beta.5?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      },
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "group": "org.reflections",
+      "name": "reflections",
+      "version": "0.9.10",
+      "scope": "optional",
+      "purl": "pkg:maven/org.reflections/reflections@0.9.10?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.reflections/reflections@0.9.10?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.openjdk.jmh",
+      "name": "jmh-core",
+      "version": "1.16",
+      "scope": "optional",
+      "purl": "pkg:maven/org.openjdk.jmh/jmh-core@1.16?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.openjdk.jmh/jmh-core@1.16?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.openjdk.jmh",
+      "name": "jmh-generator-annprocess",
+      "version": "1.16",
+      "scope": "optional",
+      "purl": "pkg:maven/org.openjdk.jmh/jmh-generator-annprocess@1.16?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.openjdk.jmh/jmh-generator-annprocess@1.16?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.logging.log4j",
+      "name": "log4j-core",
+      "version": "2.3",
+      "scope": "optional",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.3?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-core@2.3?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.google.code.findbugs",
+      "name": "annotations",
+      "version": "3.0.0",
+      "scope": "optional",
+      "purl": "pkg:maven/com.google.code.findbugs/annotations@3.0.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.code.findbugs/annotations@3.0.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "net.bytebuddy",
+      "name": "byte-buddy",
+      "version": "1.8.17",
+      "scope": "optional",
+      "purl": "pkg:maven/net.bytebuddy/byte-buddy@1.8.17?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/net.bytebuddy/byte-buddy@1.8.17?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.commons",
+      "name": "commons-lang3",
+      "version": "3.4",
+      "scope": "optional",
+      "purl": "pkg:maven/org.apache.commons/commons-lang3@3.4?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.commons/commons-lang3@3.4?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "net.bytebuddy",
+      "name": "byte-buddy-agent",
+      "version": "1.8.17",
+      "scope": "optional",
+      "purl": "pkg:maven/net.bytebuddy/byte-buddy-agent@1.8.17?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/net.bytebuddy/byte-buddy-agent@1.8.17?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-databind",
+      "version": "2.7.9",
+      "scope": "optional",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.7.9?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.7.9?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "nl.jqno.equalsverifier",
+      "name": "equalsverifier",
+      "version": "1.7.8",
+      "scope": "optional",
+      "purl": "pkg:maven/nl.jqno.equalsverifier/equalsverifier@1.7.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/nl.jqno.equalsverifier/equalsverifier@1.7.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "cache\\pg-art-zw7oauti\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "cache\\pg-art-zw7oauti\\pom.xml"
+              }
+            ],
+            "concludedValue": "cache\\pg-art-zw7oauti\\pom.xml"
+          }
+        ]
+      }
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:88039c74-b196-43e3-b0a6-ec0429ce5290"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T09:55:09Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with 12 purl namespaces described under components. The components were identified from the source files: cache\\pg-art-zw7oauti\\pom.xml."
+    }
+  ]
+}

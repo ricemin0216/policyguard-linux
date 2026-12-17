@@ -1,0 +1,86 @@
+{
+  "version": "0.3.0",
+  "acceptance_snapshot": "0.3.0-win64-1",
+  "finalized_at_utc": "2026-11-12T03:30:00+00:00",
+  "client_timezone": "Asia/Shanghai",
+  "platform_tested": "Windows 11 x64 (10.0.26200)",
+  "python": "3.12.4",
+  "semgrep_engine": "1.182.1",
+  "node": "v24.21.0",
+  "original_metric_results": {
+    "strategy_types": "8/8",
+    "generation": {"success": 119, "total": 119},
+    "checks": {"correct": 101, "total": 101, "exact_integrity_cases": 101}
+  },
+  "scanner_supported_surface": {
+    "cases": 249, "case_tp": 128, "case_fp": 0, "case_fn": 0, "case_tn": 121,
+    "exact_case_matches": 249, "finding_tp": 156, "finding_fp": 0, "finding_fn": 0,
+    "finding_precision": 1.0, "finding_recall": 1.0, "exact_case_agreement": 1.0
+  },
+  "scanner_all_cases": {
+    "cases": 278, "case_tp": 143, "case_fp": 0, "case_fn": 1, "case_tn": 134,
+    "exact_case_matches": 276, "finding_tp": 170, "finding_fp": 1, "finding_fn": 2,
+    "finding_precision": 0.994152, "finding_recall": 0.988372, "exact_case_agreement": 0.992806
+  },
+  "description_assistance": {
+    "declared_cases": 50, "evaluated_cases": 50, "completed_without_errors": true,
+    "recognized_hints": 25, "matched_source_findings": 25, "added_candidates": 0,
+    "all_source_findings_retained": true
+  },
+  "workflow_cases": {"passed": 15, "total": 15},
+  "unit_tests": {"passed": 98, "skipped": 0, "failures": 0, "errors": 0, "warnings": 1},
+  "rasp_validation": {
+    "node_version": "v24.21.0", "total_vulnerability_samples": 119,
+    "plugin_supported_samples": 38, "plugin_load_passed": 38,
+    "registered_callback_count": 44, "manual_rasp_suggestion_samples": 33,
+    "samples_without_rasp_rule": 48
+  },
+  "native_executable": {
+    "path": "dist/policy-guard-0.3.0-win64.exe",
+    "sha256": "a164d37aefd878946326a8ec61adf83558413a2a598dc0bf7fc60c4f400ec106",
+    "health_status": 200, "ui_status": 200, "scan_status": 200,
+    "same_language_files_scanned": 2, "findings": 1, "rce_finding_status": "candidate",
+    "first_revision": "r0001-b93e0f28", "updated_revision": "r0002-f0da7bd9",
+    "history_count": 2, "download_status": 200, "download_bytes": 6307,
+    "packaged_evaluation": {
+      "status": 200, "generation_success": 119, "generation_total": 119,
+      "check_correct": 101, "check_total": 101, "exact_integrity_cases": 101
+    },
+    "uploaded_source_executed": false, "state_outside_bundle": true,
+    "embedded_sample_files_compared": 556, "embedded_samples_exact_bytes": true,
+    "embedded_scanning_cases": 278, "embedded_description_files": 50,
+    "embedded_rules_exact_bytes": true, "base_rules": 21,
+    "scanner_core_bundled": true,
+    "package_content_comparison": "exact_bytes_against_current_source"
+  },
+  "artifacts": {
+    "onedir_zip": "dist/policy-guard-0.3.0-win64.zip",
+    "onefile_exe": "dist/policy-guard-0.3.0-win64.exe",
+    "onefile_zip": "dist/policy-guard-0.3.0-win64-onefile.zip",
+    "source_zip": "dist/policy-guard-0.3.0-source.zip"
+  },
+  "evidence_reports": {
+    "evaluation": "reports/evaluation-win64-0.3.0.json",
+    "scanning": "reports/scanning-acceptance-win64-0.3.0.json",
+    "workflow": "reports/workflow-acceptance-win64-0.3.0.json",
+    "openrasp": "reports/openrasp-acceptance-win64-0.3.0.json",
+    "unit_tests": "reports/test-results-win64-0.3.0.xml",
+    "onefile_smoke": "reports/onefile-smoke-win64-0.3.0.json"
+  },
+  "parity_with_macos_arm64_acceptance": {
+    "generation_and_checks": "identical (8/8, 119/119, 101/101)",
+    "scanner_supported_surface": "identical (249 cases, 156 TP, 0 FP, 0 FN)",
+    "scanner_all_cases": "identical (278 cases, 170 TP, 1 FP, 2 FN)",
+    "description_assistance": "identical (50 cases, 25 recognized, 25 matched, 0 added)",
+    "workflow": "identical (15/15)",
+    "rasp_plugins": "identical (38/38 loaded, 44 callbacks)",
+    "engine_version": "identical (Semgrep CE 1.182.1)"
+  },
+  "limitations": [
+    "Windows x64 build and in-process acceptance ran on the development machine; bare-machine installation and execution on a separate Windows host remain to be verified.",
+    "All corpora are internal synthetic regression sets; no third-party independent benchmark or production accuracy claim.",
+    "Static findings remain candidates; no dynamic vulnerability confirmation, no real product loading/interception, no legitimate-traffic impact measurement.",
+    "The onedir zip and onefile exe embed the same 556 sample files, 21 rules and Semgrep CE core 1.182.1 as the accepted macOS arm64 package.",
+    "CI workflow configuration exists but was not used for this build; the Windows build ran locally per README instructions."
+  ]
+}

@@ -1,0 +1,106 @@
+"""Validate source locations before scanning an upload batch."""
+
+import re
+from shutil import copyfile
+from tempfile import TemporaryDirectory
+from pathlib import Path
+
+
+LOCATION = re.compile(
+    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c))\s*"
+    r"(?:[:：|,#，]|\s)\s*(?:第\s*)?(?:line|行号)?\s*[:：]?\s*"
+    r"(?P<line>\d+)(?:\s*[-–]\s*(?P<end>\d+))?", re.IGNORECASE,
+)
+
+
+DESCRIPTION_ALIASES = {
+    "SQL注入": "sql_injection", "sql_injection": "sql_injection",
+    "远程命令执行": "rce", "远程代码执行": "rce", "命令执行": "rce", "代码执行": "rce", "rce": "rce",
+    "跨站脚本": "xss", "xss": "xss", "服务端请求伪造": "ssrf", "服务器端请求伪造": "ssrf", "ssrf": "ssrf",
+    "路径遍历": "path_traversal", "目录遍历": "path_traversal", "path_traversal": "path_traversal",
+    "任意文件上传": "file_upload", "文件上传": "file_upload", "file_upload": "file_upload",
+    "跨站请求伪造": "csrf", "csrf": "csrf", "越权访问": "idor", "idor": "idor",
+    "XML外部实体": "xxe", "xxe": "xxe", "服务端模板注入": "ssti", "模板注入": "ssti", "ssti": "ssti",
+    "NoSQL注入": "nosql_injection", "nosql_injection": "nosql_injection",
+    "LDAP注入": "ldap_injection", "ldap_injection": "ldap_injection",
+    "XPath注入": "xpath_injection", "xpath_injection": "xpath_injection",
+    "CRLF注入": "crlf_injection", "响应头拆分": "crlf_injection", "crlf_injection": "crlf_injection",
+    "开放重定向": "open_redirect", "open_redirect": "open_redirect",
+    "点击劫持": "clickjacking", "clickjacking": "clickjacking",
+    "反序列化": "deserialization", "deserialization": "deserialization",
+    "原型链污染": "prototype_pollution", "prototype_pollution": "prototype_pollution",
+    "未授权访问": "unauthorized_access", "unauthorized_access": "unauthorized_access",
+}
+
+def _description_vuln_type(text: str) -> str | None:
+    compact = re.sub(r"[\s_\-]+", "", text.casefold())
+    for alias, kind in sorted(DESCRIPTION_ALIASES.items(), key=lambda item: len(item[0]), reverse=True):
+        normalized = re.sub(r"[\s_\-]+", "", alias.casefold())
+        if normalized.isascii() and normalized.isalnum():
+            pattern = re.escape(alias.casefold()).replace("_", r"[\s_-]*")
+            if re.search(rf"(?<![a-z0-9]){pattern}(?![a-z0-9])", text.casefold()):
+                return kind
+        elif normalized in compact:
+            return kind
+    return None
+
+
+def validate_description(description: dict, folder: Path) -> list[dict]:
+    sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
+    locations = []
+    errors = []
+    for number, text in enumerate(description["text"].splitlines(), 1):
+        match = LOCATION.search(text)
+        if not match:
+            continue
+        kind = _description_vuln_type(text)
+        path = match["file"].replace("\\", "/").removeprefix("./")
+        matches = [p for p in sources if p == path or p.endswith("/" + path)]
+        start, end = int(match["line"]), int(match["end"] or match["line"])
+        if not kind:
+            errors.append(f"说明第 {number} 行的漏洞类型无法识别")
+        elif len(matches) != 1:
+            errors.append(f"说明第 {number} 行的路径不存在或不唯一：{path}")
+        else:
+            try:
+                lines = sources[matches[0]].read_text(encoding="utf-8-sig").splitlines()
+            except (OSError, UnicodeError):
+                errors.append(f"说明第 {number} 行对应源码无法按 UTF-8 读取：{path}")
+                continue
+            if not 1 <= start <= end <= len(lines):
+                errors.append(f"说明第 {number} 行的代码行号无效：{path}:{start}-{end}")
+            else:
+                locations.append({"file": matches[0], "line": start, "end_line": end, "vuln_type": kind})
+    if errors:
+        raise ValueError("；".join(errors))
+    if not locations:
+        raise ValueError("代码说明须提供有效的相对文件路径、漏洞类型及具体行号，例如 app.py:11 SQL注入")
+    return locations
+
+
+def unpack_batch(uploads: list[tuple[str, bytes]], folder: Path) -> int:
+    from app.core.code_workflow import MAX_UNPACKED, unpack_sources
+
+    count = 0
+    total = 0
+    for filename, content in uploads:
+        # Separate staging detects cross-upload collisions without overwriting a source.
+        with TemporaryDirectory(prefix="source-member-") as temporary:
+            stage = Path(temporary)
+            count += unpack_sources(content, filename, stage)
+            existing = {p.relative_to(folder).as_posix().casefold() for p in folder.rglob("*") if p.is_file()}
+            for file in sorted(stage.rglob("*")):
+                if not file.is_file():
+                    continue
+                relative = file.relative_to(stage)
+                key = relative.as_posix().casefold()
+                if key in existing:
+                    raise ValueError(f"上传文件路径重复或大小写冲突：{relative.as_posix()}")
+                total += file.stat().st_size
+                if total > MAX_UNPACKED:
+                    raise ValueError("本批上传文件解压总量超过允许大小")
+                target = folder / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                copyfile(file, target)
+                existing.add(key)
+    return count

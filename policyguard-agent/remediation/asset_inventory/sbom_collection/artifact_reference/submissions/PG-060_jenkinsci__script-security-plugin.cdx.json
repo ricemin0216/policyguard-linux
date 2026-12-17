@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:20af88ba-7800-41b3-a4e6-9201dd57bf4a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T09:56:37Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "org.jenkins-ci.plugins"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "script-security-1.78.1.jar\\nwar-deps-70UWqt\\script-security-1.78.1.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "org.jenkins-ci.plugins",
+      "name": "script-security",
+      "version": "1.78.1",
+      "bom-ref": "pkg:maven/org.jenkins-ci.plugins/script-security@1.78.1",
+      "purl": "pkg:maven/org.jenkins-ci.plugins/script-security@1.78.1",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "org.jenkins-ci.plugins",
+      "name": "script-security",
+      "version": "1.78.1",
+      "purl": "pkg:maven/org.jenkins-ci.plugins/script-security@1.78.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jenkins-ci.plugins/script-security@1.78.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-70UWqt\\script-security-1.78.1.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "org.jenkinsci.plugins.scriptsecurity.sandbox.RejectedAccessException\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.BlanketWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.ProxyWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.AbstractWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.AnnotatedWhitelist$Impl\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist$Signature\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.Whitelisted\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.JenkinsWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist$StaticMethodSignature\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist$StaticFieldSignature\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist$NewSignature\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.ProxyWhitelist$1\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.GenericWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist$MethodSignature\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.EnumeratingWhitelist$FieldSignature\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.AclAwareWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.AnnotatedWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.whitelists.StaticWhitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.Whitelist\norg.jenkinsci.plugins.scriptsecurity.sandbox.Messages\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$8\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxResolvingClassLoader\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$9\norg.jenkinsci.plugins.scriptsecurity.sandbox.SecureGroovyScript$CleanGroovyClassLoader\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxResolvingClassLoader$Unused\norg.jenkinsci.plugins.scriptsecurity.sandbox.RejectASTTransformsCustomizer\norg.jenkinsci.plugins.scriptsecurity.sandbox.SecureGroovyScript\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$13\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$1\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$3\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$11\norg.jenkinsci.plugins.scriptsecurity.sandbox.GroovySandbox$Scope\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$Rejector\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$7\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxResolvingClassLoader$1\norg.jenkinsci.plugins.scriptsecurity.sandbox.GroovySandbox\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$5\norg.jenkinsci.plugins.scriptsecurity.sandbox.SecureGroovyScript$ClasspathURLClassLoader\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$10\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$2\norg.jenkinsci.plugins.scriptsecurity.sandbox.SecureGroovyScript$DescriptorImpl\norg.jenkinsci.plugins.scriptsecurity.sandbox.GroovyCallSiteSelector\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$12\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$4\norg.jenkinsci.plugins.scriptsecurity.sandbox.RejectASTTransformsCustomizer$RejectASTTransformsVisitor\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$14\norg.jenkinsci.plugins.scriptsecurity.sandbox.SecureGroovyScript$CleanGroovyClassLoader$CleanClassCollector\norg.jenkinsci.plugins.scriptsecurity.sandbox.SandboxInterceptor$6\norg.jenkinsci.plugins.scriptsecurity.sandbox.ClassLoaderWhitelist\norg.jenkinsci.plugins.scriptsecurity.scripts.ApprovalContext\norg.jenkinsci.plugins.scriptsecurity.scripts.Language\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$2\norg.jenkinsci.plugins.scriptsecurity.scripts.Messages\norg.jenkinsci.plugins.scriptsecurity.scripts.UnapprovedUsageException\norg.jenkinsci.plugins.scriptsecurity.scripts.UnapprovedClasspathException\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$ApprovedWhitelist\norg.jenkinsci.plugins.scriptsecurity.scripts.ClasspathEntry$DescriptorImpl\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApprovalNote\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$1\norg.jenkinsci.plugins.scriptsecurity.scripts.ApprovalListener\norg.jenkinsci.plugins.scriptsecurity.scripts.languages.SystemCommandLanguage\norg.jenkinsci.plugins.scriptsecurity.scripts.languages.GroovyXmlLanguage\norg.jenkinsci.plugins.scriptsecurity.scripts.languages.JellyLanguage\norg.jenkinsci.plugins.scriptsecurity.scripts.languages.GroovyLanguage\norg.jenkinsci.plugins.scriptsecurity.scripts.languages.JexlLanguage\norg.jenkinsci.plugins.scriptsecurity.scripts.languages.GroovyShellLanguage\norg.jenkinsci.plugins.scriptsecurity.scripts.ClasspathEntry\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApprovalLink\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$PendingScript$1\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$ApprovedClasspathEntry\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$PendingSignature\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$PendingThing\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$PendingScript\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApproval$PendingClasspathEntry\norg.jenkinsci.plugins.scriptsecurity.scripts.ScriptApprovalNote$DescriptorImpl"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.5,
+                "value": "script-security-1.78.1.jar"
+              }
+            ],
+            "concludedValue": "script-security-1.78.1.jar"
+          }
+        ]
+      },
+      "tags": [
+        "xml"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:20af88ba-7800-41b3-a4e6-9201dd57bf4a"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T09:56:37Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'org.jenkins-ci.plugins' described under components. The components were identified from the source files: script-security-1.78.1.jar, war-deps-70UWqt\\script-security-1.78.1.jar."
+    }
+  ]
+}

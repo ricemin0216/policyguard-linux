@@ -1,0 +1,155 @@
+{
+  "version": "0.3.0",
+  "iteration": "targeted-holdout-fixes-1",
+  "compared_at_utc": "2026-10-29T13:06:00.508788+00:00",
+  "scope": "Targeted fixes after reviewing the previous holdout; the same 30 cases are now regression inputs, not an untouched holdout for the new rules.",
+  "labels_unchanged": true,
+  "before": {
+    "rules_sha256": "308575de2f8d5a318047749aa41af91b027eb22f4457f6e44b7cb1506aefb73b",
+    "report": "reports/scanning-acceptance-0.3.0-before-holdout-fixes.json",
+    "previous_holdout": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 14,
+      "case_fp": 4,
+      "case_fn": 1,
+      "case_tn": 11,
+      "binary_case_accuracy": 0.833333,
+      "exact_case_matches": 25,
+      "exact_case_agreement": 0.833333,
+      "finding_tp": 14,
+      "finding_fp": 4,
+      "finding_fn": 1,
+      "finding_precision": 0.777778,
+      "finding_recall": 0.933333,
+      "negative_case_specificity": 0.733333
+    },
+    "supported_surface": {
+      "cases": 113,
+      "expected_positive_cases": 60,
+      "expected_negative_cases": 53,
+      "case_tp": 59,
+      "case_fp": 4,
+      "case_fn": 1,
+      "case_tn": 49,
+      "binary_case_accuracy": 0.955752,
+      "exact_case_matches": 108,
+      "exact_case_agreement": 0.955752,
+      "finding_tp": 59,
+      "finding_fp": 4,
+      "finding_fn": 1,
+      "finding_precision": 0.936508,
+      "finding_recall": 0.983333,
+      "negative_case_specificity": 0.924528
+    },
+    "all_cases": {
+      "cases": 142,
+      "expected_positive_cases": 76,
+      "expected_negative_cases": 66,
+      "case_tp": 59,
+      "case_fp": 4,
+      "case_fn": 17,
+      "case_tn": 62,
+      "binary_case_accuracy": 0.852113,
+      "exact_case_matches": 121,
+      "exact_case_agreement": 0.852113,
+      "finding_tp": 59,
+      "finding_fp": 4,
+      "finding_fn": 17,
+      "finding_precision": 0.936508,
+      "finding_recall": 0.776316,
+      "negative_case_specificity": 0.939394
+    }
+  },
+  "after": {
+    "rules_sha256": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+    "report": "reports/scanning-acceptance-0.3.0.json",
+    "previous_holdout_now_regression": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 15,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 15,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 30,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 15,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "supported_surface": {
+      "cases": 113,
+      "expected_positive_cases": 60,
+      "expected_negative_cases": 53,
+      "case_tp": 60,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 53,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 113,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 60,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "all_cases": {
+      "cases": 142,
+      "expected_positive_cases": 76,
+      "expected_negative_cases": 66,
+      "case_tp": 60,
+      "case_fp": 0,
+      "case_fn": 16,
+      "case_tn": 66,
+      "binary_case_accuracy": 0.887324,
+      "exact_case_matches": 126,
+      "exact_case_agreement": 0.887324,
+      "finding_tp": 60,
+      "finding_fp": 0,
+      "finding_fn": 16,
+      "finding_precision": 1.0,
+      "finding_recall": 0.789474,
+      "negative_case_specificity": 1.0
+    }
+  },
+  "fixes": [
+    {
+      "area": "python_sql_injection",
+      "change": "Add float(...) sanitizer",
+      "effect": "Numeric conversion no longer reported as request-text SQL injection."
+    },
+    {
+      "area": "python_xss",
+      "change": "Add html.escape(...) sanitizer only to the plain HTML rule",
+      "effect": "Attribute-call HTML escaping recognized; separate script-context rule remains without that sanitizer."
+    },
+    {
+      "area": "java_sql_injection",
+      "change": "Add Double.parseDouble(...) sanitizer",
+      "effect": "Numeric primitive conversion recognized."
+    },
+    {
+      "area": "javascript_typescript_sql_injection",
+      "change": "Add Number.parseInt(...) sanitizer",
+      "effect": "Namespaced numeric parsing recognized."
+    },
+    {
+      "area": "java_path_traversal",
+      "change": "Add java.io.FileReader and java.io.FileInputStream sink forms",
+      "effect": "Fully qualified file sinks detected without suppressing prefix-bypass input."
+    }
+  ],
+  "remaining_limitations": [
+    "Sixteen pre-declared capability-gap positives remain FN.",
+    "One hundred percent on the previous holdout is now a targeted regression result, not independent generalization evidence.",
+    "No production accuracy, third-party benchmark, or dynamic exploit confirmation claim."
+  ]
+}

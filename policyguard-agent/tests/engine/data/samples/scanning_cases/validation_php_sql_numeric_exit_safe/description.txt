@@ -1,0 +1,4 @@
+安全对照类型：sql_injection
+安全控制位置：index.php:4
+安全依据：Non-numeric input terminates execution before the query.
+此说明不限制扫描器检查其他位置或其他漏洞类型。

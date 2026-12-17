@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-11-01T09:17:03.224953+00:00",
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "version": "0.3.0",
+  "executable": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-macos-arm64",
+  "sha256": "834c83f717fcee01ce8575c09c49ede8b8500104fab43014178b180007567afe",
+  "health_status": 200,
+  "ui_status": 200,
+  "scan_status": 200,
+  "findings": 1,
+  "same_language_files_scanned": 2,
+  "rce_finding_status": "candidate",
+  "first_revision": "r0001-2e810f6d",
+  "updated_revision": "r0002-2530e1f1",
+  "history_count": 2,
+  "download_status": 200,
+  "download_bytes": 6297,
+  "state_outside_bundle": true,
+  "uploaded_source_executed": false,
+  "packaged_evaluation": {
+    "status": 200,
+    "generation_success": 104,
+    "generation_total": 104,
+    "check_correct": 86,
+    "check_total": 86,
+    "exact_integrity_cases": 86
+  }
+}

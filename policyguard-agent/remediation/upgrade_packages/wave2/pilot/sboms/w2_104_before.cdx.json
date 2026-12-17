@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:34+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "sequelize",
+      "version": "4.11.7",
+      "purl": "pkg:npm/sequelize@4.11.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a023bb82d9108ab083be6ab081f65b3233c246c4a0f9b47c4488908bada0d362"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/sequelize/-/sequelize-4.11.7.tgz"
+        }
+      ]
+    }
+  ]
+}

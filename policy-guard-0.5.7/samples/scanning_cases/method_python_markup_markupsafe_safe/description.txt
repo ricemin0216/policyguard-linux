@@ -1,0 +1,4 @@
+安全对照类型：xss
+安全控制位置：app.py:2
+安全依据：MarkupSafe escapes HTML metacharacters before the value enters HTML text.
+此说明不限制扫描器检查其他位置或其他漏洞类型。

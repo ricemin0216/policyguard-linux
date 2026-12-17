@@ -1,0 +1,4 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+apache/airflow,CWE-94,03-059,2.9.3,apache-airflow,PyPI,pip 环境或 SBOM,pip show apache-airflow
+apache/inlong,CWE-502,10-041,修复提交（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+apache/pinot,CWE-94,03-139,release-0.11.0,org.apache.pinot:pinot,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.apache.pinot:pinot

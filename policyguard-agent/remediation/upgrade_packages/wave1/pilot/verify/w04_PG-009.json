@@ -1,0 +1,17 @@
+{
+  "group": "PG-009",
+  "repo": "apache/camel",
+  "package": "org.apache.camel:camel",
+  "target": "camel-4.22.0",
+  "before_versions": [
+    "4.21.0"
+  ],
+  "after_versions": [
+    "4.22.0"
+  ],
+  "matched_by": [
+    "org.apache.camel:camel-core(家族匹配)"
+  ],
+  "status": "passed",
+  "errors": []
+}

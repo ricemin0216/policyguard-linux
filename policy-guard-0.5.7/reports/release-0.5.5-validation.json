@@ -1,0 +1,30 @@
+{
+  "version": "0.5.5",
+  "regression_tests_passed": 190,
+  "fixed_scanner_exact_matches": 278,
+  "expanded_scanner_exact_matches": 143,
+  "fixed_expected_labels_changed": false,
+  "vulnerability_json_inputs_checked": 119,
+  "policy_validation_gold_cases_checked": 101,
+  "planned_strategies_include_explicit_inactive_alternatives": true,
+  "platforms": {
+    "Windows_EXE": {
+      "release_cases_passed": 14,
+      "scope_cases_passed": 72,
+      "callback_checks_passed": 576,
+      "error_controls_passed": 14,
+      "full_report_verified": true,
+      "contract_verified": true
+    },
+    "Linux_Docker": {
+      "release_cases_passed": 14,
+      "scope_cases_passed": 72,
+      "callback_checks_passed": 576,
+      "error_controls_passed": 14,
+      "full_report_verified": true,
+      "contract_verified": true
+    }
+  },
+  "real_product_deployment_tested": false,
+  "hygon_physical_machine_tested": false
+}

@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:21:31+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "pdfinfojs",
+      "version": "0.4.1",
+      "purl": "pkg:npm/pdfinfojs@0.4.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ab128f0abc719ae4c7ba5dff0459dcc2bb0346b4227a747683fa747edc877456"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pdfinfojs/-/pdfinfojs-0.4.1.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:dd16e9db-e4a2-497b-b53e-bcca09f32f59",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T08:57:21Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "com.caverock"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "androidsvg-1.3.jar\\nwar-deps-cuNi3B\\androidsvg-1.3.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "com.caverock",
+      "name": "androidsvg",
+      "version": "1.3",
+      "bom-ref": "pkg:maven/com.caverock/androidsvg@1.3",
+      "purl": "pkg:maven/com.caverock/androidsvg@1.3",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "com.caverock",
+      "name": "androidsvg",
+      "version": "1.3",
+      "purl": "pkg:maven/com.caverock/androidsvg@1.3?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.caverock/androidsvg@1.3?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-cuNi3B\\androidsvg-1.3.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "com.caverock.androidsvg.BuildConfig\ncom.caverock.androidsvg.CSSParseException\ncom.caverock.androidsvg.CSSParser$1\ncom.caverock.androidsvg.CSSParser$Attrib\ncom.caverock.androidsvg.CSSParser$AttribOp\ncom.caverock.androidsvg.CSSParser$Combinator\ncom.caverock.androidsvg.CSSParser$CSSTextScanner$AnPlusB\ncom.caverock.androidsvg.CSSParser$CSSTextScanner\ncom.caverock.androidsvg.CSSParser$MediaType\ncom.caverock.androidsvg.CSSParser$PseudoClass\ncom.caverock.androidsvg.CSSParser$PseudoClassAnPlusB\ncom.caverock.androidsvg.CSSParser$PseudoClassEmpty\ncom.caverock.androidsvg.CSSParser$PseudoClassIdents\ncom.caverock.androidsvg.CSSParser$PseudoClassNot\ncom.caverock.androidsvg.CSSParser$PseudoClassNotSupported\ncom.caverock.androidsvg.CSSParser$PseudoClassOnlyChild\ncom.caverock.androidsvg.CSSParser$PseudoClassRoot\ncom.caverock.androidsvg.CSSParser$PseudoClassTarget\ncom.caverock.androidsvg.CSSParser$Rule\ncom.caverock.androidsvg.CSSParser$RuleMatchContext\ncom.caverock.androidsvg.CSSParser$Ruleset\ncom.caverock.androidsvg.CSSParser$Selector\ncom.caverock.androidsvg.CSSParser$SimpleSelector\ncom.caverock.androidsvg.CSSParser$Source\ncom.caverock.androidsvg.CSSParser\ncom.caverock.androidsvg.IntegerParser\ncom.caverock.androidsvg.LibConfig\ncom.caverock.androidsvg.NumberParser\ncom.caverock.androidsvg.PreserveAspectRatio$Alignment\ncom.caverock.androidsvg.PreserveAspectRatio$Scale\ncom.caverock.androidsvg.PreserveAspectRatio\ncom.caverock.androidsvg.R$attr\ncom.caverock.androidsvg.R$styleable\ncom.caverock.androidsvg.R\ncom.caverock.androidsvg.RenderOptions\ncom.caverock.androidsvg.SimpleAssetResolver\ncom.caverock.androidsvg.SVG$1\ncom.caverock.androidsvg.SVG$Box\ncom.caverock.androidsvg.SVG$Circle\ncom.caverock.androidsvg.SVG$ClipPath\ncom.caverock.androidsvg.SVG$Colour\ncom.caverock.androidsvg.SVG$CSSClipRect\ncom.caverock.androidsvg.SVG$CurrentColor\ncom.caverock.androidsvg.SVG$Defs\ncom.caverock.androidsvg.SVG$Ellipse\ncom.caverock.androidsvg.SVG$GradientElement\ncom.caverock.androidsvg.SVG$GradientSpread\ncom.caverock.androidsvg.SVG$GraphicsElement\ncom.caverock.androidsvg.SVG$Group\ncom.caverock.androidsvg.SVG$HasTransform\ncom.caverock.androidsvg.SVG$Image\ncom.caverock.androidsvg.SVG$Length\ncom.caverock.androidsvg.SVG$Line\ncom.caverock.androidsvg.SVG$Marker\ncom.caverock.androidsvg.SVG$Mask\ncom.caverock.androidsvg.SVG$NotDirectlyRendered\ncom.caverock.androidsvg.SVG$PaintReference\ncom.caverock.androidsvg.SVG$Path\ncom.caverock.androidsvg.SVG$PathDefinition\ncom.caverock.androidsvg.SVG$PathInterface\ncom.caverock.androidsvg.SVG$Pattern\ncom.caverock.androidsvg.SVG$Polygon\ncom.caverock.androidsvg.SVG$PolyLine\ncom.caverock.androidsvg.SVG$Rect\ncom.caverock.androidsvg.SVG$SolidColor\ncom.caverock.androidsvg.SVG$Stop\ncom.caverock.androidsvg.SVG$Style$FillRule\ncom.caverock.androidsvg.SVG$Style$FontStyle\ncom.caverock.androidsvg.SVG$Style$LineCap\ncom.caverock.androidsvg.SVG$Style$LineJoin\ncom.caverock.androidsvg.SVG$Style$RenderQuality\ncom.caverock.androidsvg.SVG$Style$TextAnchor\ncom.caverock.androidsvg.SVG$Style$TextDecoration\ncom.caverock.androidsvg.SVG$Style$TextDirection\ncom.caverock.androidsvg.SVG$Style$VectorEffect\ncom.caverock.androidsvg.SVG$Style\ncom.caverock.androidsvg.SVG$Svg\ncom.caverock.androidsvg.SVG$SvgConditional\ncom.caverock.androidsvg.SVG$SvgConditionalContainer\ncom.caverock.androidsvg.SVG$SvgConditionalElement\ncom.caverock.androidsvg.SVG$SvgContainer\ncom.caverock.androidsvg.SVG$SvgElement\ncom.caverock.androidsvg.SVG$SvgElementBase\ncom.caverock.androidsvg.SVG$SvgLinearGradient\ncom.caverock.androidsvg.SVG$SvgObject\ncom.caverock.androidsvg.SVG$SvgPaint\ncom.caverock.androidsvg.SVG$SvgPreserveAspectRatioContainer\ncom.caverock.androidsvg.SVG$SvgRadialGradient\ncom.caverock.androidsvg.SVG$SvgViewBoxContainer\ncom.caverock.androidsvg.SVG$Switch\ncom.caverock.androidsvg.SVG$Symbol\ncom.caverock.androidsvg.SVG$Text\ncom.caverock.androidsvg.SVG$TextChild\ncom.caverock.androidsvg.SVG$TextContainer\ncom.caverock.androidsvg.SVG$TextPath\ncom.caverock.androidsvg.SVG$TextPositionedContainer\ncom.caverock.androidsvg.SVG$TextRoot\ncom.caverock.androidsvg.SVG$TextSequence\ncom.caverock.androidsvg.SVG$TRef\ncom.caverock.androidsvg.SVG$TSpan\ncom.caverock.androidsvg.SVG$Unit\ncom.caverock.androidsvg.SVG$Use\ncom.caverock.androidsvg.SVG$View\ncom.caverock.androidsvg.SVG\ncom.caverock.androidsvg.SVGAndroidRenderer$1\ncom.caverock.androidsvg.SVGAndroidRenderer$MarkerPositionCalculator\ncom.caverock.androidsvg.SVGAndroidRenderer$MarkerVector\ncom.caverock.androidsvg.SVGAndroidRenderer$PathConverter\ncom.caverock.androidsvg.SVGAndroidRenderer$PathTextDrawer\ncom.caverock.androidsvg.SVGAndroidRenderer$PlainTextDrawer\ncom.caverock.androidsvg.SVGAndroidRenderer$PlainTextToPath\ncom.caverock.androidsvg.SVGAndroidRenderer$RendererState\ncom.caverock.androidsvg.SVGAndroidRenderer$TextBoundsCalculator\ncom.caverock.androidsvg.SVGAndroidRenderer$TextProcessor\ncom.caverock.androidsvg.SVGAndroidRenderer$TextWidthCalculator\ncom.caverock.androidsvg.SVGAndroidRenderer\ncom.caverock.androidsvg.SVGExternalFileResolver\ncom.caverock.androidsvg.SVGImageView$1\ncom.caverock.androidsvg.SVGImageView$LoadResourceTask\ncom.caverock.androidsvg.SVGImageView$LoadURITask\ncom.caverock.androidsvg.SVGImageView\ncom.caverock.androidsvg.SVGParseException\ncom.caverock.androidsvg.SVGParser$1\ncom.caverock.androidsvg.SVGParser$AspectRatioKeywords\ncom.caverock.androidsvg.SVGParser$ColourKeywords\ncom.caverock.androidsvg.SVGParser$FontSizeKeywords\ncom.caverock.androidsvg.SVGParser$FontWeightKeywords\ncom.caverock.androidsvg.SVGParser$SAXHandler\ncom.caverock.androidsvg.SVGParser$SVGAttr\ncom.caverock.androidsvg.SVGParser$SVGElem\ncom.caverock.androidsvg.SVGParser$TextScanner\ncom.caverock.androidsvg.SVGParser$XPPAttributesWrapper\ncom.caverock.androidsvg.SVGParser"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "hash-comparison",
+                "confidence": 0.5,
+                "value": "androidsvg-1.3.jar"
+              }
+            ],
+            "concludedValue": "androidsvg-1.3.jar"
+          }
+        ]
+      },
+      "tags": [
+        "graphics"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:dd16e9db-e4a2-497b-b53e-bcca09f32f59"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T08:57:21Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'com.caverock' described under components. The components were identified from the source files: androidsvg-1.3.jar, war-deps-cuNi3B\\androidsvg-1.3.jar."
+    }
+  ]
+}

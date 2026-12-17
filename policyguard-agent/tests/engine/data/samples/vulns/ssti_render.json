@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0026",
+  "vuln_type": "ssti",
+  "cwe": "CWE-1336",
+  "title": "报表模板接口 SSTI",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "report.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://report.example.com/render?tpl=%7B%7B7*7%7D%7D",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://report.example.com/"
+    },
+    "query": {"tpl": "{{7*7}}"},
+    "client_ip": "198.51.100.120"
+  },
+  "description": "兜底模板样本：ssti 类型走通用防护策略组合"
+}

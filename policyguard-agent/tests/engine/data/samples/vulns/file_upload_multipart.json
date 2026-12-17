@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0030",
+  "vuln_type": "file_upload",
+  "cwe": "CWE-434",
+  "title": "附件上传接口 multipart 恶意文件上传",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "upload.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://upload.example.com/api/upload",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "multipart/form-data; boundary=XYZ",
+      "Referer": "https://upload.example.com/"
+    },
+    "query": {},
+    "body": "--XYZ\nContent-Disposition: form-data; name=\"file\"; filename=\"shell.php\"\nContent-Type: application/octet-stream\n\nhello\n--XYZ--",
+    "client_ip": "198.51.100.140"
+  },
+  "description": "边界样本：multipart 报文，键值解析无参数结果，报文体特征匹配生成 RASP 检测规则"
+}

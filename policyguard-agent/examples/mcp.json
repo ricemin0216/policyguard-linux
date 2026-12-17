@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "policyguard": {
+      "command": "pg-agent",
+      "args": ["mcp"],
+      "env": {
+        "PG_AGENT_BASE_URL": "http://policyguard.internal:27080",
+        "PG_AGENT_TOKEN": "replace-with-proxy-token",
+        "PG_AGENT_MCP_DIR": "C:\\path\\to\\pg_agent_mcp"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+From 72bcceab653bc064583d438072eb20f2d73654be Mon Sep 17 00:00:00 2001
+From: Mufeed VH <mufeedvh@gmail.com>
+Date: Sat, 22 Feb 2020 16:56:01 +0530
+Subject: [PATCH] Fixed Command Injection Vulnerability
+
+---
+ lib/index.js | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/lib/index.js b/lib/index.js
+index 767584b..58b1550 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -38,7 +38,12 @@ module.exports = function df(aOptions, aCallback) {
+         command += ' ' + options.file
+     }
+ 
+-    exec(command, function(err, stdout, stderr) {
++    // escaping chars to prevent command injection
++    var escapeShell = function(command) {
++        return '"'+command.replace(/(["\s'$`\\])/g,'\\$1')+'"'
++    };
++
++    exec(escapeShell(command), function(err, stdout, stderr) {
+         if (err) {
+             callback(err)
+             return

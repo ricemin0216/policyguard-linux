@@ -1,0 +1,13 @@
+{
+  "version": "0.5.3",
+  "targeted_regression_passed": 38,
+  "bash_blocks_syntax_checked": 12,
+  "apisix_preparation_preserves_upstream_and_auth": true,
+  "apisix_conflicts_stop_preparation": true,
+  "browser_targets": [
+    "Windows_EXE",
+    "Linux_Docker"
+  ],
+  "real_product_deployment_performed": false,
+  "hygon_machine_retested": false
+}

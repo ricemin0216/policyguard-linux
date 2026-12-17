@@ -1,0 +1,5103 @@
+{
+  "version": "0.3.0",
+  "evaluated_at_utc": "2026-10-29T05:58:38.494698+00:00",
+  "metric_scope": {
+    "generation": "非空策略、Host/路径与PoC一致、完整性通过、无冲突；有标注时核对策略类别/禁止类别/载荷字段/IPv6范围",
+    "checks": "逐样本比对完整性问题码和冲突三元组；有精确标注时核对规则ID、严重度及重复次数",
+    "excludes": "产品原生配置加载、真实漏洞重放拦截效果和合法流量误拦率"
+  },
+  "generation_rate": 1.0,
+  "generation": {
+    "total": 104,
+    "success": 104,
+    "rate": 1.0,
+    "distinct_strategy_types": 8,
+    "strategy_type_usage": {
+      "response_filter": 15,
+      "param_validate": 83,
+      "block_uri": 96,
+      "rate_limit": 82,
+      "rasp_hook": 71,
+      "header_validate": 12,
+      "block_ip": 83,
+      "allowlist": 4
+    },
+    "by_vuln_type": {
+      "clickjacking": {
+        "total": 4,
+        "success": 4
+      },
+      "crlf_injection": {
+        "total": 4,
+        "success": 4
+      },
+      "csrf": {
+        "total": 5,
+        "success": 5
+      },
+      "deserialization": {
+        "total": 4,
+        "success": 4
+      },
+      "file_upload": {
+        "total": 6,
+        "success": 6
+      },
+      "idor": {
+        "total": 4,
+        "success": 4
+      },
+      "ldap_injection": {
+        "total": 4,
+        "success": 4
+      },
+      "nosql_injection": {
+        "total": 4,
+        "success": 4
+      },
+      "open_redirect": {
+        "total": 4,
+        "success": 4
+      },
+      "path_traversal": {
+        "total": 7,
+        "success": 7
+      },
+      "prototype_pollution": {
+        "total": 4,
+        "success": 4
+      },
+      "rce": {
+        "total": 5,
+        "success": 5
+      },
+      "sql_injection": {
+        "total": 15,
+        "success": 15
+      },
+      "ssrf": {
+        "total": 7,
+        "success": 7
+      },
+      "ssti": {
+        "total": 4,
+        "success": 4
+      },
+      "unauthorized_access": {
+        "total": 4,
+        "success": 4
+      },
+      "xpath_injection": {
+        "total": 4,
+        "success": 4
+      },
+      "xss": {
+        "total": 11,
+        "success": 11
+      },
+      "xxe": {
+        "total": 4,
+        "success": 4
+      }
+    },
+    "strategy_expectation_cases": 19,
+    "semantic_expectation_cases": 19,
+    "semantic_expectation_success": 19,
+    "details": [
+      {
+        "sample": "acceptance_030_clickjacking_iframe_navigation",
+        "vuln_id": "VULN-2026-0104",
+        "vuln_type": "clickjacking",
+        "ok": true,
+        "rule_count": 1,
+        "rule_types": [
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "response_filter"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "acceptance_030_crlf_injection_decoded_query",
+        "vuln_id": "VULN-2026-0097",
+        "vuln_type": "crlf_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "param:returnTo"
+        ]
+      },
+      {
+        "sample": "acceptance_030_csrf_text_plain_cross_origin",
+        "vuln_id": "VULN-2026-0102",
+        "vuln_type": "csrf",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "acceptance_030_deserialization_raw_java_stream",
+        "vuln_id": "VULN-2026-0095",
+        "vuln_type": "deserialization",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_file_upload_put_raw_with_filename",
+        "vuln_id": "VULN-2026-0091",
+        "vuln_type": "file_upload",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filename"
+        ]
+      },
+      {
+        "sample": "acceptance_030_idor_delete_cross_tenant",
+        "vuln_id": "VULN-2026-0103",
+        "vuln_type": "idor",
+        "ok": true,
+        "rule_count": 2,
+        "rule_types": [
+          "block_uri",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "acceptance_030_ldap_injection_post_filter_form",
+        "vuln_id": "VULN-2026-0099",
+        "vuln_type": "ldap_injection",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filter"
+        ]
+      },
+      {
+        "sample": "acceptance_030_nosql_injection_nested_json_operators",
+        "vuln_id": "VULN-2026-0096",
+        "vuln_type": "nosql_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_open_redirect_post_absolute_return",
+        "vuln_id": "VULN-2026-0101",
+        "vuln_type": "open_redirect",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "param:redirect_uri"
+        ]
+      },
+      {
+        "sample": "acceptance_030_path_traversal_windows_form_body",
+        "vuln_id": "VULN-2026-0090",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "param:path"
+        ]
+      },
+      {
+        "sample": "acceptance_030_prototype_pollution_json_proto_key",
+        "vuln_id": "VULN-2026-0098",
+        "vuln_type": "prototype_pollution",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_rce_form_subshell",
+        "vuln_id": "VULN-2026-0088",
+        "vuln_type": "rce",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "param:task"
+        ]
+      },
+      {
+        "sample": "acceptance_030_sql_injection_patch_json_ipv6",
+        "vuln_id": "VULN-2026-0086",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true,
+          "ip_cidr": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_ssrf_ipv6_destination_source",
+        "vuln_id": "VULN-2026-0089",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true,
+          "ip_cidr": true
+        },
+        "actual_payload_condition_fields": [
+          "param:endpoint"
+        ]
+      },
+      {
+        "sample": "acceptance_030_ssti_plain_body_expression",
+        "vuln_id": "VULN-2026-0093",
+        "vuln_type": "ssti",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_unauthorized_access_missing_auth_fetch",
+        "vuln_id": "VULN-2026-0092",
+        "vuln_type": "unauthorized_access",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "allowlist",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "allowlist",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "acceptance_030_xpath_injection_json_union_path",
+        "vuln_id": "VULN-2026-0100",
+        "vuln_type": "xpath_injection",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_xss_json_event_handler",
+        "vuln_id": "VULN-2026-0087",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "acceptance_030_xxe_xml_declaration",
+        "vuln_id": "VULN-2026-0094",
+        "vuln_type": "xxe",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true,
+          "forbidden_types": true,
+          "target_host": true,
+          "target_path": true,
+          "payload_condition_fields": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "clickjacking",
+        "vuln_id": "VULN-2026-0046",
+        "vuln_type": "clickjacking",
+        "ok": true,
+        "rule_count": 1,
+        "rule_types": [
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "clickjacking_iframe_embed",
+        "vuln_id": "VULN-2026-0066",
+        "vuln_type": "clickjacking",
+        "ok": true,
+        "rule_count": 1,
+        "rule_types": [
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "clickjacking_no_csp",
+        "vuln_id": "VULN-2026-0065",
+        "vuln_type": "clickjacking",
+        "ok": true,
+        "rule_count": 1,
+        "rule_types": [
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "crlf_encoded_token",
+        "vuln_id": "VULN-2026-0082",
+        "vuln_type": "crlf_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "crlf_filename_header",
+        "vuln_id": "VULN-2026-0081",
+        "vuln_type": "crlf_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filename"
+        ]
+      },
+      {
+        "sample": "crlf_location_split",
+        "vuln_id": "VULN-2026-0080",
+        "vuln_type": "crlf_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "csrf_no_headers",
+        "vuln_id": "VULN-2026-0035",
+        "vuln_type": "csrf",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "csrf_origin_spoof",
+        "vuln_id": "VULN-2026-0054",
+        "vuln_type": "csrf",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "csrf_samesite_none",
+        "vuln_id": "VULN-2026-0063",
+        "vuln_type": "csrf",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "csrf_transfer",
+        "vuln_id": "VULN-2026-0025",
+        "vuln_type": "csrf",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "deserialization_default",
+        "vuln_id": "VULN-2026-0033",
+        "vuln_type": "deserialization",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "deserialization_hessian",
+        "vuln_id": "VULN-2026-0068",
+        "vuln_type": "deserialization",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "deserialization_ysoserial",
+        "vuln_id": "VULN-2026-0067",
+        "vuln_type": "deserialization",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "file_upload",
+        "vuln_id": "VULN-2026-0007",
+        "vuln_type": "file_upload",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "file_upload_double_ext",
+        "vuln_id": "VULN-2026-0020",
+        "vuln_type": "file_upload",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filename"
+        ]
+      },
+      {
+        "sample": "file_upload_multipart",
+        "vuln_id": "VULN-2026-0030",
+        "vuln_type": "file_upload",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "file_upload_no_headers",
+        "vuln_id": "VULN-2026-0031",
+        "vuln_type": "file_upload",
+        "ok": true,
+        "rule_count": 6,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "header_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filename"
+        ]
+      },
+      {
+        "sample": "file_upload_war",
+        "vuln_id": "VULN-2026-0057",
+        "vuln_type": "file_upload",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:file"
+        ]
+      },
+      {
+        "sample": "idor_default",
+        "vuln_id": "VULN-2026-0032",
+        "vuln_type": "idor",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "idor_guid",
+        "vuln_id": "VULN-2026-0059",
+        "vuln_type": "idor",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "idor_uuid",
+        "vuln_id": "VULN-2026-0075",
+        "vuln_type": "idor",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "ldap_encoded_filter",
+        "vuln_id": "VULN-2026-0070",
+        "vuln_type": "ldap_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filter"
+        ]
+      },
+      {
+        "sample": "ldap_injection",
+        "vuln_id": "VULN-2026-0040",
+        "vuln_type": "ldap_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filter"
+        ]
+      },
+      {
+        "sample": "ldap_or_injection",
+        "vuln_id": "VULN-2026-0069",
+        "vuln_type": "ldap_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filter"
+        ]
+      },
+      {
+        "sample": "nosql_login_ne",
+        "vuln_id": "VULN-2026-0077",
+        "vuln_type": "nosql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "nosql_query_gt",
+        "vuln_id": "VULN-2026-0078",
+        "vuln_type": "nosql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:filter"
+        ]
+      },
+      {
+        "sample": "nosql_where_js",
+        "vuln_id": "VULN-2026-0079",
+        "vuln_type": "nosql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:q"
+        ]
+      },
+      {
+        "sample": "open_redirect",
+        "vuln_id": "VULN-2026-0045",
+        "vuln_type": "open_redirect",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:next"
+        ]
+      },
+      {
+        "sample": "open_redirect_double_encode",
+        "vuln_id": "VULN-2026-0072",
+        "vuln_type": "open_redirect",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "open_redirect_protocol_relative",
+        "vuln_id": "VULN-2026-0071",
+        "vuln_type": "open_redirect",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:next"
+        ]
+      },
+      {
+        "sample": "path_in_uri",
+        "vuln_id": "VULN-2026-0024",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 2,
+        "rule_types": [
+          "block_ip",
+          "block_uri"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "path_traversal",
+        "vuln_id": "VULN-2026-0006",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:file"
+        ]
+      },
+      {
+        "sample": "path_traversal_absolute",
+        "vuln_id": "VULN-2026-0062",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:path"
+        ]
+      },
+      {
+        "sample": "path_traversal_double_encode",
+        "vuln_id": "VULN-2026-0049",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:file"
+        ]
+      },
+      {
+        "sample": "path_traversal_encoded",
+        "vuln_id": "VULN-2026-0019",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:f"
+        ]
+      },
+      {
+        "sample": "path_traversal_windows",
+        "vuln_id": "VULN-2026-0034",
+        "vuln_type": "path_traversal",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:file"
+        ]
+      },
+      {
+        "sample": "prototype_pollution_dotpath",
+        "vuln_id": "VULN-2026-0085",
+        "vuln_type": "prototype_pollution",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "prototype_pollution_merge",
+        "vuln_id": "VULN-2026-0083",
+        "vuln_type": "prototype_pollution",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:settings"
+        ]
+      },
+      {
+        "sample": "prototype_pollution_query",
+        "vuln_id": "VULN-2026-0084",
+        "vuln_type": "prototype_pollution",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:poll"
+        ]
+      },
+      {
+        "sample": "rce_backtick",
+        "vuln_id": "VULN-2026-0044",
+        "vuln_type": "rce",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:cmd"
+        ]
+      },
+      {
+        "sample": "rce_command",
+        "vuln_id": "VULN-2026-0004",
+        "vuln_type": "rce",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:host"
+        ]
+      },
+      {
+        "sample": "rce_pipe",
+        "vuln_id": "VULN-2026-0016",
+        "vuln_type": "rce",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:cmd"
+        ]
+      },
+      {
+        "sample": "rce_subshell",
+        "vuln_id": "VULN-2026-0015",
+        "vuln_type": "rce",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:name"
+        ]
+      },
+      {
+        "sample": "sql_comment_only",
+        "vuln_id": "VULN-2026-0061",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:username"
+        ]
+      },
+      {
+        "sample": "sql_header_injection",
+        "vuln_id": "VULN-2026-0028",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "sql_hex_encoded",
+        "vuln_id": "VULN-2026-0038",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:id"
+        ]
+      },
+      {
+        "sample": "sql_injection_body",
+        "vuln_id": "VULN-2026-0002",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:password"
+        ]
+      },
+      {
+        "sample": "sql_injection_query",
+        "vuln_id": "VULN-2026-0001",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:id"
+        ]
+      },
+      {
+        "sample": "sql_injection_time_based",
+        "vuln_id": "VULN-2026-0011",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:category"
+        ]
+      },
+      {
+        "sample": "sql_injection_union",
+        "vuln_id": "VULN-2026-0012",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:kw"
+        ]
+      },
+      {
+        "sample": "sql_json_body",
+        "vuln_id": "VULN-2026-0027",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "sql_no_client_ip",
+        "vuln_id": "VULN-2026-0022",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:id"
+        ]
+      },
+      {
+        "sample": "sql_no_headers",
+        "vuln_id": "VULN-2026-0023",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 6,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "header_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:id"
+        ]
+      },
+      {
+        "sample": "sql_order_by",
+        "vuln_id": "VULN-2026-0055",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:order"
+        ]
+      },
+      {
+        "sample": "sql_time_body",
+        "vuln_id": "VULN-2026-0042",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:id"
+        ]
+      },
+      {
+        "sample": "sql_union_body",
+        "vuln_id": "VULN-2026-0047",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:query"
+        ]
+      },
+      {
+        "sample": "sql_xff_client_ip",
+        "vuln_id": "VULN-2026-0037",
+        "vuln_type": "sql_injection",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit",
+          "rasp_hook"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:id"
+        ]
+      },
+      {
+        "sample": "ssrf_aws_metadata",
+        "vuln_id": "VULN-2026-0058",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "ssrf_dns_metadata",
+        "vuln_id": "VULN-2026-0036",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "ssrf_fetch",
+        "vuln_id": "VULN-2026-0005",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "ssrf_ipv6_loopback",
+        "vuln_id": "VULN-2026-0050",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "ssrf_localhost",
+        "vuln_id": "VULN-2026-0017",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:target"
+        ]
+      },
+      {
+        "sample": "ssrf_zeronet",
+        "vuln_id": "VULN-2026-0018",
+        "vuln_type": "ssrf",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:url"
+        ]
+      },
+      {
+        "sample": "ssti_body_newline",
+        "vuln_id": "VULN-2026-0064",
+        "vuln_type": "ssti",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "ssti_dollar_brace",
+        "vuln_id": "VULN-2026-0051",
+        "vuln_type": "ssti",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:tpl"
+        ]
+      },
+      {
+        "sample": "ssti_render",
+        "vuln_id": "VULN-2026-0026",
+        "vuln_type": "ssti",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:tpl"
+        ]
+      },
+      {
+        "sample": "unauthorized_access",
+        "vuln_id": "VULN-2026-0008",
+        "vuln_type": "unauthorized_access",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "allowlist",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "unauthorized_access_actuator",
+        "vuln_id": "VULN-2026-0021",
+        "vuln_type": "unauthorized_access",
+        "ok": true,
+        "rule_count": 3,
+        "rule_types": [
+          "block_ip",
+          "allowlist",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "unauthorized_jwt_none",
+        "vuln_id": "VULN-2026-0053",
+        "vuln_type": "unauthorized_access",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "allowlist",
+          "header_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "xpath_bracket_bypass",
+        "vuln_id": "VULN-2026-0073",
+        "vuln_type": "xpath_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:xml"
+        ]
+      },
+      {
+        "sample": "xpath_count_bypass",
+        "vuln_id": "VULN-2026-0074",
+        "vuln_type": "xpath_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:xml"
+        ]
+      },
+      {
+        "sample": "xpath_injection",
+        "vuln_id": "VULN-2026-0041",
+        "vuln_type": "xpath_injection",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:xml"
+        ]
+      },
+      {
+        "sample": "xss_attribute",
+        "vuln_id": "VULN-2026-0014",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:tpl"
+        ]
+      },
+      {
+        "sample": "xss_dom",
+        "vuln_id": "VULN-2026-0013",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:hash"
+        ]
+      },
+      {
+        "sample": "xss_iframe_javascript",
+        "vuln_id": "VULN-2026-0048",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:html"
+        ]
+      },
+      {
+        "sample": "xss_img_onerror",
+        "vuln_id": "VULN-2026-0056",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:img"
+        ]
+      },
+      {
+        "sample": "xss_jsonp_callback",
+        "vuln_id": "VULN-2026-0060",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:callback"
+        ]
+      },
+      {
+        "sample": "xss_referer_payload",
+        "vuln_id": "VULN-2026-0029",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 4,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "header_validate",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": []
+      },
+      {
+        "sample": "xss_reflected",
+        "vuln_id": "VULN-2026-0003",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:q"
+        ]
+      },
+      {
+        "sample": "xss_stored",
+        "vuln_id": "VULN-2026-0009",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:content"
+        ]
+      },
+      {
+        "sample": "xss_stored_json",
+        "vuln_id": "VULN-2026-0039",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "xss_svg_onload",
+        "vuln_id": "VULN-2026-0043",
+        "vuln_type": "xss",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "response_filter"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "param:svg"
+        ]
+      },
+      {
+        "sample": "xxe_billion_laughs",
+        "vuln_id": "VULN-2026-0052",
+        "vuln_type": "xxe",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "xxe_oob",
+        "vuln_id": "VULN-2026-0076",
+        "vuln_type": "xxe",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      },
+      {
+        "sample": "xxe_unknown",
+        "vuln_id": "VULN-2026-0010",
+        "vuln_type": "xxe",
+        "ok": true,
+        "rule_count": 5,
+        "rule_types": [
+          "block_ip",
+          "block_uri",
+          "param_validate",
+          "rasp_hook",
+          "rate_limit"
+        ],
+        "integrity_issues": [],
+        "conflict_issues": [],
+        "target_scoped": true,
+        "expected_required_strategy_types": [],
+        "expected_types_met": true,
+        "semantic_expectations": {
+          "required_types": true
+        },
+        "actual_payload_condition_fields": [
+          "body"
+        ]
+      }
+    ]
+  },
+  "check_accuracy": 1.0,
+  "checks": {
+    "total": 86,
+    "correct": 86,
+    "accuracy": 1.0,
+    "exact_integrity_cases": 86,
+    "legacy_code_set_cases": 0,
+    "integrity_correct": 86,
+    "conflict_correct": 86,
+    "integrity_case_accuracy": 1.0,
+    "conflict_case_accuracy": 1.0,
+    "integrity_issue_counts": {
+      "tp": 46,
+      "fp": 0,
+      "fn": 0
+    },
+    "conflict_issue_counts": {
+      "tp": 53,
+      "fp": 0,
+      "fn": 0
+    },
+    "details": [
+      {
+        "case": "case01_clean_pair",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case02_contradict",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case03_redundant",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case04_shadow_uri",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case05_shadow_cidr",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case06_ttl_missing",
+        "ok": true,
+        "expected_integrity": [
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case07_syntax_error",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case08_missing_condition",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case09_coverage_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case10_duplicate_id",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "dup-1",
+            "dup-1",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "dup-1",
+            "dup-1",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case11_invalid_cidr",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case12_unknown_op",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case13_missing_value",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case14_empty_rule_id",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<empty>",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<empty>",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case15_rate_redundant",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case16_multi_condition_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case17_three_rule_chain",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ],
+          [
+            "r1",
+            "r3",
+            "SHADOW"
+          ],
+          [
+            "r2",
+            "r3",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ],
+          [
+            "r1",
+            "r3",
+            "SHADOW"
+          ],
+          [
+            "r2",
+            "r3",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case18_existing_contradict",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "E1",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "E1",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case19_existing_duplicate_id",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "shared-1",
+            "shared-1",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "shared-1",
+            "shared-1",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case20_coverage_miss_uri",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case21_allowlist_covered",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case22_allowlist_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case23_ip_coverage_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case24_mixed_issues",
+        "ok": true,
+        "expected_integrity": [
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [
+          [
+            "r2",
+            "r3",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r2",
+            "r3",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case25_header_coverage",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case26_regex_paren_rest_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case27_existing_cidr_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "E1",
+            "r1",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "E1",
+            "r1",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case28_three_rule_mixed_chain",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "r3",
+            "REDUNDANT"
+          ],
+          [
+            "r2",
+            "r3",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "r3",
+            "REDUNDANT"
+          ],
+          [
+            "r2",
+            "r3",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case29_rate_contradict",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case30_clean_mixed_fields",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case31_equivalent_redundant_ttl",
+        "ok": true,
+        "expected_integrity": [
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [
+          [
+            "r2",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r2",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case32_triple_syntax_error",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ],
+          [
+            "r2",
+            "SYNTAX_ERROR",
+            "error"
+          ],
+          [
+            "r3",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ],
+          [
+            "r2",
+            "SYNTAX_ERROR",
+            "error"
+          ],
+          [
+            "r3",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case33_hook_coverage_ok",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case34_hook_coverage_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case35_combined_existing_mixed",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS",
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS",
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r1",
+            "REDUNDANT"
+          ],
+          [
+            "r2",
+            "E2",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r1",
+            "REDUNDANT"
+          ],
+          [
+            "r2",
+            "E2",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ],
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ],
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ],
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ],
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case36_header_value_coverage",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r3",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r3",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case37_allow_shadow_deny",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case38_cidr_three_chain",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ],
+          [
+            "r1",
+            "r3",
+            "SHADOW"
+          ],
+          [
+            "r2",
+            "r3",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ],
+          [
+            "r1",
+            "r3",
+            "SHADOW"
+          ],
+          [
+            "r2",
+            "r3",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case39_method_mismatch_clean",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case40_equivalent_note_diff",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case41_existing_double_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "E1",
+            "r1",
+            "SHADOW"
+          ],
+          [
+            "E1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "E1",
+            "r1",
+            "SHADOW"
+          ],
+          [
+            "E1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case42_dotstar_wildcard_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case43_two_condition_contradict",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case44_ip_eq_coverage",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r2",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case45_contains_no_relation",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case46_existing_same_action_redundant",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "E1",
+            "r1",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "E1",
+            "r1",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case47_allow_uri_coverage_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case48_allow_deny_chain",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case49_duplicate_id_three",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "dup",
+            "dup",
+            "REDUNDANT"
+          ],
+          [
+            "dup",
+            "dup",
+            "REDUNDANT"
+          ],
+          [
+            "dup",
+            "dup",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "dup",
+            "dup",
+            "REDUNDANT"
+          ],
+          [
+            "dup",
+            "dup",
+            "REDUNDANT"
+          ],
+          [
+            "dup",
+            "dup",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case50_multi_ttl_missing",
+        "ok": true,
+        "expected_integrity": [
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ],
+          [
+            "r2",
+            "TTL_MISSING",
+            "error"
+          ],
+          [
+            "r3",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ],
+          [
+            "r2",
+            "TTL_MISSING",
+            "error"
+          ],
+          [
+            "r3",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case51_existing_mixed_three",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "E1",
+            "r1",
+            "REDUNDANT"
+          ],
+          [
+            "E1",
+            "r2",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "E1",
+            "r1",
+            "REDUNDANT"
+          ],
+          [
+            "E1",
+            "r2",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case52_regex_anchor_clean",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case53_ip_ne_skip",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case54_sanitize_deny_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case55_log_action_contradict",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "r2",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case56_existing_ip_three_chain",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "E1",
+            "E2",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "E1",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "E2",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "E1",
+            "E2",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "E1",
+            "SHADOW"
+          ],
+          [
+            "r1",
+            "E2",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case57_cidr_host_bits",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r2",
+            "r1",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r2",
+            "r1",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case58_empty_conditions_ttl",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD",
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD",
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ],
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ],
+          [
+            "r1",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case59_param_field_differs",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case60_method_coverage_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case61_five_rule_grid",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "r1",
+            "E1",
+            "REDUNDANT"
+          ],
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ],
+          [
+            "r2",
+            "E1",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "r1",
+            "E1",
+            "REDUNDANT"
+          ],
+          [
+            "r1",
+            "r2",
+            "SHADOW"
+          ],
+          [
+            "r2",
+            "E1",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case62_empty_policy",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<policy>",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<policy>",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case63_invalid_rate",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case64_subset_conditions_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "broad",
+            "narrow",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "broad",
+            "narrow",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case65_separate_stages_clean",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case66_unknown_field",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case67_template_scope_nested_clean",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case68_target_method_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<policy>",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<policy>",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case69_invalid_scope_regex_with_poc",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<policy>",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<policy>",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case70_target_host_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<policy>",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<policy>",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case71_policy_and_rule_path_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<policy>",
+            "COVERAGE_MISS",
+            "error"
+          ],
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<policy>",
+            "COVERAGE_MISS",
+            "error"
+          ],
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case72_same_conditions_separate_stages",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case73_header_name_case_contradict",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "a",
+            "b",
+            "CONTRADICT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "a",
+            "b",
+            "CONTRADICT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case74_subset_method_shadow",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "broad",
+            "narrow",
+            "SHADOW"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "broad",
+            "narrow",
+            "SHADOW"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case75_uri_prefix_sibling_clean",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case76_missing_header_guard_covers",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case77_missing_header_guard_miss",
+        "ok": true,
+        "expected_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "got_integrity": [
+          "COVERAGE_MISS"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "COVERAGE_MISS",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case78_policy_ttl_missing",
+        "ok": true,
+        "expected_integrity": [
+          "TTL_MISSING"
+        ],
+        "got_integrity": [
+          "TTL_MISSING"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "<policy>",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "<policy>",
+            "TTL_MISSING",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case79_empty_products",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case80_unknown_product",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case81_zero_rate_count",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case82_missing_rate_value",
+        "ok": true,
+        "expected_integrity": [
+          "MISSING_FIELD"
+        ],
+        "got_integrity": [
+          "MISSING_FIELD"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "MISSING_FIELD",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case83_method_operator_invalid",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case84_duplicate_id_cross_stage",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "same",
+            "same",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "same",
+            "same",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case85_repeated_field_equivalent",
+        "ok": true,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "repeated",
+            "single",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [
+          [
+            "repeated",
+            "single",
+            "REDUNDANT"
+          ]
+        ],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": true
+      },
+      {
+        "case": "case86_invalid_rule_regex_with_poc",
+        "ok": true,
+        "expected_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "got_integrity": [
+          "SYNTAX_ERROR"
+        ],
+        "expected_conflicts": [],
+        "got_conflicts": [],
+        "expected_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "got_integrity_issues": [
+          [
+            "r1",
+            "SYNTAX_ERROR",
+            "error"
+          ]
+        ],
+        "integrity_ok": true,
+        "conflict_ok": true
+      }
+    ]
+  },
+  "strategy_type_coverage": "8/8"
+}

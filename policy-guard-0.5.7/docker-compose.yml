@@ -1,0 +1,13 @@
+services:
+  policy-guard:
+    build: .
+    image: policy-guard:0.5.7
+    container_name: policy-guard
+    ports:
+      - "${PG_PORT:-27080}:27080"
+    volumes:
+      - policy-guard-data:/data
+    restart: unless-stopped
+
+volumes:
+  policy-guard-data:

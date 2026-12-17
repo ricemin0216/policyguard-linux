@@ -1,0 +1,62 @@
+[
+  {
+    "repo": "apache/activemq-artemis",
+    "branch": "policyguard/CVE-2015-3208-48d9951d",
+    "tag": "policyguard-CVE-2015-3208-48d9951d",
+    "fork": "git@github.com:ricemin0216/artemis.git",
+    "status": "published",
+    "commit": "9f59d7ea727c62b43238f2ec1c3d5a21d573d1eb",
+    "error": "",
+    "at": "2026-12-14T14:03:18.905834+00:00"
+  },
+  {
+    "repo": "apache/inlong",
+    "branch": "policyguard/CVE-2023-43668-46c4e96a",
+    "tag": "policyguard-CVE-2023-43668-46c4e96a",
+    "fork": "git@github.com:ricemin0216/inlong.git",
+    "status": "published",
+    "commit": "dc3e4817c4a1543e9a1f2cef876eff36ce901742",
+    "error": "",
+    "at": "2026-12-14T14:03:58.540182+00:00"
+  },
+  {
+    "repo": "neo4j-contrib/neo4j-apoc-procedures",
+    "branch": "policyguard/CVE-2018-1000820-45bc09c8",
+    "tag": "policyguard-CVE-2018-1000820-45bc09c8",
+    "fork": "git@github.com:ricemin0216/neo4j-apoc-procedures.git",
+    "status": "published",
+    "commit": "2e7b503a76c27d34110d998bcf6f718402bcce66",
+    "error": "",
+    "at": "2026-12-14T14:05:29.144693+00:00"
+  },
+  {
+    "repo": "tuhh-softsec/Vul4J",
+    "branch": "policyguard/CVE-2016-6798-fb2719e8",
+    "tag": "policyguard-CVE-2016-6798-fb2719e8",
+    "fork": "git@github.com:ricemin0216/Vul4J.git",
+    "status": "published",
+    "commit": "469e7a7dabe48833a3af4687133bd7f7becd6374",
+    "error": "",
+    "at": "2026-12-14T14:06:01.799672+00:00"
+  },
+  {
+    "repo": "Wechat-Group/WxJava",
+    "branch": "policyguard/CVE-2018-20318-6272639f",
+    "tag": "policyguard-CVE-2018-20318-6272639f",
+    "fork": "git@github.com:ricemin0216/WxJava.git",
+    "status": "published",
+    "commit": "a62bddb4dcf7d7e28982c8b05084cc241ef51671",
+    "error": "",
+    "at": "2026-12-14T14:06:33.402111+00:00"
+  },
+  {
+    "repo": "wso2/carbon-analytics-common",
+    "branch": "policyguard/CVE-2020-12719-a519819c",
+    "tag": "policyguard-CVE-2020-12719-a519819c",
+    "fork": "git@github.com:ricemin0216/carbon-analytics-common.git",
+    "status": "published",
+    "commit": "eafb0546471ff5f853a8d2589b66687c5ef49d66",
+    "error": "",
+    "at": "2026-12-14T14:07:13.784797+00:00"
+  }
+]

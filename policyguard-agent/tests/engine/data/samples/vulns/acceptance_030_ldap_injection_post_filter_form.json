@@ -1,0 +1,43 @@
+{
+  "vuln_id": "VULN-2026-0099",
+  "vuln_type": "ldap_injection",
+  "title": "POST表单LDAP过滤器注入",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-ldap-injection.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "POST",
+    "uri": "https://acceptance-ldap-injection.example.test/directory/v3/groups",
+    "headers": {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://acceptance-ldap-injection.example.test/directory/"
+    },
+    "query": {},
+    "body": "filter=%28%7C%28uid%3Dadmin%29%28uid%3D%2A%29%29"
+  },
+  "description": "模拟表单filter未经LDAP转义拼接到目录查询；查询不再放于GET URL，验证表单解码与攻击特征。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "param_validate",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-ldap-injection.example.test",
+  "expected_target_path": "/directory/v3/groups",
+  "acceptance_rationale": "模拟表单filter未经LDAP转义拼接到目录查询；查询不再放于GET URL，验证表单解码与攻击特征。",
+  "cwe": "CWE-90",
+  "expected_payload_condition_fields": [
+    "param:filter"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

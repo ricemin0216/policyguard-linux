@@ -1,0 +1,6 @@
+name,group,version,ecosystem
+fickling,,0.1.6,PyPI
+apache-airflow,,2.8.0,PyPI
+camel-core,org.apache.camel,4.20.0,Maven
+dolphinscheduler-api,org.apache.dolphinscheduler,3.2.1,Maven
+unrelated-lib,,1.0.0,npm

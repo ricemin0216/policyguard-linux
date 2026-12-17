@@ -1,0 +1,23 @@
+{
+  "version": "0.5.4",
+  "regression_tests_passed": 173,
+  "fixed_scanner_cases_checked": 278,
+  "fixed_scanner_cases_exact_match": 278,
+  "description_assistance_cases_checked": 50,
+  "scanner_code_matches_evaluated_hashes": true,
+  "platform_checks": {
+    "Windows_EXE": {
+      "fix_cases_passed": 5,
+      "browser_cases_passed": 2,
+      "integration_contract_validated": true
+    },
+    "Linux_Docker": {
+      "fix_cases_passed": 5,
+      "browser_cases_passed": 2,
+      "integration_contract_validated": true
+    }
+  },
+  "original_fixture_expected_locations_changed": false,
+  "hygon_physical_machine_tested": false,
+  "real_product_blocking_tested": false
+}

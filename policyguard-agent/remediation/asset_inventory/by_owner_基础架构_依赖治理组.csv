@@ -1,0 +1,9 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+apache/tika,CWE-611,"10-022, 10-047",3.3.2,org.apache.tika:tika-core; org.apache.tika:tika-parser-miscoffice-module,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+apache/activemq-artemis,CWE-611,10-059,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+apache/camel,CWE-611,10-001,camel-4.22.0,org.apache.camel:camel,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.apache.camel:camel
+apache/dolphinscheduler,CWE-94,03-132,3.2.1,org.apache.dolphinscheduler:dolphinscheduler,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.apache.dolphinscheduler:dolphinscheduler
+apache/dubbo,CWE-502,10-035,2.7.13,org.apache.dubbo:dubbo-parent,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.apache.dubbo:dubbo-parent
+apache/lucene-solr,CWE-611,10-057,4.1,org.apache.solr:solr-core,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+apache/tomee,CWE-502,10-002,tomee-project-10.0.0,org.apache.tomee:tomee-project,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.apache.tomee:tomee-project
+apache/xmlgraphics-batik,CWE-611,10-007,1.9,org.apache.xmlgraphics:batik,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.apache.xmlgraphics:batik

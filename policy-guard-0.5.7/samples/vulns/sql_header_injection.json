@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0028",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "商品详情接口 User-Agent 头 SQL 注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/item?id=1",
+    "headers": {
+      "User-Agent": "Mozilla/5.0' OR '1'='1",
+      "Accept": "*/*"
+    },
+    "query": {"id": "1"},
+    "client_ip": "198.51.100.131"
+  },
+  "description": "边界样本：载荷位于请求头，参数与报文提取器均无结果，仅生成结构性防护规则"
+}

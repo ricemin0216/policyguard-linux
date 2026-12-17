@@ -1,0 +1,174 @@
+{
+  "checked": "2026-12-14",
+  "method": "GET https://github.com/<repo> with redirects (web probe)",
+  "repos": [
+    {
+      "repo": "adi928/ipycache",
+      "upstream_url": "https://github.com/adi928/ipycache",
+      "canonical": "adi928/ipycache",
+      "renamed": false
+    },
+    {
+      "repo": "adriano-di-giovanni/node-df",
+      "upstream_url": "https://github.com/adrianodigiovanni/node-df",
+      "canonical": "adrianodigiovanni/node-df",
+      "renamed": true
+    },
+    {
+      "repo": "ansible/ansible",
+      "upstream_url": "https://github.com/ansible/ansible",
+      "canonical": "ansible/ansible",
+      "renamed": false
+    },
+    {
+      "repo": "apache/activemq-artemis",
+      "upstream_url": "https://github.com/apache/artemis",
+      "canonical": "apache/artemis",
+      "renamed": true
+    },
+    {
+      "repo": "apache/inlong",
+      "upstream_url": "https://github.com/apache/inlong",
+      "canonical": "apache/inlong",
+      "renamed": false
+    },
+    {
+      "repo": "cvandeplas/pystemon",
+      "upstream_url": "https://github.com/cvandeplas/pystemon",
+      "canonical": "cvandeplas/pystemon",
+      "renamed": false
+    },
+    {
+      "repo": "eggjs/egg-scripts",
+      "upstream_url": "https://github.com/eggjs/scripts",
+      "canonical": "eggjs/scripts",
+      "renamed": true
+    },
+    {
+      "repo": "garimpeiro-it/node-key-sender",
+      "upstream_url": "https://github.com/garimpeiro-it/node-key-sender",
+      "canonical": "garimpeiro-it/node-key-sender",
+      "renamed": false
+    },
+    {
+      "repo": "gventuri/pandas-ai",
+      "upstream_url": "https://github.com/sinaptik-ai/pandas-ai",
+      "canonical": "sinaptik-ai/pandas-ai",
+      "renamed": true
+    },
+    {
+      "repo": "jas-/node-libnmap",
+      "upstream_url": "https://github.com/jas-/libnmap",
+      "canonical": "jas-/libnmap",
+      "renamed": true
+    },
+    {
+      "repo": "KBNLresearch/digger",
+      "upstream_url": "https://github.com/KBNLresearch/digger",
+      "canonical": "KBNLresearch/digger",
+      "renamed": false
+    },
+    {
+      "repo": "korzio/djv",
+      "upstream_url": "https://github.com/korzio/djv",
+      "canonical": "korzio/djv",
+      "renamed": false
+    },
+    {
+      "repo": "KyleRoss/windows-cpu",
+      "upstream_url": "https://github.com/KyleRoss/windows-cpu",
+      "canonical": "KyleRoss/windows-cpu",
+      "renamed": false
+    },
+    {
+      "repo": "michaelschwarz/Ajax.NET-Professional",
+      "upstream_url": "https://github.com/michaelschwarz/Ajax.NET-Professional",
+      "canonical": "michaelschwarz/Ajax.NET-Professional",
+      "renamed": false
+    },
+    {
+      "repo": "mikeerickson/cd-messenger",
+      "upstream_url": "https://github.com/mikeerickson/cd-messenger",
+      "canonical": "mikeerickson/cd-messenger",
+      "renamed": false
+    },
+    {
+      "repo": "mooz/node-pdf-image",
+      "upstream_url": "https://github.com/mooz/node-pdf-image",
+      "canonical": "mooz/node-pdf-image",
+      "renamed": false
+    },
+    {
+      "repo": "neo4j-contrib/neo4j-apoc-procedures",
+      "upstream_url": "https://github.com/neo4j-contrib/neo4j-apoc-procedures",
+      "canonical": "neo4j-contrib/neo4j-apoc-procedures",
+      "renamed": false
+    },
+    {
+      "repo": "nuxeo/richfaces",
+      "upstream_url": "https://github.com/nuxeo/richfaces-3.3",
+      "canonical": "nuxeo/richfaces-3.3",
+      "renamed": true
+    },
+    {
+      "repo": "pytorch/pytorch",
+      "upstream_url": "https://github.com/pytorch/pytorch",
+      "canonical": "pytorch/pytorch",
+      "renamed": false
+    },
+    {
+      "repo": "rohe/pysaml2",
+      "upstream_url": "https://github.com/IdentityPython/pysaml2",
+      "canonical": "IdentityPython/pysaml2",
+      "renamed": true
+    },
+    {
+      "repo": "stevemao/git-dummy-commit",
+      "upstream_url": "https://github.com/stevemao/git-dummy-commit",
+      "canonical": "stevemao/git-dummy-commit",
+      "renamed": false
+    },
+    {
+      "repo": "Tencent/MedicalNet",
+      "upstream_url": "https://github.com/Tencent/MedicalNet",
+      "canonical": "Tencent/MedicalNet",
+      "renamed": false
+    },
+    {
+      "repo": "TRomesh/ffmpegdotjs",
+      "upstream_url": "https://github.com/TRomesh/ffmpegdotjs",
+      "canonical": "TRomesh/ffmpegdotjs",
+      "renamed": false
+    },
+    {
+      "repo": "tuhh-softsec/Vul4J",
+      "upstream_url": "https://github.com/tuhh-softsec/Vul4J",
+      "canonical": "tuhh-softsec/Vul4J",
+      "renamed": false
+    },
+    {
+      "repo": "TupleAustin/access-policy",
+      "upstream_url": "https://github.com/TupleAustin/access-policy",
+      "canonical": "TupleAustin/access-policy",
+      "renamed": false
+    },
+    {
+      "repo": "UmbraEngineering/ps",
+      "upstream_url": "https://github.com/UmbraEngineering/ps",
+      "canonical": "UmbraEngineering/ps",
+      "renamed": false
+    },
+    {
+      "repo": "Wechat-Group/WxJava",
+      "upstream_url": "https://github.com/binarywang/WxJava",
+      "canonical": "binarywang/WxJava",
+      "renamed": true
+    },
+    {
+      "repo": "wso2/carbon-analytics-common",
+      "upstream_url": "https://github.com/wso2/carbon-analytics-common",
+      "canonical": "wso2/carbon-analytics-common",
+      "renamed": false
+    }
+  ]
+}

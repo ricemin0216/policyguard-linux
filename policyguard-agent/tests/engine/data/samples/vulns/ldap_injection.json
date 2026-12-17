@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0040",
+  "vuln_type": "ldap_injection",
+  "cwe": "CWE-90",
+  "title": "目录服务查询接口 LDAP 注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "dir.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://dir.example.com/api/user/search?filter=*%29%28uid%3D*%29%29%28%7C%28uid%3D*",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://dir.example.com/"
+    },
+    "query": {"filter": "*)(uid=*))(|(uid=*"},
+    "client_ip": "203.0.113.101"
+  },
+  "description": "新增漏洞类型：LDAP 过滤语法注入，走 default 兜底策略组合"
+}

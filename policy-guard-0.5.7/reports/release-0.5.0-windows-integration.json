@@ -1,0 +1,16 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.5.0"
+  },
+  "created_state": "PENDING",
+  "template_task": "SUCCESS",
+  "unsupported_memory_task": "FAILED",
+  "cancel_task": "CANCELED",
+  "legacy_auth_preserved": true,
+  "old_package_after_source_reupload_unchanged": true,
+  "single_defect_zip_valid": true,
+  "status_has_no_input_echo": true,
+  "contract_validated": true,
+  "contract_response_checks": 35
+}

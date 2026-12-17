@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:09+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "camel-core",
+      "version": "4.14.6",
+      "purl": "pkg:maven/org.apache.camel/camel-core@4.14.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6024854fbac094edbf4a4cf6b3f404dfe56bc8ec10a15d70dfb937fdcb336c58"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/camel/camel-core/4.14.6/camel-core-4.14.6.pom"
+        }
+      ],
+      "group": "org.apache.camel"
+    }
+  ]
+}

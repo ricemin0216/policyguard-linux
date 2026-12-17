@@ -1,0 +1,45 @@
+{
+  "description": "本机开发环境自扫描（个人开发机，不是生产消费方提交）",
+  "assets": [
+    {
+      "assetId": "LOCAL-DEV-PY-01",
+      "name": "个人开发机 Anaconda Python 环境",
+      "team": "本人",
+      "contact": "Lenovo",
+      "repo": "local://D:/Anaconda",
+      "environment": "dev",
+      "deployType": "workstation",
+      "stack": "Python/pip",
+      "pipeline": "",
+      "manifestFile": "pip list --format=json",
+      "manifestVersion": "2026-12-14",
+      "evidence": "pip list --format=json",
+      "collectedAt": "2026-12-14",
+      "status": "已采集",
+      "note": "本机自扫描；非生产消费方",
+      "sources": [
+        {"type": "pip-list", "python": "D:/Anaconda/python.exe"}
+      ]
+    },
+    {
+      "assetId": "LOCAL-DEV-PY-02",
+      "name": "PolicyGuard 本机 venv",
+      "team": "本人",
+      "contact": "Lenovo",
+      "repo": "local://D:/monitor/monitor",
+      "environment": "dev",
+      "deployType": "workstation",
+      "stack": "Python/pip",
+      "pipeline": "",
+      "manifestFile": "pip list --format=json",
+      "manifestVersion": "2026-12-14",
+      "evidence": "pip list --format=json",
+      "collectedAt": "2026-12-14",
+      "status": "已采集",
+      "note": "本机自扫描；非生产消费方",
+      "sources": [
+        {"type": "pip-list", "python": "D:/monitor/monitor/.venv/Scripts/python.exe"}
+      ]
+    }
+  ]
+}

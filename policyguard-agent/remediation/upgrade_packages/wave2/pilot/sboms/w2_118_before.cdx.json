@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:48+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "kill-port",
+      "version": "1.3.1",
+      "purl": "pkg:npm/kill-port@1.3.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ff3b254499631bc1dccede987cab120535ace7823240ee30c0a72b9893c4af1"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/kill-port/-/kill-port-1.3.1.tgz"
+        }
+      ]
+    }
+  ]
+}

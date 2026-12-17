@@ -1,0 +1,62 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-09",
+    "vuln_id": "VULN-CASE-09",
+    "vuln_type": "sql_injection",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "param_validate",
+        "conditions": [
+          {
+            "field": "param:id",
+            "op": "regex",
+            "value": "union.*select"
+          }
+        ],
+        "action": "deny",
+        "priority": 30,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-09",
+    "vuln_type": "sql_injection",
+    "cwe": "CWE-89",
+    "title": "覆盖度校验样本",
+    "severity": "high",
+    "target": {
+      "scheme": "https",
+      "host": "app.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://app.example.com/api/user/info?id=1%27%20OR%201%3D1%20--",
+      "headers": {
+        "User-Agent": "Mozilla/5.0"
+      },
+      "query": {
+        "id": "1' OR 1=1 --"
+      },
+      "client_ip": "203.0.113.7"
+    }
+  },
+  "expected_integrity_codes": [
+    "COVERAGE_MISS"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "COVERAGE_MISS",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

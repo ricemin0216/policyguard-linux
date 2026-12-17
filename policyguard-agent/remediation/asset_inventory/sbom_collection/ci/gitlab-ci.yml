@@ -1,0 +1,30 @@
+# GitLab CI alternative. Copy to the repository root as .gitlab-ci.yml.
+# Create a pipeline schedule (daily) in GitLab UI; CI/CD > Schedules.
+stages:
+  - test
+
+sbom-collection:
+  stage: test
+  image: python:3.11-slim
+  timeout: 15m
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - remediation/asset_inventory/sbom_collection/**
+        - tests/test_sbom_collection.py
+  script:
+    - python -m pip install --upgrade pip openpyxl pyyaml
+    - python remediation/asset_inventory/sbom_collection/ci/run_ci_gate.py --check-submissions
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - remediation/asset_inventory/sbom_collection/ci/ci_summary.md
+      - remediation/asset_inventory/sbom_collection/ci/ci_summary.json
+      - remediation/asset_inventory/sbom_collection/ci/submissions_filled.xlsx
+      - remediation/asset_inventory/sbom_collection/ci/submissions_report.csv
+      - remediation/asset_inventory/sbom_collection/dry_run/sbom_collection_90_dryrun.xlsx
+      - remediation/asset_inventory/sbom_collection/dry_run/dry_run_report.csv
+      - remediation/asset_inventory/sbom_collection/dry_run/SUMMARY.md

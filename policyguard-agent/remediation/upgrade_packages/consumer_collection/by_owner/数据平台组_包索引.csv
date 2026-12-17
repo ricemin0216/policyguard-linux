@@ -1,0 +1,4 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+8,严重,apache/airflow,CWE-94,2.9.3,Python,pip,数据平台组,apache-airflow,PyPI,pyproject.toml,
+15,严重,apache/pinot,CWE-94,release-0.11.0,Java,Maven/Gradle,数据平台组,org.apache.pinot:pinot,Maven,pom.xml,
+16,严重,apache/superset,CWE-89,2.1.2; 3.0.2,Python,pip,数据平台组,apache-superset,PyPI,setup.py,

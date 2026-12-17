@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>临时防护策略生成工具</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/auth.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">临时防护策略生成工具</a>
+    <nav class="topbar-actions" aria-label="账号操作">
+      <a id="admin-link" class="admin-link" href="/admin" hidden>管理后台</a>
+      <span id="current-user" class="current-user"></span>
+      <button id="logout-button" class="text-button logout-button" type="button">退出登录</button>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <p class="eyebrow">本地代码检测 · 临时防护策略</p>
+      <h1>从代码发现，到临时防护</h1>
+      <p class="hero-copy">上传源码、ZIP 项目包或已确认漏洞 JSON，再为受影响的接口生成 WAF、RASP 和 API 网关配置包。</p>
+      <nav class="step-tabs" role="tablist" aria-label="临时防护流程与历史记录">
+        <button id="step-tab-1" class="step-tab" type="button" role="tab" aria-selected="true" aria-controls="step-panel-1" data-step="1"><span class="step-number">1</span><span class="step-text"><strong>上传与扫描</strong><small>选择代码与目标</small></span></button>
+        <button id="step-tab-2" class="step-tab" type="button" role="tab" aria-selected="false" aria-controls="step-panel-2" data-step="2" disabled><span class="step-number">2</span><span class="step-text"><strong>核对发现与接口</strong><small>扫描完成后解锁</small></span></button>
+        <button id="step-tab-3" class="step-tab" type="button" role="tab" aria-selected="false" aria-controls="step-panel-3" data-step="3" disabled><span class="step-number">3</span><span class="step-text"><strong>生成临时防护包</strong><small>选择发现后解锁</small></span></button>
+        <button id="step-tab-history" class="step-tab history-tab" type="button" role="tab" aria-selected="false" aria-controls="step-panel-history" data-step="history"><span class="step-number history-number" aria-hidden="true">历</span><span class="step-text"><strong>历史防护记录</strong><small>查看当前项目过往版本</small></span></button>
+      </nav>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <section id="step-panel-1" class="panel step-panel" role="tabpanel" aria-labelledby="step-tab-1">
+      <div class="section-heading"><div><p class="step-label">步骤 1</p><h2 id="upload-heading">上传源码或漏洞 JSON</h2></div><span class="pill">文件在本机处理</span></div>
+      <form id="scan-form">
+        <div class="form-grid">
+          <div class="field"><label for="project-name">项目名称</label><input id="project-name" name="project_name" autocomplete="off" required maxlength="100" placeholder="例如：订单服务"><small>同一项目后续上传新代码，可继续更新防护包。</small></div>
+          <div class="field"><label for="target-url">目标业务地址</label><input id="target-url" name="target_base_url" type="text" autocomplete="off" placeholder="可留空或填写演示地址"><small>留空或填写占位地址时生成待绑定模板，补齐真实目标后可重新生成。</small></div>
+        </div>
+        <label id="drop-zone" class="drop-zone" for="code-file" tabindex="0">
+          <input id="code-file" class="visually-hidden" type="file" multiple accept=".zip,.py,.java,.js,.jsx,.ts,.tsx,.php,.phtml,.c,.json">
+          <span class="upload-icon" aria-hidden="true">↑</span><strong id="file-label">选择一个或多个源码、ZIP 或漏洞 JSON</strong><span id="file-detail">可多选或拖入多个文件，文件数量不限；JSON 使用已确认漏洞的标准输入格式。</span>
+        </label>
+        <div class="description-field">
+          <div class="description-heading"><div><label for="description-file">代码说明文件 <span class="optional-label">源码 / ZIP 必选</span></label><small>提供相对文件路径、漏洞类型及具体行号；说明未提及的位置仍会继续扫描。</small></div><button id="description-picker" class="button secondary" type="button">选择说明文件</button></div>
+          <input id="description-file" class="visually-hidden" type="file" accept=".txt,.docx,.md,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          <div class="description-selection"><span id="description-file-label">未选择说明文件</span><button id="description-clear" class="text-button" type="button" hidden>移除</button></div>
+          <small class="description-example">支持 TXT、DOCX、MD，单文件不超过 2 MiB；条目示例：app.py:11 命令执行。</small>
+        </div>
+        <div class="action-row"><p class="muted">源码只读不执行；漏洞 JSON 按已确认输入生成策略。</p><button id="scan-button" class="button primary" type="submit" disabled>开始处理</button></div>
+      </form>
+    </section>
+
+    <section id="step-panel-2" class="panel step-panel" role="tabpanel" aria-labelledby="step-tab-2" hidden>
+      <div id="findings-section">
+      <div class="section-heading"><div><p class="step-label">步骤 2</p><h2 id="findings-heading">核对候选发现</h2></div><span id="finding-count" class="pill"></span></div>
+      <p id="findings-copy" class="section-copy">静态扫描结果属于候选漏洞。核对代码与受影响接口，选择需要生成临时防护建议的条目；缺少接口路径时请先补充。</p>
+      <div id="scan-warnings" class="notice-list" hidden></div>
+      <div id="description-summary" class="description-summary" hidden></div>
+      <div id="empty-findings" class="empty-state" hidden><strong>本次未发现规则命中的问题</strong><p>这表示当前扫描规则未检出候选漏洞，不能据此认定代码不存在漏洞。</p></div>
+      <div id="findings-table-wrap" class="table-wrap">
+        <table class="findings-table"><thead><tr><th class="check-cell"><input id="select-all" type="checkbox" aria-label="选择全部候选发现"></th><th>候选发现与代码位置</th><th>级别</th><th>受影响接口</th></tr></thead><tbody id="findings-body"></tbody></table>
+      </div>
+      <div id="generate-row" class="action-row"><p id="selection-count" class="muted">已选择 0 项</p><button id="generate-button" class="button primary" type="button" disabled>生成 / 更新临时防护包</button></div>
+      </div>
+    </section>
+
+    <section id="step-panel-3" class="panel step-panel" role="tabpanel" aria-labelledby="step-tab-3" hidden>
+      <div id="patch-section">
+      <div class="section-heading"><div><p class="step-label">步骤 3</p><h2 id="patch-heading">临时防护包</h2></div><span id="revision-label" class="pill"></span></div>
+      <div id="patch-summary" class="summary-grid"></div>
+      <div id="patch-warnings" class="notice-list" hidden></div>
+      <p class="section-copy">配置包用于在目标防护产品中复核和部署。请重放漏洞请求并验证正常业务；临时策略到期或代码修复后需要撤除。</p>
+      <div class="product-guide" aria-label="防护方式说明">
+        <article><strong>WAF · ModSecurity</strong><p>在请求进入应用前，按目标 Host、URI、来源 IP 和攻击特征拦截；输出 <code>.conf</code> 规则，需由部署方加载并在到期后撤除。</p></article>
+        <article><strong>RASP · OpenRASP</strong><p>在应用运行时的 SQL、命令执行等检测点检查攻击特征；输出独立 <code>.js</code> 插件，限定 Host 和路径，到期后自动忽略。</p></article>
+        <article><strong>API 网关 · APISIX</strong><p>在路由层阻断 IP/URI、限速、启用鉴权或临时隔离响应；输出路由插件 JSON，需结合现有路由、上游和合法调用方凭据。</p></article>
+      </div>
+      <div id="finding-deliveries" class="notice-list"></div>
+      <div class="download-row"><a id="download-button" class="button primary" download>下载配置包 ZIP</a><span id="created-at" class="muted"></span></div>
+      <details class="result-details"><summary>查看策略与校验明细</summary><div id="policy-details"></div></details>
+      <details id="markdown-report-section" class="result-details" open><summary>完整 Markdown 防护报告</summary><div id="markdown-report" class="markdown-report"></div></details>
+      </div>
+    </section>
+
+    <section id="step-panel-history" class="panel step-panel history-panel" role="tabpanel" aria-labelledby="step-tab-history" hidden>
+      <div class="section-heading"><div><p class="step-label">独立记录</p><h2>历史代码漏洞临时防护记录</h2></div><span class="pill">按项目留存</span></div>
+      <p class="section-copy">查看当前项目此前发现的漏洞类型、临时防护措施、版本状态和到期时间，并可下载对应历史配置包。</p>
+      <div id="history-content" class="history-content"><p class="muted">完成代码扫描或生成防护包后，可在此查看当前项目的历史记录。</p></div>
+    </section>
+  </main>
+  <footer>临时防护策略生成工具 · 上传、检测与防护建议均在当前本地服务中处理。</footer>
+</body>
+</html>

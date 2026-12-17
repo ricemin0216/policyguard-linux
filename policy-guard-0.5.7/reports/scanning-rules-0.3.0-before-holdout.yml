@@ -1,0 +1,1125 @@
+{
+  "rules": [
+    {
+      "id": "policy-guard.python.sql_injection",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$DB.execute($QUERY)"
+                },
+                {
+                  "pattern": "$DB.executescript($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern": "int(...)"
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.python.rce",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据流入命令或代码执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "os.system($QUERY)"
+                },
+                {
+                  "pattern": "os.popen($QUERY)"
+                },
+                {
+                  "pattern": "subprocess.run($QUERY, shell=True, ...)"
+                },
+                {
+                  "pattern": "subprocess.call($QUERY, shell=True, ...)"
+                },
+                {
+                  "pattern": "subprocess.check_output($QUERY, shell=True, ...)"
+                },
+                {
+                  "pattern": "subprocess.check_call($QUERY, shell=True, ...)"
+                },
+                {
+                  "pattern": "subprocess.Popen($QUERY, shell=True, ...)"
+                },
+                {
+                  "pattern": "eval($QUERY)"
+                },
+                {
+                  "pattern": "exec($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern": "int(...)"
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.python.ssrf",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据用于访问 URL；请确认协议、地址与解析后的目的 IP 是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "requests.get($QUERY, ...)"
+                },
+                {
+                  "pattern": "requests.post($QUERY, ...)"
+                },
+                {
+                  "pattern": "httpx.get($QUERY, ...)"
+                },
+                {
+                  "pattern": "urllib.request.urlopen($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern": "int(...)"
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.python.path_traversal",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "open($QUERY, ...)"
+                },
+                {
+                  "pattern": "send_file($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {"pattern": "int(...)"},
+        {
+          "patterns": [
+            {"pattern": "$NAME"},
+            {"pattern-inside": "if $NAME not in $ALLOWLIST:\n    ...\n..."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.python.xss",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据流入原始响应或跳过转义；请确认输出上下文与编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "Markup($QUERY)"
+                },
+                {
+                  "pattern": "mark_safe($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xss",
+        "cwe": "CWE-79",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {"pattern": "int(...)"},
+        {"pattern": "escape(...)"}
+      ]
+    },
+    {
+      "id": "policy-guard.python.xss.script_context",
+      "languages": ["python"],
+      "message": "外部请求数据进入脚本上下文；HTML 文本转义不能替代 JavaScript 上下文编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {"pattern": "request.$FIELD.get(...)"},
+            {"pattern": "request.$FIELD[$KEY]"},
+            {"pattern": "request.get_json(...)"},
+            {"pattern": "request.json"}
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {"pattern": "Markup($HTML)"},
+            {"focus-metavariable": "$HTML"},
+            {"metavariable-regex": {"metavariable": "$HTML", "regex": "(?s).*<script>.*"}}
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xss",
+        "cwe": "CWE-79",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.sql_injection",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$DB.executeQuery($QUERY)"
+                },
+                {
+                  "pattern": "$DB.executeUpdate($QUERY)"
+                },
+                {
+                  "pattern": "$DB.execute($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {"pattern": "Integer.parseInt(...)"},
+            {"pattern": "Integer.valueOf(...)"},
+            {"pattern": "Long.parseLong(...)"},
+            {"pattern": "Long.valueOf(...)"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.java.rce",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据流入命令或代码执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "Runtime.getRuntime().exec($QUERY)"
+                },
+                {
+                  "pattern": "new ProcessBuilder($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.ssrf",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据用于访问 URL；请确认协议、地址与解析后的目的 IP 是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "new URL($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.path_traversal",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "new FileInputStream($QUERY)"
+                },
+                {
+                  "pattern": "new FileReader($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "patterns": [
+            {"pattern": "$NAME"},
+            {"pattern-inside": "if (!$NAME.equals($FIRST) && !$NAME.equals($SECOND)) ...\n..."}
+          ]
+        },
+        {
+          "patterns": [
+            {"pattern": "$NAME"},
+            {"pattern-inside": "if (!$ALLOWLIST.contains($NAME)) ...\n..."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.javascript.sql_injection",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$DB.query($QUERY)"
+                },
+                {
+                  "pattern": "$DB.execute($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {"pattern": "parseInt(...)"},
+            {"pattern": "parseFloat(...)"},
+            {"pattern": "Number(...)"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.javascript.rce",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据流入命令或代码执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "child_process.exec($QUERY, ...)"
+                },
+                {
+                  "pattern": "exec($QUERY, ...)"
+                },
+                {
+                  "pattern": "eval($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.ssrf",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据用于访问 URL；请确认协议、地址与解析后的目的 IP 是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "fetch($QUERY, ...)"
+                },
+                {
+                  "pattern": "axios.get($QUERY, ...)"
+                },
+                {
+                  "pattern": "axios.post($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.path_traversal",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "fs.readFile($QUERY, ...)"
+                },
+                {
+                  "pattern": "fs.readFileSync($QUERY, ...)"
+                },
+                {
+                  "pattern": "$RES.sendFile($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "patterns": [
+            {"pattern": "$NAME"},
+            {"pattern-inside": "if (!$ALLOWLIST.includes($NAME)) ...\n..."}
+          ]
+        },
+        {
+          "patterns": [
+            {"pattern": "$NAME"},
+            {"pattern-inside": "if (!$ALLOWLIST.has($NAME)) ...\n..."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.javascript.xss",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据流入原始响应或跳过转义；请确认输出上下文与编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$RES.send($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xss",
+        "cwe": "CWE-79",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {"pattern": "$X.replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\")"}
+      ]
+    },
+    {
+      "id": "policy-guard.javascript.xss.script_context",
+      "languages": ["javascript", "typescript"],
+      "message": "外部请求数据进入脚本上下文；HTML 文本转义不能替代 JavaScript 上下文编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {"pattern": "$REQ.query"},
+            {"pattern": "$REQ.body"},
+            {"pattern": "$REQ.params"}
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {"pattern": "$RES.send($HTML)"},
+            {"focus-metavariable": "$HTML"},
+            {"metavariable-regex": {"metavariable": "$HTML", "regex": "(?s).*<script>.*"}}
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xss",
+        "cwe": "CWE-79",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.sql_injection",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "mysqli_query($DB, $QUERY)"
+                },
+                {
+                  "pattern": "$DB->query($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {"pattern": "intval(...)"},
+            {"pattern": "floatval(...)"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.php.rce",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据流入命令或代码执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "system($QUERY)"
+                },
+                {
+                  "pattern": "exec($QUERY)"
+                },
+                {
+                  "pattern": "shell_exec($QUERY)"
+                },
+                {
+                  "pattern": "passthru($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {"pattern": "escapeshellarg(...)"}
+      ]
+    },
+    {
+      "id": "policy-guard.php.ssrf",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据用于访问 URL；请确认协议、地址与解析后的目的 IP 是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "file_get_contents($QUERY)"
+                },
+                {
+                  "pattern": "curl_init($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.path_traversal",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "fopen($QUERY, ...)"
+                },
+                {
+                  "pattern": "readfile($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.3.0"
+      },
+      "pattern-sanitizers": [
+        {
+          "patterns": [
+            {"pattern": "$NAME"},
+            {"pattern-inside": "if (!in_array($NAME, $ALLOWLIST, true)) { ... }\n..."}
+          ]
+        }
+      ]
+    }
+  ]
+}

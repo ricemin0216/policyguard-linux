@@ -1,0 +1,36 @@
+[Unit]
+Description=PolicyGuard 0.5.7 (临时防护策略生成工具, local API 127.0.0.1)
+Documentation=file://@PG_ROOT@/README.md
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=@PG_USER@
+Group=@PG_GROUP@
+WorkingDirectory=@PG_ROOT@
+EnvironmentFile=@ENV_FILE@
+Environment=POLICY_GUARD_DATA_DIR=@DATA_DIR@
+ExecStart=@PG_PYTHON@ -m uvicorn app.main:app --host 127.0.0.1 --port @HTTP_PORT@ --log-level warning
+Restart=on-failure
+RestartSec=3
+
+# Process hardening (same baseline as deploy/prod/policyguard.service)
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+ReadWritePaths=@DATA_DIR@
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

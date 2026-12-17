@@ -1,0 +1,29 @@
+﻿repo,fork_url,upstream_url,upstream_canonical,wave,language,fork_exists,check_error,note
+KyleRoss/windows-cpu,git@github.com:ricemin0216/windows-cpu.git,https://github.com/KyleRoss/windows-cpu,KyleRoss/windows-cpu,1,Node,yes,,
+TRomesh/ffmpegdotjs,git@github.com:ricemin0216/ffmpegdotjs.git,https://github.com/TRomesh/ffmpegdotjs,TRomesh/ffmpegdotjs,1,Node,yes,,
+adriano-di-giovanni/node-df,git@github.com:ricemin0216/node-df.git,https://github.com/adrianodigiovanni/node-df,adrianodigiovanni/node-df,1,Node,yes,,upstream renamed: adriano-di-giovanni/node-df -> adrianodigiovanni/node-df
+garimpeiro-it/node-key-sender,git@github.com:ricemin0216/node-key-sender.git,https://github.com/garimpeiro-it/node-key-sender,garimpeiro-it/node-key-sender,1,Node,yes,,
+jas-/node-libnmap,git@github.com:ricemin0216/libnmap.git,https://github.com/jas-/libnmap,jas-/libnmap,1,Node,yes,,upstream renamed: jas-/node-libnmap -> jas-/libnmap
+michaelschwarz/Ajax.NET-Professional,git@github.com:ricemin0216/Ajax.NET-Professional.git,https://github.com/michaelschwarz/Ajax.NET-Professional,michaelschwarz/Ajax.NET-Professional,1,Node,yes,,
+mikeerickson/cd-messenger,git@github.com:ricemin0216/cd-messenger.git,https://github.com/mikeerickson/cd-messenger,mikeerickson/cd-messenger,1,Node,yes,,
+stevemao/git-dummy-commit,git@github.com:ricemin0216/git-dummy-commit.git,https://github.com/stevemao/git-dummy-commit,stevemao/git-dummy-commit,1,Node,yes,,
+KBNLresearch/digger,git@github.com:ricemin0216/digger.git,https://github.com/KBNLresearch/digger,KBNLresearch/digger,1,Python,yes,,
+Tencent/MedicalNet,git@github.com:ricemin0216/MedicalNet.git,https://github.com/Tencent/MedicalNet,Tencent/MedicalNet,1,Python,yes,,
+adi928/ipycache,git@github.com:ricemin0216/ipycache.git,https://github.com/adi928/ipycache,adi928/ipycache,1,Python,yes,,
+cvandeplas/pystemon,git@github.com:ricemin0216/pystemon.git,https://github.com/cvandeplas/pystemon,cvandeplas/pystemon,1,Python,yes,,
+gventuri/pandas-ai,git@github.com:ricemin0216/pandas-ai.git,https://github.com/sinaptik-ai/pandas-ai,sinaptik-ai/pandas-ai,1,Python,yes,,upstream renamed: gventuri/pandas-ai -> sinaptik-ai/pandas-ai
+pytorch/pytorch,git@github.com:ricemin0216/pytorch.git,https://github.com/pytorch/pytorch,pytorch/pytorch,1,Python,yes,,
+TupleAustin/access-policy,git@github.com:ricemin0216/access-policy.git,https://github.com/TupleAustin/access-policy,TupleAustin/access-policy,2,Node,yes,,
+UmbraEngineering/ps,git@github.com:ricemin0216/ps.git,https://github.com/UmbraEngineering/ps,UmbraEngineering/ps,2,Node,yes,,
+eggjs/egg-scripts,git@github.com:ricemin0216/scripts.git,https://github.com/eggjs/scripts,eggjs/scripts,2,Node,yes,,upstream renamed: eggjs/egg-scripts -> eggjs/scripts
+korzio/djv,git@github.com:ricemin0216/djv.git,https://github.com/korzio/djv,korzio/djv,2,Node,yes,,
+mooz/node-pdf-image,git@github.com:ricemin0216/node-pdf-image.git,https://github.com/mooz/node-pdf-image,mooz/node-pdf-image,2,Node,yes,,
+ansible/ansible,git@github.com:ricemin0216/ansible.git,https://github.com/ansible/ansible,ansible/ansible,2,Python,yes,,
+rohe/pysaml2,git@github.com:ricemin0216/pysaml2.git,https://github.com/IdentityPython/pysaml2,IdentityPython/pysaml2,2,Python,yes,,upstream renamed: rohe/pysaml2 -> IdentityPython/pysaml2
+Wechat-Group/WxJava,git@github.com:ricemin0216/WxJava.git,https://github.com/binarywang/WxJava,binarywang/WxJava,3,Java,yes,,upstream renamed: Wechat-Group/WxJava -> binarywang/WxJava
+apache/activemq-artemis,git@github.com:ricemin0216/artemis.git,https://github.com/apache/artemis,apache/artemis,3,Java,yes,,upstream renamed: apache/activemq-artemis -> apache/artemis
+apache/inlong,git@github.com:ricemin0216/inlong.git,https://github.com/apache/inlong,apache/inlong,3,Java,yes,,
+neo4j-contrib/neo4j-apoc-procedures,git@github.com:ricemin0216/neo4j-apoc-procedures.git,https://github.com/neo4j-contrib/neo4j-apoc-procedures,neo4j-contrib/neo4j-apoc-procedures,3,Java,yes,,
+tuhh-softsec/Vul4J,git@github.com:ricemin0216/Vul4J.git,https://github.com/tuhh-softsec/Vul4J,tuhh-softsec/Vul4J,3,Java,yes,,
+wso2/carbon-analytics-common,git@github.com:ricemin0216/carbon-analytics-common.git,https://github.com/wso2/carbon-analytics-common,wso2/carbon-analytics-common,3,Java,yes,,
+nuxeo/richfaces,git@github.com:ricemin0216/richfaces-3.3.git,https://github.com/nuxeo/richfaces-3.3,nuxeo/richfaces-3.3,4,Java,yes,,upstream renamed: nuxeo/richfaces -> nuxeo/richfaces-3.3

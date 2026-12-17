@@ -1,0 +1,45 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+21,严重,bcgit/bc-java,CWE-502,1.60,Java,Maven/Gradle,Java 平台组,org.bouncycastle:bcprov-jdk15on,Maven,Maven Central 坐标核对,core 模块对应 bcprov；1.60 已发布
+22,严重,BigBadaboom/androidsvg,CWE-611,Release_1.3,Java,Maven/Gradle,Java 平台组,com.caverock:androidsvg,Maven,Maven Central 坐标核对,Release_1.3 对应制品版本 1.3
+24,严重,bonitasoft/bonita-connector-webservice,CWE-611,1.3.1,Java,Maven/Gradle,Java 平台组,org.bonitasoft.connectors:bonita-connector-webservice,Maven,pom.xml,
+27,严重,codecentric/spring-boot-admin,CWE-94,2.6.10; 2.7.8,Java,Maven/Gradle,Java 平台组,de.codecentric:spring-boot-admin,Maven,pom.xml,
+29,严重,codehaus-plexus/plexus-utils,CWE-78,3.0.16,Java,Maven/Gradle,Java 平台组,plexus-utils,Maven,pom.xml,
+31,严重,common-workflow-language/cwlviewer,CWE-502,1.3.1,Java,Maven/Gradle,Java 平台组,org.commonwl.view:cwlviewer,Maven,pom.xml,
+33,严重,CycloneDX/cyclonedx-core-java,CWE-611,11.0.1,Java,Maven/Gradle,Java 平台组,org.cyclonedx:cyclonedx-core-java,Maven,Maven Central 坐标核对,目标 tag 规范化为 11.0.1
+34,严重,dataease/dataease,CWE-502,v2.3.0,Java,Maven/Gradle,Java 平台组,io.dataease:dataease,Maven,pom.xml,
+37,严重,diffplug/spotless,CWE-611,1.20.0; 3.20.0,Java,Maven/Gradle,Java 平台组,com.diffplug.spotless:spotless-plugin-gradle,Maven,Maven Central 坐标核对,3.20.0 为插件版本；受影响代码在 spotless-lib-extra（1.20.0）
+38,严重,dogtagpki/pki,CWE-611,v11.4.3,Java,Maven/Gradle,Java 平台组,org.dogtagpki:pki,Maven,pom.xml,
+39,严重,e-Contract/dssp,CWE-611,dssp-1.3.3,Java,Maven/Gradle,Java 平台组,be.e_contract:dssp,Maven,pom.xml,
+40,严重,eclipse-pde/eclipse.pde,CWE-611,4.29,Java,Maven/Gradle,Java 平台组,org.eclipse.platform:eclipse.platform,Maven,既有工单（manifest 解析）,
+42,严重,eXist-db/exist,CWE-611,eXist-5.1.0,Java,Maven/Gradle,Java 平台组,org.exist-db:exist-core,Maven,Maven Central 坐标核对,5.1.0 已发布
+44,严重,facebook/buck,CWE-502,2018.06.25.01,Java,Maven/Gradle,Java 平台组,（应用自身）,应用,无公开库坐标,Buck 构建工具；按源码补丁修复
+48,严重,FasterXML/jackson-databind,CWE-502,jackson-databind-3.2.3,Java,Maven/Gradle,Java 平台组,com.fasterxml.jackson.core:jackson-databind,Maven,pom.xml,
+49,严重,FasterXML/jackson-dataformat-xml,CWE-611,jackson-dataformat-xml-3.2.3,Java,Maven/Gradle,Java 平台组,com.fasterxml.jackson.dataformat:jackson-dataformat-xml,Maven,pom.xml,
+50,严重,FasterXML/woodstox,CWE-502,woodstox-core-6.6.1,Java,Maven/Gradle,Java 平台组,com.fasterxml.woodstox:woodstox-core,Maven,pom.xml,
+52,严重,ff4j/ff4j,CWE-94,1.9,Java,Maven/Gradle,Java 平台组,org.ff4j:ff4j-parent,Maven,pom.xml,
+53,严重,folio-org/spring-module-core,CWE-89,v1.1.3,Java,Maven/Gradle,Java 平台组,org.folio:spring-module-core,Maven,pom.xml,
+54,严重,FusionAuth/fusionauth-samlv2,CWE-611,0.5.4,Java,Maven/Gradle,Java 平台组,io.fusionauth:fusionauth-samlv2,Maven,仓库模块坐标；Central 未检索到,0.5.4 未在 Maven Central 检索到，按源码发布核对
+55,严重,geotools/geotools,CWE-94,32.0,Java,Maven/Gradle,Java 平台组,org.geotools:geotools,Maven,pom.xml,
+59,严重,h2database/h2database,CWE-611,2.0.202,Java,Maven/Gradle,Java 平台组,com.h2database:h2,Maven,Maven Central 坐标核对,2.0.202 已发布
+61,严重,haraldk/TwelveMonkeys,CWE-611,3.7.1,Java,Maven/Gradle,Java 平台组,com.twelvemonkeys:twelvemonkeys,Maven,pom.xml,
+62,严重,hazelcast/hazelcast,CWE-502,3.11,Java,Maven/Gradle,Java 平台组,com.hazelcast:hazelcast-root,Maven,pom.xml,
+67,严重,itext/itext7,CWE-611,5.5.12; 7.0.3,Java,Maven/Gradle,Java 平台组,com.itextpdf:root,Maven,pom.xml,
+75,严重,jmrozanec/cron-utils,CWE-94,9.1.6,Java,Maven/Gradle,Java 平台组,com.cronutils:cron-utils,Maven,pom.xml,
+76,严重,jmurty/java-xmlbuilder,CWE-611,v1.2,Java,Maven/Gradle,Java 平台组,com.jamesmurty.utils:java-xmlbuilder,Maven,pom.xml,
+80,严重,mapfish/mapfish-print,CWE-611,release/3.25.0,Java,Maven/Gradle,Java 平台组,org.mapfish.print:print-lib,Maven,Maven Central 坐标核对,3.25.0 未在 Central 发布（最新 3.22.0），按源码 tag 核对
+84,严重,miltonio/milton2,CWE-611,2.7.3.0,Java,Maven/Gradle,Java 平台组,io.milton:milton,Maven,pom.xml,
+88,严重,NationalSecurityAgency/emissary,CWE-502,6.6.0,Java,Maven/Gradle,Java 平台组,emissary:emissary,Maven,pom.xml,
+91,严重,OpenOLAT/OpenOLAT,CWE-611,OpenOLAT_21.1.0,Java,Maven/Gradle,Java 平台组,org.openolat:openolat-lms,Maven,pom.xml,
+92,严重,OpenRefine/OpenRefine,CWE-611,3.2,Java,Maven/Gradle,Java 平台组,org.openrefine:openrefine,Maven,pom.xml,
+100,严重,redisson/redisson,CWE-502,redisson-3.22.0,Java,Maven/Gradle,Java 平台组,org.redisson:redisson-parent,Maven,pom.xml,
+101,严重,RS485/LogisticsPipes,CWE-502,0.10.0.71,Java,Maven/Gradle,Java 平台组,（应用自身）,应用,无公开库坐标,Forge 模组；按源码补丁修复
+110,严重,spring-attic/spring-security-oauth,CWE-94,2.3.3; 2.2.2; 2.1.2; 2.0.15,Java,Maven/Gradle,Java 平台组,org.springframework.security.oauth:spring-security-oauth-parent,Maven,pom.xml,
+111,严重,spring-cloud/spring-cloud-gateway,CWE-94,3.1.1,Java,Maven/Gradle,Java 平台组,org.springframework.cloud:spring-cloud-gateway,Maven,pom.xml,
+112,严重,spring-projects/spring-amqp,CWE-502,1.7.4.RELEASE,Java,Maven/Gradle,Java 平台组,org.springframework.amqp:spring-amqp,Maven,Maven Central 坐标核对,目标 1.7.4 规范化为 1.7.4.RELEASE
+113,严重,spring-projects/spring-batch,CWE-502,4.2.4.RELEASE,Java,Maven/Gradle,Java 平台组,org.springframework.batch:spring-batch-core,Maven,Maven Central 坐标核对,受影响模块为 spring-batch-core
+114,严重,spring-projects/spring-integration,CWE-611,6.1.2,Java,Maven/Gradle,Java 平台组,org.springframework.integration:spring-integration-xml,Maven,Maven Central 坐标核对,受影响模块为 spring-integration-xml；去掉 v 前缀
+116,严重,swagger-api/swagger-parser,CWE-502,v1.0.47,Java,Maven/Gradle,Java 平台组,io.swagger:swagger-parser-project,Maven,pom.xml,
+120,严重,traccar/traccar,CWE-611,v4.3,Java,Maven/Gradle,Java 平台组,org.traccar:traccar,Maven,pom.xml,
+122,严重,triplea-game/triplea,CWE-611,2026-09.16.15781,Java,Maven/Gradle,Java 平台组,（应用自身）,应用,无公开库坐标,TripleA 游戏应用；按源码补丁修复
+123,严重,umlet/umlet,CWE-611,14.3,Java,Maven/Gradle,Java 平台组,com.umlet:umlet-parent,Maven,pom.xml,
+128,严重,x-stream/xstream,CWE-502,1.4.11,Java,Maven/Gradle,Java 平台组,com.thoughtworks.xstream:xstream-parent,Maven,pom.xml,

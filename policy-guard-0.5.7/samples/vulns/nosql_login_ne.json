@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0077",
+  "vuln_type": "nosql_injection",
+  "cwe": "CWE-943",
+  "title": "登录接口 MongoDB $ne 操作符注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/login",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/json",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "{\"username\":\"admin\",\"password\":{\"$ne\":\"\"}}",
+    "client_ip": "203.0.113.133"
+  },
+  "description": "新增漏洞类型：NoSQL 查询操作符注入，$ne 绕过密码匹配，命中原始报文特征生成 RASP 检测点"
+}

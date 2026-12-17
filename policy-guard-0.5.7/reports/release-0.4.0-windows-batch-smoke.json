@@ -1,0 +1,27 @@
+{
+  "version": "0.4.0",
+  "cases": [
+    {
+      "input": "source",
+      "upload": "passed",
+      "automatic_template": "passed",
+      "markdown_and_zip": "passed",
+      "rebind": "passed"
+    },
+    {
+      "input": "zip",
+      "upload": "passed",
+      "automatic_template": "passed",
+      "markdown_and_zip": "passed",
+      "rebind": "passed"
+    },
+    {
+      "input": "cve_json",
+      "upload": "passed",
+      "automatic_template": "passed",
+      "markdown_and_zip": "passed",
+      "rebind": "passed"
+    }
+  ],
+  "unsupported_finding_report_only": "passed"
+}

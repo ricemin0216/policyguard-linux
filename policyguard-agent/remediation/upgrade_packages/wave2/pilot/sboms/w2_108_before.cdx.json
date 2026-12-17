@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:40+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "socket.io-parser",
+      "version": "3.4.1",
+      "purl": "pkg:npm/socket.io-parser@3.4.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fd11dea8c3f0bdfaf9b514f6297e1d4fe19473aa17c3acc9ca53428646dda029"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/socket.io-parser/-/socket.io-parser-3.4.1.tgz"
+        }
+      ]
+    }
+  ]
+}

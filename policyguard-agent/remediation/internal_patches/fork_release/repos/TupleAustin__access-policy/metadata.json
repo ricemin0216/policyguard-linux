@@ -1,0 +1,41 @@
+{
+  "repo": "TupleAustin/access-policy",
+  "cve": "CVE-2020-7674",
+  "cwe": "CWE-94",
+  "sample": "03-022",
+  "fix": "b5b12e22887a",
+  "patch_source": "9f6301fd29400e7b64b181c2a51dc11a3a24590a",
+  "parent": "64d9bdbc32227b59560918d2771d0a446616de77",
+  "committed": "2020-08-06T16:54:45.000+05:30",
+  "subject": "\\u003cdiv\\u003efixed rce\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2020-7674-b5b12e22",
+  "tag": "policyguard-CVE-2020-7674-b5b12e22",
+  "patch_name": "b5b12e22.patch",
+  "sha256": "b0f02bd1bbca4271b55be69edf1e27c93d10ca2747aa851b325553ef801eae8b",
+  "files": [
+    [
+      "lib/encode.js",
+      "lib/encode.js"
+    ],
+    [
+      "lib/encode.js",
+      "lib/encode.js"
+    ],
+    [
+      "lib/encode.js",
+      "lib/encode.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 3,
+    "missing": [],
+    "syntax_checked": 3,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布",
+  "commits": 4,
+  "backport_fix_commit": "86ad3a0a6ea11427d2ca6d7946ce63177fce5fde",
+  "backport_fix_note": "fix backport: replace eval-based template with safe property-path lookup"
+}

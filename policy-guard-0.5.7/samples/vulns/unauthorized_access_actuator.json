@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0021",
+  "vuln_type": "unauthorized_access",
+  "cwe": "CWE-284",
+  "title": "Actuator 端点未授权暴露",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "app.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://app.example.com/actuator/env",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://app.example.com/"
+    },
+    "query": {},
+    "client_ip": "203.0.113.21"
+  },
+  "description": "Spring Boot Actuator 端点未做访问控制，泄露配置"
+}

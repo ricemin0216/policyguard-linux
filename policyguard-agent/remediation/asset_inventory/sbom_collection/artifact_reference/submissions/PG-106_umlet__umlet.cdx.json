@@ -1,0 +1,1035 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:1bf418ad-0d8b-4d9b-9508-0d17f59ae2c1",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T12:29:10Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "component": {
+      "group": "",
+      "name": "umlet",
+      "version": "14.3",
+      "type": "application",
+      "bom-ref": "pkg:application/umlet@14.3",
+      "purl": "pkg:application/umlet@14.3"
+    },
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "com.fifesoft\\ncom.github.javaparser\\ncom.google.guava\\ncom.google.gwt\\ncom.itextpdf\\ncom.sun.mail\\ncom.umlet\\ncommons-io\\njunit\\norg.apache.bcel\\norg.apache.xmlgraphics\\norg.assertj\\norg.eclipse.jdt.core.compiler\\norg.mockito\\norg.slf4j\\norg.sourceforge.jlibeps\\norg.vectomatic\\nru.finam"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "pom.xml\\numlet-eclipse-plugin-deps\\pom.xml\\numlet-elements\\pom.xml\\numlet-gwt\\pom.xml\\numlet-standalone\\pom.xml\\numlet-swing\\pom.xml"
+      }
+    ]
+  },
+  "components": [
+    {
+      "group": "org.mockito",
+      "name": "mockito-core",
+      "version": "1.9.5",
+      "scope": "optional",
+      "purl": "pkg:maven/org.mockito/mockito-core@1.9.5?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.mockito/mockito-core@1.9.5?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "junit",
+      "name": "junit",
+      "version": "4.11",
+      "scope": "optional",
+      "purl": "pkg:maven/junit/junit@4.11?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/junit/junit@4.11?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      },
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "group": "org.assertj",
+      "name": "assertj-core",
+      "version": "1.7.1",
+      "scope": "optional",
+      "purl": "pkg:maven/org.assertj/assertj-core@1.7.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.assertj/assertj-core@1.7.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.google.guava",
+      "name": "guava",
+      "version": "19.0",
+      "scope": "optional",
+      "purl": "pkg:maven/com.google.guava/guava@19.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.guava/guava@19.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.umlet",
+      "name": "umlet-elements",
+      "version": "",
+      "purl": "pkg:maven/com.umlet/umlet-elements?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.umlet/umlet-elements?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        },
+        {
+          "name": "SrcFile",
+          "value": "umlet-gwt\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-swing\\pom.xml"
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-gwt\\pom.xml"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.umlet",
+      "name": "umlet-res",
+      "version": "",
+      "purl": "pkg:maven/com.umlet/umlet-res?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.umlet/umlet-res?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        },
+        {
+          "name": "SrcFile",
+          "value": "umlet-standalone\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-swing\\pom.xml"
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-standalone\\pom.xml"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "",
+      "purl": "pkg:maven/org.slf4j/slf4j-api?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.slf4j/slf4j-api?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        },
+        {
+          "name": "SrcFile",
+          "value": "umlet-elements\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-swing\\pom.xml"
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-elements\\pom.xml"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.fifesoft",
+      "name": "autocomplete",
+      "version": "2.5.8",
+      "purl": "pkg:maven/com.fifesoft/autocomplete@2.5.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fifesoft/autocomplete@2.5.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.xmlgraphics",
+      "name": "batik-awt-util",
+      "version": "1.8",
+      "purl": "pkg:maven/org.apache.xmlgraphics/batik-awt-util@1.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.xmlgraphics/batik-awt-util@1.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.xmlgraphics",
+      "name": "batik-dom",
+      "version": "1.8",
+      "purl": "pkg:maven/org.apache.xmlgraphics/batik-dom@1.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.xmlgraphics/batik-dom@1.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.xmlgraphics",
+      "name": "batik-ext",
+      "version": "1.8",
+      "purl": "pkg:maven/org.apache.xmlgraphics/batik-ext@1.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.xmlgraphics/batik-ext@1.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.xmlgraphics",
+      "name": "batik-svggen",
+      "version": "1.8",
+      "purl": "pkg:maven/org.apache.xmlgraphics/batik-svggen@1.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.xmlgraphics/batik-svggen@1.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.xmlgraphics",
+      "name": "batik-util",
+      "version": "1.8",
+      "purl": "pkg:maven/org.apache.xmlgraphics/batik-util@1.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.xmlgraphics/batik-util@1.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.xmlgraphics",
+      "name": "batik-xml",
+      "version": "1.8",
+      "purl": "pkg:maven/org.apache.xmlgraphics/batik-xml@1.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.xmlgraphics/batik-xml@1.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "commons-io",
+      "name": "commons-io",
+      "version": "2.4",
+      "purl": "pkg:maven/commons-io/commons-io@2.4?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/commons-io/commons-io@2.4?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.itextpdf",
+      "name": "itextpdf",
+      "version": "5.4.1",
+      "purl": "pkg:maven/com.itextpdf/itextpdf@5.4.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.itextpdf/itextpdf@5.4.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.github.javaparser",
+      "name": "javaparser-core",
+      "version": "2.3.0",
+      "purl": "pkg:maven/com.github.javaparser/javaparser-core@2.3.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.github.javaparser/javaparser-core@2.3.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      },
+      "tags": [
+        "parse"
+      ]
+    },
+    {
+      "group": "org.sourceforge.jlibeps",
+      "name": "jlibeps",
+      "version": "0.1",
+      "purl": "pkg:maven/org.sourceforge.jlibeps/jlibeps@0.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.sourceforge.jlibeps/jlibeps@0.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.sun.mail",
+      "name": "javax.mail",
+      "version": "1.5.6",
+      "purl": "pkg:maven/com.sun.mail/javax.mail@1.5.6?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.sun.mail/javax.mail@1.5.6?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.fifesoft",
+      "name": "rsyntaxtextarea",
+      "version": "2.5.8",
+      "purl": "pkg:maven/com.fifesoft/rsyntaxtextarea@2.5.8?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fifesoft/rsyntaxtextarea@2.5.8?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.eclipse.jdt.core.compiler",
+      "name": "ecj",
+      "version": "4.4.2",
+      "purl": "pkg:maven/org.eclipse.jdt.core.compiler/ecj@4.4.2?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.jdt.core.compiler/ecj@4.4.2?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.bcel",
+      "name": "bcel",
+      "version": "5.2",
+      "purl": "pkg:maven/org.apache.bcel/bcel@5.2?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.bcel/bcel@5.2?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-swing\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-swing\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-swing\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.umlet",
+      "name": "umlet-swing",
+      "version": "",
+      "purl": "pkg:maven/com.umlet/umlet-swing?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.umlet/umlet-swing?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-standalone\\pom.xml"
+        },
+        {
+          "name": "SrcFile",
+          "value": "umlet-eclipse-plugin-deps\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-standalone\\pom.xml"
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-eclipse-plugin-deps\\pom.xml"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.slf4j",
+      "name": "slf4j-log4j12",
+      "version": "",
+      "purl": "pkg:maven/org.slf4j/slf4j-log4j12?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.slf4j/slf4j-log4j12?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-standalone\\pom.xml"
+        },
+        {
+          "name": "SrcFile",
+          "value": "umlet-elements\\pom.xml"
+        },
+        {
+          "name": "SrcFile",
+          "value": "umlet-eclipse-plugin-deps\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-standalone\\pom.xml"
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-elements\\pom.xml"
+              },
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "umlet-eclipse-plugin-deps\\pom.xml"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.google.gwt",
+      "name": "gwt-servlet",
+      "version": "2.7.0",
+      "purl": "pkg:maven/com.google.gwt/gwt-servlet@2.7.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.gwt/gwt-servlet@2.7.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-gwt\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-gwt\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-gwt\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.google.gwt",
+      "name": "gwt-user",
+      "version": "2.7.0",
+      "purl": "pkg:maven/com.google.gwt/gwt-user@2.7.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.gwt/gwt-user@2.7.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-gwt\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-gwt\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-gwt\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.google.gwt",
+      "name": "gwt-dev",
+      "version": "2.7.0",
+      "purl": "pkg:maven/com.google.gwt/gwt-dev@2.7.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.gwt/gwt-dev@2.7.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-gwt\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-gwt\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-gwt\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.vectomatic",
+      "name": "lib-gwt-file",
+      "version": "0.3.3",
+      "purl": "pkg:maven/org.vectomatic/lib-gwt-file@0.3.3?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.vectomatic/lib-gwt-file@0.3.3?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-gwt\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-gwt\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-gwt\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "ru.finam",
+      "name": "slf4j-gwt",
+      "version": "1.7.7.1",
+      "purl": "pkg:maven/ru.finam/slf4j-gwt@1.7.7.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/ru.finam/slf4j-gwt@1.7.7.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "umlet-gwt\\pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "umlet-gwt\\pom.xml"
+              }
+            ],
+            "concludedValue": "umlet-gwt\\pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "type": "application",
+      "group": "com.umlet",
+      "name": "umlet-parent",
+      "version": "14.3",
+      "purl": "pkg:maven/com.umlet/umlet-parent@14.3",
+      "bom-ref": "pkg:maven/com.umlet/umlet-parent@14.3",
+      "properties": [
+        {
+          "name": "policyguard.mapped",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.source",
+          "value": "https://codeload.github.com/umlet/umlet/tar.gz/refs/tags/2018-08-05_UMLet_v14.3"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "pkg:application/umlet@14.3"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T12:29:10Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the pre-build lifecycle phase without building the application. The document describes an application named 'umlet' with version '14.3'. The package type in this SBOM is maven with 18 purl namespaces described under components. The components were identified from 6 source files."
+    }
+  ]
+}

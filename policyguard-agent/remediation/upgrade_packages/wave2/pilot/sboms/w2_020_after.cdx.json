@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:20:23+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "aws-lambda",
+      "version": "1.0.6",
+      "purl": "pkg:npm/aws-lambda@1.0.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b41a1e3d8a28092f9a078d45e647898870f7a271789f3445db9a060c584ebc11"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/aws-lambda/-/aws-lambda-1.0.6.tgz"
+        }
+      ]
+    }
+  ]
+}

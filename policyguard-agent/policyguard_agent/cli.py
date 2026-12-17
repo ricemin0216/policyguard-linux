@@ -1,0 +1,206 @@
+"""Command line entry point for the PolicyGuard agent."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+from . import __version__
+from .brain import LLMAdvisor
+from .client import build_client
+from .config import AgentConfig
+from .models import load_defects
+from .orchestrator import Orchestrator
+
+
+def _configure_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+def _config(args: argparse.Namespace) -> AgentConfig:
+    overrides = {}
+    for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir"):
+        value = getattr(args, name, None)
+        if value is not None:
+            overrides[name] = value
+    config = AgentConfig.from_env(**overrides)
+    if getattr(args, "no_verify_tls", False):
+        config.verify_tls = False
+    if getattr(args, "no_reuse", False):
+        config.reuse = False
+    return config
+
+
+def _advisor(args: argparse.Namespace) -> LLMAdvisor | None:
+    if not getattr(args, "advise", False):
+        return None
+    return LLMAdvisor.from_env()
+
+
+def _common(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--base-url", help="PolicyGuard 地址，默认 http://127.0.0.1:27080（remote 模式）")
+    parser.add_argument("--token", help="反向代理 Bearer Token（可选，remote 模式）")
+    parser.add_argument("--timeout", type=float, help="HTTP 超时秒数，默认 30（remote 模式）")
+    parser.add_argument("--no-verify-tls", action="store_true", help="跳过 TLS 证书校验（仅内网自签）")
+    parser.add_argument("--engine", choices=["remote", "local"],
+                        help="引擎模式：remote=调用 PolicyGuard 服务（默认）；local=进程内本地引擎，无需服务/网关/Token")
+    parser.add_argument("--engine-data", dest="engine_data_dir",
+                        help="local 引擎数据目录（sources/tasks/bindings.json），默认 pg_agent_engine 或 PG_AGENT_ENGINE_DATA")
+
+
+def _batch(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--project-id", required=True)
+    parser.add_argument("--source", required=True, help="源码 ZIP 路径")
+    parser.add_argument("--defects", required=True, help="缺陷 JSON / JSONL / 目录")
+    parser.add_argument("--out", dest="output_dir", help="运行根目录，默认 pg_agent_runs")
+    parser.add_argument("--workers", type=int, help="并发任务数，1-16，默认 4")
+    parser.add_argument("--approval", choices=["strict", "report"], help="strict=可部署包进入待审批；report=仅标记")
+    parser.add_argument("--task-timeout", type=float, help="单任务客户端超时秒数，默认 90")
+    parser.add_argument("--poll-initial", type=float, help="首次轮询间隔秒，默认 0.5")
+    parser.add_argument("--poll-max", type=float, help="最大轮询间隔秒，默认 5")
+    parser.add_argument("--retries", type=int, help="可恢复失败重试次数，默认 2")
+    parser.add_argument("--no-reuse", action="store_true", help="忽略幂等账本，强制重建任务")
+    parser.add_argument("--advise", action="store_true", help="启用可选 LLM 审核（需 PG_AGENT_LLM_* 环境变量）")
+    parser.add_argument("--json", action="store_true", help="stdout 输出完整 JSON 摘要")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pg-agent",
+        description="PolicyGuard 的独立 Agent 运行时与 MCP 工具服务（不修改 PolicyGuard 本体）",
+    )
+    parser.add_argument("--version", action="version", version=f"policyguard-agent {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    health = sub.add_parser("health", help="探活 PolicyGuard 服务")
+    _common(health)
+
+    run = sub.add_parser("run", help="上传源码、批量创建任务、轮询、取包并生成报告")
+    _common(run)
+    _batch(run)
+
+    resume = sub.add_parser("resume", help="复用已有运行目录与账本，继续未完成/失败条目")
+    _common(resume)
+    _batch(resume)
+    resume.add_argument("--run-dir", required=True, help="已有运行目录（包含 ledger.sqlite）")
+
+    inspect = sub.add_parser("inspect", help="只读检查已解压的交付包")
+    inspect.add_argument("package_dir")
+
+    mcp = sub.add_parser("mcp", help="启动 stdio MCP 服务（供本地 harness 调用）")
+
+    serve = sub.add_parser("serve", help="启动本地 HTTP API（默认 127.0.0.1:27100，默认本地引擎）")
+    _common(serve)
+    serve.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1（仅回环）")
+    serve.add_argument("--port", type=int, default=27100, help="监听端口，默认 27100")
+    serve.add_argument("--out", dest="output_dir", help="运行输出目录，默认 pg_agent_runs")
+    serve.add_argument("--workers", type=int, help="并发任务数，1-16，默认 4")
+    serve.add_argument("--approval", choices=["strict", "report"], help="strict=可部署包进入待审批；report=仅标记")
+    serve.add_argument("--task-timeout", type=float, help="单任务超时秒数，默认 90")
+    serve.add_argument("--mcp-dir", dest="work_dir", help="工具/临时文件工作目录，默认 <out>/api")
+    serve.add_argument("--verbose", action="store_true", help="输出 HTTP 访问日志")
+
+    demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
+    demo.add_argument("--out", dest="output_dir", default="demo_run")
+
+    return parser
+
+
+def _run_batch(args: argparse.Namespace, resume: bool = False) -> int:
+    config = _config(args)
+    defects = load_defects(args.defects)
+    advisor = _advisor(args)
+    orchestrator = Orchestrator(config, advisor=advisor, stream=sys.stderr)
+    try:
+        summary = orchestrator.run(
+            project_id=args.project_id,
+            zip_path=args.source,
+            defects=defects,
+            run_dir=args.run_dir if resume else None,
+            resume=resume,
+        )
+    except KeyboardInterrupt:
+        print("已中断；已尝试取消运行中的任务。", file=sys.stderr)
+        return 130
+    finally:
+        orchestrator.close()
+
+    if args.json:
+        print(json.dumps(summary.to_dict(), ensure_ascii=False, indent=2))
+    else:
+        print(f"运行目录：{summary.run_dir}")
+        print("结果：" + "，".join(f"{key}={value}" for key, value in summary.counts.items()))
+        print(f"报告：{Path(summary.run_dir) / 'run_summary.md'}")
+    bad = {"FAILED", "TIMEOUT", "ERROR", "CANCELED"}
+    return 2 if any(item.status in bad for item in summary.outcomes) else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    _configure_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.command == "health":
+        config = _config(args)
+        with build_client(config) as client:
+            try:
+                result = client.health()
+            except Exception as exc:
+                print(f"探活失败：{exc}", file=sys.stderr)
+                return 1
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
+
+    if args.command == "run":
+        return _run_batch(args)
+
+    if args.command == "resume":
+        return _run_batch(args, resume=True)
+
+    if args.command == "inspect":
+        from .package import inspect_package, summary_text
+
+        try:
+            info = inspect_package(args.package_dir)
+        except Exception as exc:
+            print(f"检查失败：{exc}", file=sys.stderr)
+            return 1
+        print(summary_text(info))
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "mcp":
+        from .mcp_server import run_stdio
+
+        run_stdio()
+        return 0
+
+    if args.command == "serve":
+        from .local_api import run_server
+
+        config = _config(args)
+        if args.engine is None and "PG_AGENT_ENGINE" not in os.environ:
+            config.engine = "local"
+        return run_server(config, host=args.host, port=args.port, work_dir=args.work_dir,
+                          verbose=args.verbose)
+
+    if args.command == "demo":
+        from .demo import run_demo
+
+        run_demo(args.output_dir, stream=sys.stdout)
+        return 0
+
+    parser.error("unknown command")
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

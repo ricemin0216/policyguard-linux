@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0085",
+  "vuln_type": "prototype_pollution",
+  "cwe": "CWE-1321",
+  "title": "偏好设置接口点路径原型污染",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/preferences",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "__proto__.polluted=yes",
+    "client_ip": "203.0.113.141"
+  },
+  "description": "边界样本：污染载荷在表单键名而非值中，仅命中原始报文特征生成 RASP 检测点"
+}

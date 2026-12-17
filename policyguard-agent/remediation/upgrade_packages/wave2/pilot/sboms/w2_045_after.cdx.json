@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:21:21+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "react-dev-utils",
+      "version": "4.2.2",
+      "purl": "pkg:npm/react-dev-utils@4.2.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c2db3462d1237dc072da76ff9d9b53dcdffcf3cad4555bac8fc2a9400e0a7754"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/react-dev-utils/-/react-dev-utils-4.2.2.tgz"
+        }
+      ]
+    }
+  ]
+}

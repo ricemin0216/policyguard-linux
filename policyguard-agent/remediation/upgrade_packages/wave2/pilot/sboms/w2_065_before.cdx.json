@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:22:16+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "replicator",
+      "version": "1.0.3",
+      "purl": "pkg:npm/replicator@1.0.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e54c57ce2ae13257ec5fde3ff881cc3d15e41ec1845b0b31488350e02628a91d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/replicator/-/replicator-1.0.3.tgz"
+        }
+      ]
+    }
+  ]
+}

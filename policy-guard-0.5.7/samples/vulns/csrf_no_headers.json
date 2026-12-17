@@ -1,0 +1,17 @@
+{
+  "vuln_id": "VULN-2026-0035",
+  "vuln_type": "csrf",
+  "cwe": "CWE-352",
+  "title": "转账接口 CSRF（无请求头记录）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "pay.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://pay.example.com/api/transfer",
+    "headers": {},
+    "query": {},
+    "body": "to=attacker&amount=10000",
+    "client_ip": "203.0.113.77"
+  },
+  "description": "边界样本：无请求头记录，跳过请求头校验策略"
+}

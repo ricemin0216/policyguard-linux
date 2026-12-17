@@ -1,0 +1,61 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-23",
+    "vuln_id": "VULN-CASE-23",
+    "vuln_type": "rce",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_ip",
+        "conditions": [
+          {
+            "field": "ip",
+            "op": "cidr",
+            "value": "10.0.0.0/8"
+          }
+        ],
+        "action": "deny",
+        "priority": 10,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-23",
+    "vuln_type": "rce",
+    "cwe": "CWE-78",
+    "title": "IP 封禁覆盖度反例样本",
+    "severity": "critical",
+    "target": {
+      "scheme": "https",
+      "host": "ops.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "POST",
+      "uri": "https://ops.example.com/api/ping",
+      "headers": {
+        "User-Agent": "curl/8.0.1"
+      },
+      "query": {},
+      "body": "host=127.0.0.1;cat /etc/passwd",
+      "client_ip": "203.0.113.101"
+    }
+  },
+  "expected_integrity_codes": [
+    "COVERAGE_MISS"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "COVERAGE_MISS",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

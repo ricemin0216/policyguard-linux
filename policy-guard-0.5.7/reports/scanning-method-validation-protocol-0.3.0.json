@@ -1,0 +1,26 @@
+{
+  "version": "0.3.0",
+  "protocol": "method_validation_2026_11_01",
+  "frozen_at_utc": "2026-11-01T08:55:18.182097+00:00",
+  "before_engine_observation": true,
+  "baseline_cases": 202,
+  "new_cases": 20,
+  "total_cases": 222,
+  "new_positive_cases": 10,
+  "new_negative_cases": 10,
+  "description_files": 20,
+  "description_formats": {
+    "md": 9,
+    "txt": 9,
+    "docx": 2
+  },
+  "manifest_sha256": "e92b6f6a32fd23cf9f847ee3ab01d979dbf0574dc7d1fd89f93bbc5cd146bf99",
+  "rules_sha256": "67a07a56ac695e66613f07a61e46521a541d9d8e356fbe609ce835801b63100f",
+  "scanner_adapter_sha256": "577b89a83f9f42abee510de718768c310157e64872dc91b7dad271f3be2f738d",
+  "python_summary_sha256": "b5f72b77ae59d451db6b6f3cb8842d63d0e33c42cb3fdc88fc6a09de7812b113",
+  "helper_summary_sha256": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2",
+  "frozen_manifest": "reports/scanning-manifest-0.3.0-method-validation-labels-frozen.json",
+  "hash_manifest": "reports/scanning-method-validation-labels-0.3.0.sha256",
+  "rule_analyzer_or_label_changes_during_primary_validation": "not_permitted",
+  "source_execution": "not_performed_parse_only"
+}

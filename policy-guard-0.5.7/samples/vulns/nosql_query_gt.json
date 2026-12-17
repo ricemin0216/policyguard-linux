@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0078",
+  "vuln_type": "nosql_injection",
+  "cwe": "CWE-943",
+  "title": "用户列表接口 NoSQL $gt 过滤注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/user/list?filter=%7B%22age%22%3A%7B%22%24gt%22%3A30%7D%7D",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {"filter": "{\"age\":{\"$gt\":30}}"},
+    "client_ip": "203.0.113.134"
+  },
+  "description": "新增漏洞类型：动态筛选接口直接以 JSON 对象为查询过滤器，参数值命中 $gt 特征生成参数校验规则"
+}

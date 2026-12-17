@@ -1,0 +1,106 @@
+From c73a726744c90cc2cb200b159edbaf5deddcb753 Mon Sep 17 00:00:00 2001
+From: Aditya Nath <928.aditya@gmail.com>
+Date: Mon, 3 Feb 2020 21:27:30 -0500
+Subject: [PATCH] Fix for arbitrary code execution while unpickling in
+ ipycache.load_vars() method.
+
+Resolution for issue #47 in the original repo.
+
+Any malicious command trying to process through the unpickle command would have to go through the restricted_loads() method which only allows io.StringsIO to parse.
+Anything else, and it would raise a UnpicklingError.
+---
+ ipycache.py      | 37 +++++++++++++++++++++++++++++--------
+ test_ipycache.py | 15 +++++++++++++++
+ 2 files changed, 44 insertions(+), 8 deletions(-)
+
+diff --git a/ipycache.py b/ipycache.py
+index 5afef5b..22ee1c1 100644
+--- a/ipycache.py
++++ b/ipycache.py
+@@ -7,18 +7,20 @@
+ # Imports
+ #------------------------------------------------------------------------------
+ 
++import hashlib
+ # Stdlib
+-import inspect, os, sys, textwrap, re
++import io
++import os
++import re
++import sys
+ 
+ # Our own
+ from IPython.config.configurable import Configurable
+ from IPython.core import magic_arguments
+-from IPython.core.magic import Magics, magics_class, line_magic, cell_magic
+-from IPython.utils.traitlets import Unicode
+-from IPython.utils.io import CapturedIO, capture_output
++from IPython.core.magic import Magics, magics_class, cell_magic
+ from IPython.display import clear_output
+-import hashlib
+-
++from IPython.utils.io import CapturedIO
++from IPython.utils.traitlets import Unicode
+ 
+ #------------------------------------------------------------------------------
+ # Six utility functions for Python 2/3 compatibility
+@@ -115,6 +117,7 @@ def load_vars(path, vars):
+     with open(path, 'rb') as f:
+         # Load the variables from the cache.
+         try:
++            restricted_loads(f.read())
+             cache = pickle.load(f)
+         except EOFError as e:
+             cache={}
+@@ -151,8 +154,26 @@ def save_vars(path, vars_d):
+     """
+     with open(path, 'wb') as f:
+         dump(vars_d, f)
+-    
+-    
++
++
++# ------------------------------------------------------------------------------
++# RestrictedUnpickler - For mitigating arbitrary code execution while unpickling
++# This function provides restriction of using only the io module
++# ------------------------------------------------------------------------------
++class RestrictedUnpickler(pickle.Unpickler):
++
++    def find_class(self, module, name):
++        if module == '_io' and name == 'StringIO':
++            return getattr(sys.modules[module], name)
++        # Forbid everything else.
++        raise pickle.UnpicklingError("global '%s.%s' is forbidden" %
++                                     (module, name))
++
++
++def restricted_loads(s):
++    """Helper function analogous to pickle.loads()."""
++    return RestrictedUnpickler(io.BytesIO(s)).load()
++
+ #------------------------------------------------------------------------------
+ # CapturedIO
+ #------------------------------------------------------------------------------
+diff --git a/test_ipycache.py b/test_ipycache.py
+index 10691b3..08cea47 100644
+--- a/test_ipycache.py
++++ b/test_ipycache.py
+@@ -206,3 +206,18 @@ def ip_push(vars):
+           ip_user_ns=user_ns, ip_run_cell=ip_run_cell, ip_push=ip_push)
+     
+     os.remove(path)
++
++
++def test_load_exploitPickle():
++    class vulnLoad():
++        def __init__(self):
++            self.a = 1
++
++        def __reduce__(self):
++            return (os.system, ('uname -a',))
++
++    payload = vulnLoad()
++    path = "malicious.pkl"
++    with open("malicious.pkl", "wb") as f:
++        pickle.dump(payload, f)
++    assert_raises(pickle.UnpicklingError, load_vars, path, ['a'])

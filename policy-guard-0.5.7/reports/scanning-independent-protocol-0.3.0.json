@@ -1,0 +1,18 @@
+{
+  "version": "0.3.0",
+  "protocol": "independent_acceptance_2026_11_01",
+  "frozen_at_utc": "2026-11-01T07:41:58.168129+00:00",
+  "before_engine_observation": true,
+  "total_cases": 172,
+  "new_cases": 30,
+  "new_positive_cases": 15,
+  "new_negative_cases": 15,
+  "per_language": "6 cases each: 3 positive and 3 negative",
+  "rules_count": 20,
+  "rules_sha256": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+  "manifest_sha256": "17e4a043fa538b19e4a12b1d5ea40483e1a5f30b2592bef0e5e04d0f0e7643fa",
+  "frozen_manifest": "reports/scanning-manifest-0.3.0-independent-labels-frozen.json",
+  "hash_manifest": "reports/scanning-independent-labels-0.3.0.sha256",
+  "rule_or_label_changes_during_primary_acceptance": "not_permitted",
+  "source_execution": "not_performed_parse_only"
+}

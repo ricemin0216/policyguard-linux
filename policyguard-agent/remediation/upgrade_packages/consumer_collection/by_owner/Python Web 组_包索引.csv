@@ -1,0 +1,2 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+1,严重,django/django,CWE-89,2.2.28; 3.2.13; 4.0.4; 3.1.13,Python,pip,Python Web 组,Django,PyPI,setup.cfg,

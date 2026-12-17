@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:49+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "strapi",
+      "version": "2.0.2",
+      "purl": "pkg:npm/strapi@2.0.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "506f729c0d98143541786f12cd142cae1a9c1842106e71f8566e8b6b16877aa5"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/strapi/-/strapi-2.0.2.tgz"
+        }
+      ]
+    }
+  ]
+}

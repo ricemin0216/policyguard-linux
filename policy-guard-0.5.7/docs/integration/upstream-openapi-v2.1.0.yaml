@@ -1,0 +1,297 @@
+openapi: 3.0.3
+info:
+  title: 后续检测工具 API
+  version: 2.1.0
+  description: |
+    接收项目源码 zip 与单个缺陷 JSON，异步执行检测任务，提供状态/结果查询、交付包下载与任务取消。
+    无认证；接口以受信内网部署为前提。路径从 /api 开始，不约定端口。
+    状态接口的 data 结构由工具定义，接口不约束。
+    时间格式 yyyy-MM-dd HH:mm:ss（Asia/Shanghai）。
+servers:
+  - url: /api/v1
+tags:
+  - name: Project
+    description: 项目源码
+  - name: Task
+    description: 检测任务
+
+paths:
+  /project/upload:
+    post:
+      tags: [Project]
+      summary: 上传项目源码 zip
+      description: |
+        接收一个项目源码 zip，保存后返回项目 ID；项目 ID 直接使用请求中的 externalProjectId。
+        externalProjectId 缺失或为空返回 400；同一 externalProjectId 重复上传直接覆盖旧源码。
+      operationId: uploadProject
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, externalProjectId]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 项目源码 zip
+                externalProjectId:
+                  type: string
+                  description: 上游项目 ID，作为本工具项目 ID 返回
+                  example: 6a1509ad4e7cdf4e05e05f73
+      responses:
+        '200':
+          description: 上传成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /task/{projectId}/create:
+    post:
+      tags: [Task]
+      summary: 选择项目创建检测任务
+      description: |
+        在指定项目下创建一个检测任务，触发工具内部检测。一次只提交一个缺陷对象。
+        请求体必须是 JSON 对象，不是数组、不是文件。
+      operationId: createTask
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Defect' }
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreateTaskResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /task/{taskId}/status:
+    get:
+      tags: [Task]
+      summary: 查看任务状态与结果 JSON
+      description: |
+        无查询参数。固定返回 status、message、data 三个字段。
+        未完成/失败/取消时 data 为 {}；成功时 data 为工具自定义的检测结果对象。
+        任务执行失败返回 HTTP 200 + status=FAILED。
+      operationId: getTaskStatus
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 任务状态
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TaskStatusResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /task/{taskId}/package:
+    get:
+      tags: [Task]
+      summary: 获取任务交付包
+      description: 仅 status=SUCCESS 可下载；包内结构由工具定义，调用方只按 zip 接收。
+      operationId: downloadPackage
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 交付 zip
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="T20261121153000001.zip"' }
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+  /task/{taskId}/cancel:
+    post:
+      tags: [Task]
+      summary: 取消任务
+      description: |
+        取消 PENDING/RUNNING 任务，返回 200；已取消幂等返回 200；
+        SUCCESS/FAILED 不可取消，返回 409。
+      operationId: cancelTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 已取消（或幂等）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CancelResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/ServerError' }
+
+components:
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: 6a1509ad4e7cdf4e05e05f73
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: T20261121153000001
+
+  responses:
+    BadRequest:
+      description: 参数缺失/格式错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: 项目/任务不存在
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Conflict:
+      description: 状态冲突（任务未成功取包、任务已结束不能取消）
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/ErrorResponse'
+              - $ref: '#/components/schemas/TaskStateError'
+    TooLarge:
+      description: 请求体过大
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    ServerError:
+      description: 工具内部错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    TaskStatus:
+      type: string
+      enum: [PENDING, RUNNING, SUCCESS, FAILED, CANCELED]
+
+    UploadResponse:
+      type: object
+      required: [projectId]
+      properties:
+        projectId:
+          type: string
+          description: 与请求的 externalProjectId 相同
+          example: 6a1509ad4e7cdf4e05e05f73
+
+    CreateTaskResponse:
+      type: object
+      required: [taskId, status]
+      properties:
+        taskId:
+          type: string
+          example: T20261121153000001
+        status:
+          allOf:
+            - $ref: '#/components/schemas/TaskStatus'
+          example: PENDING
+
+    TaskStatusResponse:
+      type: object
+      required: [status, message, data]
+      properties:
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        message:
+          type: string
+          description: 失败原因/提示；成功或进行中为空字符串
+          example: ''
+        data:
+          type: object
+          additionalProperties: true
+          description: 检测结果，结构由工具定义；未完成/失败/取消时为 {}
+
+    CancelResponse:
+      type: object
+      required: [taskId, status]
+      properties:
+        taskId: { type: string }
+        status:
+          allOf:
+            - $ref: '#/components/schemas/TaskStatus'
+          example: CANCELED
+
+    Defect:
+      type: object
+      required: [defectId, filePath, lineNum, ruleName]
+      properties:
+        defectId: { type: string, example: 6a150a054e7cdf4e05e060b7 }
+        engineDefectId: { type: string, example: 9jp07rbyd3bt }
+        defectResultId: { type: string, nullable: true }
+        projectId: { type: string }
+        projectName: { type: string }
+        firstDetectedVersion: { type: integer, nullable: true, description: 首次发现版本，不是本次检测版本 }
+        ruleId: { type: string }
+        ruleName: { type: string, example: CERT-5.34 未初始化的内存被使用 }
+        ruleSetName: { type: string, nullable: true }
+        language: { type: string, example: PRJ_CPP }
+        languageName: { type: string, example: CPP }
+        level: { type: integer, minimum: 1, maximum: 7 }
+        levelName: { type: string }
+        category: { type: integer }
+        categoryName: { type: string }
+        status: { type: integer }
+        statusName: { type: string }
+        behavior: { type: integer }
+        behaviorName: { type: string }
+        filePath: { type: string, description: 相对源码 zip 根目录，'/' 分隔 }
+        fileName: { type: string }
+        lineNum: { type: integer, minimum: 1 }
+        descript: { type: string }
+        first: { type: boolean, nullable: true }
+        tag:
+          type: array
+          items: { type: string }
+        key: { type: string, nullable: true }
+        cweId: { type: string, nullable: true }
+        cvssScore: { type: number, nullable: true }
+        commitId: { type: string, nullable: true }
+        author: { type: object, nullable: true, additionalProperties: true }
+        principal: { type: object, nullable: true, additionalProperties: true }
+        createTime: { type: string, nullable: true }
+        troubleCode: { type: string, nullable: true }
+        troubleCodeExplanation: { type: string, nullable: true }
+        aiAnalyzed: { type: boolean, nullable: true }
+        aiNewlyFound: { type: boolean, nullable: true }
+        errorPruningIsFp: { type: boolean, nullable: true }
+        aiDescription: { type: string, nullable: true }
+        aiFixSuggestion: { type: string, nullable: true }
+        defectCategory: { type: string, nullable: true }
+        defectSubCategory: { type: string, nullable: true }
+      additionalProperties: true
+
+    ErrorResponse:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, example: project not found }
+
+    TaskStateError:
+      type: object
+      required: [status, message]
+      properties:
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        message: { type: string, example: task not finished }

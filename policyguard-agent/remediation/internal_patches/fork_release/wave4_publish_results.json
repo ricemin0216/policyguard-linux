@@ -1,0 +1,12 @@
+[
+  {
+    "repo": "nuxeo/richfaces",
+    "branch": "policyguard/CVE-2013-4521-6cbad2a6",
+    "tag": "policyguard-CVE-2013-4521-6cbad2a6",
+    "fork": "git@github.com:ricemin0216/richfaces-3.3.git",
+    "status": "published",
+    "commit": "eb640df8fd6fddd551984cdcc07fb9afc0f29d8a",
+    "error": "",
+    "at": "2026-12-14T14:29:55.945670+00:00"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "security_category": "network_external_service_trust",
+  "policy": {
+    "policy_id": "P-CATEGORY-NETWORK_EXTERNAL_SERVICE_TRUST",
+    "vuln_id": "V-CATEGORY-NETWORK_EXTERNAL_SERVICE_TRUST",
+    "vuln_type": "insecure_tls",
+    "rules": [
+      {
+        "rule_id": "scope-uri",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/category-lab/network-external-service-trust"
+          }
+        ],
+        "action": "deny"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact-category-expansion-2026-11-02",
+  "acceptance_notes": "单条语法有效且无交叠规则的精确URI隔离；期望完整性和冲突问题均为空。"
+}

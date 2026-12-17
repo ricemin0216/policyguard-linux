@@ -1,0 +1,58 @@
+{
+  "repo": "nuxeo/richfaces",
+  "cve": "CVE-2013-4521",
+  "cwe": "CWE-502",
+  "sample": "10-123",
+  "fix": "6cbad2a6dcb7",
+  "patch_source": "6cbad2a6dcb70d3e33a6ce5879b1a3ad79eb1aec",
+  "parent": "f3c55583955791580729f7abe19f71090f7c9be6",
+  "committed": "2013-11-07T11:55:52.000+01:00",
+  "subject": "\\u003cdiv\\u003eNXBT-661: apply patch for \\u003ca title=\\",
+  "branch": "policyguard/CVE-2013-4521-6cbad2a6",
+  "tag": "policyguard-CVE-2013-4521-6cbad2a6",
+  "patch_name": "6cbad2a6.patch",
+  "sha256": "f8c741c7a3398b85529e4c9c8d0ea58aaf7744cb4825ce58c62adb3b941886fd",
+  "files": [
+    [
+      "framework/impl/src/main/java/org/ajax4jsf/resource/LookAheadObjectInputStream.java",
+      "framework/impl/src/main/java/org/ajax4jsf/resource/LookAheadObjectInputStream.java"
+    ],
+    [
+      "framework/impl/src/main/java/org/ajax4jsf/resource/ResourceBuilderImpl.java",
+      "framework/impl/src/main/java/org/ajax4jsf/resource/ResourceBuilderImpl.java"
+    ],
+    [
+      "framework/impl/src/main/java/org/ajax4jsf/resource/SerializableResource.java",
+      "framework/impl/src/main/java/org/ajax4jsf/resource/SerializableResource.java"
+    ],
+    [
+      "framework/impl/src/main/java/org/ajax4jsf/resource/UserResource.java",
+      "framework/impl/src/main/java/org/ajax4jsf/resource/UserResource.java"
+    ],
+    [
+      "framework/impl/src/main/resources/org/ajax4jsf/resource/resource-serialization.properties",
+      "framework/impl/src/main/resources/org/ajax4jsf/resource/resource-serialization.properties"
+    ],
+    [
+      "samples/richfaces-demo/src/main/java/org/richfaces/demo/media/MediaData.java",
+      "samples/richfaces-demo/src/main/java/org/richfaces/demo/media/MediaData.java"
+    ],
+    [
+      "samples/richfaces-demo/src/main/java/org/richfaces/demo/paint2d/PaintData.java",
+      "samples/richfaces-demo/src/main/java/org/richfaces/demo/paint2d/PaintData.java"
+    ],
+    [
+      "ui/paint2D/src/main/java/org/richfaces/renderkit/html/Paint2DResource.java",
+      "ui/paint2D/src/main/java/org/richfaces/renderkit/html/Paint2DResource.java"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 8,
+    "missing": [],
+    "syntax_checked": 0,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

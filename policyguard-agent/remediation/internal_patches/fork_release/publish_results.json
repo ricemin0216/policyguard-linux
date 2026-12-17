@@ -1,0 +1,148 @@
+[
+  {
+    "repo": "adi928/ipycache",
+    "branch": "policyguard/CVE-2019-7539-c73a7267",
+    "tag": "policyguard-CVE-2019-7539-c73a7267",
+    "fork": "git@github.com:ricemin0216/ipycache.git",
+    "status": "published",
+    "commit": "afa551c8eb345ca13022330935aaa1c386ce8bee",
+    "error": "",
+    "at": "2026-12-14T13:01:30.694259+00:00",
+    "previous_commit": "a028cec707f56fa865e8db5b439f9c6be08d8bb5",
+    "corrected_at": "2026-12-14T16:23:03+00:00",
+    "correction": "fix backport: use restricted_loads result when loading cached variables"
+  },
+  {
+    "repo": "adriano-di-giovanni/node-df",
+    "branch": "policyguard/CVE-2019-15597-72bcceab",
+    "tag": "policyguard-CVE-2019-15597-72bcceab",
+    "fork": "git@github.com:ricemin0216/node-df.git",
+    "status": "published",
+    "commit": "78e00bd1315bac66b847f1ea3c35bce5d5ea8003",
+    "error": "",
+    "at": "2026-12-14T13:01:43.439483+00:00",
+    "previous_commit": "a0e69d670ab574e42cbc526961ea8cd435948a54",
+    "corrected_at": "2026-12-14T16:23:03+00:00",
+    "correction": "fix backport: invoke df via execFile to avoid shell escaping regression"
+  },
+  {
+    "repo": "cvandeplas/pystemon",
+    "branch": "policyguard/CVE-2021-27213-dbeb87af",
+    "tag": "policyguard-CVE-2021-27213-dbeb87af",
+    "fork": "git@github.com:ricemin0216/pystemon.git",
+    "status": "published",
+    "commit": "0e80ee471abb14984b4934b78ca2f9ff71d68f3d",
+    "error": "",
+    "at": "2026-12-14T13:01:57.022968+00:00"
+  },
+  {
+    "repo": "garimpeiro-it/node-key-sender",
+    "branch": "policyguard/CVE-2020-7627-bea7d317",
+    "tag": "policyguard-CVE-2020-7627-bea7d317",
+    "fork": "git@github.com:ricemin0216/node-key-sender.git",
+    "status": "published",
+    "commit": "6ca7c3c44b78191b49f054d1aa739461b3674ae8",
+    "error": "",
+    "at": "2026-12-14T13:02:11.802777+00:00"
+  },
+  {
+    "repo": "gventuri/pandas-ai",
+    "branch": "policyguard/CVE-2023-39660-3aac79be",
+    "tag": "policyguard-CVE-2023-39660-3aac79be",
+    "fork": "git@github.com:ricemin0216/pandas-ai.git",
+    "status": "published",
+    "commit": "6920e822d5fe15c926517638565893c5d6a1c4e9",
+    "error": "",
+    "at": "2026-12-14T13:02:25.247217+00:00"
+  },
+  {
+    "repo": "jas-/node-libnmap",
+    "branch": "policyguard/CVE-2018-16461-c235b24b",
+    "tag": "policyguard-CVE-2018-16461-c235b24b",
+    "fork": "git@github.com:ricemin0216/libnmap.git",
+    "status": "published",
+    "commit": "00e95801ebe74de81b1a1de3bbf73ba577d04469",
+    "error": "",
+    "at": "2026-12-14T13:02:42.941374+00:00"
+  },
+  {
+    "repo": "KBNLresearch/digger",
+    "branch": "policyguard/CVE-2021-44556-6697d126",
+    "tag": "policyguard-CVE-2021-44556-6697d126",
+    "fork": "git@github.com:ricemin0216/digger.git",
+    "status": "published",
+    "commit": "4b43de0574c536ba4684d62e0cc142e5f76a6cc4",
+    "error": "",
+    "at": "2026-12-14T13:02:58.167201+00:00"
+  },
+  {
+    "repo": "KyleRoss/windows-cpu",
+    "branch": "policyguard/CVE-2017-1000219-b75e19aa",
+    "tag": "policyguard-CVE-2017-1000219-b75e19aa",
+    "fork": "git@github.com:ricemin0216/windows-cpu.git",
+    "status": "published",
+    "commit": "2568c6a14dd2b4ae1e50a616c75646584d2f1a27",
+    "error": "",
+    "at": "2026-12-14T13:03:12.175470+00:00"
+  },
+  {
+    "repo": "michaelschwarz/Ajax.NET-Professional",
+    "branch": "policyguard/CVE-2021-43853-c89e39b9",
+    "tag": "policyguard-CVE-2021-43853-c89e39b9",
+    "fork": "git@github.com:ricemin0216/Ajax.NET-Professional.git",
+    "status": "published",
+    "commit": "85ae6f327446c4f2c7d5f7ecedc847f333d63351",
+    "error": "",
+    "at": "2026-12-14T13:03:25.484741+00:00"
+  },
+  {
+    "repo": "mikeerickson/cd-messenger",
+    "branch": "policyguard/CVE-2020-7675-cbdf7d8c",
+    "tag": "policyguard-CVE-2020-7675-cbdf7d8c",
+    "fork": "git@github.com:ricemin0216/cd-messenger.git",
+    "status": "published",
+    "commit": "32449a7af1c5f1557edbcfbbe28431ef6ae61ee0",
+    "error": "",
+    "at": "2026-12-14T13:03:42.300065+00:00"
+  },
+  {
+    "repo": "pytorch/pytorch",
+    "branch": "policyguard/CVE-2026-24747-167ad09b",
+    "tag": "policyguard-CVE-2026-24747-167ad09b",
+    "fork": "git@github.com:ricemin0216/pytorch.git",
+    "status": "published",
+    "commit": "deda8d9e3cf5c32a98ee4d854459590de4079e1d",
+    "error": "",
+    "at": "2026-12-14T13:03:58.368810+00:00"
+  },
+  {
+    "repo": "stevemao/git-dummy-commit",
+    "branch": "policyguard/CVE-2018-3785-71ab972f",
+    "tag": "policyguard-CVE-2018-3785-71ab972f",
+    "fork": "git@github.com:ricemin0216/git-dummy-commit.git",
+    "status": "published",
+    "commit": "5fdd8ed636cced4024b801a7821ca96c6d8f48fd",
+    "error": "",
+    "at": "2026-12-14T13:06:00.191475+00:00"
+  },
+  {
+    "repo": "Tencent/MedicalNet",
+    "branch": "policyguard/CVE-2025-13714-1679f7ce",
+    "tag": "policyguard-CVE-2025-13714-1679f7ce",
+    "fork": "git@github.com:ricemin0216/MedicalNet.git",
+    "status": "published",
+    "commit": "cf39b943c13016c774dc8b389b1b6102f0d4e1c0",
+    "error": "",
+    "at": "2026-12-14T13:06:13.491792+00:00"
+  },
+  {
+    "repo": "TRomesh/ffmpegdotjs",
+    "branch": "policyguard/CVE-2021-23376-dae86876",
+    "tag": "policyguard-CVE-2021-23376-dae86876",
+    "fork": "git@github.com:ricemin0216/ffmpegdotjs.git",
+    "status": "published",
+    "commit": "24b8b086a9e162d73e83536869123665d5dd7d98",
+    "error": "",
+    "at": "2026-12-14T13:06:49.678584+00:00"
+  }
+]

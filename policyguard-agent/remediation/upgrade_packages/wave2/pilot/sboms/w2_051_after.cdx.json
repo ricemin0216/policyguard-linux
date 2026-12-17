@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:21:40+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "feathers-sequelize",
+      "version": "7.0.1",
+      "purl": "pkg:npm/feathers-sequelize@7.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cceddba3d829f804a9e1d480009371f8f9a5660dd44210d3d0add5b3dfb9d608"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/feathers-sequelize/-/feathers-sequelize-7.0.1.tgz"
+        }
+      ]
+    }
+  ]
+}

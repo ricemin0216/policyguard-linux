@@ -1,0 +1,38 @@
+{
+  "repo": "neo4j-contrib/neo4j-apoc-procedures",
+  "cve": "CVE-2018-1000820",
+  "cwe": "CWE-611",
+  "sample": "10-008",
+  "fix": "45bc09c8bd7f",
+  "patch_source": "45bc09c8bd7f17283e2a7e85ce3f02cb4be4fd1a",
+  "parent": "eceec75dcd360d5871306c6ab75ae615149e6d6f",
+  "committed": "2018-10-26T13:34:18.000+02:00",
+  "subject": "\\u003cdiv\\u003e\\n\\u003cspan class=\\",
+  "branch": "policyguard/CVE-2018-1000820-45bc09c8",
+  "tag": "policyguard-CVE-2018-1000820-45bc09c8",
+  "patch_name": "45bc09c8.patch",
+  "sha256": "0f04fc30c6acb2f034bf9a6d48861fc19952de2ec56029fb05a271ee9a775123",
+  "files": [
+    [
+      "src/main/java/apoc/load/Xml.java",
+      "src/main/java/apoc/load/Xml.java"
+    ],
+    [
+      "src/test/java/apoc/load/XmlTest.java",
+      "src/test/java/apoc/load/XmlTest.java"
+    ],
+    [
+      "src/test/resources/xml/xxe.xml",
+      "src/test/resources/xml/xxe.xml"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 3,
+    "missing": [],
+    "syntax_checked": 0,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

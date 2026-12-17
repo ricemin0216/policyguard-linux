@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0065",
+  "vuln_type": "clickjacking",
+  "cwe": "CWE-1021",
+  "title": "后台管理页点击劫持（无 CSP）",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "admin.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://admin.example.com/admin/dashboard",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://admin.example.com/"
+    },
+    "query": {},
+    "client_ip": "203.0.113.121"
+  },
+  "description": "变体样本：响应缺 X-Frame-Options 且无 CSP frame-ancestors，走 default 兜底策略组合"
+}

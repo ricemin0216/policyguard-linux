@@ -1,0 +1,35 @@
+{
+  "policy": {
+    "policy_id": "P78",
+    "vuln_id": "V78",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "deny"
+      }
+    ],
+    "ttl_hours": 0
+  },
+  "expected_integrity_codes": [
+    "TTL_MISSING"
+  ],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "<policy>",
+      "code": "TTL_MISSING",
+      "severity": "error"
+    }
+  ],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "策略级TTL缺失，即使规则TTL有默认值也应报策略级错误。"
+}

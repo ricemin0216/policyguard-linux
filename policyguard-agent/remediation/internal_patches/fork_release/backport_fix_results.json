@@ -1,0 +1,39 @@
+{
+  "updated_at": "2026-12-14T16:23:03+00:00",
+  "note": "PolicyGuard backport corrections: preserve upstream fix commits, append one correction commit per repo; branch fast-forwarded, tag force-updated; verified by verify_published.py",
+  "results": [
+    {
+      "repo": "adriano-di-giovanni/node-df",
+      "branch": "policyguard/CVE-2019-15597-72bcceab",
+      "tag": "policyguard-CVE-2019-15597-72bcceab",
+      "previous_tip": "a0e69d670ab574e42cbc526961ea8cd435948a54",
+      "new_tip": "78e00bd1315bac66b847f1ea3c35bce5d5ea8003",
+      "commits": 2,
+      "correction_commit": "78e00bd1315bac66b847f1ea3c35bce5d5ea8003",
+      "correction_note": "fix backport: invoke df via execFile to avoid shell escaping regression",
+      "status": "verified"
+    },
+    {
+      "repo": "TupleAustin/access-policy",
+      "branch": "policyguard/CVE-2020-7674-b5b12e22",
+      "tag": "policyguard-CVE-2020-7674-b5b12e22",
+      "previous_tip": "39f79b140d062ebc98b93d853c12d2311a9acafe",
+      "new_tip": "86ad3a0a6ea11427d2ca6d7946ce63177fce5fde",
+      "commits": 4,
+      "correction_commit": "86ad3a0a6ea11427d2ca6d7946ce63177fce5fde",
+      "correction_note": "fix backport: replace eval-based template with safe property-path lookup",
+      "status": "verified"
+    },
+    {
+      "repo": "adi928/ipycache",
+      "branch": "policyguard/CVE-2019-7539-c73a7267",
+      "tag": "policyguard-CVE-2019-7539-c73a7267",
+      "previous_tip": "a028cec707f56fa865e8db5b439f9c6be08d8bb5",
+      "new_tip": "afa551c8eb345ca13022330935aaa1c386ce8bee",
+      "commits": 2,
+      "correction_commit": "afa551c8eb345ca13022330935aaa1c386ce8bee",
+      "correction_note": "fix backport: use restricted_loads result when loading cached variables",
+      "status": "verified"
+    }
+  ]
+}

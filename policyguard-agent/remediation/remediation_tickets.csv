@@ -1,0 +1,454 @@
+﻿优先级,仓库,CWE,条数,样本号,建议工单标题,修复策略,验证方法,SLA
+严重,django/django,CWE-89,4,"03-033, 03-042, 03-043, 03-060",django/django CWE-89 修复（4 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,apache/camel,CWE-502,3,"10-058, 10-060, 10-144",apache/camel CWE-502 修复（3 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,mmaitre314/picklescan,CWE-502,3,"10-053, 10-055, 10-056",mmaitre314/picklescan CWE-502 修复（3 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,apache/tika,CWE-611,2,"10-022, 10-047",apache/tika CWE-611 修复（2 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,totaljs/framework,CWE-94,2,"03-017, 03-100",totaljs/framework CWE-94 修复（2 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,trailofbits/fickling,CWE-502,2,"10-050, 10-052",trailofbits/fickling CWE-502 修复（2 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,Automattic/mongoose,CWE-89,1,03-063,Automattic/mongoose CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,BigBadaboom/androidsvg,CWE-611,1,10-018,BigBadaboom/androidsvg CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,CycloneDX/cyclonedx-core-java,CWE-611,1,10-049,CycloneDX/cyclonedx-core-java CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,FasterXML/jackson-databind,CWE-502,1,10-019,FasterXML/jackson-databind CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,FasterXML/jackson-dataformat-xml,CWE-611,1,10-003,FasterXML/jackson-dataformat-xml CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,FasterXML/woodstox,CWE-502,1,10-039,FasterXML/woodstox CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,FusionAuth/fusionauth-samlv2,CWE-611,1,10-087,FusionAuth/fusionauth-samlv2 CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,GuyMograbi/kill-by-port,CWE-94,1,03-028,GuyMograbi/kill-by-port CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,KBNLresearch/digger,CWE-611,1,10-136,KBNLresearch/digger CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,KyleRoss/windows-cpu,CWE-78,1,03-101,KyleRoss/windows-cpu CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,MoOx/reduce-css-calc,CWE-94,1,03-003,MoOx/reduce-css-calc CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,NYUCCL/psiTurk,CWE-94,1,03-035,NYUCCL/psiTurk CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,NationalSecurityAgency/emissary,CWE-502,1,10-133,NationalSecurityAgency/emissary CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,OpenOLAT/OpenOLAT,CWE-611,1,10-115,OpenOLAT/OpenOLAT CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,OpenRefine/OpenRefine,CWE-611,1,10-009,OpenRefine/OpenRefine CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,PHPSocialNetwork/phpfastcache,CWE-502,1,10-072,PHPSocialNetwork/phpfastcache CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,Qiskit/qiskit-ibm-runtime,CWE-502,1,10-099,Qiskit/qiskit-ibm-runtime CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,RS485/LogisticsPipes,CWE-502,1,10-132,RS485/LogisticsPipes CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,TRomesh/ffmpegdotjs,CWE-78,1,03-029,TRomesh/ffmpegdotjs CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,Tencent/MedicalNet,CWE-502,1,10-140,Tencent/MedicalNet CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,TupleAustin/access-policy,CWE-94,1,03-022,TupleAustin/access-policy CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,UmbraEngineering/ps,CWE-78,1,03-079,UmbraEngineering/ps CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,Wechat-Group/WxJava,CWE-611,1,10-064,Wechat-Group/WxJava CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,adi928/ipycache,CWE-94,1,03-013,adi928/ipycache CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,adriano-di-giovanni/node-df,CWE-94,1,03-012,adriano-di-giovanni/node-df CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,alanshaw/markdown-pdf,CWE-94,1,03-106,alanshaw/markdown-pdf CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,ansible/ansible,CWE-94,1,03-034,ansible/ansible CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,apache/activemq-artemis,CWE-611,1,10-059,apache/activemq-artemis CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,apache/airflow,CWE-94,1,03-059,apache/airflow CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,apache/camel,CWE-611,1,10-001,apache/camel CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,apache/commons-text,CWE-94,1,03-071,apache/commons-text CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,apache/dolphinscheduler,CWE-94,1,03-132,apache/dolphinscheduler CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,apache/dubbo,CWE-502,1,10-035,apache/dubbo CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,apache/inlong,CWE-502,1,10-041,apache/inlong CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,apache/logging-log4j2,CWE-502,1,10-020,apache/logging-log4j2 CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,apache/lucene-solr,CWE-611,1,10-057,apache/lucene-solr CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,apache/pinot,CWE-94,1,03-139,apache/pinot CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,apache/superset,CWE-89,1,03-055,apache/superset CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,apache/tomee,CWE-502,1,10-002,apache/tomee CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,apache/xmlgraphics-batik,CWE-611,1,10-007,apache/xmlgraphics-batik CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,awspilot/cli-lambda-deploy,CWE-78,1,03-118,awspilot/cli-lambda-deploy CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,bcgit/bc-java,CWE-502,1,10-063,bcgit/bc-java CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,binary-husky/gpt_academic,CWE-502,1,10-128,binary-husky/gpt_academic CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,bonitasoft/bonita-connector-webservice,CWE-611,1,10-075,bonitasoft/bonita-connector-webservice CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,browserify/static-eval,CWE-94,1,03-108,browserify/static-eval CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,celery/celery,CWE-94,1,03-030,celery/celery CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,codecentric/spring-boot-admin,CWE-94,1,03-073,codecentric/spring-boot-admin CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,codecov/codecov-node,CWE-78,1,03-095,codecov/codecov-node CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,codehaus-plexus/plexus-utils,CWE-78,1,03-002,codehaus-plexus/plexus-utils CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,commenthol/safer-eval,CWE-94,1,03-111,commenthol/safer-eval CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,common-workflow-language/cwlviewer,CWE-502,1,10-130,common-workflow-language/cwlviewer CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,cookiecutter/cookiecutter,CWE-94,1,03-040,cookiecutter/cookiecutter CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,cvandeplas/pystemon,CWE-502,1,10-103,cvandeplas/pystemon CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,dataease/dataease,CWE-502,1,10-116,dataease/dataease CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,deepset-ai/haystack,CWE-1336,1,03-142,deepset-ai/haystack CWE-1336 修复（1 处）,,,7 天
+严重,dgilland/pydash,CWE-94,1,03-046,dgilland/pydash CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,diffplug/spotless,CWE-611,1,10-029,diffplug/spotless CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,dogtagpki/pki,CWE-611,1,10-134,dogtagpki/pki CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,e-Contract/dssp,CWE-611,1,10-069,e-Contract/dssp CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,eXist-db/exist,CWE-611,1,10-028,eXist-db/exist CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,eclipse-pde/eclipse.pde,CWE-611,1,10-054,eclipse-pde/eclipse.pde CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,eggjs/egg-scripts,CWE-78,1,03-120,eggjs/egg-scripts CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,erelsgl/limdu,CWE-78,1,03-119,erelsgl/limdu CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,expressjs/morgan,CWE-94,1,03-091,expressjs/morgan CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,facebook/buck,CWE-502,1,10-065,facebook/buck CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,facebook/create-react-app,CWE-78,1,03-081,facebook/create-react-app CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,facebookresearch/ParlAI,CWE-502,1,10-091,facebookresearch/ParlAI CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,fagbokforlaget/pdfinfojs,CWE-78,1,03-107,fagbokforlaget/pdfinfojs CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,feathersjs-ecosystem/feathers-sequelize,CWE-89,1,03-044,feathersjs-ecosystem/feathers-sequelize CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,ff4j/ff4j,CWE-94,1,03-072,ff4j/ff4j CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,folio-org/spring-module-core,CWE-89,1,03-074,folio-org/spring-module-core CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,garimpeiro-it/node-key-sender,CWE-94,1,03-019,garimpeiro-it/node-key-sender CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,geotools/geotools,CWE-94,1,03-137,geotools/geotools CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,gitpython-developers/GitPython,CWE-94,1,03-052,gitpython-developers/GitPython CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,guybedford/devcert,CWE-78,1,03-087,guybedford/devcert CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,gventuri/pandas-ai,CWE-94,1,03-051,gventuri/pandas-ai CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,h2database/h2database,CWE-611,1,10-083,h2database/h2database CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,handsontable/formula-parser,CWE-94,1,03-098,handsontable/formula-parser CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,haraldk/TwelveMonkeys,CWE-611,1,10-085,haraldk/TwelveMonkeys CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,hazelcast/hazelcast,CWE-502,1,10-026,hazelcast/hazelcast CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,hoperyy/get-npm-package-version,CWE-94,1,03-025,hoperyy/get-npm-package-version CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,hydralabs/pyamf,CWE-611,1,10-138,hydralabs/pyamf CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,inikulin/replicator,CWE-502,1,10-011,inikulin/replicator CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,iterative/PyDrive2,CWE-502,1,10-097,iterative/PyDrive2 CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,itext/itext7,CWE-611,1,10-021,itext/itext7 CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,iximiuz/node-diskusage-ng,CWE-78,1,03-020,iximiuz/node-diskusage-ng CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,jas-/node-libnmap,CWE-78,1,03-103,jas-/node-libnmap CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,jenkinsci/jenkins,CWE-502,1,10-006,jenkinsci/jenkins CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,jenkinsci/m2release-plugin,CWE-611,1,10-139,jenkinsci/m2release-plugin CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,jenkinsci/nuget-plugin,CWE-611,1,10-147,jenkinsci/nuget-plugin CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,jenkinsci/perfecto-plugin,CWE-78,1,03-068,jenkinsci/perfecto-plugin CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,jenkinsci/script-security-plugin,CWE-78,1,03-075,jenkinsci/script-security-plugin CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,jhuckaby/pixl-class,CWE-94,1,03-021,jhuckaby/pixl-class CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,jmrozanec/cron-utils,CWE-94,1,03-069,jmrozanec/cron-utils CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,jmurty/java-xmlbuilder,CWE-611,1,10-067,jmurty/java-xmlbuilder CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,knex/knex,CWE-89,1,03-134,knex/knex CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,korzio/djv,CWE-94,1,03-126,korzio/djv CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,kovidgoyal/calibre,CWE-502,1,10-112,kovidgoyal/calibre CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,kylefarris/clamscan,CWE-94,1,03-018,kylefarris/clamscan CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,mapfish/mapfish-print,CWE-611,1,10-030,mapfish/mapfish-print CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,melisplatform/melis-cms,CWE-502,1,10-094,melisplatform/melis-cms CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,melisplatform/melis-front,CWE-502,1,10-095,melisplatform/melis-front CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,michaelschwarz/Ajax.NET-Professional,CWE-502,1,10-092,michaelschwarz/Ajax.NET-Professional CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,mikaelbr/mversion,CWE-78,1,03-097,mikaelbr/mversion CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,mikeerickson/cd-messenger,CWE-94,1,03-023,mikeerickson/cd-messenger CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,miltonio/milton2,CWE-611,1,10-120,miltonio/milton2 CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,mongo-express/mongo-express,CWE-94,1,03-086,mongo-express/mongo-express CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,mooz/node-pdf-image,CWE-94,1,03-026,mooz/node-pdf-image CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,mysticatea/eslint-utils,CWE-94,1,03-114,mysticatea/eslint-utils CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,neo4j-contrib/neo4j-apoc-procedures,CWE-611,1,10-008,neo4j-contrib/neo4j-apoc-procedures CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,nodeca/js-yaml,CWE-94,1,03-150,nodeca/js-yaml CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,nuxeo/richfaces,CWE-502,1,10-123,nuxeo/richfaces CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,patriksimek/vm2,CWE-94,1,03-124,patriksimek/vm2 CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,peterbraden/node-opencv,CWE-78,1,03-083,peterbraden/node-opencv CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,petl-developers/petl,CWE-611,1,10-137,petl-developers/petl CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,pikepdf/pikepdf,CWE-611,1,10-088,pikepdf/pikepdf CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,pydata/numexpr,CWE-94,1,03-050,pydata/numexpr CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,pytorch/pytorch,CWE-502,1,10-141,pytorch/pytorch CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,redisson/redisson,CWE-502,1,10-096,redisson/redisson CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,rohe/pysaml2,CWE-611,1,10-068,rohe/pysaml2 CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,scravy/node-macaddress,CWE-78,1,03-102,scravy/node-macaddress CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,sebhildebrandt/systeminformation,CWE-78,1,03-112,sebhildebrandt/systeminformation CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,sequelize/sequelize,CWE-89,1,03-148,sequelize/sequelize CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,skoranga/node-dns-sync,CWE-78,1,03-093,skoranga/node-dns-sync CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,skoranga/node-dns-sync,CWE-94,1,03-005,skoranga/node-dns-sync CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,snowflakedb/snowflake-connector-python,CWE-94,1,03-049,snowflakedb/snowflake-connector-python CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,socketio/socket.io-parser,CWE-89,1,03-041,socketio/socket.io-parser CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,soyuka/pidusage,CWE-78,1,03-109,soyuka/pidusage CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,spring-attic/spring-security-oauth,CWE-94,1,03-067,spring-attic/spring-security-oauth CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,spring-cloud/spring-cloud-gateway,CWE-94,1,03-070,spring-cloud/spring-cloud-gateway CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,spring-projects/spring-amqp,CWE-502,1,10-061,spring-projects/spring-amqp CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,spring-projects/spring-batch,CWE-502,1,10-025,spring-projects/spring-batch CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,spring-projects/spring-integration,CWE-611,1,10-066,spring-projects/spring-integration CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,stevemao/git-dummy-commit,CWE-78,1,03-007,stevemao/git-dummy-commit CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,strapi/strapi,CWE-89,1,03-113,strapi/strapi CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,swagger-api/swagger-parser,CWE-502,1,10-005,swagger-api/swagger-parser CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,tensorflow/tensorflow,CWE-502,1,10-089,tensorflow/tensorflow CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,tiaanduplessis/kill-port,CWE-78,1,03-092,tiaanduplessis/kill-port CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,tj/node-growl,CWE-94,1,03-004,tj/node-growl CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,traccar/traccar,CWE-611,1,10-121,traccar/traccar CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,trentm/json,CWE-78,1,03-135,trentm/json CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,triplea-game/triplea,CWE-611,1,10-149,triplea-game/triplea CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,tuhh-softsec/Vul4J,CWE-611,1,10-004,tuhh-softsec/Vul4J CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,umlet/umlet,CWE-611,1,10-062,umlet/umlet CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,vincentmorneau/apex-publish-static-files,CWE-78,1,03-080,vincentmorneau/apex-publish-static-files CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,voxpelli/node-connect-pg-simple,CWE-89,1,03-104,voxpelli/node-connect-pg-simple CWE-89 修复（1 处）,参数化查询/预编译；禁止字符串拼接 SQL,注入 payload 不改变查询语义；参数化日志,7 天
+严重,vvakame/fs-git,CWE-78,1,03-122,vvakame/fs-git CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,vvo/node-whereis,CWE-94,1,03-006,vvo/node-whereis CWE-94 修复（1 处）,移除 eval/exec/动态模板；改为固定映射或白名单执行,恶意表达式/脚本不执行；回归单测,7 天
+严重,wso2/carbon-analytics-common,CWE-611,1,10-024,wso2/carbon-analytics-common CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+严重,x-stream/xstream,CWE-502,1,10-010,x-stream/xstream CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,yahoo/serialize-javascript,CWE-502,1,10-017,yahoo/serialize-javascript CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,zamotany/logkitty,CWE-78,1,03-115,zamotany/logkitty CWE-78 修复（1 处）,禁止 shell 拼接；用参数化 API 或命令白名单,命令注入 payload 不执行；参数化命令测试,7 天
+严重,zmister2016/mrdoc,CWE-502,1,10-107,zmister2016/mrdoc CWE-502 修复（1 处）,禁止原生反序列化；类白名单/PolymorphicTypeValidator；升级依赖,恶意序列化流被拒绝；类白名单测试,7 天
+严重,zwczou/weixin-python,CWE-611,1,10-071,zwczou/weixin-python CWE-611 修复（1 处）,禁用 DTD 与外部实体；启用安全解析配置,外部实体请求不发起；DTD 禁用验证,7 天
+高,unshiftio/url-parse,CWE-862,4,"05-018, 05-020, 05-021, 05-022",unshiftio/url-parse CWE-862 修复（4 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,transloadit/uppy,CWE-918,3,"12-020, 12-063, 12-065",transloadit/uppy CWE-918 修复（3 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,Studio-42/elFinder,CWE-918,2,"12-051, 12-060",Studio-42/elFinder CWE-918 修复（2 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,codehaus-plexus/plexus-archiver,CWE-22,2,"09-003, 09-066",codehaus-plexus/plexus-archiver CWE-22 修复（2 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,glpi-project/glpi,CWE-918,2,"12-108, 12-116",glpi-project/glpi CWE-918 修复（2 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,langchain-ai/langchain,CWE-918,2,"12-013, 12-084",langchain-ai/langchain CWE-918 修复（2 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,perwendel/spark,CWE-22,2,"09-051, 09-056",perwendel/spark CWE-22 修复（2 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,xwiki/xwiki-platform,CWE-862,2,"05-095, 05-100",xwiki/xwiki-platform CWE-862 修复（2 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,zeit/serve,CWE-22,2,"09-088, 09-104",zeit/serve CWE-22 修复（2 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,AUTOMATIC1111/stable-diffusion-webui,CWE-22,1,09-146,AUTOMATIC1111/stable-diffusion-webui CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,ChristoPy/serve-here.js,CWE-22,1,09-097,ChristoPy/serve-here.js CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,E2OpenPlugins/e2openplugin-OpenWebif,CWE-22,1,09-148,E2OpenPlugins/e2openplugin-OpenWebif CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,Eeems/PooledWebSocket,CWE-22,1,09-073,Eeems/PooledWebSocket CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,FasterXML/jackson-dataformat-xml,CWE-918,1,12-001,FasterXML/jackson-dataformat-xml CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,GeoNode/geonode,CWE-918,1,12-081,GeoNode/geonode CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,GoogleChrome/rendertron,CWE-918,1,12-016,GoogleChrome/rendertron CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,HemmeligOrg/Hemmelig.app,CWE-918,1,12-124,HemmeligOrg/Hemmelig.app CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,HumanSignal/label-studio,CWE-918,1,12-087,HumanSignal/label-studio CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,KoryNunn/list-n-stream,CWE-22,1,09-111,KoryNunn/list-n-stream CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,Kozea/CairoSVG,CWE-918,1,12-076,Kozea/CairoSVG CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,LearningCircuit/local-deep-research,CWE-918,1,12-148,LearningCircuit/local-deep-research CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,MervinPraison/PraisonAI,CWE-862,1,13-143,MervinPraison/PraisonAI CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,NagVis/nagvis,CWE-22,1,09-150,NagVis/nagvis CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,OpenRefine/OpenRefine,CWE-22,1,09-005,OpenRefine/OpenRefine CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,OpenRefine/simile-butterfly,CWE-918,1,12-145,OpenRefine/simile-butterfly CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,PebbleTemplates/pebble,CWE-862,1,05-055,PebbleTemplates/pebble CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,SillyTavern/SillyTavern,CWE-918,1,12-127,SillyTavern/SillyTavern CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,TablePress/TablePress,CWE-918,1,12-117,TablePress/TablePress CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,TandoorRecipes/recipes,CWE-918,1,12-101,TandoorRecipes/recipes CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,WeblateOrg/wlc,CWE-22,1,09-131,WeblateOrg/wlc CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,ZJONSSON/node-unzipper,CWE-22,1,09-082,ZJONSSON/node-unzipper CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,Zimbra/zm-mailbox,CWE-862,1,05-124,Zimbra/zm-mailbox CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,alibaba/one-java-agent,CWE-22,1,09-062,alibaba/one-java-agent CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/camel,CWE-22,1,09-130,apache/camel CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/commons-io,CWE-22,1,09-008,apache/commons-io CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/cxf,CWE-918,1,12-125,apache/cxf CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,apache/dolphinscheduler,CWE-862,1,05-069,apache/dolphinscheduler CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,apache/jspwiki,CWE-22,1,09-007,apache/jspwiki CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/karaf,CWE-22,1,09-060,apache/karaf CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/tapestry-5,CWE-22,1,09-057,apache/tapestry-5 CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/thrift,CWE-22,1,09-084,apache/thrift CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,apache/uima-uimaj,CWE-22,1,09-064,apache/uima-uimaj CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,autovance/ftp-srv,CWE-918,1,12-019,autovance/ftp-srv CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,aws-amplify/aws-sdk-android,CWE-918,1,12-073,aws-amplify/aws-sdk-android CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,axios/axios,CWE-918,1,12-031,axios/axios CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,benbusby/whoogle-search,CWE-918,1,12-094,benbusby/whoogle-search CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,bigbluebutton/bigbluebutton,CWE-918,1,12-135,bigbluebutton/bigbluebutton CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,bower/bower,CWE-22,1,09-098,bower/bower CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,cc-tweaked/CC-Tweaked,CWE-918,1,12-078,cc-tweaked/CC-Tweaked CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,cedced19/fast-http,CWE-22,1,09-021,cedced19/fast-http CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,cjvnjde/google-translate-api-browser,CWE-918,1,12-089,cjvnjde/google-translate-api-browser CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,clinical-genomics/scout,CWE-918,1,12-067,clinical-genomics/scout CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,codehaus-plexus/plexus-utils,CWE-22,1,09-065,codehaus-plexus/plexus-utils CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,cvat-ai/cvat,CWE-918,1,12-114,cvat-ai/cvat CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,cypress-io/request,CWE-918,1,12-011,cypress-io/request CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,dahlia/fedify,CWE-918,1,12-014,dahlia/fedify CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,dataease/dataease,CWE-434,1,09-143,dataease/dataease CWE-434 修复（1 处）,扩展名+内容类型+大小校验；webroot 外存储；随机文件名,非图片/双扩展名/超限文件被拒,30 天
+高,dataease/dataease,CWE-639,1,05-116,dataease/dataease CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,devsnd/cherrymusic,CWE-22,1,09-140,devsnd/cherrymusic CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,diffplug/goomph,CWE-22,1,09-063,diffplug/goomph CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,dromara/hutool,CWE-22,1,09-055,dromara/hutool CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,eclipse/rdf4j,CWE-22,1,09-006,eclipse/rdf4j CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,ethyca/fides,CWE-918,1,12-122,ethyca/fides CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,facebook/react,CWE-22,1,09-132,facebook/react CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,flarum/framework,CWE-918,1,12-082,flarum/framework CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,frenchbread/private-ip,CWE-918,1,12-005,frenchbread/private-ip CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,geoserver/geoserver,CWE-862,1,05-079,geoserver/geoserver CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,getredash/redash,CWE-918,1,12-102,getredash/redash CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,getsentry/sentry-javascript,CWE-918,1,12-086,getsentry/sentry-javascript CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,glpi-project/glpi,CWE-862,1,05-112,glpi-project/glpi CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,gzpan123/pip,CWE-22,1,09-134,gzpan123/pip CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,hapifhir/org.hl7.fhir.core,CWE-22,1,09-128,hapifhir/org.hl7.fhir.core CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,hardog/ritp,CWE-22,1,09-010,hardog/ritp CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,henrytseng/hostr,CWE-22,1,09-106,henrytseng/hostr CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,herber/hekto,CWE-22,1,09-107,herber/hekto CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,honojs/node-server,CWE-22,1,09-141,honojs/node-server CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,horazont/xmpp-http-upload,CWE-22,1,09-138,horazont/xmpp-http-upload CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,indutny/node-ip,CWE-918,1,12-099,indutny/node-ip CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,ioBroker/ioBroker.js-controller,CWE-22,1,09-105,ioBroker/ioBroker.js-controller CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,ionicabizau/parse-url,CWE-918,1,12-007,ionicabizau/parse-url CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,iris-sast/zip4j,CWE-22,1,09-052,iris-sast/zip4j CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,jenkinsci/ccm-plugin,CWE-918,1,12-002,jenkinsci/ccm-plugin CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,jenkinsci/junit-plugin,CWE-918,1,12-003,jenkinsci/junit-plugin CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,jeremylong/DependencyCheck,CWE-22,1,09-053,jeremylong/DependencyCheck CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,jgraph/drawio,CWE-918,1,12-105,jgraph/drawio CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,jmjuanes/stattic,CWE-22,1,09-015,jmjuanes/stattic CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,joniles/mpxj,CWE-22,1,09-058,joniles/mpxj CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,kanboard/kanboard,CWE-639,1,05-117,kanboard/kanboard CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,kanboard/kanboard,CWE-862,1,05-144,kanboard/kanboard CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,keras-team/keras,CWE-918,1,12-123,keras-team/keras CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,kevva/decompress,CWE-22,1,09-113,kevva/decompress CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,keycloak/keycloak,CWE-22,1,09-125,keycloak/keycloak CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,keycloak/keycloak,CWE-918,1,12-024,keycloak/keycloak CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,keylime/keylime,CWE-639,1,05-134,keylime/keylime CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,kubernetes-client/java,CWE-22,1,09-059,kubernetes-client/java CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,langgenius/dify,CWE-918,1,12-131,langgenius/dify CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,larvit/larvitbase-api,CWE-22,1,09-109,larvit/larvitbase-api CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,legeling/PromptHub,CWE-918,1,12-128,legeling/PromptHub CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,lobehub/lobe-chat,CWE-918,1,12-100,lobehub/lobe-chat CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,mafintosh/tar-fs,CWE-22,1,09-101,mafintosh/tar-fs CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,makeplane/plane,CWE-918,1,12-113,makeplane/plane CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,man-group/dtale,CWE-918,1,12-092,man-group/dtale CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,matrix-org/sydent,CWE-918,1,12-059,matrix-org/sydent CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,metersphere/metersphere,CWE-918,1,12-068,metersphere/metersphere CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,mindsdb/mindsdb,CWE-918,1,12-090,mindsdb/mindsdb CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,mintplex-labs/anything-llm,CWE-918,1,12-107,mintplex-labs/anything-llm CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,mlflow/mlflow,CWE-918,1,12-149,mlflow/mlflow CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,mmaitre314/picklescan,CWE-918,1,12-036,mmaitre314/picklescan CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,moment/moment,CWE-22,1,09-135,moment/moment CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,nodejs/undici,CWE-918,1,12-009,nodejs/undici CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,npm/fstream,CWE-22,1,09-102,npm/fstream CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,nunnly/m-server,CWE-22,1,09-087,nunnly/m-server CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,opencart-ce/opencart-ce,CWE-918,1,12-104,opencart-ce/opencart-ce CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,openclaw/openclaw,CWE-639,1,13-104,openclaw/openclaw CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,opencrx/opencrx,CWE-918,1,12-085,opencrx/opencrx CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,openemr/openemr,CWE-639,1,05-143,openemr/openemr CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,pi-hole/AdminLTE,CWE-862,1,05-102,pi-hole/AdminLTE CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,pillarjs/resolve-path,CWE-22,1,09-091,pillarjs/resolve-path CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,pofider/phantom-html-to-pdf,CWE-22,1,09-100,pofider/phantom-html-to-pdf CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,prasathmani/tinyfilemanager,CWE-434,1,09-142,prasathmani/tinyfilemanager CWE-434 修复（1 处）,扩展名+内容类型+大小校验；webroot 外存储；随机文件名,非图片/双扩展名/超限文件被拒,30 天
+高,pyload/pyload,CWE-918,1,12-141,pyload/pyload CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,recurly/recurly-client-python,CWE-918,1,12-043,recurly/recurly-client-python CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,saleor/requests-hardened,CWE-918,1,12-137,saleor/requests-hardened CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,sandstorm-io/sandstorm,CWE-918,1,12-103,sandstorm-io/sandstorm CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,sanluan/PublicCMS,CWE-918,1,12-058,sanluan/PublicCMS CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,simonh1000/angular-http-server,CWE-22,1,09-089,simonh1000/angular-http-server CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,spring-projects/spring-framework,CWE-22,1,09-001,spring-projects/spring-framework CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,square/retrofit,CWE-22,1,09-002,square/retrofit CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,strapi/strapi,CWE-639,1,05-128,strapi/strapi CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,sveltejs/kit,CWE-918,1,12-077,sveltejs/kit CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,theonedev/onedev,CWE-22,1,09-149,theonedev/onedev CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,tikonen/blog,CWE-22,1,09-085,tikonen/blog CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,tjchaplin/mcstatic,CWE-22,1,09-012,tjchaplin/mcstatic CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,traccar/traccar,CWE-434,1,09-144,traccar/traccar CWE-434 修复（1 处）,扩展名+内容类型+大小校验；webroot 外存储；随机文件名,非图片/双扩展名/超限文件被拒,30 天
+高,ttimot24/HorizontCMS,CWE-434,1,09-145,ttimot24/HorizontCMS CWE-434 修复（1 处）,扩展名+内容类型+大小校验；webroot 外存储；随机文件名,非图片/双扩展名/超限文件被拒,30 天
+高,undertow-io/undertow,CWE-22,1,09-050,undertow-io/undertow CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,undertow-io/undertow,CWE-862,1,05-053,undertow-io/undertow CWE-862 修复（1 处）,服务端强制授权校验，不依赖前端/路由隐藏,无权限用户访问被拒；越权回归,30 天
+高,undertow-io/undertow,CWE-918,1,12-030,undertow-io/undertow CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,vert-x3/vertx-web,CWE-22,1,09-054,vert-x3/vertx-web CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,vran-dev/databasir,CWE-918,1,12-118,vran-dev/databasir CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,vriteio/vrite,CWE-918,1,12-091,vriteio/vrite CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,vufind-org/vufind,CWE-918,1,12-096,vufind-org/vufind CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,weseek/growi,CWE-639,1,05-132,weseek/growi CWE-639 修复（1 处）,对象归属校验；按当前用户过滤资源 ID,跨用户资源 ID 访问被拒,30 天
+高,whitesource/CureKit,CWE-22,1,09-061,whitesource/CureKit CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,xwiki/xwiki-platform,CWE-918,1,12-088,xwiki/xwiki-platform CWE-918 修复（1 处）,URL 协议/主机/网段白名单；阻断私网与云元数据；出站代理,私网/元数据 URL 被拒绝；DNS 重绑定测试,30 天
+高,yamcs/yamcs,CWE-22,1,09-067,yamcs/yamcs CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,youngerheart/nodeserver,CWE-22,1,09-137,youngerheart/nodeserver CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,zeit/next.js,CWE-22,1,09-093,zeit/next.js CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+高,zeroturnaround/zt-zip,CWE-22,1,09-004,zeroturnaround/zt-zip CWE-22 修复（1 处）,规范化路径并校验仍在基目录；拒绝绝对路径、.. 和空字节,../、绝对路径、编码变体均被拒绝,30 天
+中,keycloak/keycloak,CWE-79,4,"11-084, 11-086, 11-087, 11-104",keycloak/keycloak CWE-79 修复（4 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,twbs/bootstrap,CWE-79,3,"11-035, 11-045, 11-068",twbs/bootstrap CWE-79 修复（3 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,xwiki/xwiki-commons,CWE-79,3,"11-088, 11-089, 11-091",xwiki/xwiki-commons CWE-79 修复（3 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/cxf,CWE-79,2,"11-025, 11-028",apache/cxf CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/sling-org-apache-sling-xss,CWE-79,2,"11-005, 11-024",apache/sling-org-apache-sling-xss CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/struts,CWE-79,2,"11-004, 11-093",apache/struts CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,djblets/djblets,CWE-79,2,"11-128, 11-131",djblets/djblets CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,handlebars-lang/handlebars.js,CWE-1321,2,"10-119, 10-145",handlebars-lang/handlebars.js CWE-1321 修复（2 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,jquery/jquery,CWE-79,2,"11-039, 11-069",jquery/jquery CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,nahsra/antisamy,CWE-79,2,"11-003, 11-029",nahsra/antisamy CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,parse-community/parse-server,CWE-1321,2,"10-127, 10-135",parse-community/parse-server CWE-1321 修复（2 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,phpmyadmin/phpmyadmin,CWE-79,2,"11-132, 11-137",phpmyadmin/phpmyadmin CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,sidorares/node-mysql2,CWE-1321,2,"10-044, 10-131",sidorares/node-mysql2 CWE-1321 修复（2 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,xwiki/xwiki-rendering,CWE-79,2,"11-031, 11-090",xwiki/xwiki-rendering CWE-79 修复（2 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,DataTables/DataTablesSrc,CWE-1321,1,10-104,DataTables/DataTablesSrc CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,ESAPI/esapi-java-legacy,CWE-79,1,11-085,ESAPI/esapi-java-legacy CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Graylog2/graylog2-server,CWE-79,1,11-046,Graylog2/graylog2-server CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Irrelon/irrelon-path,CWE-1321,1,10-080,Irrelon/irrelon-path CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,LimeSurvey/LimeSurvey,CWE-79,1,11-148,LimeSurvey/LimeSurvey CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,MISP/MISP,CWE-79,1,11-122,MISP/MISP CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,NUKnightLab/TimelineJS3,CWE-79,1,11-071,NUKnightLab/TimelineJS3 CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Neztore/save-server,CWE-352,1,11-072,Neztore/save-server CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,PrismJS/prism,CWE-79,1,11-073,PrismJS/prism CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Rich-Harris/devalue,CWE-79,1,11-058,Rich-Harris/devalue CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,SLMNBJ/selectize-plugin-a11y,CWE-79,1,11-062,SLMNBJ/selectize-plugin-a11y CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Shopify/quilt,CWE-79,1,11-115,Shopify/quilt CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Stuk/jszip,CWE-1321,1,10-110,Stuk/jszip CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,TypedProject/tsed,CWE-1321,1,10-081,TypedProject/tsed CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,WWBN/AVideo,CWE-79,1,11-140,WWBN/AVideo CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,Yomguithereal/baobab,CWE-1321,1,10-117,Yomguithereal/baobab CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,aFarkas/lazysizes,CWE-79,1,11-145,aFarkas/lazysizes CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,abodelot/jquery.json-viewer,CWE-79,1,11-113,abodelot/jquery.json-viewer CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,algolia/algoliasearch-helper-js,CWE-1321,1,10-082,algolia/algoliasearch-helper-js CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,angus-c/just,CWE-1321,1,10-034,angus-c/just CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,ant-design/ant-design-pro,CWE-79,1,11-067,ant-design/ant-design-pro CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/activemq,CWE-352,1,11-092,apache/activemq CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,apache/archiva,CWE-79,1,11-097,apache/archiva CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/brooklyn-server,CWE-352,1,11-117,apache/brooklyn-server CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,apache/jspwiki,CWE-79,1,11-027,apache/jspwiki CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/nifi,CWE-79,1,11-096,apache/nifi CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,apache/struts,CWE-352,1,11-002,apache/struts CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,apache/zeppelin,CWE-79,1,11-116,apache/zeppelin CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,archivy/archivy,CWE-352,1,11-118,archivy/archivy CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,ashaffer/cached-path-relative,CWE-1321,1,10-113,ashaffer/cached-path-relative CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,axios/axios,CWE-1321,1,10-143,axios/axios CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,b-heilman/bmoor,CWE-1321,1,10-106,b-heilman/bmoor CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,bpmn-io/min-dash,CWE-1321,1,10-033,bpmn-io/min-dash CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,braintree/sanitize-url,CWE-79,1,11-105,braintree/sanitize-url CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,cfire24/ajaxlife,CWE-79,1,11-133,cfire24/ajaxlife CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,chartjs/Chart.js,CWE-1321,1,10-032,chartjs/Chart.js CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,chatwoot/chatwoot,CWE-79,1,11-129,chatwoot/chatwoot CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,cloudfoundry/uaa,CWE-79,1,11-098,cloudfoundry/uaa CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,commenthol/serialize-to-js,CWE-79,1,11-043,commenthol/serialize-to-js CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,cronvel/tree-kit,CWE-1321,1,10-125,cronvel/tree-kit CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,deoxxa/dotty,CWE-1321,1,10-086,deoxxa/dotty CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,django-wiki/django-wiki,CWE-79,1,11-134,django-wiki/django-wiki CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,docsifyjs/docsify,CWE-79,1,11-121,docsifyjs/docsify CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,dojo/dojo,CWE-1321,1,10-076,dojo/dojo CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,dominictarr/libnested,CWE-1321,1,10-111,dominictarr/libnested CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,eclipse/che,CWE-352,1,11-099,eclipse/che CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,edmundhung/conform,CWE-1321,1,10-118,edmundhung/conform CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,eivindfjeldstad/dot,CWE-1321,1,10-077,eivindfjeldstad/dot CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,eugeneware/changeset,CWE-1321,1,10-108,eugeneware/changeset CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,facebook/react,CWE-79,1,11-054,facebook/react CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,guardian/html-janitor,CWE-79,1,11-036,guardian/html-janitor CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,html5lib/html5lib-python,CWE-79,1,11-123,html5lib/html5lib-python CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,inverse-inc/sogo,CWE-79,1,11-144,inverse-inc/sogo CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,ioBroker/ioBroker.web,CWE-79,1,11-056,ioBroker/ioBroker.web CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,jameswlane/status-board,CWE-79,1,11-061,jameswlane/status-board CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,javamelody/javamelody,CWE-79,1,11-001,javamelody/javamelody CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,jonschlinkert/merge-deep,CWE-1321,1,10-101,jonschlinkert/merge-deep CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,jonschlinkert/remarkable,CWE-79,1,11-057,jonschlinkert/remarkable CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,josdejong/typed-function,CWE-79,1,11-038,josdejong/typed-function CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,jquense/expr,CWE-1321,1,10-079,jquense/expr CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,juju2143/walrusirc,CWE-79,1,11-125,juju2143/walrusirc CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,kiwitcms/Kiwi,CWE-79,1,11-022,kiwitcms/Kiwi CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,knockout/knockout,CWE-79,1,11-060,knockout/knockout CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,kriszyp/json-schema,CWE-1321,1,10-090,kriszyp/json-schema CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,lodash/lodash,CWE-79,1,11-055,lodash/lodash CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,loge5/conf-cfg-ini,CWE-1321,1,10-122,loge5/conf-cfg-ini CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,manuelstofer/json-pointer,CWE-1321,1,10-031,manuelstofer/json-pointer CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,mattinsler/connie-lang,CWE-1321,1,10-078,mattinsler/connie-lang CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,mattphillips/deep-object-diff,CWE-1321,1,10-040,mattphillips/deep-object-diff CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,mercurius-js/mercurius,CWE-352,1,11-101,mercurius-js/mercurius CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,mozilla/node-convict,CWE-1321,1,10-037,mozilla/node-convict CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,mrodrig/doc-path,CWE-1321,1,10-105,mrodrig/doc-path CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,mycolorway/simditor,CWE-79,1,11-050,mycolorway/simditor CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,nautobot/nautobot,CWE-79,1,11-143,nautobot/nautobot CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,nightscout/cgm-remote-monitor,CWE-79,1,11-149,nightscout/cgm-remote-monitor CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,nodejs/node,CWE-1321,1,10-142,nodejs/node CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,novnc/noVNC,CWE-79,1,11-042,novnc/noVNC CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,nprapps/pym.js,CWE-79,1,11-044,nprapps/pym.js CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,nunnly/m-server,CWE-79,1,11-048,nunnly/m-server CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,ome/omero-web,CWE-79,1,11-141,ome/omero-web CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,omphalos/crud-file-server,CWE-79,1,11-051,omphalos/crud-file-server CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,openwrt/luci,CWE-79,1,11-126,openwrt/luci CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,owncloud/core,CWE-79,1,11-135,owncloud/core CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,oxguy3/coebot-www,CWE-79,1,11-138,oxguy3/coebot-www CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,panates/putil-merge,CWE-1321,1,10-109,panates/putil-merge CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,piranna/linux-cmdline,CWE-1321,1,10-102,piranna/linux-cmdline CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,plotly/plotly.js,CWE-79,1,11-037,plotly/plotly.js CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,punkave/sanitize-html,CWE-79,1,11-127,punkave/sanitize-html CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,qutebrowser/qutebrowser,CWE-79,1,11-136,qutebrowser/qutebrowser CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,remarkjs/remark-html,CWE-79,1,11-142,remarkjs/remark-html CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,restify/node-restify,CWE-79,1,11-040,restify/node-restify CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,reviewboard/reviewboard,CWE-79,1,11-147,reviewboard/reviewboard CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,rhuss/jolokia,CWE-79,1,11-026,rhuss/jolokia CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,ritterim/definely,CWE-79,1,11-139,ritterim/definely CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,rollbar/rollbar.js,CWE-1321,1,10-048,rollbar/rollbar.js CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,rumkin/keyget,CWE-1321,1,10-126,rumkin/keyget CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,sharpred/deepHas,CWE-1321,1,10-074,sharpred/deepHas CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,simplerisk/code,CWE-79,1,11-130,simplerisk/code CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,sindresorhus/hide-files-on-github,CWE-79,1,11-150,sindresorhus/hide-files-on-github CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,skratchdot/object-path-set,CWE-1321,1,10-124,skratchdot/object-path-set CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,spring-projects/spring-framework,CWE-352,1,11-100,spring-projects/spring-framework CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,strapi/strapi,CWE-79,1,11-075,strapi/strapi CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,strikeentco/set,CWE-1321,1,10-114,strikeentco/set CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,swagger-api/swagger-ui,CWE-79,1,11-066,swagger-api/swagger-ui CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,typestack/class-validator,CWE-79,1,11-112,typestack/class-validator CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,valtech/valtech-idp-test-clients,CWE-352,1,11-146,valtech/valtech-idp-test-clients CWE-352 修复（1 处）,CSRF Token + SameSite Cookie；校验 Origin/Referer,跨站表单请求被拒；Token 校验,90 天
+中,verdaccio/verdaccio,CWE-79,1,11-059,verdaccio/verdaccio CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,wagtail/wagtail,CWE-79,1,11-124,wagtail/wagtail CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,web3/web3.js,CWE-1321,1,10-129,web3/web3.js CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,webpack/webpack,CWE-79,1,11-102,webpack/webpack CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,webtorrent/webtorrent,CWE-79,1,11-064,webtorrent/webtorrent CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,xmldom/xmldom,CWE-1321,1,10-038,xmldom/xmldom CWE-1321 修复（1 处）,拒绝 __proto__/constructor/prototype；Object.create(null)；升级依赖,__proto__ payload 不污染原型；回归单测,90 天
+中,yahoo/serialize-javascript,CWE-79,1,11-111,yahoo/serialize-javascript CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,youzan/vant,CWE-79,1,11-103,youzan/vant CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+中,zeit/next.js,CWE-79,1,11-049,zeit/next.js CWE-79 修复（1 处）,上下文输出编码 + 模板自动转义 + CSP；禁止 innerHTML/未转义拼接,反射/存储 XSS payload 不执行；检查响应编码与 CSP,90 天
+低,django/django,CWE-601,2,"11-006, 11-007",django/django CWE-601 修复（2 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,jupyter/notebook,CWE-601,2,"11-008, 11-011",jupyter/notebook CWE-601 修复（2 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,apache/nifi,CWE-1021,1,11-095,apache/nifi CWE-1021 修复（1 处）,X-Frame-Options DENY + CSP frame-ancestors,iframe 嵌入被拒绝,下个版本
+低,apache/tomcat,CWE-601,1,11-094,apache/tomcat CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,auth0/express-openid-connect,CWE-601,1,11-020,auth0/express-openid-connect CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,facebookarchive/nuclide,CWE-601,1,11-053,facebookarchive/nuclide CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,fardog/trailing-slash,CWE-601,1,11-017,fardog/trailing-slash CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,herber/hekto,CWE-601,1,11-052,herber/hekto CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,isaacs/st,CWE-601,1,11-041,isaacs/st CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,mozilla/PollBot,CWE-601,1,11-015,mozilla/PollBot CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,node-fetch/node-fetch,CWE-601,1,11-019,node-fetch/node-fetch CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,oauthlib/oauthlib,CWE-601,1,11-021,oauthlib/oauthlib CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,sehmaschine/django-grappelli,CWE-601,1,11-120,sehmaschine/django-grappelli CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,unshiftio/url-parse,CWE-601,1,11-018,unshiftio/url-parse CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本
+低,vgno/koa-remove-trailing-slashes,CWE-601,1,11-016,vgno/koa-remove-trailing-slashes CWE-601 修复（1 处）,仅允许站内相对地址；next/return_url 白名单,外站 next 被拒绝；仅站内跳转,下个版本

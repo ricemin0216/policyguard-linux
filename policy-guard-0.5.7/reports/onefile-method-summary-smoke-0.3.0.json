@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-11-01T09:19:59.999865+00:00",
+  "executable": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-macos-arm64",
+  "scan_status": 200,
+  "finding": {
+    "vuln_type": "sql_injection",
+    "file": "app.py",
+    "line": 4,
+    "detection_source": "python-ast-summary+description"
+  },
+  "summary_trace": [
+    "app.py:7 execute_query()",
+    "app.py:4 SQL execute"
+  ],
+  "description_assistance": {
+    "recognized": 1,
+    "matched": 1,
+    "added": 0
+  },
+  "description_document": {
+    "filename": "description.docx",
+    "format": "docx",
+    "size_bytes": 36693,
+    "character_count": 160
+  },
+  "source_execution": false,
+  "product_deployment": false
+}

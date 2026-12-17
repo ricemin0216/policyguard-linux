@@ -1,0 +1,10 @@
+{
+  "version": "0.5.2",
+  "targeted_regression_passed": 31,
+  "javascript_syntax": "passed",
+  "verified_targets": [
+    "Windows_EXE",
+    "Linux_Docker"
+  ],
+  "hygon_machine_retested": false
+}

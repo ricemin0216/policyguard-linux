@@ -1,0 +1,83 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-32",
+    "vuln_id": "VULN-CASE-32",
+    "vuln_type": "sql_injection",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "matches",
+            "value": ""
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "("
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r3",
+        "type": "block_ip",
+        "conditions": [
+          {
+            "field": "ip",
+            "op": "cidr",
+            "value": "999.1.1.1/24"
+          }
+        ],
+        "action": "deny",
+        "priority": 10,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "SYNTAX_ERROR"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "SYNTAX_ERROR",
+      "severity": "error"
+    },
+    {
+      "rule_id": "r2",
+      "code": "SYNTAX_ERROR",
+      "severity": "error"
+    },
+    {
+      "rule_id": "r3",
+      "code": "SYNTAX_ERROR",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

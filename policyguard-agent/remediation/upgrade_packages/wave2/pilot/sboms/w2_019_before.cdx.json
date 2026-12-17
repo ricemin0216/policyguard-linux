@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:20:21+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "mongoose",
+      "version": "8.8.2",
+      "purl": "pkg:npm/mongoose@8.8.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7af11eccaddcb48e808204c883ba4ef1a44e19bf19266166472ed63bd02edaf0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/mongoose/-/mongoose-8.8.2.tgz"
+        }
+      ]
+    }
+  ]
+}

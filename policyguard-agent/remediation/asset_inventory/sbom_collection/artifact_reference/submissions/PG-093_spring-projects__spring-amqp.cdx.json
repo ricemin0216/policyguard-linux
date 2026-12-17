@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:87a94b44-4083-449c-9d28-cbe2a76b35d1",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T09:01:11Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "org.springframework.amqp"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "spring-amqp-4.2.0.jar\\nwar-deps-VV9VEC\\spring-amqp-4.2.0.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "org.springframework.amqp",
+      "name": "spring-amqp",
+      "version": "4.2.0",
+      "bom-ref": "pkg:maven/org.springframework.amqp/spring-amqp@4.2.0",
+      "purl": "pkg:maven/org.springframework.amqp/spring-amqp@4.2.0",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "org.springframework.amqp",
+      "name": "spring-amqp",
+      "version": "4.2.0",
+      "purl": "pkg:maven/org.springframework.amqp/spring-amqp@4.2.0?type=jar",
+      "type": "framework",
+      "bom-ref": "pkg:maven/org.springframework.amqp/spring-amqp@4.2.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-VV9VEC\\spring-amqp-4.2.0.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "org.springframework.amqp.AmqpApplicationContextClosedException\norg.springframework.amqp.AmqpAuthenticationException\norg.springframework.amqp.AmqpConnectException\norg.springframework.amqp.AmqpException\norg.springframework.amqp.AmqpIOException\norg.springframework.amqp.AmqpIllegalStateException\norg.springframework.amqp.AmqpRejectAndDontRequeueException\norg.springframework.amqp.AmqpRemoteException\norg.springframework.amqp.AmqpResourceNotAvailableException\norg.springframework.amqp.AmqpTimeoutException\norg.springframework.amqp.AmqpUnsupportedEncodingException\norg.springframework.amqp.ImmediateAcknowledgeAmqpException\norg.springframework.amqp.ImmediateRequeueAmqpException\norg.springframework.amqp.UncategorizedAmqpException\norg.springframework.amqp.package-info\norg.springframework.amqp.core.AbstractBuilder\norg.springframework.amqp.core.AbstractDeclarable\norg.springframework.amqp.core.AbstractExchange\norg.springframework.amqp.core.AcknowledgeMode\norg.springframework.amqp.core.Address\norg.springframework.amqp.core.AmqpAcknowledgment$Status\norg.springframework.amqp.core.AmqpAcknowledgment\norg.springframework.amqp.core.AmqpAdmin\norg.springframework.amqp.core.AmqpMessageReturnedException\norg.springframework.amqp.core.AmqpReplyTimeoutException\norg.springframework.amqp.core.AmqpTemplate\norg.springframework.amqp.core.AnonymousQueue\norg.springframework.amqp.core.AsyncAmqpTemplate\norg.springframework.amqp.core.Base64UrlNamingStrategy\norg.springframework.amqp.core.BaseExchangeBuilder\norg.springframework.amqp.core.BatchMessageListener\norg.springframework.amqp.core.Binding$DestinationType\norg.springframework.amqp.core.Binding\norg.springframework.amqp.core.BindingBuilder$AbstractRoutingKeyConfigurer\norg.springframework.amqp.core.BindingBuilder$DestinationConfigurer\norg.springframework.amqp.core.BindingBuilder$DirectExchangeRoutingKeyConfigurer\norg.springframework.amqp.core.BindingBuilder$GenericArgumentsConfigurer\norg.springframework.amqp.core.BindingBuilder$GenericExchangeRoutingKeyConfigurer\norg.springframework.amqp.core.BindingBuilder$HeadersExchangeMapConfigurer$HeadersExchangeKeysBindingCreator\norg.springframework.amqp.core.BindingBuilder$HeadersExchangeMapConfigurer$HeadersExchangeMapBindingCreator\norg.springframework.amqp.core.BindingBuilder$HeadersExchangeMapConfigurer$HeadersExchangeSingleValueBindingCreator\norg.springframework.amqp.core.BindingBuilder$HeadersExchangeMapConfigurer\norg.springframework.amqp.core.BindingBuilder$TopicExchangeRoutingKeyConfigurer\norg.springframework.amqp.core.BindingBuilder\norg.springframework.amqp.core.ConsistentHashExchange\norg.springframework.amqp.core.Correlation\norg.springframework.amqp.core.CustomExchange\norg.springframework.amqp.core.Declarable\norg.springframework.amqp.core.DeclarableCustomizer\norg.springframework.amqp.core.Declarables\norg.springframework.amqp.core.DirectExchange\norg.springframework.amqp.core.Exchange\norg.springframework.amqp.core.ExchangeBuilder$ConsistentHashExchangeBuilder\norg.springframework.amqp.core.ExchangeBuilder\norg.springframework.amqp.core.ExchangeTypes\norg.springframework.amqp.core.FanoutExchange\norg.springframework.amqp.core.HeadersExchange\norg.springframework.amqp.core.Message\norg.springframework.amqp.core.MessageBuilder\norg.springframework.amqp.core.MessageBuilderSupport\norg.springframework.amqp.core.MessageDeliveryMode\norg.springframework.amqp.core.MessageListener\norg.springframework.amqp.core.MessageListenerContainer\norg.springframework.amqp.core.MessagePostProcessor\norg.springframework.amqp.core.MessageProperties\norg.springframework.amqp.core.MessagePropertiesBuilder\norg.springframework.amqp.core.NamingStrategy\norg.springframework.amqp.core.Queue\norg.springframework.amqp.core.QueueBuilder$LeaderLocator\norg.springframework.amqp.core.QueueBuilder$Overflow\norg.springframework.amqp.core.QueueBuilder\norg.springframework.amqp.core.QueueInformation\norg.springframework.amqp.core.ReceiveAndReplyCallback\norg.springframework.amqp.core.ReceiveAndReplyMessageCallback\norg.springframework.amqp.core.ReplyToAddressCallback\norg.springframework.amqp.core.ReturnedMessage\norg.springframework.amqp.core.TopicExchange\norg.springframework.amqp.core.UUIDNamingStrategy\norg.springframework.amqp.core.package-info\norg.springframework.amqp.event.AmqpEvent\norg.springframework.amqp.event.package-info\norg.springframework.amqp.listener.AbstractListenerAnnotationBeanPostProcessor$ListenerMethod\norg.springframework.amqp.listener.AbstractListenerAnnotationBeanPostProcessor$TypeMetadata\norg.springframework.amqp.listener.AbstractListenerAnnotationBeanPostProcessor\norg.springframework.amqp.listener.ConditionalRejectingErrorHandler$DefaultExceptionStrategy\norg.springframework.amqp.listener.ConditionalRejectingErrorHandler\norg.springframework.amqp.listener.ContainerUtils\norg.springframework.amqp.listener.FatalExceptionStrategy\norg.springframework.amqp.listener.FatalListenerExecutionException\norg.springframework.amqp.listener.FatalListenerStartupException\norg.springframework.amqp.listener.ListenerExecutionFailedException\norg.springframework.amqp.listener.MessageRejectedWhileStoppingException\norg.springframework.amqp.listener.package-info\norg.springframework.amqp.listener.adapter.AmqpMessageHandlerMethodFactory$OptionalEmptyAwarePayloadArgumentResolver\norg.springframework.amqp.listener.adapter.AmqpMessageHandlerMethodFactory\norg.springframework.amqp.listener.adapter.ContinuationHandlerMethodArgumentResolver\norg.springframework.amqp.listener.adapter.DelegatingInvocableHandler$PayloadValidator$1\norg.springframework.amqp.listener.adapter.DelegatingInvocableHandler$PayloadValidator\norg.springframework.amqp.listener.adapter.DelegatingInvocableHandler\norg.springframework.amqp.listener.adapter.HandlerAdapter\norg.springframework.amqp.listener.adapter.InvocationResult\norg.springframework.amqp.listener.adapter.KotlinAwareInvocableHandlerMethod\norg.springframework.amqp.listener.adapter.ReplyExpressionRoot\norg.springframework.amqp.listener.adapter.ReplyFailureException\norg.springframework.amqp.listener.adapter.ReplyPostProcessor\norg.springframework.amqp.listener.adapter.package-info\norg.springframework.amqp.support.AmqpHeaderMapper\norg.springframework.amqp.support.AmqpHeaders\norg.springframework.amqp.support.AmqpMessageHeaderAccessor\norg.springframework.amqp.support.ConditionalExceptionLogger\norg.springframework.amqp.support.ConsumerTagStrategy\norg.springframework.amqp.support.SimpleAmqpHeaderMapper\norg.springframework.amqp.support.package-info\norg.springframework.amqp.support.converter.AbstractJackson2MessageConverter\norg.springframework.amqp.support.converter.AbstractJacksonMessageConverter\norg.springframework.amqp.support.converter.AbstractJavaTypeMapper\norg.springframework.amqp.support.converter.AbstractMessageConverter\norg.springframework.amqp.support.converter.AllowedListDeserializingMessageConverter\norg.springframework.amqp.support.converter.BytesToStringConverter\norg.springframework.amqp.support.converter.ClassMapper\norg.springframework.amqp.support.converter.ContentTypeDelegatingMessageConverter\norg.springframework.amqp.support.converter.DefaultClassMapper\norg.springframework.amqp.support.converter.DefaultJackson2JavaTypeMapper\norg.springframework.amqp.support.converter.DefaultJacksonJavaTypeMapper\norg.springframework.amqp.support.converter.Jackson2JavaTypeMapper$TypePrecedence\norg.springframework.amqp.support.converter.Jackson2JavaTypeMapper\norg.springframework.amqp.support.converter.Jackson2JsonMessageConverter\norg.springframework.amqp.support.converter.Jackson2XmlMessageConverter\norg.springframework.amqp.support.converter.JacksonJavaTypeMapper$TypePrecedence\norg.springframework.amqp.support.converter.JacksonJavaTypeMapper\norg.springframework.amqp.support.converter.JacksonJsonMessageConverter\norg.springframework.amqp.support.converter.JacksonProjectingMessageConverter$Jackson3MappingProvider\norg.springframework.amqp.support.converter.JacksonProjectingMessageConverter\norg.springframework.amqp.support.converter.JacksonUtils$JavaTimeModuleProvider\norg.springframework.amqp.support.converter.JacksonUtils$Jdk8ModuleProvider\norg.springframework.amqp.support.converter.JacksonUtils$JodaModuleProvider\norg.springframework.amqp.support.converter.JacksonUtils$KotlinModuleProvider\norg.springframework.amqp.support.converter.JacksonUtils$ParameterNamesProvider\norg.springframework.amqp.support.converter.JacksonUtils\norg.springframework.amqp.support.converter.JacksonXmlMessageConverter\norg.springframework.amqp.support.converter.MarshallingMessageConverter\norg.springframework.amqp.support.converter.MessageConversionException\norg.springframework.amqp.support.converter.MessageConverter\norg.springframework.amqp.support.converter.MessagingMessageConverter\norg.springframework.amqp.support.converter.MessagingMessageConverterAdapter\norg.springframework.amqp.support.converter.ProjectingMessageConverter\norg.springframework.amqp.support.converter.RemoteInvocationAwareMessageConverterAdapter\norg.springframework.amqp.support.converter.RemoteInvocationResult\norg.springframework.amqp.support.converter.RemoteInvocationUtils\norg.springframework.amqp.support.converter.SerializerMessageConverter$1\norg.springframework.amqp.support.converter.SerializerMessageConverter\norg.springframework.amqp.support.converter.SimpleMessageConverter$1\norg.springframework.amqp.support.converter.SimpleMessageConverter\norg.springframework.amqp.support.converter.SmartMessageConverter\norg.springframework.amqp.support.converter.package-info\norg.springframework.amqp.support.postprocessor.AbstractCompressingPostProcessor\norg.springframework.amqp.support.postprocessor.AbstractDecompressingPostProcessor\norg.springframework.amqp.support.postprocessor.AbstractDeflaterPostProcessor\norg.springframework.amqp.support.postprocessor.DeflaterPostProcessor$SettableLevelDeflaterOutputStream\norg.springframework.amqp.support.postprocessor.DeflaterPostProcessor\norg.springframework.amqp.support.postprocessor.DelegatingDecompressingPostProcessor\norg.springframework.amqp.support.postprocessor.GUnzipPostProcessor\norg.springframework.amqp.support.postprocessor.GZipPostProcessor$SettableLevelGZIPOutputStream\norg.springframework.amqp.support.postprocessor.GZipPostProcessor\norg.springframework.amqp.support.postprocessor.InflaterPostProcessor\norg.springframework.amqp.support.postprocessor.MessagePostProcessorUtils\norg.springframework.amqp.support.postprocessor.UnzipPostProcessor\norg.springframework.amqp.support.postprocessor.ZipPostProcessor$SettableLevelZipOutputStream\norg.springframework.amqp.support.postprocessor.ZipPostProcessor\norg.springframework.amqp.support.postprocessor.package-info\norg.springframework.amqp.utils.JavaUtils\norg.springframework.amqp.utils.MapBuilder\norg.springframework.amqp.utils.MonoHandler\norg.springframework.amqp.utils.SerializationUtils$1\norg.springframework.amqp.utils.SerializationUtils\norg.springframework.amqp.utils.package-info\norg.springframework.amqp.utils.test.TestUtils\norg.springframework.amqp.utils.test.package-info"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "hash-comparison",
+                "confidence": 0.5,
+                "value": "spring-amqp-4.2.0.jar"
+              }
+            ],
+            "concludedValue": "spring-amqp-4.2.0.jar"
+          }
+        ]
+      },
+      "tags": [
+        "framework"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:87a94b44-4083-449c-9d28-cbe2a76b35d1"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T09:01:11Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'org.springframework.amqp' described under components. The components were identified from the source files: spring-amqp-4.2.0.jar, war-deps-VV9VEC\\spring-amqp-4.2.0.jar."
+    }
+  ]
+}

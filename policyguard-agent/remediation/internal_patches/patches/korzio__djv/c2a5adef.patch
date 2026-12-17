@@ -1,0 +1,90 @@
+From 48fe9544e1497653d4089209b01e55f3255586eb Mon Sep 17 00:00:00 2001
+From: Alex Korzhikov <korzio@gmail.com>
+Date: Fri, 4 Dec 2020 11:55:55 +0100
+Subject: [PATCH] avoid injected code execution
+
+---
+ lib/djv.js                                    |  3 ++-
+ lib/utils/template.js                         | 13 ++++++++++--
+ .../vulnerability-exec-file-from-schema.js    | 20 +++++++++++++++++++
+ 3 files changed, 33 insertions(+), 3 deletions(-)
+ create mode 100644 test/issues/vulnerability-exec-file-from-schema.js
+
+diff --git a/lib/djv.js b/lib/djv.js
+index 2233883..92d271a 100644
+--- a/lib/djv.js
++++ b/lib/djv.js
+@@ -66,7 +66,8 @@ Object.assign(Environment.prototype, {
+    * @returns {string} error - undefined if it is valid
+    */
+   validate(name, object) {
+-    return this.resolve(name).fn(object);
++    const foundSchema = this.resolve(name);
++    return foundSchema.fn(object);
+   },
+ 
+   /**
+diff --git a/lib/utils/template.js b/lib/utils/template.js
+index be8ece5..e178b09 100644
+--- a/lib/utils/template.js
++++ b/lib/utils/template.js
+@@ -4,6 +4,15 @@
+  * Defines a small templater functionality for creating functions body.
+  */
+ 
++function sanitizeString(str) {
++  if (typeof str !== 'string') {
++    return str;
++  }
++
++  const sanitzedStr = String.prototype.replace.call(str, /[^a-z0-9áéíóúñü .,_-]/gim, '');
++  return String.prototype.trim.call(sanitzedStr);
++}
++
+ /**
+  * @name template
+  * @type function
+@@ -21,7 +30,7 @@ function template(state, options) {
+     tpl.lines.push(
+       expression
+         .replace(/%i/g, () => 'i')
+-        .replace(/\$(\d)/g, (match, index) => `${args[index - 1]}`)
++        .replace(/\$(\d)/g, (match, index) => `${sanitizeString(args[index - 1])}`)
+         .replace(/(%[sd])/g, () => {
+           if (args.length) {
+             last = args.shift();
+@@ -45,7 +54,7 @@ function template(state, options) {
+         path
+           .replace(/\[i([0-9]*)\]/ig, '/items')
+           .replace(/\['([^']+)'\]/ig, '/properties/$1')
+-      }/${errorType}`;
++        }/${errorType}`;
+ 
+       return `return {
+         keyword: '${errorType}',
+diff --git a/test/issues/vulnerability-exec-file-from-schema.js b/test/issues/vulnerability-exec-file-from-schema.js
+new file mode 100644
+index 0000000..0cece26
+--- /dev/null
++++ b/test/issues/vulnerability-exec-file-from-schema.js
+@@ -0,0 +1,20 @@
++/*
++If an attacker can control the schema file, it could run arbitrary JavaScript code on the victim machine.
++This is demonstrated by the following POC:
++const djv = require('djv');
++const env = new djv();
++const evilSchema = JSON.parse('{"common":{"type":"array", "minItems":"process.mainModule.require(`child_process`).execSync(`touch HACKED`)"}}')
++env.addSchema('test', evilSchema);
++env.validate('test#/common', { type: 'custom' });
++*/
++const assert = require('assert');
++const djv = require('../../');
++
++describe('Code execution injection', () => {
++  it('should be avoided', () => {
++    const env = new djv();
++    const evilSchema = JSON.parse('{"common":{"type":"array", "minItems":"process.mainModule.require(`child_process`).execSync(`touch HACKED`)"}}')
++    env.addSchema('test', evilSchema);
++    assert.throws(() => env.validate('test#/common', { type: 'custom' }))
++  });
++});

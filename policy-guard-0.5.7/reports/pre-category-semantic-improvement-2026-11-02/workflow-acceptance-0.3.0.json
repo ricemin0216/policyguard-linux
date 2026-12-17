@@ -1,0 +1,1006 @@
+{
+  "version": "0.3.0",
+  "evaluated_at_utc": "2026-11-02T09:40:23.324000+00:00",
+  "dataset_version": "0.3.0-acceptance-2",
+  "manifest_sha256": "854007c20c8e6567abf2f19e5154370be712e9b1ad64c3efc434771317e84135",
+  "total": 15,
+  "passed": 15,
+  "pass_rate": 1.0,
+  "scope": "真实本地扫描引擎与TestClient接口，上传/隔离草案/版本/下载；不含实际防护产品部署与漏洞重放",
+  "details": [
+    {
+      "id": "python_rce_update",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "rce"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "javascript_rce_update",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "rce"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "typescript_ssrf_update",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "ssrf"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "java_sql_update",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "sql_injection"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "php_missing_route_then_override",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "sql_injection"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "missing_route_rejected",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "safe_query_no_patch",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": []
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "empty_patch_rejected",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "nested_flask_path_scope",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "rce"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "nested_route_covered",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "unrelated_route_excluded",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "target_credentials_rejected",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "target_path_rejected",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "zip_traversal_rejected",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "corrupt_zip_rejected",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "parse_error_is_partial",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": []
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "parse_failure_visible",
+          "passed": true,
+          "actual": "partial"
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "unknown_finding_rejected",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "rce"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "unknown_finding_rejected",
+          "passed": true,
+          "actual": 422
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "stale_revision_rejected",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "rce"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "stale_revision_rejected",
+          "passed": true,
+          "actual": 409
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "python_multi_candidate_update",
+      "ok": true,
+      "checks": [
+        {
+          "name": "scan_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "source_not_executed",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "finding_types",
+          "passed": true,
+          "actual": [
+            "rce",
+            "sql_injection"
+          ]
+        },
+        {
+          "name": "candidate_status",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_excerpt_retained",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "route_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "method_mapping",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "first_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "draft_and_no_poc_boundary",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "policy_checks",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "updated_revision_http",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "revision_changes",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "two_revisions",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "old_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "old_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "new_bundle_download",
+          "passed": true,
+          "actual": 200
+        },
+        {
+          "name": "new_bundle_contents",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "no_source_files_in_state",
+          "passed": true,
+          "actual": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-33",
+    "vuln_id": "VULN-CASE-33",
+    "vuln_type": "ssti",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/render(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "rasp_hook",
+        "conditions": [
+          {
+            "field": "hook",
+            "op": "regex",
+            "value": "\\{\\{7\\*7\\}\\}"
+          }
+        ],
+        "action": "deny",
+        "priority": 40,
+        "ttl_hours": 72,
+        "products": [
+          "rasp"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-33",
+    "vuln_type": "ssti",
+    "cwe": "CWE-1336",
+    "title": "RASP 检测点覆盖度命中样本",
+    "severity": "critical",
+    "target": {
+      "scheme": "https",
+      "host": "report.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://report.example.com/render?tpl=%7B%7B7*7%7D%7D",
+      "headers": {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://report.example.com/"
+      },
+      "query": {
+        "tpl": "{{7*7}}"
+      },
+      "client_ip": "198.51.100.120"
+    }
+  },
+  "expected_integrity_codes": [],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [],
+  "gold_review_version": "0.3.0-exact"
+}

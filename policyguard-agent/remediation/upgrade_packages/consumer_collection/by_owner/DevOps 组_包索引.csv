@@ -1,0 +1,6 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+69,严重,jenkinsci/jenkins,CWE-502,jenkins-2.526,Java,Maven/Gradle,DevOps 组,org.jenkins-ci.main:pom,Maven,pom.xml,
+70,严重,jenkinsci/m2release-plugin,CWE-611,m2release-0.16.4,Java,Maven/Gradle,DevOps 组,org.jenkins-ci.plugins.m2release:m2release,Maven,pom.xml,
+71,严重,jenkinsci/nuget-plugin,CWE-611,nuget-1.1,Java,Maven/Gradle,DevOps 组,nuget,Maven,pom.xml,
+72,严重,jenkinsci/perfecto-plugin,CWE-78,perfecto-1.20,Java,Maven/Gradle,DevOps 组,io.jenkins.plugins:perfecto,Maven,pom.xml,
+73,严重,jenkinsci/script-security-plugin,CWE-78,1229.v4880b_b_e905a_6,Java,Maven/Gradle,DevOps 组,script-security,Maven,pom.xml,

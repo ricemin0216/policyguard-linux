@@ -1,0 +1,255 @@
+# PolicyGuard 0.5.7 系统 + policyguard-agent Linux 化说明
+
+日期：2026-12-17  
+输入：`agent/PolicyGuard_0.5.7_Agent_2026-12-17.zip`（解压于 `agent/unpacked/`，未改动原件）  
+产出：`agent/linux/policy-guard-0.5.7/`（系统）与 `agent/linux/policyguard-agent/`（Agent）  
+打包：`agent/PolicyGuard_0.5.7_Linux_2026-12-17.tar.gz`（含本说明、迁移方法与本地引擎/离线部署实现；SHA-256 见同目录 `.sha256` 文件）  
+交付副本已清理运行产物、缓存与 macOS venv；`deploy/linux/.env`、证书在目标机 `init.sh` 重新生成。
+
+---
+
+## 1. 交付包解析
+
+`PolicyGuard_0.5.7_Agent_2026-12-17.zip`（246,548,712 字节，SHA-256 `6ca88e64…d0846da`，740 个条目）由两个子项目组成：
+
+### 1.1 `PolicyGuard-0.5.7/`（系统，官方交付包原样重打包）
+
+| 目录 | 内容 |
+| --- | --- |
+| `01_Windows/` | `policy-guard-0.5.7-win64.exe`（87.8 MB，PyInstaller onefile，Windows x64） |
+| `02_Linux/` | `policy-guard-0.5.7-linux-amd64-docker.tar.gz`（149.7 MB 离线镜像）+ `.sha256` + `policy-guard-0.5.7-kylin-start.sh`（海光/麒麟兼容启动脚本）+ `银河麒麟部署步骤.txt` |
+| `03_系统源码/` | `policy-guard-0.5.7-source.zip`，843 个条目 |
+| `04_接口说明/` | `openapi.yaml`、`upstream-openapi-v2.1.0.yaml`、`upstream-design-v2.1.md`（契约 2.1.2 / 五个对接接口） |
+| `05_测试样例/`、`06_配置包示例/` | 测试样例合集与中文配置包示例 |
+| 根目录 | `README.md`、`SHA256SUMS.txt`、`更新与使用说明.txt`、`额外文档/`（部署指南、验收说明） |
+
+**系统源码**（`policy-guard-0.5.7-source`，Python ≥3.11，FastAPI）：
+
+- `app/` 约 **5,881 行 Python**（49 个模块）：
+  - `api/`：网页认证 + `/api/v1/policies/*`（生成/校验/导出/评估）+ `/api/v1/code/*`（源码批量上传）+ `/api/v1/project/upload`、`/api/v1/task/{id}/*`（五个对接接口）
+  - `core/`：`scanner` 调用链、`code_workflow`（上传/修订/持久化）、`integration_*`（项目快照、SQLite 任务队列、子进程 worker）、`generator`/`finding_generation`（策略生成）、`validator/`（完整性与冲突校验）、`target_binding`、`patch_reports`、`deployment_instructions`
+  - `renderers/`：ModSecurity、OpenRASP（JS 插件）、APISIX（JSON）
+  - `exporters/docx.py`
+  - `scanning/`：Semgrep CE 1.182.1 本地规则（`rules/scanning.yml`，1,890 行）+ Python AST 跨文件摘要 + helper 摘要 + 13 类语义分析
+  - `static/`：登录页、主页面、管理页
+- `tests/` 18 个测试文件（199 项测试）；`samples/` 278 个扫描案例目录、101 个策略案例；`eval/` 评估脚本；`packaging/` 打包脚本（PyInstaller spec、`build.py/.sh/.bat`、`make_zip.py`、Docker/麒麟脚本）；`Dockerfile`、`docker-compose.yml`、`.github/workflows/build.yml`。
+
+### 1.2 `policyguard-agent/`（Agent）
+
+- `policyguard_agent/` 16 个模块：`client`（五个对接接口 HTTP 客户端）、`orchestrator`（上传→并发建单→轮询→取包→校验→汇总）、`models`、`ledger`（SQLite 幂等账本）、`package`（安全解压/包检查）、`tools`（9 个 MCP 工具）、`mcp_server`（stdio JSON-RPC）、`brain`（失败策略/审批门/可选 LLM 审核）、`report`、`cli`（`pg-agent`）、`gateway`（TLS+Token+IP 白名单参考网关）、`stub`（离线契约桩）、`demo`、`config`、`errors`
+- `tests/` 35 个测试文件（106 项测试）；`scripts/`（压测、soak、`start-local-policyguard.cmd`）；`examples/`；`docs/` 23 个文件；`remediation/` 599 个文件（修复计划/工单/升级/SBOM 等非运行时代码）
+- `deploy/prod/`（nginx/Caddy + TLS、Compose、systemd，生产加固）、`deploy/windows/`（11 个 PowerShell 脚本 + 任务计划注册材料）
+- `harness/codex/policyguard-agent.toml`（Codex 角色指令）
+
+### 1.3 两者关系
+
+Agent **不修改系统本体**，只是系统五个对接接口的编排客户端：
+
+```
+本地 harness / 命令行 / MCP
+        │  pg-agent CLI 或 stdio MCP（9 工具）
+        ▼
+policyguard-agent（httpx + SQLite 账本 + 审批门 + 可选参考网关）
+        │  五个对接接口：POST /api/v1/project/upload、POST /api/v1/task/{id}/create、
+        │  GET /api/v1/task/{id}/status、GET /api/v1/task/{id}/package、POST /api/v1/task/{id}/cancel
+        ▼
+PolicyGuard 0.5.7（扫描/生成/校验/渲染/打包均由系统完成）
+```
+
+---
+
+## 2. Windows 专有实现盘点与 Linux 化处理
+
+### 2.1 系统（PolicyGuard 0.5.7 源码）
+
+| 位置 | Windows 相关实现 | 处理 |
+| --- | --- | --- |
+| `app/core/integration_worker.py` | `msvcrt` 文件锁、`taskkill.exe /T /F`、`CREATE_NO_WINDOW`（仅在 `os.name == 'nt'` 分支） | **无需改**：非 nt 分支已用 `fcntl.flock`、`os.setsid()` + `os.killpg(SIGKILL)` |
+| `app/core/code_workflow.py` `data_dir()` | `win32 → %LOCALAPPDATA%/PolicyGuard`；`darwin → ~/Library/...`；else `XDG_DATA_HOME/policy-guard` | **无需改**：Linux 走 XDG。新增测试锁定 Linux/Windows 两个分支 |
+| `app/scanning/scanner.py` | `semgrep-core.exe`（win32）vs `semgrep-core`；`CREATE_NO_WINDOW` | **无需改**：Linux 查找 `.venv-scanner/lib/python*/site-packages/semgrep/bin/semgrep-core`、`PATH` 与 `POLICY_GUARD_SEMGREP_CORE`；新增测试锁定 override |
+| `app/launcher.py` | 只支持 `--port`/`--no-browser`，固定 `127.0.0.1`，`webbrowser.open` 未防无桌面环境 | **改**：新增 `--host`（默认仍 127.0.0.1，0.0.0.0 时不自动找空闲端口）、浏览器打开异常保护 |
+| `packaging/build.sh` | 默认解释器硬编码 `.venv-macos/bin/python` | **改**：依次探测 `.venv`、`.venv-linux`、`.venv-macos`、`python3`、`python`，或 `PYTHON=` 指定 |
+| `packaging/build.bat` | Windows 批处理 | 保留（Windows 构建用），Linux 用 `build.sh` |
+| `packaging/make_zip.py` | `SOURCE_ITEMS` 缺 `lab/policy-inputs`、`deploy`（源码包缺此 3 个 JSON 导致 3 项验收测试失败） | **改**：加入 `lab/policy-inputs`、`deploy`；并从本工作区补齐 `lab/policy-inputs/*.json`（3 个文件） |
+| `packaging/使用说明.txt` | 仅 Windows/macOS 启动与数据目录说明 | **改**：补充 Linux 启动方式、Linux 数据目录、`--host`、deploy/linux 指引 |
+| `.github/workflows/build.yml` | 构建矩阵只有 `macos-latest`、`windows-latest` | **改**：加入 `ubuntu-latest` |
+| `README.md` | 只有 macOS/Windows 源码运行与 Docker 部署 | **改**：新增「Linux 源码运行（无 Docker）」章节 |
+| （缺失）Linux 裸机部署 | Docker 之外没有 systemd/脚本部署 | **新增** `deploy/linux/`：`policy-guard.service.in`、`policy-guard.env.example`、`init.sh`、`start.sh`、`stop.sh`、`status.sh`、`install-service.sh`、`uninstall-service.sh`、`verify-service.sh`、`selftest.sh`、`lib.sh`、`README.md` |
+| `01_Windows/*.exe` | Windows PE 可执行文件 | 无法“转换”：Linux 用源码运行 / 现有 Linux Docker 镜像 / 在 Linux 上 `packaging/build.sh`（PyInstaller 原生构建） |
+
+### 2.2 policyguard-agent
+
+| 位置 | Windows 相关实现 | 处理 |
+| --- | --- | --- |
+| `policyguard_agent/*.py` | 平台无关（pathlib/httpx/sqlite）；`models._ABS_WINDOWS` 仅用于拒绝 `C:` 形式的缺陷路径（安全逻辑） | **无需改** |
+| `deploy/windows/*.ps1`（11 个） | 初始化 token/证书、启停、状态、计划任务、防火墙 | 保留；**新增对等** `deploy/linux/`（见下） |
+| `deploy/prod/` | 已是 Linux 方案（nginx/Caddy/systemd/Compose） | 未改 |
+| `scripts/loadtest_agent.py`、`scripts/soak_agent.py` | `--env-file` 默认硬编码 `deploy/windows/.env` | **改**：按 `deploy/linux/.env` → `deploy/prod/.env` → `deploy/windows/.env` 自动探测，支持 `PG_AGENT_ENV_FILE` |
+| `scripts/start-local-policyguard.cmd` | Windows 批处理启动本地系统 | 保留；**新增** `scripts/start-local-policyguard.sh` |
+| `examples/mcp.json` | `"C:\path\to\pg_agent_mcp"` 是**非法 JSON 转义**；且为 Windows 路径 | **改**：修正转义；**新增** `examples/mcp.linux.json`（Linux 路径） |
+| `pyproject.toml` | dev 依赖缺 `openpyxl`、`pyyaml`（新环境测试收集报 12 个错误） | **改**：dev extras 增加 `openpyxl>=3.1`、`pyyaml>=6.0` |
+| `README.md` | 快速开始为 Windows 风格（`^`、`D:\...`、`C:\Python312\...`） | **改**：新增「Linux 快速开始」与 `deploy/linux` 条目 |
+| （缺失）Linux 参考网关脚本 | `deploy/windows` 的 Linux 等价物 | **新增** `deploy/linux/`：`init.sh`、`generate-cert.sh`、`start.sh`、`stop.sh`、`status.sh`、`install-service.sh`、`uninstall-service.sh`、`verify-service.sh`、`selftest.sh`、`lib.sh`、`policyguard.service.in`、`policyguard-gateway.service.in`、`README.md` |
+
+---
+
+## 3. 改动/新增文件清单
+
+### 3.1 `policy-guard-0.5.7/`
+
+修改（6）：
+- `app/launcher.py`
+- `packaging/build.sh`
+- `packaging/make_zip.py`
+- `packaging/使用说明.txt`
+- `.github/workflows/build.yml`
+- `README.md`
+
+新增：
+- `deploy/linux/`（12 个文件：`README.md`、`lib.sh`、`init.sh`、`start.sh`、`stop.sh`、`status.sh`、`install-service.sh`、`uninstall-service.sh`、`verify-service.sh`、`selftest.sh`、`policy-guard.service.in`、`policy-guard.env.example`）
+- `lab/policy-inputs/CVE-2021-41773.json`、`CVE-2021-44228.json`、`CVE-2023-23752.json`（从工作区 `lab/policy-inputs` 补入，对应 `tests/test_acceptance.py` 3 项验收测试）
+- `tests/test_linux_support.py`（6 项测试）
+
+### 3.2 `policyguard-agent/`
+
+修改（6）：
+- `scripts/loadtest_agent.py`、`scripts/soak_agent.py`
+- `examples/mcp.json`
+- `pyproject.toml`
+- `README.md`
+
+新增：
+- `deploy/linux/`（13 个文件：`README.md`、`lib.sh`、`init.sh`、`generate-cert.sh`、`start.sh`、`stop.sh`、`status.sh`、`install-service.sh`、`uninstall-service.sh`、`verify-service.sh`、`selftest.sh`、`policyguard.service.in`、`policyguard-gateway.service.in`）
+- `scripts/start-local-policyguard.sh`
+- `examples/mcp.linux.json`
+- `tests/test_linux_scripts.py`（5 项测试）
+
+---
+
+## 4. 验证记录（2026-12-17）
+
+环境：macOS 26.7.3 arm64（POSIX 兼容层，用 `sh`/`bash` 与 Linux 同源脚本；Python 3.12.16 venv；semgrep-core 1.182.1 arm64）。本机 Docker daemon 不可用、systemd 不可用，因此 Docker 镜像未重建、systemd 仅做渲染校验（见 §6）。
+
+### 4.1 单元/集成测试
+
+| 对象 | 命令 | 结果 |
+| --- | --- | --- |
+| 系统（改前基线） | `.venv/bin/python -m pytest -q`（补 lab 数据后） | 199 passed |
+| 系统（Linux 化后） | 同上 | **205 passed**（199 + 6 项新增 `test_linux_support.py`） |
+| Agent（改前基线） | `NO_PROXY=127.0.0.1,localhost .venv/bin/python -m pytest -q` | 106 passed, 3 skipped |
+| Agent（Linux 化后） | 同上 | **111 passed, 3 skipped**（106 + 5 项新增 `test_linux_scripts.py`） |
+
+说明：
+- 系统源码包原本缺 `lab/policy-inputs/`，`tests/test_acceptance.py` 有 3 项 `FileNotFoundError`；补入 3 个 JSON 并加入 `SOURCE_ITEMS` 后全绿。
+- Agent 3 项 skipped 为 Windows-only（`test_windows_scripts.py` 的 PowerShell 用例）及依赖本机 `.env`/证书的用例；Linux/CI 同样跳过。
+- 本机测试时发现 macOS 系统代理（`127.0.0.1:7897`）会被 httpx 的 `trust_env=True` 捕获，导致 `tests/test_soak_harness.py::test_fault_proxy_injects_503_and_reset_and_skips_probe` 拿到代理返回的 502；设置 `NO_PROXY=127.0.0.1,localhost` 后通过（与代码无关的环境问题，Linux 服务器一般无此问题；deploy/linux 的探活脚本用 `ProxyHandler({})` 显式绕过系统代理）。
+
+### 4.2 deploy/linux 脚本
+
+| 检查 | 结果 |
+| --- | --- |
+| 系统 `sh deploy/linux/selftest.sh` | 31 PASS / 0 FAIL，`linux selftest passed` |
+| 系统 `init.sh` + `install-service.sh --dry-run` | 单元渲染成功，无残留 `@占位符@`，含 `NoNewPrivileges`/`ProtectSystem=strict`/`ReadWritePaths` |
+| 系统 `start.sh` → `status.sh` → `stop.sh` | `200 {"status":"ok","version":"0.5.7"}`；`valid=true`；重复 start 幂等；stop 后 `status` 返回 1 |
+| Agent `sh deploy/linux/selftest.sh` | 39 PASS / 0 FAIL，`linux selftest passed` |
+| Agent `init.sh` + `start.sh` | PolicyGuard pid + Gateway pid 启动；`/healthz` 就绪 |
+| Agent `status.sh` | `policyguard.pid alive=true valid=true`、`gateway.pid alive=true valid=true`、`no_token=401 with_token=404` |
+| Agent `install-service.sh --dry-run` | 两个单元渲染成功，无残留占位符，网关 `--allow 127.0.0.1/32` 正确展开 |
+| Agent `stop.sh` | 网关与 PolicyGuard 均按校验后的 PID 停止，无残留监听端口 |
+
+### 4.3 真实端到端（系统源码 + 网关 + Agent，非 stub）
+
+| 步骤 | 结果 |
+| --- | --- |
+| `pg-agent health --base-url https://127.0.0.1:8443 --no-verify-tls --token <token>` | `{"alive": true, "probeStatus": 404}` |
+| `pg-agent run … --project-id linux-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --workers 2 --task-timeout 120` | 退出码 0；`TEMPLATE=2, total=2, reused=0`；taskId `T8f6557…`、`T8cd36a…` |
+| `pg-agent inspect <run_dir>/packages/DEMO-SQL-001` | 10 个文件、60,153 字节；产品 `apisix, modsecurity, openrasp`；4 个待绑定模板 |
+| `pg-agent demo --out /tmp/pg_demo_linux_check`（离线 stub） | `AWAITING_APPROVAL=3, TEMPLATE=1, FAILED=1, total=5`（与既有文档一致） |
+| `pg-agent mcp`（stdio，环境变量指向 8443 网关） | `initialize` 返回 `policyguard-agent 0.1.0`；`tools/list` 9 个工具；`pg_health` → `ok=true, alive=true, probeStatus=404` |
+| `sh scripts/start-local-policyguard.sh` | 自动定位同级 `../policy-guard-0.5.7` 与 `.venv`，`GET /healthz` 返回 `{"status":"ok","version":"0.5.7"}` |
+
+---
+
+## 5. Linux 使用速查
+
+### 5.1 依赖安装（Linux 主机一次）
+
+```sh
+# 系统
+cd policy-guard-0.5.7
+python3 -m venv .venv && .venv/bin/python -m pip install -e .
+python3 -m venv .venv-scanner && .venv-scanner/bin/python -m pip install semgrep==1.182.1
+# Agent
+cd ../policyguard-agent
+python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
+```
+
+> 离线机器：用同架构在线机 `pip download` 打包 wheel，或用 `POLICY_GUARD_SEMGREP_CORE=/path/to/semgrep-core` 复用已有引擎。
+
+### 5.2 裸机单跑系统
+
+```sh
+cd policy-guard-0.5.7
+bash deploy/linux/init.sh
+bash deploy/linux/start.sh && bash deploy/linux/status.sh
+# systemd： sudo bash deploy/linux/install-service.sh && bash deploy/linux/verify-service.sh
+```
+
+### 5.3 系统 + 参考网关（Deploy/windows 的 Linux 版）
+
+```sh
+cd policyguard-agent
+bash deploy/linux/init.sh      # .env（随机 token）+ 自签证书
+bash deploy/linux/start.sh
+bash deploy/linux/status.sh    # 期望 no_token=401 with_token=404
+export PG_AGENT_BASE_URL=https://127.0.0.1:8443
+export PG_AGENT_TOKEN=$(grep '^PG_PROXY_TOKEN=' deploy/linux/.env | cut -d= -f2)
+.venv/bin/pg-agent health --base-url "$PG_AGENT_BASE_URL" --no-verify-tls --token "$PG_AGENT_TOKEN"
+bash deploy/linux/stop.sh
+# systemd： sudo bash deploy/linux/install-service.sh && bash deploy/linux/verify-service.sh
+```
+
+### 5.4 其他已有 Linux 通道（未改动）
+
+- Docker：`docker compose up -d --build`（源码根目录 `Dockerfile` / `docker-compose.yml`）或 `02_Linux/` 离线镜像 + `kylin-start.sh`（海光麒麟）。
+- 生产加固：`policyguard-agent/deploy/prod/`（nginx TLS + Token + IP 白名单 + 限流，Caddy 备用，systemd/Compose）。
+- 构建：`sh packaging/build.sh [--onefile] [--scanner-core /path/semgrep-core]`（在 Linux 上原生构建 Linux 可执行包）；CI 矩阵已加 `ubuntu-latest`。
+
+---
+
+## 6. 限制与未验证项
+
+1. 本机是 macOS（POSIX），**不是真实 Linux 发行版**：脚本用 POSIX `sh` 编写、`/proc` 读取带 `ps` 回退，`sh -n` 语法与功能均在 POSIX 上验证；未在 Ubuntu/Kylin 实机跑过。
+2. 本机 **Docker daemon 不可用**：未重建 `policy-guard-0.5.7-linux-amd64-docker.tar.gz` 镜像（原镜像仍可沿用；源码与镜像同版本 0.5.7）。
+3. 本机 **systemd 不可用**：两个 systemd 单元只做了 `--dry-run` 渲染与占位符/加固项静态检查，未实际 `systemctl enable --now`；单元含 `ProtectHome=true`，部署在 `/opt` 或非 home 目录（或按 README 调整）。
+4. 未做 Windows 侧回归（本机无 Windows）；Windows 分支代码与 `deploy/windows/`、`build.bat` 均原样保留，未删除。
+5. 源码包补入的 `lab/policy-inputs` 3 个 JSON 取自本工作区 `lab/policy-inputs/`（文件名与 3 项验收测试对应：CVE-2021-41773 / CVE-2021-44228 / CVE-2023-23752）。
+6. 自签证书仅适合测试；生产请用组织 CA 或 `deploy/prod` 的 nginx TLS。
+7. 五个对接接口在应用内免登录，跨机暴露前必须置于 Token + IP 白名单 + TLS 反代之后；不要把 `--host 0.0.0.0` 或 27080 直接暴露到不可信网络。
+
+---
+
+## 7. 后续实现（2026-12-17）：本地引擎模式、本地 API 与离线包
+
+对应 [agent脱离原系统迁移方法.md](agent脱离原系统迁移方法.md) 的推荐路线 A，已在 `policyguard-agent/` 落地：
+
+- **引擎 vendor**：`policyguard_engine/`（38 个来自系统 `app/` 的模块，`ENGINE_VERSION = "0.5.7"`；`assets/rules/scanning.yml`、`assets/cacert.pem`、`assets/third-party/`；`engine_root()` / `discover_core()` / `data_dir()` 已改造；不含 FastAPI/static/worker）。
+- **本地引擎后端**：`policyguard_agent/local_engine.py` 的 `LocalEngineClient`，与 `PolicyGuardClient` 同 6 个方法（health/upload_project/create_task/task_status/download_package/cancel_task），复用 `Store` + `commit_project` + `execute_task`，进程内线程执行任务。
+- **接线**：`config.py` 增 `engine`（`PG_AGENT_ENGINE=remote|local`）与 `engine_data_dir`（`PG_AGENT_ENGINE_DATA`，默认 `pg_agent_engine`）；`client.build_client()` 工厂；`orchestrator` 默认走工厂（`run_summary.baseUrl` 本地为 `local://engine`，`config.engine` 记录在摘要）；`cli` 增 `--engine` / `--engine-data` / `serve`；`tools` 用工厂且 local 模式的 `pg_plan_binding` note 指向引擎数据目录的 `bindings.json`。
+- **本地 HTTP API**：`policyguard_agent/local_api.py` + `pg-agent serve`（`127.0.0.1:27100`，默认 local 引擎）：保留 5 个 0.5.7 契约接口 + `GET /healthz` + `POST /api/v1/run`（一步式）+ `GET /api/v1/tools` + `POST /api/v1/tools/{name}`；标准库 `http.server`，无新依赖。
+- **离线包**：`scripts/build_offline_bundle.sh` → `dist/policyguard-agent-offline-<ver>-<os>-<arch>/`（`wheels/` 含 policyguard_agent 与 httpx/pydantic/pyyaml 全部 wheel、`semgrep-core`(+`libs/`)、`install.sh`/`run.sh`、`examples/`、`README_离线使用.md`、`SHA256SUMS.txt`）；目标机 `sh install.sh` 仅用本地 wheel 建 `.venv`。
+- **测试**：`tests/engine/`（从系统迁移的 107 项非 HTTP 引擎测试 + 2.4MB 测试数据）、`tests/test_local_engine.py`（7）、`tests/test_local_api.py`（6）；`tests/engine/conftest.py` 在无 semgrep-core 时自动跳过 3 个扫描测试文件。
+- **文档**：`policyguard-agent/docs/本地引擎与离线部署.md`（命令、API 表、离线包结构、验证记录、边界）。
+
+验证（2026-12-17，同一 macOS arm64 环境）：
+
+| 项 | 结果 |
+| --- | --- |
+| `tests/engine`（有 semgrep-core） | 107 passed |
+| `tests/engine`（无 semgrep-core） | 49 passed, 58 skipped（自动跳过扫描模块） |
+| `tests/test_local_engine.py` / `tests/test_local_api.py` | 7 passed / 6 passed |
+| Agent 全量 pytest | **231 passed, 3 skipped**（Windows-only 3 项） |
+| Golden parity（真实 0.5.7 服务端 vs `--engine local`） | 未绑定：2 包 10/10 文件一致；已绑定（`AWAITING_APPROVAL`, `CONFIGURATION`, `deployable=true`）：7/6 文件一致；差异仅为任务 ID、时间戳与 `expires_at_ms` |
+| 离线包：构建 + `install.sh`（仅本地 wheel）+ 死代理环境 `health/run/inspect` | 成功，无出站请求；TEMPLATE=2，包 10 文件 |
+| 离线包内置 semgrep-core 扫描 `examples/demo_project` | `sql_injection app.py:11`（engine=semgrep-ce, status=completed） |
+| 离线包 `serve` + curl | `/healthz`、`/api/v1/run`、`/api/v1/tools/pg_health` 正常（engine=local） |

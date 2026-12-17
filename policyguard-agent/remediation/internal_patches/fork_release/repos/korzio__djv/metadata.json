@@ -1,0 +1,38 @@
+{
+  "repo": "korzio/djv",
+  "cve": "CVE-2020-28464",
+  "cwe": "CWE-94",
+  "sample": "03-126",
+  "fix": "c2a5adef47a5",
+  "patch_source": "48fe9544e1497653d4089209b01e55f3255586eb",
+  "parent": "5227a0637abff6654c60bdf7cf94881260a35c76",
+  "committed": "2020-12-04T11:55:55.000+01:00",
+  "subject": "\\u003cdiv\\u003eavoid injected code execution\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2020-28464-c2a5adef",
+  "tag": "policyguard-CVE-2020-28464-c2a5adef",
+  "patch_name": "c2a5adef.patch",
+  "sha256": "216daa68d88b1a993fa0c4f74b238d1430e07c24eb17cdeed5f0c36c54881c5c",
+  "files": [
+    [
+      "lib/djv.js",
+      "lib/djv.js"
+    ],
+    [
+      "lib/utils/template.js",
+      "lib/utils/template.js"
+    ],
+    [
+      "test/issues/vulnerability-exec-file-from-schema.js",
+      "test/issues/vulnerability-exec-file-from-schema.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 3,
+    "missing": [],
+    "syntax_checked": 3,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

@@ -1,0 +1,8 @@
+{
+  "policy": {"policy_id": "P63", "vuln_id": "V63", "vuln_type": "test", "rules": [
+    {"rule_id": "r1", "type": "rate_limit", "conditions": [{"field": "rate", "op": "gt", "value": "abc/60"}]}
+  ]},
+  "expected_integrity_codes": ["SYNTAX_ERROR"],
+  "expected_integrity_issues": [{"rule_id": "r1", "code": "SYNTAX_ERROR", "severity": "error"}],
+  "expected_conflicts": []
+}

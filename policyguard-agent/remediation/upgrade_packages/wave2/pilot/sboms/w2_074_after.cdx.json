@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:22:23+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "pixl-class",
+      "version": "1.0.3",
+      "purl": "pkg:npm/pixl-class@1.0.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "84ad2a1ffdabb5a703fb24e4dbbdbe38facd509c348f8acd5f388d87a67c098e"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pixl-class/-/pixl-class-1.0.3.tgz"
+        }
+      ]
+    }
+  ]
+}

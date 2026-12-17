@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:22:18+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "diskusage-ng",
+      "version": "1.0.0",
+      "purl": "pkg:npm/diskusage-ng@1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "09d9e11028cb8d37758e5bab0a223548d11c8207c0c072637c9a2c5f2c02bf45"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/diskusage-ng/-/diskusage-ng-1.0.0.tgz"
+        }
+      ]
+    }
+  ]
+}

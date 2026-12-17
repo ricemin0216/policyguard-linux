@@ -1,0 +1,30 @@
+{
+  "repo": "TRomesh/ffmpegdotjs",
+  "cve": "CVE-2021-23376",
+  "cwe": "CWE-78",
+  "sample": "03-029",
+  "fix": "dae868764d64",
+  "patch_source": "dae868764d6418dac081ed1aa84c636645ba6adb",
+  "parent": "b7395daf0bdcb81218340427eb7073cdd28462af",
+  "committed": "2022-04-01T13:49:41.000+01:00",
+  "subject": "\\u003cdiv\\u003eUse execFile instead of exec.\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2021-23376-dae86876",
+  "tag": "policyguard-CVE-2021-23376-dae86876",
+  "patch_name": "dae86876.patch",
+  "sha256": "7523b1bd74cd56743825fb6ddc24d569a15fb1be245855c133e37cdddbf68041",
+  "files": [
+    [
+      "index.js",
+      "index.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

@@ -1,0 +1,4 @@
+app.get("/users", (req, res) => {
+  const value = req.query.id;
+  db.query("SELECT * FROM users WHERE id = ?", [value]);
+});

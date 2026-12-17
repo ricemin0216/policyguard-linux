@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:20:06+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "total.js",
+      "version": "3.4.6",
+      "purl": "pkg:npm/total.js@3.4.6",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "add0ef7dfe86d3b90c5078e9e61071093a140ff91d2a98d079e06a0bfc78ca6c"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/total.js/-/total.js-3.4.6.tgz"
+        }
+      ]
+    }
+  ]
+}

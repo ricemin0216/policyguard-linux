@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:37+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "dns-sync",
+      "version": "0.2.0",
+      "purl": "pkg:npm/dns-sync@0.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8d673490e2b738a6dc2b468f556d7fd28d689828f8382450da851f51c0584b27"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/dns-sync/-/dns-sync-0.2.0.tgz"
+        }
+      ]
+    }
+  ]
+}

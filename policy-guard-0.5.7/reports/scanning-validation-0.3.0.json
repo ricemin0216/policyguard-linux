@@ -1,0 +1,64 @@
+{
+  "verified_at_utc": "2026-10-26T13:24:44.837266+00:00",
+  "engine": "Semgrep CE core",
+  "engine_version": "semgrep-core version: 1.182.1 (6f7d77ede0)",
+  "ruleset_version": "0.3.0",
+  "rule_count": 18,
+  "languages": [
+    "java",
+    "javascript",
+    "php",
+    "python",
+    "typescript"
+  ],
+  "vulnerability_types": [
+    "path_traversal",
+    "rce",
+    "sql_injection",
+    "ssrf",
+    "xss"
+  ],
+  "rules_sha256": "79f3f981862bc51160cb137bc1c32e6b1b53be4026c15ea700b5ed15727367aa",
+  "adapter_sha256": "e9713a89a1f1c72c846b3cb68b8757fbf48f7e75facaf32ff81bbf423f5e2b64",
+  "verification": {
+    "command": ".venv-macos/bin/python -m pytest tests/test_scanning.py -q",
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "coverage": [
+      "actual engine: Python, Java, JavaScript, TypeScript, PHP request-data-to-sink fixtures",
+      "Python subprocess check_output/check_call/Popen/run shell=True vs safe argument arrays",
+      "parameterized SQL and constant queries do not trigger fixture",
+      "uploaded source is not executed",
+      "Python syntax failure is visible as partial scan",
+      "missing engine, wall timeout, malformed engine output fail explicitly",
+      "actual engine: two same-language source files scan independently without invalid core CLI call"
+    ]
+  },
+  "execution_controls": {
+    "local_rules_only": true,
+    "uploaded_code_execution": false,
+    "shell_invocation": false,
+    "total_engine_timeout_seconds": 60,
+    "per_rule_file_timeout_seconds": 3,
+    "engine_memory_limit_mib": 512,
+    "max_file_mib": 2,
+    "max_findings": 2000
+  },
+  "route_inference": "Static Flask/FastAPI, Express and simple Spring annotations are hints only; mounting prefixes, dynamic routing and reverse-proxy rewriting require review. Unavailable or multi-method hints use *.",
+  "non_goals": [
+    "No claim of complete language/framework/vulnerability coverage",
+    "No independent production detection-accuracy metric established",
+    "No proof of exploitability from static findings",
+    "No SCA/dependency vulnerability inventory",
+    "No execution of target applications, tests, build scripts or package managers",
+    "No source-code repair or automatic production deployment"
+  ],
+  "references": [
+    "https://semgrep.dev/products/community-edition/",
+    "https://semgrep.dev/blog/2025/semgrep-community-edition-fall-release-2025"
+  ],
+  "license": "Bundled Semgrep distribution LICENSE is LGPL-2.1; original local rules are authored for this project, no remote registry rule pack is fetched.",
+  "pre_acceptance_adapter_sha256": "833f23d6802ec13d65ee222b7ed3c6953cbfac375bbf22be2f5c6f38f951ff55",
+  "acceptance_report": "reports/scanning-acceptance-0.3.0.json"
+}

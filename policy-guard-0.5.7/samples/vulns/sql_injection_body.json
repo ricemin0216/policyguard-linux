@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0002",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "登录接口 SQL 注入（请求体）",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "app.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://app.example.com/api/login",
+    "headers": {
+      "User-Agent": "python-requests/2.31.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://app.example.com/login"
+    },
+    "query": {},
+    "body": "username=admin&password=' OR '1'='1",
+    "client_ip": "198.51.100.23"
+  },
+  "description": "password 参数拼接 SQL，存在绕过登录风险"
+}

@@ -1,0 +1,18 @@
+{
+  "vuln_id": "VULN-2026-0022",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "用户信息接口 SQL 注入（无源 IP 记录）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "app.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://app.example.com/api/user/info?id=1%27%20OR%201%3D1--",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://app.example.com/"
+    },
+    "query": {"id": "1' OR 1=1--"}
+  },
+  "description": "边界样本：PoC 未记录源 IP，应跳过 IP 封禁策略"
+}

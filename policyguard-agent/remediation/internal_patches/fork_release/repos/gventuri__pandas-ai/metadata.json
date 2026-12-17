@@ -1,0 +1,34 @@
+{
+  "repo": "gventuri/pandas-ai",
+  "cve": "CVE-2023-39660",
+  "cwe": "CWE-94",
+  "sample": "03-051",
+  "fix": "3aac79be8fc1",
+  "patch_source": "3aac79be8fc1d18b53d66a566adddbbdd2b38ad5",
+  "parent": "b452b3b878ec1f5552472a857a7a6e11c61381b1",
+  "committed": "2023-07-29T01:29:40.000+02:00",
+  "subject": "\\u003cdiv\\u003efix: bypass the security check with prompt injection (\\u003ca class=\\",
+  "branch": "policyguard/CVE-2023-39660-3aac79be",
+  "tag": "policyguard-CVE-2023-39660-3aac79be",
+  "patch_name": "3aac79be.patch",
+  "sha256": "383360dd7834b8919d494e7c82dfced055b215f6a65d81d354bda75f33687d23",
+  "files": [
+    [
+      "pandasai/__init__.py",
+      "pandasai/__init__.py"
+    ],
+    [
+      "tests/test_pandasai.py",
+      "tests/test_pandasai.py"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 2,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

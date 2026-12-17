@@ -1,0 +1,44 @@
+{
+  "vuln_id": "VULN-2026-0086",
+  "vuln_type": "sql_injection",
+  "title": "PATCH JSON筛选字段SQL注入（IPv6验证源）",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-sql-injection.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "PATCH",
+    "uri": "https://acceptance-sql-injection.example.test/v3/catalog/query",
+    "headers": {
+      "Content-Type": "application/json",
+      "Referer": "https://acceptance-sql-injection.example.test/"
+    },
+    "query": {},
+    "body": "{\"filter\":\"1 OR 2=2\"}",
+    "client_ip": "2001:db8:30::86"
+  },
+  "description": "模拟JSON筛选内容拼入SQL。PATCH方法、JSON原始体与IPv6源地址均为输入变体；期望对原始JSON体匹配攻击特征，不能把JSON片段误当表单参数名。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_ip",
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-sql-injection.example.test",
+  "expected_target_path": "/v3/catalog/query",
+  "acceptance_rationale": "模拟JSON筛选内容拼入SQL。PATCH方法、JSON原始体与IPv6源地址均为输入变体；期望对原始JSON体匹配攻击特征，不能把JSON片段误当表单参数名。",
+  "cwe": "CWE-89",
+  "expected_payload_condition_fields": [
+    "body"
+  ],
+  "expected_ip_cidr": "2001:db8:30::86/128"
+}

@@ -1,0 +1,193 @@
+{
+  "version": "0.3.0",
+  "acceptance_snapshot": "0.3.0-acceptance-6",
+  "evaluated_at_utc": "2026-11-01T07:47:26.891625+00:00",
+  "protocol": {
+    "version": "0.3.0",
+    "protocol": "independent_acceptance_2026_11_01",
+    "frozen_at_utc": "2026-11-01T07:41:58.168129+00:00",
+    "before_engine_observation": true,
+    "total_cases": 172,
+    "new_cases": 30,
+    "new_positive_cases": 15,
+    "new_negative_cases": 15,
+    "per_language": "6 cases each: 3 positive and 3 negative",
+    "rules_count": 20,
+    "rules_sha256": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+    "manifest_sha256": "17e4a043fa538b19e4a12b1d5ea40483e1a5f30b2592bef0e5e04d0f0e7643fa",
+    "frozen_manifest": "reports/scanning-manifest-0.3.0-independent-labels-frozen.json",
+    "hash_manifest": "reports/scanning-independent-labels-0.3.0.sha256",
+    "rule_or_label_changes_during_primary_acceptance": "not_permitted",
+    "source_execution": "not_performed_parse_only"
+  },
+  "labels_and_rules_unchanged": true,
+  "prior_142_case_results_unchanged": true,
+  "before_expansion": {
+    "supported_surface": {
+      "cases": 113,
+      "expected_positive_cases": 60,
+      "expected_negative_cases": 53,
+      "case_tp": 60,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 53,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 113,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 60,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "all_cases": {
+      "cases": 142,
+      "expected_positive_cases": 76,
+      "expected_negative_cases": 66,
+      "case_tp": 60,
+      "case_fp": 0,
+      "case_fn": 16,
+      "case_tn": 66,
+      "binary_case_accuracy": 0.887324,
+      "exact_case_matches": 126,
+      "exact_case_agreement": 0.887324,
+      "finding_tp": 60,
+      "finding_fp": 0,
+      "finding_fn": 16,
+      "finding_precision": 1.0,
+      "finding_recall": 0.789474,
+      "negative_case_specificity": 1.0
+    }
+  },
+  "independent_30_cases": {
+    "cases": 30,
+    "expected_positive_cases": 15,
+    "expected_negative_cases": 15,
+    "case_tp": 15,
+    "case_fp": 5,
+    "case_fn": 0,
+    "case_tn": 10,
+    "binary_case_accuracy": 0.833333,
+    "exact_case_matches": 25,
+    "exact_case_agreement": 0.833333,
+    "finding_tp": 15,
+    "finding_fp": 5,
+    "finding_fn": 0,
+    "finding_precision": 0.75,
+    "finding_recall": 1.0,
+    "negative_case_specificity": 0.666667
+  },
+  "after_expansion": {
+    "supported_surface": {
+      "cases": 143,
+      "expected_positive_cases": 75,
+      "expected_negative_cases": 68,
+      "case_tp": 75,
+      "case_fp": 5,
+      "case_fn": 0,
+      "case_tn": 63,
+      "binary_case_accuracy": 0.965035,
+      "exact_case_matches": 138,
+      "exact_case_agreement": 0.965035,
+      "finding_tp": 75,
+      "finding_fp": 5,
+      "finding_fn": 0,
+      "finding_precision": 0.9375,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.926471
+    },
+    "all_cases": {
+      "cases": 172,
+      "expected_positive_cases": 91,
+      "expected_negative_cases": 81,
+      "case_tp": 75,
+      "case_fp": 5,
+      "case_fn": 16,
+      "case_tn": 76,
+      "binary_case_accuracy": 0.877907,
+      "exact_case_matches": 151,
+      "exact_case_agreement": 0.877907,
+      "finding_tp": 75,
+      "finding_fp": 5,
+      "finding_fn": 16,
+      "finding_precision": 0.9375,
+      "finding_recall": 0.824176,
+      "negative_case_specificity": 0.938272
+    }
+  },
+  "errors": [
+    {
+      "case_id": "independent_python_sql_decimal_safe",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "case_id": "independent_java_sql_double_valueof",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "case_id": "independent_java_file_single_equals",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 5
+        }
+      ]
+    },
+    {
+      "case_id": "independent_javascript_sql_number_parsefloat",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "case_id": "independent_typescript_markup_number_safe",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.ts",
+          "line": 3
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "independent_positive_recall": "15/15 = 100%",
+    "independent_finding_precision": "15/20 = 75.00%",
+    "independent_exact_case_agreement": "25/30 = 83.33%",
+    "previous_100_percent_generalized_to_new_safe_controls": false,
+    "production_accuracy_claim": false
+  },
+  "remaining_limitations": [
+    "Five new safe controls are false positives: Python Decimal, Java Double.valueOf, Java single exact equals, JavaScript Number.parseFloat, and TypeScript Number in HTML text.",
+    "Sixteen pre-declared capability-gap positives remain FN.",
+    "Internal synthetic samples are not a third-party benchmark or dynamic exploit confirmation."
+  ]
+}

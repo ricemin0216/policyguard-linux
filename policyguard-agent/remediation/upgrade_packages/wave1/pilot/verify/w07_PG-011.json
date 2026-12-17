@@ -1,0 +1,17 @@
+{
+  "group": "PG-011",
+  "repo": "apache/dubbo",
+  "package": "org.apache.dubbo:dubbo-parent",
+  "target": "2.7.13",
+  "before_versions": [
+    "2.7.12"
+  ],
+  "after_versions": [
+    "2.7.13"
+  ],
+  "matched_by": [
+    "org.apache.dubbo:dubbo(家族匹配)"
+  ],
+  "status": "passed",
+  "errors": []
+}

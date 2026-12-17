@@ -1,0 +1,28 @@
+[Unit]
+Description=PolicyGuard Agent hardening gateway (TLS 8443 -> 127.0.0.1:@HTTP_PORT@)
+Documentation=file://@AGENT_ROOT@/README.md
+After=network.target policyguard.service
+Wants=policyguard.service
+
+[Service]
+Type=simple
+User=@PG_USER@
+Group=@PG_GROUP@
+WorkingDirectory=@AGENT_ROOT@
+EnvironmentFile=@ENV_FILE@
+ExecStart=@AGENT_PYTHON@ -m policyguard_agent.gateway --upstream http://127.0.0.1:@HTTP_PORT@ --listen-host @LISTEN_HOST@ --listen-port @HTTPS_PORT@ --certfile @CERTFILE@ --keyfile @KEYFILE@ --audit @AUDIT@ @ALLOW_ARGS@
+Restart=on-failure
+RestartSec=3
+
+# Process hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+ReadWritePaths=@LOG_DIR@
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

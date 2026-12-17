@@ -1,0 +1,9 @@
+{
+  "policy": {"policy_id": "P64", "vuln_id": "V64", "vuln_type": "test", "rules": [
+    {"rule_id": "broad", "type": "block_uri", "action": "deny", "conditions": [{"field": "uri", "op": "regex", "value": "^/api/.*"}]},
+    {"rule_id": "narrow", "type": "block_uri", "action": "allow", "conditions": [{"field": "uri", "op": "regex", "value": "^/api/user$"}, {"field": "method", "op": "eq", "value": "GET"}]}
+  ]},
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [{"a": "broad", "b": "narrow", "code": "SHADOW"}]
+}

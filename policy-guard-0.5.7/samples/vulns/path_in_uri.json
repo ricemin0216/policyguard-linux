@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0024",
+  "vuln_type": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "静态文件服务路径穿越（载荷在路径中）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "files.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://files.example.com/files/../../../etc/passwd",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://files.example.com/"
+    },
+    "query": {},
+    "client_ip": "198.51.100.11"
+  },
+  "description": "边界样本：载荷位于 URI 路径而非参数，应生成 URI 阻断与 IP 封禁"
+}

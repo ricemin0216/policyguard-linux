@@ -1,0 +1,49 @@
+{
+  "policy": {
+    "policy_id": "P85",
+    "vuln_id": "V85",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "repeated",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/admin"
+          },
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/admin"
+          }
+        ],
+        "action": "deny"
+      },
+      {
+        "rule_id": "single",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/admin"
+          }
+        ],
+        "action": "deny"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [
+    {
+      "a": "repeated",
+      "b": "single",
+      "code": "REDUNDANT"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "人工语义金标准：A且A与A等价；重复同字段相同条件不应导致等价关系丢失。用于暴露保守比较边界。"
+}

@@ -1,0 +1,25 @@
+{
+  "version": "0.5.7",
+  "regression_passed": 199,
+  "platforms": [
+    {
+      "platform": "Windows_EXE",
+      "mixed_upload_checks": 9,
+      "browser_checks": 5,
+      "integration_contract_verified": true
+    },
+    {
+      "platform": "Linux_Docker",
+      "mixed_upload_checks": 9,
+      "browser_checks": 5,
+      "integration_contract_verified": true
+    }
+  ],
+  "chinese_json_filenames": [
+    "配置包清单.json",
+    "防护策略.json"
+  ],
+  "severity_source": "保留输入/扫描评级，缺失或无法识别时显示未评级；不按漏洞类型推断",
+  "old_packages_rewritten": false,
+  "hygon_physical_tested": false
+}

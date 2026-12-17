@@ -1,0 +1,42 @@
+{
+  "repo": "ansible/ansible",
+  "cve": "CVE-2021-3583",
+  "cwe": "CWE-94",
+  "sample": "03-034",
+  "fix": "8aa850e3573e",
+  "patch_source": "8aa850e3573e48c9a2f12aef84e8a3a6f5ba4847",
+  "parent": "67d2d139975eed0b0c38ce3e0255d5ad06716d47",
+  "committed": "2021-06-11T16:43:22.000-05:00",
+  "subject": "\\u003cdiv\\u003efix unsafe preservation across newlines (\\u003ca class=\\",
+  "branch": "policyguard/CVE-2021-3583-8aa850e3",
+  "tag": "policyguard-CVE-2021-3583-8aa850e3",
+  "patch_name": "8aa850e3.patch",
+  "sha256": "64b64c5cc814328c9d4267dce4aac748af6a1c11b1e34bacfceedf306be2c1a9",
+  "files": [
+    [
+      "changelogs/fragments/fix_unsafe_newline.yml",
+      "changelogs/fragments/fix_unsafe_newline.yml"
+    ],
+    [
+      "lib/ansible/template/__init__.py",
+      "lib/ansible/template/__init__.py"
+    ],
+    [
+      "test/integration/targets/template/runme.sh",
+      "test/integration/targets/template/runme.sh"
+    ],
+    [
+      "test/integration/targets/template/unsafe.yml",
+      "test/integration/targets/template/unsafe.yml"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 4,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

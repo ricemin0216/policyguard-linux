@@ -1,0 +1,11 @@
+{
+  "group_id": "PG-001",
+  "asset_unit": "cms-api",
+  "environment": "production",
+  "deployment": "container",
+  "collected_at": "2026-12-13T10:00:00+08:00",
+  "submitter": "你的姓名或工号",
+  "tool": "syft 1.57.2",
+  "evidence": "image sha256:... / host path / pipeline run id",
+  "sbom_sha256": "<将对应 .cdx.json 的 sha256 填在这里>"
+}

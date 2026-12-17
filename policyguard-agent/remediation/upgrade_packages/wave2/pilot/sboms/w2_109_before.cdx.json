@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:44+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "pidusage",
+      "version": "2.0.16",
+      "purl": "pkg:npm/pidusage@2.0.16",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "542c7c129806c2199b641f9bcb77c7cb73b0eb3b0274e8365c159a1cfb7cc789"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pidusage/-/pidusage-2.0.16.tgz"
+        }
+      ]
+    }
+  ]
+}

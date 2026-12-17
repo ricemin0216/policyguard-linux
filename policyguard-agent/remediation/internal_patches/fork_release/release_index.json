@@ -1,0 +1,1015 @@
+[
+  {
+    "repo": "adi928/ipycache",
+    "cve": "CVE-2019-7539",
+    "cwe": "CWE-94",
+    "sample": "03-013",
+    "fix": "c73a726744c9",
+    "patch_source": "c73a726744c90cc2cb200b159edbaf5deddcb753",
+    "parent": "2c334c5885b9136ade0010770e3c895aa9075e80",
+    "committed": "2020-02-03T21:27:30.000-05:00",
+    "subject": "\\u003cdiv\\u003eFix for arbitrary code execution while unpickling in ipycache.load_vars() method.\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2019-7539-c73a7267",
+    "tag": "policyguard-CVE-2019-7539-c73a7267",
+    "patch_name": "c73a7267.patch",
+    "sha256": "89b1694f131ceba6c283ef687f04c4d6645d46eb492413491a5307cd1d74f75e",
+    "files": [
+      [
+        "ipycache.py",
+        "ipycache.py"
+      ],
+      [
+        "test_ipycache.py",
+        "test_ipycache.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 2,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布",
+    "commits": 2,
+    "backport_fix_commit": "afa551c8eb345ca13022330935aaa1c386ce8bee",
+    "backport_fix_note": "fix backport: use restricted_loads result when loading cached variables"
+  },
+  {
+    "repo": "adriano-di-giovanni/node-df",
+    "cve": "CVE-2019-15597",
+    "cwe": "CWE-94",
+    "sample": "03-012",
+    "fix": "72bcceab653b",
+    "patch_source": "72bcceab653bc064583d438072eb20f2d73654be",
+    "parent": "c0b554a9ed73eef970ce5d72cf3ec2d89c542a5d",
+    "committed": "2020-02-22T16:56:01.000+05:30",
+    "subject": "\\u003cdiv\\u003eFixed Command Injection Vulnerability\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2019-15597-72bcceab",
+    "tag": "policyguard-CVE-2019-15597-72bcceab",
+    "patch_name": "72bcceab.patch",
+    "sha256": "7527de1bb93fdac953e27e10e34e0486905ddb5b28a961035397029c756ffcc5",
+    "files": [
+      [
+        "lib/index.js",
+        "lib/index.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布",
+    "commits": 2,
+    "backport_fix_commit": "78e00bd1315bac66b847f1ea3c35bce5d5ea8003",
+    "backport_fix_note": "fix backport: invoke df via execFile to avoid shell escaping regression"
+  },
+  {
+    "repo": "ansible/ansible",
+    "cve": "CVE-2021-3583",
+    "cwe": "CWE-94",
+    "sample": "03-034",
+    "fix": "8aa850e3573e",
+    "patch_source": "8aa850e3573e48c9a2f12aef84e8a3a6f5ba4847",
+    "parent": "67d2d139975eed0b0c38ce3e0255d5ad06716d47",
+    "committed": "2021-06-11T16:43:22.000-05:00",
+    "subject": "\\u003cdiv\\u003efix unsafe preservation across newlines (\\u003ca class=\\",
+    "branch": "policyguard/CVE-2021-3583-8aa850e3",
+    "tag": "policyguard-CVE-2021-3583-8aa850e3",
+    "patch_name": "8aa850e3.patch",
+    "sha256": "64b64c5cc814328c9d4267dce4aac748af6a1c11b1e34bacfceedf306be2c1a9",
+    "files": [
+      [
+        "changelogs/fragments/fix_unsafe_newline.yml",
+        "changelogs/fragments/fix_unsafe_newline.yml"
+      ],
+      [
+        "lib/ansible/template/__init__.py",
+        "lib/ansible/template/__init__.py"
+      ],
+      [
+        "test/integration/targets/template/runme.sh",
+        "test/integration/targets/template/runme.sh"
+      ],
+      [
+        "test/integration/targets/template/unsafe.yml",
+        "test/integration/targets/template/unsafe.yml"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 4,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "apache/activemq-artemis",
+    "cve": "CVE-2015-3208",
+    "cwe": "CWE-611",
+    "sample": "10-059",
+    "fix": "48d9951d879e",
+    "patch_source": "48d9951d879e0c8cbb59d4b64ab59d53ef88310d",
+    "parent": "879f4a6bb3b15dfc3d00bcde2d982194bd2dadc4",
+    "committed": "2015-05-21T13:00:11.000+01:00",
+    "subject": "\\u003cdiv\\u003eActiveMQ6-112 Add defaults to the selector parser doc builder\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2015-3208-48d9951d",
+    "tag": "policyguard-CVE-2015-3208-48d9951d",
+    "patch_name": "48d9951d.patch",
+    "sha256": "73cf040fea7bf486718dce580d55aa33ee037f4ddc665c543f28f9a13cfb7d45",
+    "files": [
+      [
+        "artemis-selector/src/main/java/org/apache/activemq/artemis/selector/filter/XalanXPathEvaluator.java",
+        "artemis-selector/src/main/java/org/apache/activemq/artemis/selector/filter/XalanXPathEvaluator.java"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "apache/inlong",
+    "cve": "CVE-2023-43668",
+    "cwe": "CWE-502",
+    "sample": "10-041",
+    "fix": "46c4e96a8483",
+    "patch_source": "46c4e96a84839bd540f47c659c9d8576e393da02",
+    "parent": "b30161e1ce96a8349472a32a33eb4b41caa1442a",
+    "committed": "2023-07-31T12:42:14.000+08:00",
+    "subject": "\\u003cdiv\\u003e[INLONG-8603][Manager] Fix the vulnerability to security attacks for the MySQL JDBC URL (\\u003ca class=\\",
+    "branch": "policyguard/CVE-2023-43668-46c4e96a",
+    "tag": "policyguard-CVE-2023-43668-46c4e96a",
+    "patch_name": "46c4e96a.patch",
+    "sha256": "5e1d5e3d0236bcc36ff2fb7067c844872f713739a4c3a680eb9bab65f7545370",
+    "files": [
+      [
+        "inlong-manager/manager-pojo/src/main/java/org/apache/inlong/manager/pojo/sink/mysql/MySQLSinkDTO.java",
+        "inlong-manager/manager-pojo/src/main/java/org/apache/inlong/manager/pojo/sink/mysql/MySQLSinkDTO.java"
+      ],
+      [
+        "inlong-manager/manager-pojo/src/test/java/org/apache/inlong/manager/pojo/sink/mysql/MySQLSinkDTOTest.java",
+        "inlong-manager/manager-pojo/src/test/java/org/apache/inlong/manager/pojo/sink/mysql/MySQLSinkDTOTest.java"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "cvandeplas/pystemon",
+    "cve": "CVE-2021-27213",
+    "cwe": "CWE-502",
+    "sample": "10-103",
+    "fix": "dbeb87afefdb",
+    "patch_source": "dbeb87afefdb63de2f4cff69b6f10c5965d14b54",
+    "parent": "8ea148589d3b8c860436b816b85b99b25fae9995",
+    "committed": "2021-02-13T23:06:38.000+05:30",
+    "subject": "\\u003cdiv\\u003eFixed code execution bug using SafeLoader()\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2021-27213-dbeb87af",
+    "tag": "policyguard-CVE-2021-27213-dbeb87af",
+    "patch_name": "dbeb87af.patch",
+    "sha256": "3656be097b0d3a1350a182cd89dc40ec08723d21bb931fbcb26aa0c61fdfb86b",
+    "files": [
+      [
+        "pystemon/config.py",
+        "pystemon/config.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "eggjs/egg-scripts",
+    "cve": "CVE-2018-3786",
+    "cwe": "CWE-78",
+    "sample": "03-120",
+    "fix": "b98fd03d1e3a",
+    "patch_source": "b98fd03d1e3aaed68004b881f0b3d42fe47341dd",
+    "parent": "08f8ea9429ee9727f5047af856d41c67de8ba23c",
+    "committed": "2018-08-19T12:39:47.000+08:00",
+    "subject": "\\u003cdiv\\u003efix: use execFile instead of exec for security reason (\\u003ca class=\\",
+    "branch": "policyguard/CVE-2018-3786-b98fd03d",
+    "tag": "policyguard-CVE-2018-3786-b98fd03d",
+    "patch_name": "b98fd03d.patch",
+    "sha256": "aba679b934c30cf99da736dc99eaf372cc06f219635ce26b3016207c254db8c4",
+    "files": [
+      [
+        ".travis.yml",
+        ".travis.yml"
+      ],
+      [
+        "appveyor.yml",
+        "appveyor.yml"
+      ],
+      [
+        "lib/cmd/start.js",
+        "lib/cmd/start.js"
+      ],
+      [
+        "package.json",
+        "package.json"
+      ],
+      [
+        "test/start.test.js",
+        "test/start.test.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 5,
+      "missing": [],
+      "syntax_checked": 2,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "garimpeiro-it/node-key-sender",
+    "cve": "CVE-2020-7627",
+    "cwe": "CWE-94",
+    "sample": "03-019",
+    "fix": "bea7d317576e",
+    "patch_source": "07f00574fa453cf84d37ea907ccf28d54b1ca439",
+    "parent": "795eafea5f136c555fa247b5ed3be5bcd42046a8",
+    "committed": "2020-08-24T23:43:51.000+05:30",
+    "subject": "\\u003cdiv\\u003eFixed command injection in node-key-sender\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2020-7627-bea7d317",
+    "tag": "policyguard-CVE-2020-7627-bea7d317",
+    "patch_name": "bea7d317.patch",
+    "sha256": "a2add757526dac4c27feb9c6e1c06ed98ddde2fc2aa0b5cfc75a9cdace126b42",
+    "files": [
+      [
+        "key-sender.js",
+        "key-sender.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "gventuri/pandas-ai",
+    "cve": "CVE-2023-39660",
+    "cwe": "CWE-94",
+    "sample": "03-051",
+    "fix": "3aac79be8fc1",
+    "patch_source": "3aac79be8fc1d18b53d66a566adddbbdd2b38ad5",
+    "parent": "b452b3b878ec1f5552472a857a7a6e11c61381b1",
+    "committed": "2023-07-29T01:29:40.000+02:00",
+    "subject": "\\u003cdiv\\u003efix: bypass the security check with prompt injection (\\u003ca class=\\",
+    "branch": "policyguard/CVE-2023-39660-3aac79be",
+    "tag": "policyguard-CVE-2023-39660-3aac79be",
+    "patch_name": "3aac79be.patch",
+    "sha256": "383360dd7834b8919d494e7c82dfced055b215f6a65d81d354bda75f33687d23",
+    "files": [
+      [
+        "pandasai/__init__.py",
+        "pandasai/__init__.py"
+      ],
+      [
+        "tests/test_pandasai.py",
+        "tests/test_pandasai.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 2,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "jas-/node-libnmap",
+    "cve": "CVE-2018-16461",
+    "cwe": "CWE-78",
+    "sample": "03-103",
+    "fix": "c235b24b0342",
+    "patch_source": "c235b24b0342e12a5dbf502f89daabe95883b6c8",
+    "parent": "49b72239b144ab7ffdf673b62e18bfd0760948f6",
+    "committed": "2018-10-21T23:19:20.000Z",
+    "subject": "\\u003cdiv\\u003ev0.4.16: Version bump \\u0026amp; move to a stream object with .spawn()\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2018-16461-c235b24b",
+    "tag": "policyguard-CVE-2018-16461-c235b24b",
+    "patch_name": "c235b24b.patch",
+    "sha256": "c2a668b6d3ddb7077f6d5af41ee63307d6652b6bf65a95da263ebd2afc2efe18",
+    "files": [
+      [
+        "lib/classes/tools.js",
+        "lib/classes/tools.js"
+      ],
+      [
+        "package.json",
+        "package.json"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "KBNLresearch/digger",
+    "cve": "CVE-2021-44556",
+    "cwe": "CWE-611",
+    "sample": "10-136",
+    "fix": "6697d1269d98",
+    "patch_source": "6697d1269d981e35e11f240725b16401b5ce3db5",
+    "parent": "399d0d5f4d50d36cce74047cf32c3f93a745f698",
+    "committed": "2021-08-25T16:54:38.000+02:00",
+    "subject": "\\u003cdiv\\u003eDisable entities while parsing XML\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2021-44556-6697d126",
+    "tag": "policyguard-CVE-2021-44556-6697d126",
+    "patch_name": "6697d126.patch",
+    "sha256": "4474841acf583d8bfec209cca9f27f7f43a30443b328e9d3cca979d5fecabb86",
+    "files": [
+      [
+        "remove_leading_place.py",
+        "remove_leading_place.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "korzio/djv",
+    "cve": "CVE-2020-28464",
+    "cwe": "CWE-94",
+    "sample": "03-126",
+    "fix": "c2a5adef47a5",
+    "patch_source": "48fe9544e1497653d4089209b01e55f3255586eb",
+    "parent": "5227a0637abff6654c60bdf7cf94881260a35c76",
+    "committed": "2020-12-04T11:55:55.000+01:00",
+    "subject": "\\u003cdiv\\u003eavoid injected code execution\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2020-28464-c2a5adef",
+    "tag": "policyguard-CVE-2020-28464-c2a5adef",
+    "patch_name": "c2a5adef.patch",
+    "sha256": "216daa68d88b1a993fa0c4f74b238d1430e07c24eb17cdeed5f0c36c54881c5c",
+    "files": [
+      [
+        "lib/djv.js",
+        "lib/djv.js"
+      ],
+      [
+        "lib/utils/template.js",
+        "lib/utils/template.js"
+      ],
+      [
+        "test/issues/vulnerability-exec-file-from-schema.js",
+        "test/issues/vulnerability-exec-file-from-schema.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 3,
+      "missing": [],
+      "syntax_checked": 3,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "KyleRoss/windows-cpu",
+    "cve": "CVE-2017-1000219",
+    "cwe": "CWE-78",
+    "sample": "03-101",
+    "fix": "b75e19aa2f74",
+    "patch_source": "b75e19aa2f7459a9506bceb577ba2341fe273117",
+    "parent": "da656c1a9d5edbf4e8bf0640f349aeb714a4f1a0",
+    "committed": "2017-04-13T00:32:09.000-04:00",
+    "subject": "\\u003cdiv\\u003eES6 Refactor + fix vulnerability\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2017-1000219-b75e19aa",
+    "tag": "policyguard-CVE-2017-1000219-b75e19aa",
+    "patch_name": "b75e19aa.patch",
+    "sha256": "2b9f9c03abaf629f322d82729c863292e59af465641d2d8f1ff823ca0de55bdb",
+    "files": [
+      [
+        "index.js",
+        "index.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "michaelschwarz/Ajax.NET-Professional",
+    "cve": "CVE-2021-43853",
+    "cwe": "CWE-502",
+    "sample": "10-092",
+    "fix": "c89e39b9679f",
+    "patch_source": "c89e39b9679fcb8ab6644fe21cc7e652cb615e2b",
+    "parent": "aa9b7a3766b02e116dd8bb534173233c6d383bd7",
+    "committed": "2021-12-22T09:24:12.000+01:00",
+    "subject": "\\u003cdiv\\u003efixed another XSS issue\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2021-43853-c89e39b9",
+    "tag": "policyguard-CVE-2021-43853-c89e39b9",
+    "patch_name": "c89e39b9.patch",
+    "sha256": "c53115d64699a82e9b013ffdc449481877bb627247a72c0573c259c0f02a6af2",
+    "files": [
+      [
+        "AjaxPro/Utilities/Constant.cs",
+        "AjaxPro/Utilities/Constant.cs"
+      ],
+      [
+        "AjaxPro/core.js",
+        "AjaxPro/core.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "mikeerickson/cd-messenger",
+    "cve": "CVE-2020-7675",
+    "cwe": "CWE-94",
+    "sample": "03-023",
+    "fix": "cbdf7d8c0646",
+    "patch_source": "f59ae545e8c381b6c9d66534275a656334161f63",
+    "parent": "f0ebcfffec747bd455f74f8abebb779877676e24",
+    "committed": "2020-08-07T11:13:00.000+02:00",
+    "subject": "\\u003cdiv\\u003efix direct dynamic code evaluation\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2020-7675-cbdf7d8c",
+    "tag": "policyguard-CVE-2020-7675-cbdf7d8c",
+    "patch_name": "cbdf7d8c.patch",
+    "sha256": "c6b95d345c43af6425f022b6bf4e8e14380e844d8e21400a56f783ecf8ab56fe",
+    "files": [
+      [
+        "src/messenger-node.js",
+        "src/messenger-node.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "mooz/node-pdf-image",
+    "cve": "CVE-2020-8132",
+    "cwe": "CWE-94",
+    "sample": "03-026",
+    "fix": "15c13846a966",
+    "patch_source": "15c13846a966c8513e30aff58471163a872b3b6d",
+    "parent": "5803471830e0227df33a4b645aefd6521ff441e0",
+    "committed": "2018-07-10T16:11:03.000+02:00",
+    "subject": "\\u003cdiv\\u003eresolve #340208 - Command injection in 'pdf-image', Severity:Medium (6.1) - \\u003cspan class=\\",
+    "branch": "policyguard/CVE-2020-8132-15c13846",
+    "tag": "policyguard-CVE-2020-8132-15c13846",
+    "patch_name": "15c13846.patch",
+    "sha256": "c37f196a896bc55db3a5fc947a1386fca434d48f542810d26aa21c45b4ad78a9",
+    "files": [
+      [
+        "index.js",
+        "index.js"
+      ],
+      [
+        "package.json",
+        "package.json"
+      ],
+      [
+        "tests/test-main.js",
+        "tests/test-main.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 3,
+      "missing": [],
+      "syntax_checked": 2,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "neo4j-contrib/neo4j-apoc-procedures",
+    "cve": "CVE-2018-1000820",
+    "cwe": "CWE-611",
+    "sample": "10-008",
+    "fix": "45bc09c8bd7f",
+    "patch_source": "45bc09c8bd7f17283e2a7e85ce3f02cb4be4fd1a",
+    "parent": "eceec75dcd360d5871306c6ab75ae615149e6d6f",
+    "committed": "2018-10-26T13:34:18.000+02:00",
+    "subject": "\\u003cdiv\\u003e\\n\\u003cspan class=\\",
+    "branch": "policyguard/CVE-2018-1000820-45bc09c8",
+    "tag": "policyguard-CVE-2018-1000820-45bc09c8",
+    "patch_name": "45bc09c8.patch",
+    "sha256": "0f04fc30c6acb2f034bf9a6d48861fc19952de2ec56029fb05a271ee9a775123",
+    "files": [
+      [
+        "src/main/java/apoc/load/Xml.java",
+        "src/main/java/apoc/load/Xml.java"
+      ],
+      [
+        "src/test/java/apoc/load/XmlTest.java",
+        "src/test/java/apoc/load/XmlTest.java"
+      ],
+      [
+        "src/test/resources/xml/xxe.xml",
+        "src/test/resources/xml/xxe.xml"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 3,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "nuxeo/richfaces",
+    "cve": "CVE-2013-4521",
+    "cwe": "CWE-502",
+    "sample": "10-123",
+    "fix": "6cbad2a6dcb7",
+    "patch_source": "6cbad2a6dcb70d3e33a6ce5879b1a3ad79eb1aec",
+    "parent": "f3c55583955791580729f7abe19f71090f7c9be6",
+    "committed": "2013-11-07T11:55:52.000+01:00",
+    "subject": "\\u003cdiv\\u003eNXBT-661: apply patch for \\u003ca title=\\",
+    "branch": "policyguard/CVE-2013-4521-6cbad2a6",
+    "tag": "policyguard-CVE-2013-4521-6cbad2a6",
+    "patch_name": "6cbad2a6.patch",
+    "sha256": "f8c741c7a3398b85529e4c9c8d0ea58aaf7744cb4825ce58c62adb3b941886fd",
+    "files": [
+      [
+        "framework/impl/src/main/java/org/ajax4jsf/resource/LookAheadObjectInputStream.java",
+        "framework/impl/src/main/java/org/ajax4jsf/resource/LookAheadObjectInputStream.java"
+      ],
+      [
+        "framework/impl/src/main/java/org/ajax4jsf/resource/ResourceBuilderImpl.java",
+        "framework/impl/src/main/java/org/ajax4jsf/resource/ResourceBuilderImpl.java"
+      ],
+      [
+        "framework/impl/src/main/java/org/ajax4jsf/resource/SerializableResource.java",
+        "framework/impl/src/main/java/org/ajax4jsf/resource/SerializableResource.java"
+      ],
+      [
+        "framework/impl/src/main/java/org/ajax4jsf/resource/UserResource.java",
+        "framework/impl/src/main/java/org/ajax4jsf/resource/UserResource.java"
+      ],
+      [
+        "framework/impl/src/main/resources/org/ajax4jsf/resource/resource-serialization.properties",
+        "framework/impl/src/main/resources/org/ajax4jsf/resource/resource-serialization.properties"
+      ],
+      [
+        "samples/richfaces-demo/src/main/java/org/richfaces/demo/media/MediaData.java",
+        "samples/richfaces-demo/src/main/java/org/richfaces/demo/media/MediaData.java"
+      ],
+      [
+        "samples/richfaces-demo/src/main/java/org/richfaces/demo/paint2d/PaintData.java",
+        "samples/richfaces-demo/src/main/java/org/richfaces/demo/paint2d/PaintData.java"
+      ],
+      [
+        "ui/paint2D/src/main/java/org/richfaces/renderkit/html/Paint2DResource.java",
+        "ui/paint2D/src/main/java/org/richfaces/renderkit/html/Paint2DResource.java"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 8,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "pytorch/pytorch",
+    "cve": "CVE-2026-24747",
+    "cwe": "CWE-502",
+    "sample": "10-141",
+    "fix": "167ad09be5af",
+    "patch_source": "167ad09be5af5c52666759412a3804068c6955d1",
+    "parent": "bcbb45b74647c698db1f3a0cde6ebd6009afe59b",
+    "committed": "2025-09-17T18:17:26.000Z",
+    "subject": "\\u003cdiv\\u003e[optim] override SWALR.state_dict and load_state_dict (\\u003ca class=\\",
+    "branch": "policyguard/CVE-2026-24747-167ad09b",
+    "tag": "policyguard-CVE-2026-24747-167ad09b",
+    "patch_name": "167ad09b.patch",
+    "sha256": "d54dba705a40665d949c1e2059c36f4a714bd0395cf96737af022becdb426d36",
+    "files": [
+      [
+        "test/optim/test_lrscheduler.py",
+        "test/optim/test_lrscheduler.py"
+      ],
+      [
+        "torch/optim/swa_utils.py",
+        "torch/optim/swa_utils.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 2,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "rohe/pysaml2",
+    "cve": "CVE-2016-10149",
+    "cwe": "CWE-611",
+    "sample": "10-068",
+    "fix": "6e09a25d9b4b",
+    "patch_source": "6e09a25d9b4b7aa7a506853210a9a14100b8bc9b",
+    "parent": "78261b9ae13c3855b33009cb1c5abc2c45839828",
+    "committed": "2016-10-31T11:56:48.000+11:00",
+    "subject": "\\u003cdiv\\u003eFix XXE in XML parsing (related to \\u003ca class=\\",
+    "branch": "policyguard/CVE-2016-10149-6e09a25d",
+    "tag": "policyguard-CVE-2016-10149-6e09a25d",
+    "patch_name": "6e09a25d.patch",
+    "sha256": "d88e609de31abd0b93fc130f6b3a6ec4a588db3383770f44379350ba4f8a4f02",
+    "files": [
+      [
+        "setup.py",
+        "setup.py"
+      ],
+      [
+        "src/saml2/__init__.py",
+        "src/saml2/__init__.py"
+      ],
+      [
+        "src/saml2/pack.py",
+        "src/saml2/pack.py"
+      ],
+      [
+        "src/saml2/soap.py",
+        "src/saml2/soap.py"
+      ],
+      [
+        "tests/test_03_saml2.py",
+        "tests/test_03_saml2.py"
+      ],
+      [
+        "tests/test_43_soap.py",
+        "tests/test_43_soap.py"
+      ],
+      [
+        "tests/test_51_client.py",
+        "tests/test_51_client.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 7,
+      "missing": [],
+      "syntax_checked": 7,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "stevemao/git-dummy-commit",
+    "cve": "CVE-2018-3785",
+    "cwe": "CWE-78",
+    "sample": "03-007",
+    "fix": "71ab972fc7cd",
+    "patch_source": "71ab972fc7cd5f49b15a9eb82b9df2e41100d391",
+    "parent": "927a226f2419f16aac4335a080b392edbc10c27d",
+    "committed": "2019-04-02T15:58:38.000+02:00",
+    "subject": "\\u003cdiv\\u003efix(security): replace shelljs with execa \\u003cspan class=\\",
+    "branch": "policyguard/CVE-2018-3785-71ab972f",
+    "tag": "policyguard-CVE-2018-3785-71ab972f",
+    "patch_name": "71ab972f.patch",
+    "sha256": "1bc4ae96bde568c6b661a4e350154eb18ad2135e730c1b8aa38ebcdc1dc519b7",
+    "files": [
+      [
+        "index.js",
+        "index.js"
+      ],
+      [
+        "package.json",
+        "package.json"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "Tencent/MedicalNet",
+    "cve": "CVE-2025-13714",
+    "cwe": "CWE-502",
+    "sample": "10-140",
+    "fix": "1679f7ced8fd",
+    "patch_source": "1679f7ced8fd3e9ce1acc3b86cd840b5abdaa836",
+    "parent": "18c8bb6cd564eb1b964bffef1f4c2283f1ae6e7b",
+    "committed": "2025-11-27T14:39:55.000+08:00",
+    "subject": "\\u003cdiv\\u003eUpdate model.py\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2025-13714-1679f7ce",
+    "tag": "policyguard-CVE-2025-13714-1679f7ce",
+    "patch_name": "1679f7ce.patch",
+    "sha256": "a5c41489a86668d65e1b8c8aede5d13d4740f5d717b9253f25f52c3b29d24314",
+    "files": [
+      [
+        "model.py",
+        "model.py"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "TRomesh/ffmpegdotjs",
+    "cve": "CVE-2021-23376",
+    "cwe": "CWE-78",
+    "sample": "03-029",
+    "fix": "dae868764d64",
+    "patch_source": "dae868764d6418dac081ed1aa84c636645ba6adb",
+    "parent": "b7395daf0bdcb81218340427eb7073cdd28462af",
+    "committed": "2022-04-01T13:49:41.000+01:00",
+    "subject": "\\u003cdiv\\u003eUse execFile instead of exec.\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2021-23376-dae86876",
+    "tag": "policyguard-CVE-2021-23376-dae86876",
+    "patch_name": "dae86876.patch",
+    "sha256": "7523b1bd74cd56743825fb6ddc24d569a15fb1be245855c133e37cdddbf68041",
+    "files": [
+      [
+        "index.js",
+        "index.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 1,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "tuhh-softsec/Vul4J",
+    "cve": "CVE-2016-6798",
+    "cwe": "CWE-611",
+    "sample": "10-004",
+    "fix": "fb2719e8299f",
+    "patch_source": "fb2719e8299fadddae62245482de112052a0e08c",
+    "parent": "2e8c7a1aeebacd275f21d88edede79117f84b4f7",
+    "committed": "2016-08-10T09:57:15.000Z",
+    "subject": "\\u003cdiv\\u003eSLING-5954 - Disable non-essential features in XML parser\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2016-6798-fb2719e8",
+    "tag": "policyguard-CVE-2016-6798-fb2719e8",
+    "patch_name": "fb2719e8.patch",
+    "sha256": "bb2f63b0577985cf4b9783de2f7546139d6788e2624030177134a2895c7e12f7",
+    "files": [
+      [
+        "bundles/extensions/xss/src/main/java/org/apache/sling/xss/impl/XSSAPIImpl.java",
+        "bundles/extensions/xss/src/main/java/org/apache/sling/xss/impl/XSSAPIImpl.java"
+      ],
+      [
+        "bundles/extensions/xss/src/test/java/org/apache/sling/xss/impl/XSSAPIImplTest.java",
+        "bundles/extensions/xss/src/test/java/org/apache/sling/xss/impl/XSSAPIImplTest.java"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "TupleAustin/access-policy",
+    "cve": "CVE-2020-7674",
+    "cwe": "CWE-94",
+    "sample": "03-022",
+    "fix": "b5b12e22887a",
+    "patch_source": "9f6301fd29400e7b64b181c2a51dc11a3a24590a",
+    "parent": "64d9bdbc32227b59560918d2771d0a446616de77",
+    "committed": "2020-08-06T16:54:45.000+05:30",
+    "subject": "\\u003cdiv\\u003efixed rce\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2020-7674-b5b12e22",
+    "tag": "policyguard-CVE-2020-7674-b5b12e22",
+    "patch_name": "b5b12e22.patch",
+    "sha256": "b0f02bd1bbca4271b55be69edf1e27c93d10ca2747aa851b325553ef801eae8b",
+    "files": [
+      [
+        "lib/encode.js",
+        "lib/encode.js"
+      ],
+      [
+        "lib/encode.js",
+        "lib/encode.js"
+      ],
+      [
+        "lib/encode.js",
+        "lib/encode.js"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 3,
+      "missing": [],
+      "syntax_checked": 3,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布",
+    "commits": 4,
+    "backport_fix_commit": "86ad3a0a6ea11427d2ca6d7946ce63177fce5fde",
+    "backport_fix_note": "fix backport: replace eval-based template with safe property-path lookup"
+  },
+  {
+    "repo": "UmbraEngineering/ps",
+    "cve": "CVE-2018-16460",
+    "cwe": "CWE-78",
+    "sample": "03-079",
+    "fix": "47e6f3815c45",
+    "patch_source": "47e6f3815c45ac491f0e9f08d3eeeed5217e97c4",
+    "parent": "facfbce24c0dc5505edbae759f4bb991f2724979",
+    "committed": "2018-09-03T13:59:59.000-07:00",
+    "subject": "\\u003cdiv\\u003ev1.0.0\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2018-16460-47e6f381",
+    "tag": "policyguard-CVE-2018-16460-47e6f381",
+    "patch_name": "47e6f381.patch",
+    "sha256": "c643ad2d554b45fa295be299ea51a77ee6e9b91e40982ce8b5ba4910216d0c2f",
+    "files": [
+      [
+        "lib/index.js",
+        "lib/index.js"
+      ],
+      [
+        "package.json",
+        "package.json"
+      ],
+      [
+        "readme.md",
+        "readme.md"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 3,
+      "missing": [],
+      "syntax_checked": 1,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "Wechat-Group/WxJava",
+    "cve": "CVE-2018-20318",
+    "cwe": "CWE-611",
+    "sample": "10-064",
+    "fix": "6272639f02e3",
+    "patch_source": "6272639f02e397fed40828a2d0da66c30264bc0e",
+    "parent": "9b6893161a459688d99b737d916ccacbc6bf34c7",
+    "committed": "2018-12-20T16:47:02.000+08:00",
+    "subject": "\\u003cdiv\\u003e\\n\\u003ca class=\\",
+    "branch": "policyguard/CVE-2018-20318-6272639f",
+    "tag": "policyguard-CVE-2018-20318-6272639f",
+    "patch_name": "6272639f.patch",
+    "sha256": "2d3fdd5e559f8cf86e0d16e90d3b3ae26866036a583cc9a4fb8471232e8febec",
+    "files": [
+      [
+        "weixin-java-common/src/main/java/me/chanjar/weixin/common/util/crypto/WxCryptUtil.java",
+        "weixin-java-common/src/main/java/me/chanjar/weixin/common/util/crypto/WxCryptUtil.java"
+      ],
+      [
+        "weixin-java-common/src/test/java/me/chanjar/weixin/common/util/crypto/WxCryptUtilTest.java",
+        "weixin-java-common/src/test/java/me/chanjar/weixin/common/util/crypto/WxCryptUtilTest.java"
+      ],
+      [
+        "weixin-java-pay/src/main/java/com/github/binarywang/wxpay/bean/result/BaseWxPayResult.java",
+        "weixin-java-pay/src/main/java/com/github/binarywang/wxpay/bean/result/BaseWxPayResult.java"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 3,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  },
+  {
+    "repo": "wso2/carbon-analytics-common",
+    "cve": "CVE-2020-12719",
+    "cwe": "CWE-611",
+    "sample": "10-024",
+    "fix": "a519819c9a3a",
+    "patch_source": "a519819c9a3a9beed3721b043711bb1eb5c07897",
+    "parent": "5618b8751f2ee9ca9a13d22ead9ee11a015d245d",
+    "committed": "2019-11-26T11:21:46.000+05:30",
+    "subject": "\\u003cdiv\\u003eFix issue occurs when updating EventPublishers\\u003c/div\\u003e",
+    "branch": "policyguard/CVE-2020-12719-a519819c",
+    "tag": "policyguard-CVE-2020-12719-a519819c",
+    "patch_name": "a519819c.patch",
+    "sha256": "fa2d912f558b10ac5ad41f47a65641bd443bcca5e768bd1c24807618e5108a3a",
+    "files": [
+      [
+        "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/CarbonEventPublisherService.java",
+        "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/CarbonEventPublisherService.java"
+      ],
+      [
+        "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/util/EventPublisherUtil.java",
+        "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/util/EventPublisherUtil.java"
+      ]
+    ],
+    "verification": {
+      "apply_ok": true,
+      "files": 2,
+      "missing": [],
+      "syntax_checked": 0,
+      "syntax_warnings": [],
+      "error": ""
+    },
+    "status": "待发布"
+  }
+]

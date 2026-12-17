@@ -1,0 +1,20 @@
+{
+  "dataset_version": "0.3.0-acceptance-1",
+  "provenance": "Internally authored fixed workflow scenarios. Labels describe observable API and bundle behavior, not exploitability.",
+  "cases": [
+    {"id": "python_rce_update", "scenario": "update", "upload": {"filename": "app.py", "content": "from flask import request\nimport subprocess\nopen('__EXECUTION_MARKER__', 'w').write('executed')\n@app.get('/run')\ndef run():\n    return subprocess.check_output(request.args['cmd'], shell=True)\n"}, "expected_types": ["rce"], "expected_route": "/run", "expected_method": "GET"},
+    {"id": "javascript_rce_update", "scenario": "update", "upload": {"filename": "app.js", "content": "app.post('/run', (req, res) => {\n  const cmd = req.body.cmd;\n  child_process.exec(cmd);\n});\n"}, "expected_types": ["rce"], "expected_route": "/run", "expected_method": "POST"},
+    {"id": "typescript_ssrf_update", "scenario": "update", "upload": {"filename": "app.ts", "content": "app.get('/fetch', (req: Request, res: Response) => {\n  const url = req.query.url;\n  fetch(url);\n});\n"}, "expected_types": ["ssrf"], "expected_route": "/fetch", "expected_method": "GET"},
+    {"id": "java_sql_update", "scenario": "update", "upload": {"filename": "App.java", "content": "class App {\n @PostMapping(\"/user\")\n void user(HttpServletRequest request) {\n  String id = request.getParameter(\"id\");\n  statement.executeQuery(\"SELECT * FROM users WHERE id=\" + id);\n }\n}\n"}, "expected_types": ["sql_injection"], "expected_route": "/user", "expected_method": "POST"},
+    {"id": "php_missing_route_then_override", "scenario": "missing_route", "upload": {"filename": "index.php", "content": "<?php\n$id = $_GET['id'];\nmysqli_query($db, 'SELECT * FROM users WHERE id=' . $id);\n"}, "expected_types": ["sql_injection"], "override_route": "/legacy/user", "override_method": "GET"},
+    {"id": "safe_query_no_patch", "scenario": "safe", "upload": {"filename": "safe.py", "content": "from flask import request\n@app.get('/user')\ndef user():\n    value = request.args['id']\n    cursor.execute('SELECT * FROM users WHERE id = ?', (value,))\n"}, "expected_types": []},
+    {"id": "nested_flask_path_scope", "scenario": "scope", "upload": {"filename": "app.py", "content": "from flask import request\nimport os\n@app.get('/files/<path:name>')\ndef files(name):\n    return os.system(request.args['cmd'])\n"}, "expected_types": ["rce"], "expected_route": "/files/<path:name>", "expected_method": "GET", "probe_path": "/files/a/b.txt", "outside_path": "/other/a/b.txt"},
+    {"id": "target_credentials_rejected", "scenario": "bad_target", "target": "https://user:pass@app.example.com", "upload": {"filename": "safe.py", "content": "answer = 42\n"}, "expected_scan_http": 422},
+    {"id": "target_path_rejected", "scenario": "bad_target", "target": "https://app.example.com/base", "upload": {"filename": "safe.py", "content": "answer = 42\n"}, "expected_scan_http": 422},
+    {"id": "zip_traversal_rejected", "scenario": "unsafe_zip", "zip_entries": {"../escape.py": "answer = 42\n"}, "expected_scan_http": 422},
+    {"id": "corrupt_zip_rejected", "scenario": "invalid_zip", "upload": {"filename": "bad.zip", "content": "not a zip archive"}, "expected_scan_http": 422},
+    {"id": "parse_error_is_partial", "scenario": "parse_error", "upload": {"filename": "bad.py", "content": "def broken(:\n"}, "expected_types": []},
+    {"id": "unknown_finding_rejected", "scenario": "unknown_finding", "upload": {"filename": "app.py", "content": "from flask import request\nimport os\n@app.get('/run')\ndef run():\n    os.system(request.args['cmd'])\n"}, "expected_types": ["rce"], "expected_route": "/run", "expected_method": "GET"},
+    {"id": "stale_revision_rejected", "scenario": "stale_revision", "upload": {"filename": "app.py", "content": "from flask import request\nimport os\n@app.get('/run')\ndef run():\n    os.system(request.args['cmd'])\n"}, "expected_types": ["rce"], "expected_route": "/run", "expected_method": "GET"}
+  ]
+}

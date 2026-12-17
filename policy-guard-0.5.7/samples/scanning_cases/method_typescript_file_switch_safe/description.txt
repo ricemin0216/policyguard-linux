@@ -1,0 +1,4 @@
+安全对照类型：path_traversal
+安全控制位置：app.ts:4
+安全依据：A switch with one accepted case enforces an exact filename allowlist.
+此说明不限制扫描器检查其他位置或其他漏洞类型。

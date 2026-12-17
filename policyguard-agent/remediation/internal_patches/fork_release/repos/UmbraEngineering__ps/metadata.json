@@ -1,0 +1,38 @@
+{
+  "repo": "UmbraEngineering/ps",
+  "cve": "CVE-2018-16460",
+  "cwe": "CWE-78",
+  "sample": "03-079",
+  "fix": "47e6f3815c45",
+  "patch_source": "47e6f3815c45ac491f0e9f08d3eeeed5217e97c4",
+  "parent": "facfbce24c0dc5505edbae759f4bb991f2724979",
+  "committed": "2018-09-03T13:59:59.000-07:00",
+  "subject": "\\u003cdiv\\u003ev1.0.0\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2018-16460-47e6f381",
+  "tag": "policyguard-CVE-2018-16460-47e6f381",
+  "patch_name": "47e6f381.patch",
+  "sha256": "c643ad2d554b45fa295be299ea51a77ee6e9b91e40982ce8b5ba4910216d0c2f",
+  "files": [
+    [
+      "lib/index.js",
+      "lib/index.js"
+    ],
+    [
+      "package.json",
+      "package.json"
+    ],
+    [
+      "readme.md",
+      "readme.md"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 3,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

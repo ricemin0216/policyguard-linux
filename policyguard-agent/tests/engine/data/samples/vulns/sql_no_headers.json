@@ -1,0 +1,16 @@
+{
+  "vuln_id": "VULN-2026-0023",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "用户信息接口 SQL 注入（无请求头记录）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "app.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://app.example.com/api/user/info?id=1%27%20OR%201%3D1--",
+    "headers": {},
+    "query": {"id": "1' OR 1=1--"},
+    "client_ip": "203.0.113.55"
+  },
+  "description": "边界样本：PoC 未记录请求头，应跳过请求头校验策略"
+}

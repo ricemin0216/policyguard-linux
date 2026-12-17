@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:25+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "dubbo",
+      "version": "2.7.12",
+      "purl": "pkg:maven/org.apache.dubbo/dubbo@2.7.12",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c9a09a71cea92c5b0f1a58912629d0d2cd45c52297c9aeaeafe0986e31ab0b2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/dubbo/dubbo/2.7.12/dubbo-2.7.12.pom"
+        }
+      ],
+      "group": "org.apache.dubbo"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:21:43+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "devcert-sanscache",
+      "version": "0.4.7",
+      "purl": "pkg:npm/devcert-sanscache@0.4.7",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "25d98d83949da3cab671f46b840c53a2635c2d243e31b0af0f8c557d1f5d2aae"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/devcert-sanscache/-/devcert-sanscache-0.4.7.tgz"
+        }
+      ]
+    }
+  ]
+}

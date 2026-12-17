@@ -1,0 +1,39 @@
+# Internal fork backport: cvandeplas/pystemon
+
+- 漏洞：CVE-2021-27213 / CWE-502 / 样本 10-103
+- 上游修复提交（数据集）：`dbeb87afefdb`
+- 补丁来源提交：`dbeb87afefdb63de2f4cff69b6f10c5965d14b54`
+- 父提交（base）：`8ea148589d3b8c860436b816b85b99b25fae9995`
+- 提交日期：2021-02-13T23:06:38.000+05:30
+- 分支：`policyguard/CVE-2021-27213-dbeb87af`
+- 建议 tag：`policyguard-CVE-2021-27213-dbeb87af`
+- 补丁：`dbeb87af.patch`（SHA256 `3656be097b0d3a1350a182cd89dc40ec08723d21bb931fbcb26aa0c61fdfb86b`）
+
+## 变更文件
+
+- `pystemon/config.py`
+
+## 应用与发布
+
+```bash
+git clone <internal-fork-url> repo
+cd repo
+git fetch origin 8ea148589d3b8c860436b816b85b99b25fae9995   # fork 必须已镜像该父提交
+git checkout -B policyguard/CVE-2021-27213-dbeb87af FETCH_HEAD
+git am --3way dbeb87af.patch
+# 如果 git am 失败：git am --abort; git apply --index <patch>; git commit
+# 运行该仓库单测/构建/恶意输入回归，生成 SBOM
+git push -u origin policyguard/CVE-2021-27213-dbeb87af
+git tag policyguard-CVE-2021-27213-dbeb87af && git push origin policyguard-CVE-2021-27213-dbeb87af
+```
+
+## 本地产物校验
+
+- 父快照应用：通过（1 个文件）
+- 语法检查：1 个文件
+
+## 边界
+
+- 这是内部 backport，不是上游发布；未运行完整构建和业务回归前，不得标记为“已修复”。
+- 合并后保留上游作者信息；发布说明中注明上游修复提交。
+- 后续上游发布包含修复后，应切回官方版本并删除内部分支/tag。

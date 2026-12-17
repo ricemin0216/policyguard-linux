@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0053",
+  "vuln_type": "unauthorized_access",
+  "cwe": "CWE-306",
+  "title": "管理接口 JWT alg=none 伪造越权",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "admin.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://admin.example.com/admin/api/flag?token=eyJhbGciOiJub25lIn0.eyJ1c2VyIjoiYWRtaW4ifQ.",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://admin.example.com/"
+    },
+    "query": {"token": "eyJhbGciOiJub25lIn0.eyJ1c2VyIjoiYWRtaW4ifQ."},
+    "client_ip": "198.51.100.196"
+  },
+  "description": "边界样本：伪造令牌位于查询参数，无 Authorization 头，白名单规则覆盖度成立"
+}

@@ -1,0 +1,21 @@
+name: policy-guard
+
+services:
+  policy-guard:
+    image: policy-guard:0.5.7
+    platform: linux/amd64
+    pull_policy: never
+    ports:
+      - "${PG_LISTEN_ADDRESS:-0.0.0.0}:${PG_PORT:-27080}:27080"
+    volumes:
+      - policy-guard-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:27080/healthz', timeout=2).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  policy-guard-data:

@@ -1,0 +1,30 @@
+{
+  "repo": "mikeerickson/cd-messenger",
+  "cve": "CVE-2020-7675",
+  "cwe": "CWE-94",
+  "sample": "03-023",
+  "fix": "cbdf7d8c0646",
+  "patch_source": "f59ae545e8c381b6c9d66534275a656334161f63",
+  "parent": "f0ebcfffec747bd455f74f8abebb779877676e24",
+  "committed": "2020-08-07T11:13:00.000+02:00",
+  "subject": "\\u003cdiv\\u003efix direct dynamic code evaluation\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2020-7675-cbdf7d8c",
+  "tag": "policyguard-CVE-2020-7675-cbdf7d8c",
+  "patch_name": "cbdf7d8c.patch",
+  "sha256": "c6b95d345c43af6425f022b6bf4e8e14380e844d8e21400a56f783ecf8ab56fe",
+  "files": [
+    [
+      "src/messenger-node.js",
+      "src/messenger-node.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

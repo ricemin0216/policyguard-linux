@@ -1,0 +1,16 @@
+﻿group,repo,error
+PG-010,apache/dolphinscheduler,downloaded HTML/error instead of artifact
+PG-011,apache/dubbo,downloaded HTML/error instead of artifact
+PG-014,apache/pinot,downloaded HTML/error instead of artifact
+PG-015,apache/tomee,downloaded HTML/error instead of artifact
+PG-016,apache/xmlgraphics-batik,downloaded HTML/error instead of artifact
+PG-023,codecentric/spring-boot-admin,downloaded HTML/error instead of artifact
+PG-043,ff4j/ff4j,downloaded HTML/error instead of artifact
+PG-051,haraldk/TwelveMonkeys,downloaded HTML/error instead of artifact
+PG-052,hazelcast/hazelcast,downloaded HTML/error instead of artifact
+PG-067,melisplatform/melis-cms,
+PG-068,melisplatform/melis-front,
+PG-071,miltonio/milton2,downloaded HTML/error instead of artifact
+PG-084,redisson/redisson,downloaded HTML/error instead of artifact
+PG-092,spring-cloud/spring-cloud-gateway,downloaded HTML/error instead of artifact
+PG-098,swagger-api/swagger-parser,downloaded HTML/error instead of artifact

@@ -1,0 +1,22 @@
+{
+  "version": "0.3.0",
+  "scan_status": 200,
+  "engine": "semgrep-ce",
+  "engine_version": "1.182.1",
+  "findings": [
+    {
+      "file": "app.py",
+      "line": 11,
+      "vuln_type": "rce",
+      "route": "/demo/run",
+      "method": "GET",
+      "status": "candidate"
+    }
+  ],
+  "first_revision": "r0001-c921d931",
+  "second_revision": "r0002-74eebd36",
+  "download_status": 200,
+  "bundle_bytes": 6319,
+  "history_count": 2,
+  "source_files_retained": 0
+}

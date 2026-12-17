@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0025",
+  "vuln_type": "csrf",
+  "cwe": "CWE-352",
+  "title": "转账接口 CSRF",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "pay.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://pay.example.com/api/transfer",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://evil.example.com/"
+    },
+    "query": {},
+    "body": "to=attacker&amount=10000",
+    "client_ip": "203.0.113.69"
+  },
+  "description": "兜底模板样本：csrf 类型走通用防护策略组合"
+}

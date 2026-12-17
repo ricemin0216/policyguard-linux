@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:31:29+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "whereis",
+      "version": "0.4.0",
+      "purl": "pkg:npm/whereis@0.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d6ab59a2a6cafe407a221659a47d2de426c4777925a95e7539baef6988f2f4c9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/whereis/-/whereis-0.4.0.tgz"
+        }
+      ]
+    }
+  ]
+}

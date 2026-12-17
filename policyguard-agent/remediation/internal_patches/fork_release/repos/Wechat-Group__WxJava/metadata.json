@@ -1,0 +1,38 @@
+{
+  "repo": "Wechat-Group/WxJava",
+  "cve": "CVE-2018-20318",
+  "cwe": "CWE-611",
+  "sample": "10-064",
+  "fix": "6272639f02e3",
+  "patch_source": "6272639f02e397fed40828a2d0da66c30264bc0e",
+  "parent": "9b6893161a459688d99b737d916ccacbc6bf34c7",
+  "committed": "2018-12-20T16:47:02.000+08:00",
+  "subject": "\\u003cdiv\\u003e\\n\\u003ca class=\\",
+  "branch": "policyguard/CVE-2018-20318-6272639f",
+  "tag": "policyguard-CVE-2018-20318-6272639f",
+  "patch_name": "6272639f.patch",
+  "sha256": "2d3fdd5e559f8cf86e0d16e90d3b3ae26866036a583cc9a4fb8471232e8febec",
+  "files": [
+    [
+      "weixin-java-common/src/main/java/me/chanjar/weixin/common/util/crypto/WxCryptUtil.java",
+      "weixin-java-common/src/main/java/me/chanjar/weixin/common/util/crypto/WxCryptUtil.java"
+    ],
+    [
+      "weixin-java-common/src/test/java/me/chanjar/weixin/common/util/crypto/WxCryptUtilTest.java",
+      "weixin-java-common/src/test/java/me/chanjar/weixin/common/util/crypto/WxCryptUtilTest.java"
+    ],
+    [
+      "weixin-java-pay/src/main/java/com/github/binarywang/wxpay/bean/result/BaseWxPayResult.java",
+      "weixin-java-pay/src/main/java/com/github/binarywang/wxpay/bean/result/BaseWxPayResult.java"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 3,
+    "missing": [],
+    "syntax_checked": 0,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

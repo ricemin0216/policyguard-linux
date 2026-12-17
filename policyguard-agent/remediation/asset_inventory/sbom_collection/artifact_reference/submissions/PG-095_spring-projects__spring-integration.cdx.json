@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:a020069d-2d4b-4c03-8968-6141dbaeb383",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T09:01:25Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "org.springframework.integration"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "spring-integration-xml-6.1.2.jar\\nwar-deps-9muSLU\\spring-integration-xml-6.1.2.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "org.springframework.integration",
+      "name": "spring-integration-xml",
+      "version": "6.1.2",
+      "bom-ref": "pkg:maven/org.springframework.integration/spring-integration-xml@6.1.2",
+      "purl": "pkg:maven/org.springframework.integration/spring-integration-xml@6.1.2",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "org.springframework.integration",
+      "name": "spring-integration-xml",
+      "version": "6.1.2",
+      "purl": "pkg:maven/org.springframework.integration/spring-integration-xml@6.1.2?type=jar",
+      "type": "framework",
+      "bom-ref": "pkg:maven/org.springframework.integration/spring-integration-xml@6.1.2?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-9muSLU\\spring-integration-xml-6.1.2.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "org.springframework.integration.xml.xpath.XPathEvaluationType$3\norg.springframework.integration.xml.xpath.XPathEvaluationType$4\norg.springframework.integration.xml.xpath.XPathEvaluationType$1\norg.springframework.integration.xml.xpath.XPathUtils\norg.springframework.integration.xml.xpath.XPathEvaluationType\norg.springframework.integration.xml.xpath.XPathEvaluationType$2\norg.springframework.integration.xml.xpath.XPathEvaluationType$5\norg.springframework.integration.xml.config.XPathRouterParser\norg.springframework.integration.xml.config.UnmarshallingTransformerParser\norg.springframework.integration.xml.config.XPathFilterParser\norg.springframework.integration.xml.config.XmlPayloadValidatingFilterParser\norg.springframework.integration.xml.config.XPathExpressionParser\norg.springframework.integration.xml.config.MarshallingTransformerParser\norg.springframework.integration.xml.config.XPathTransformerParser\norg.springframework.integration.xml.config.IntegrationXmlNamespaceHandler\norg.springframework.integration.xml.config.XsltPayloadTransformerParser\norg.springframework.integration.xml.config.XPathHeaderEnricherParser\norg.springframework.integration.xml.config.XPathMessageSplitterParser\norg.springframework.integration.xml.result.DomResultFactory\norg.springframework.integration.xml.result.StringResultFactory\norg.springframework.integration.xml.result.ResultFactory\norg.springframework.integration.xml.splitter.XPathMessageSplitter$TransformFunctionIterator\norg.springframework.integration.xml.splitter.XPathMessageSplitter$NodeListIterator\norg.springframework.integration.xml.splitter.XPathMessageSplitter\norg.springframework.integration.xml.XmlPayloadConverter\norg.springframework.integration.xml.DefaultXmlPayloadConverter\norg.springframework.integration.xml.router.XPathRouter\norg.springframework.integration.xml.router.XPathRouter$TextContentNodeMapper\norg.springframework.integration.xml.selector.XmlValidatingMessageSelector\norg.springframework.integration.xml.selector.XmlValidatingMessageSelector$SchemaType\norg.springframework.integration.xml.selector.BooleanTestXPathMessageSelector\norg.springframework.integration.xml.selector.RegexTestXPathMessageSelector\norg.springframework.integration.xml.selector.StringValueTestXPathMessageSelector\norg.springframework.integration.xml.selector.AbstractXPathMessageSelector\norg.springframework.integration.xml.transformer.XsltPayloadTransformer\norg.springframework.integration.xml.transformer.support.XPathExpressionEvaluatingHeaderValueMessageProcessor\norg.springframework.integration.xml.transformer.UnmarshallingTransformer\norg.springframework.integration.xml.transformer.XPathHeaderEnricher\norg.springframework.integration.xml.transformer.ResultToDocumentTransformer\norg.springframework.integration.xml.transformer.AbstractXmlTransformer\norg.springframework.integration.xml.transformer.ResultTransformer\norg.springframework.integration.xml.transformer.UnmarshallingTransformer$MimeMessageUnmarshallerHelper\norg.springframework.integration.xml.transformer.ResultToStringTransformer\norg.springframework.integration.xml.transformer.SourceCreatingTransformer\norg.springframework.integration.xml.transformer.XPathTransformer\norg.springframework.integration.xml.transformer.MarshallingTransformer\norg.springframework.integration.xml.AggregatedXmlMessageValidationException\norg.springframework.integration.xml.source.DomSourceFactory\norg.springframework.integration.xml.source.SourceFactory\norg.springframework.integration.xml.source.StringSourceFactory"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "hash-comparison",
+                "confidence": 0.5,
+                "value": "spring-integration-xml-6.1.2.jar"
+              }
+            ],
+            "concludedValue": "spring-integration-xml-6.1.2.jar"
+          }
+        ]
+      },
+      "tags": [
+        "framework"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:a020069d-2d4b-4c03-8968-6141dbaeb383"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T09:01:25Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'org.springframework.integration' described under components. The components were identified from the source files: spring-integration-xml-6.1.2.jar, war-deps-9muSLU\\spring-integration-xml-6.1.2.jar."
+    }
+  ]
+}

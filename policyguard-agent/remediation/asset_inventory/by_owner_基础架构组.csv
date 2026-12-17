@@ -1,0 +1,4 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+melisplatform/melis-cms,CWE-502,10-094,v5.0.1,melisplatform/melis-cms,Packagist,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+melisplatform/melis-front,CWE-502,10-095,v5.0.1,melisplatform/melis-front,Packagist,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+PHPSocialNetwork/phpfastcache,CWE-502,10-072,5.1.3,phpfastcache/phpfastcache,Packagist,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json

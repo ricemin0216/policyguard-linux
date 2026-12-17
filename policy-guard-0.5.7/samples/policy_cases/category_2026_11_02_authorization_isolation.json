@@ -1,0 +1,27 @@
+{
+  "security_category": "authorization_isolation",
+  "policy": {
+    "policy_id": "P-CATEGORY-AUTHORIZATION_ISOLATION",
+    "vuln_id": "V-CATEGORY-AUTHORIZATION_ISOLATION",
+    "vuln_type": "idor",
+    "rules": [
+      {
+        "rule_id": "scope-uri",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/category-lab/authorization-isolation"
+          }
+        ],
+        "action": "deny"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact-category-expansion-2026-11-02",
+  "acceptance_notes": "单条语法有效且无交叠规则的精确URI隔离；期望完整性和冲突问题均为空。"
+}

@@ -1,0 +1,34 @@
+{
+  "repo": "michaelschwarz/Ajax.NET-Professional",
+  "cve": "CVE-2021-43853",
+  "cwe": "CWE-502",
+  "sample": "10-092",
+  "fix": "c89e39b9679f",
+  "patch_source": "c89e39b9679fcb8ab6644fe21cc7e652cb615e2b",
+  "parent": "aa9b7a3766b02e116dd8bb534173233c6d383bd7",
+  "committed": "2021-12-22T09:24:12.000+01:00",
+  "subject": "\\u003cdiv\\u003efixed another XSS issue\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2021-43853-c89e39b9",
+  "tag": "policyguard-CVE-2021-43853-c89e39b9",
+  "patch_name": "c89e39b9.patch",
+  "sha256": "c53115d64699a82e9b013ffdc449481877bb627247a72c0573c259c0f02a6af2",
+  "files": [
+    [
+      "AjaxPro/Utilities/Constant.cs",
+      "AjaxPro/Utilities/Constant.cs"
+    ],
+    [
+      "AjaxPro/core.js",
+      "AjaxPro/core.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

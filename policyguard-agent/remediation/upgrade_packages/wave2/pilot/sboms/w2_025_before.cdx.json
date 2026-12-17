@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:20:24+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "static-eval",
+      "version": "2.0.2",
+      "purl": "pkg:npm/static-eval@2.0.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1fb93f9742238a47e86a61aa3808dffdd8b06fe0499d7e31afdb8b83d84a25b0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/static-eval/-/static-eval-2.0.2.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:31:24+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "connect-pg-simple",
+      "version": "6.0.1",
+      "purl": "pkg:npm/connect-pg-simple@6.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f33a72b8802cd9db31c62da4b9a9cb44cefee1800fd740a8e045757877a64d3"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/connect-pg-simple/-/connect-pg-simple-6.0.1.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+﻿组 ID,原序号,仓库,CWE,样本号,目标版本/tag,包名/组件,生态,负责团队,采集单元/系统,部署环境,部署方式,建议采集命令,SBOM 文件（提交名）,SBOM 格式,生成工具/版本,生成时间,SBOM 当前版本,匹配状态,影响结论,证据/备注,提交人,提交日期,状态
+PG-067,67,melisplatform/melis-cms,CWE-502,10-094,v5.0.1,melisplatform/melis-cms,Packagist,基础架构组,,,,syft <镜像或目录> -o cyclonedx-json > PG-067_melisplatform__melis-cms.cdx.json,PG-067_melisplatform__melis-cms.cdx.json,CycloneDX JSON,,,,,未判定,,,,待采集
+PG-068,68,melisplatform/melis-front,CWE-502,10-095,v5.0.1,melisplatform/melis-front,Packagist,基础架构组,,,,syft <镜像或目录> -o cyclonedx-json > PG-068_melisplatform__melis-front.cdx.json,PG-068_melisplatform__melis-front.cdx.json,CycloneDX JSON,,,,,未判定,,,,待采集
+PG-080,80,PHPSocialNetwork/phpfastcache,CWE-502,10-072,5.1.3,phpfastcache/phpfastcache,Packagist,基础架构组,,,,syft <镜像或目录> -o cyclonedx-json > PG-080_PHPSocialNetwork__phpfastcache.cdx.json,PG-080_PHPSocialNetwork__phpfastcache.cdx.json,CycloneDX JSON,,,,,未判定,,,,待采集

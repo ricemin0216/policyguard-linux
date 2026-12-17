@@ -1,0 +1,106 @@
+name: sbom-collection
+
+on:
+  workflow_dispatch:
+  schedule:
+    # daily 01:00 UTC (09:00 Asia/Shanghai)
+    - cron: "0 1 * * *"
+  push:
+    paths:
+      - ".github/workflows/sbom-collection.yml"
+      - "policyguard_agent/**"
+      - "remediation/asset_inventory/sbom_collection/**"
+      - "examples/production_submission/**"
+      - "tests/**"
+      - "pyproject.toml"
+  pull_request:
+    paths:
+      - ".github/workflows/sbom-collection.yml"
+      - "policyguard_agent/**"
+      - "remediation/asset_inventory/sbom_collection/**"
+      - "examples/production_submission/**"
+      - "tests/**"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbom-collection
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip -e ".[dev]" openpyxl pyyaml
+      - name: Run test suite
+        run: python -m pytest -q
+
+  production-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip openpyxl pyyaml
+      - name: Smoke-test example production submission
+        run: >-
+          python remediation/asset_inventory/sbom_collection/ci/production_gate.py
+          --submissions examples/production_submission
+          --output-dir remediation/asset_inventory/sbom_collection/ci/production_example
+      - name: Validate production asset submissions
+        run: python remediation/asset_inventory/sbom_collection/ci/production_gate.py
+      - name: Upload production gate artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: production-sbom-${{ github.run_id }}
+          path: |
+            remediation/asset_inventory/sbom_collection/ci/production/production_summary.md
+            remediation/asset_inventory/sbom_collection/ci/production/production_summary.json
+            remediation/asset_inventory/sbom_collection/ci/production/production_filled.xlsx
+            remediation/asset_inventory/sbom_collection/ci/production_example/production_summary.md
+            remediation/asset_inventory/sbom_collection/ci/production_example/production_summary.json
+            remediation/asset_inventory/sbom_collection/ci/production/production_report.csv
+          if-no-files-found: warn
+
+  collect-and-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip openpyxl pyyaml
+
+      - name: Run dry-run and submission gate
+        run: python remediation/asset_inventory/sbom_collection/ci/run_ci_gate.py --check-submissions
+
+      - name: Upload collection artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sbom-collection-${{ github.run_id }}
+          path: |
+            remediation/asset_inventory/sbom_collection/ci/ci_summary.md
+            remediation/asset_inventory/sbom_collection/ci/ci_summary.json
+            remediation/asset_inventory/sbom_collection/ci/submissions_filled.xlsx
+            remediation/asset_inventory/sbom_collection/ci/submissions_report.csv
+            remediation/asset_inventory/sbom_collection/dry_run/sbom_collection_90_dryrun.xlsx
+            remediation/asset_inventory/sbom_collection/dry_run/dry_run_report.csv
+            remediation/asset_inventory/sbom_collection/dry_run/SUMMARY.md
+          if-no-files-found: warn

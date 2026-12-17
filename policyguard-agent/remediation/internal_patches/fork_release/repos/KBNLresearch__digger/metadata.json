@@ -1,0 +1,30 @@
+{
+  "repo": "KBNLresearch/digger",
+  "cve": "CVE-2021-44556",
+  "cwe": "CWE-611",
+  "sample": "10-136",
+  "fix": "6697d1269d98",
+  "patch_source": "6697d1269d981e35e11f240725b16401b5ce3db5",
+  "parent": "399d0d5f4d50d36cce74047cf32c3f93a745f698",
+  "committed": "2021-08-25T16:54:38.000+02:00",
+  "subject": "\\u003cdiv\\u003eDisable entities while parsing XML\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2021-44556-6697d126",
+  "tag": "policyguard-CVE-2021-44556-6697d126",
+  "patch_name": "6697d126.patch",
+  "sha256": "4474841acf583d8bfec209cca9f27f7f43a30443b328e9d3cca979d5fecabb86",
+  "files": [
+    [
+      "remove_leading_place.py",
+      "remove_leading_place.py"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

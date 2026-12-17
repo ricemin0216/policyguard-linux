@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0008",
+  "vuln_type": "unauthorized_access",
+  "cwe": "CWE-284",
+  "title": "管理后台未授权访问",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "admin.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://admin.example.com/admin/users",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://admin.example.com/"
+    },
+    "query": {},
+    "client_ip": "203.0.113.77"
+  },
+  "description": "无需登录即可访问管理接口"
+}

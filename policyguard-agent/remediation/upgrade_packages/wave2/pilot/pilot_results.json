@@ -1,0 +1,2584 @@
+{
+  "summary": {
+    "started": "2026-12-14T12:19:53+00:00",
+    "finished": "2026-12-14T12:31:38+00:00",
+    "scope": "Wave 2 npm artifact-level pilot against public npm registry; not a production asset upgrade or application build",
+    "total": 43,
+    "passed": 43,
+    "failed": 0,
+    "warnings": 1
+  },
+  "groups": [
+    {
+      "seq": 5,
+      "repo": "totaljs/framework",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "total.js",
+      "target_raw": "3.4.7; 3.4.8",
+      "targets": [
+        "3.4.7",
+        "3.4.8"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [
+        "multi-target: pilot after uses highest target; before baseline is below the lowest target"
+      ],
+      "registry_url": "https://registry.npmjs.org/total.js",
+      "pilot_target": "3.4.8",
+      "before_version": "3.4.6",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/total.js/-/total.js-3.4.6.tgz",
+          "filename": "npm_total.js_3.4.6.tgz",
+          "sha256": "add0ef7dfe86d3b90c5078e9e61071093a140ff91d2a98d079e06a0bfc78ca6c",
+          "size": 342357,
+          "integrity_ok": true,
+          "metadata_check": "package.json total.js@3.4.6",
+          "integrity": "sha512-oM/KfObRfthZsRcim5wdwrluC0CpRk3fXm6JUGI6yXWLJ5gzbMWlxKhBKWZLRAzCklWPD7iY+2KUbv8EWUG/pw==",
+          "shasum": "962bc1bd55163f375eaa5354cce2555d51627913"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/total.js/-/total.js-3.4.8.tgz",
+          "filename": "npm_total.js_3.4.8.tgz",
+          "sha256": "dcba063e8d9222276b16f8459f1efb4071ae8583003845d06d62013ef43d8f69",
+          "size": 342618,
+          "integrity_ok": true,
+          "metadata_check": "package.json total.js@3.4.8",
+          "integrity": "sha512-xWBildwUgYpybZ6KjW7yOTl2bRQ6mcjEOyYm0UuFfp48gFTz9hsAREIyYdesb45L4HC1VVH1BDc7AsOlOV0GvQ==",
+          "shasum": "a5c9743bdf3468495b73276fd5062d4fd4b170bb"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_005_before.cdx.json",
+        "after": "sboms/w2_005_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            4,
+            7,
+            0
+          ],
+          [
+            3,
+            4,
+            8,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 19,
+      "repo": "Automattic/mongoose",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "mongoose",
+      "target_raw": "8.8.3",
+      "targets": [
+        "8.8.3"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/mongoose",
+      "pilot_target": "8.8.3",
+      "before_version": "8.8.2",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/mongoose/-/mongoose-8.8.2.tgz",
+          "filename": "npm_mongoose_8.8.2.tgz",
+          "sha256": "7af11eccaddcb48e808204c883ba4ef1a44e19bf19266166472ed63bd02edaf0",
+          "size": 648735,
+          "integrity_ok": true,
+          "metadata_check": "package.json mongoose@8.8.2",
+          "integrity": "sha512-jCTSqDANfRzk909v4YoZQi7jlGRB2MTvgG+spVBc/BA4tOs1oWJr//V6yYujqNq9UybpOtsSfBqxI0dSOEFJHQ==",
+          "shasum": "6ed847b54382fff561d147fde8282dac53c7b603"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/mongoose/-/mongoose-8.8.3.tgz",
+          "filename": "npm_mongoose_8.8.3.tgz",
+          "sha256": "571d1034e82740e13e8d759bc46c7d4d5f18f3c7610068e591a6086f299eb988",
+          "size": 649935,
+          "integrity_ok": true,
+          "metadata_check": "package.json mongoose@8.8.3",
+          "integrity": "sha512-/I4n/DcXqXyIiLRfAmUIiTjj3vXfeISke8dt4U4Y8Wfm074Wa6sXnQrXN49NFOFf2mM1kUdOXryoBvkuCnr+Qw==",
+          "shasum": "066953497c116b876178a843c4ba8f7e88c85987"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_019_before.cdx.json",
+        "after": "sboms/w2_019_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            8,
+            8,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 20,
+      "repo": "awspilot/cli-lambda-deploy",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "aws-lambda",
+      "target_raw": "v1.0.6",
+      "targets": [
+        "1.0.6"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/aws-lambda",
+      "pilot_target": "1.0.6",
+      "before_version": "1.0.5",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/aws-lambda/-/aws-lambda-1.0.5.tgz",
+          "filename": "npm_aws-lambda_1.0.5.tgz",
+          "sha256": "16a52717788f138dca60437f762fc0dc7c35603c3289c794d58f4e9e36715d97",
+          "size": 7286,
+          "integrity_ok": true,
+          "metadata_check": "package.json aws-lambda@1.0.5",
+          "integrity": "sha512-rRBZT5mitbeb/qdqHrFiymFQ8k+uc8WlN2Y16OhsCEZzYHKRqFzRirO7gIozDohNuu7T27S6w88KBFpI0cS1NQ==",
+          "shasum": "9f40ca36da2aca8345230d6252c6e0da5a772dcf"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/aws-lambda/-/aws-lambda-1.0.6.tgz",
+          "filename": "npm_aws-lambda_1.0.6.tgz",
+          "sha256": "b41a1e3d8a28092f9a078d45e647898870f7a271789f3445db9a060c584ebc11",
+          "size": 7536,
+          "integrity_ok": true,
+          "metadata_check": "package.json aws-lambda@1.0.6",
+          "integrity": "sha512-Z9lmZBiDYejzjMWuQSDXuZWAqAun6vGt7WApB1r0f8tLNf0IlTGsH30qENfP1kXeTbbMgPpt1bPEeMZjYDTXxQ==",
+          "shasum": "ba562478264646b51e9dc817d7d25ea468ed011b"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_020_before.cdx.json",
+        "after": "sboms/w2_020_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            6,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 25,
+      "repo": "browserify/static-eval",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "static-eval",
+      "target_raw": "v2.0.3",
+      "targets": [
+        "2.0.3"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/static-eval",
+      "pilot_target": "2.0.3",
+      "before_version": "2.0.2",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/static-eval/-/static-eval-2.0.2.tgz",
+          "filename": "npm_static-eval_2.0.2.tgz",
+          "sha256": "1fb93f9742238a47e86a61aa3808dffdd8b06fe0499d7e31afdb8b83d84a25b0",
+          "size": 4230,
+          "integrity_ok": true,
+          "metadata_check": "package.json static-eval@2.0.2",
+          "integrity": "sha512-N/D219Hcr2bPjLxPiV+TQE++Tsmrady7TqAJugLy7Xk1EumfDWS/f5dtBbkRCGE7wKKXuYockQoj8Rm2/pVKyg==",
+          "shasum": "2d1759306b1befa688938454c546b7871f806a42"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/static-eval/-/static-eval-2.0.3.tgz",
+          "filename": "npm_static-eval_2.0.3.tgz",
+          "sha256": "63b81380488b92062972de2712e9c4415162686560938b88d1999235dbebc76e",
+          "size": 4554,
+          "integrity_ok": true,
+          "metadata_check": "package.json static-eval@2.0.3",
+          "integrity": "sha512-zsxDGucfAh8T339sSKgpFbvg15Fms2IVaJGC+jqp0bVsxhcpM+iMeAI8weNo8dmf4OblgifTBUoyk1vGVtYw2w==",
+          "shasum": "cb62fc79946bd4d5f623a45ad428233adace4d72"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_025_before.cdx.json",
+        "after": "sboms/w2_025_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            2,
+            0,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 28,
+      "repo": "codecov/codecov-node",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "codecov",
+      "target_raw": "v3.8.0",
+      "targets": [
+        "3.8.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/codecov",
+      "pilot_target": "3.8.0",
+      "before_version": "3.7.2",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/codecov/-/codecov-3.7.2.tgz",
+          "filename": "npm_codecov_3.7.2.tgz",
+          "sha256": "dbb80245ace5c9d3247e51f0165a2d35aad4679420093570be2d8245bc2d6e90",
+          "size": 19769,
+          "integrity_ok": true,
+          "metadata_check": "package.json codecov@3.7.2",
+          "integrity": "sha512-fmCjAkTese29DUX3GMIi4EaKGflHa4K51EoMc29g8fBHawdk/+KEq5CWOeXLdd9+AT7o1wO4DIpp/Z1KCqCz1g==",
+          "shasum": "998e68c8c1ef4b55cfcf11cd456866d35e13d693"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/codecov/-/codecov-3.8.0.tgz",
+          "filename": "npm_codecov_3.8.0.tgz",
+          "sha256": "f7840b72049fa1bc70c3e45c4ac7de1af8e94c8c8f2eab9219d20a2f5d8021be",
+          "size": 21139,
+          "integrity_ok": true,
+          "metadata_check": "package.json codecov@3.8.0",
+          "integrity": "sha512-7E/S7hmq2CJvCMBMu+aRACO9jxQX1HJug/M3ub8+t84R+5Ai2T5sFMxS3W8P41m2A63+VSAAL4U0aBlqZXkJPw==",
+          "shasum": "134bb6ff329711590a91e20441ca1ace66f1528d"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_028_before.cdx.json",
+        "after": "sboms/w2_028_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            8,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 30,
+      "repo": "commenthol/safer-eval",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "safer-eval",
+      "target_raw": "1.3.4",
+      "targets": [
+        "1.3.4"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/safer-eval",
+      "pilot_target": "1.3.4",
+      "before_version": "1.3.3",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/safer-eval/-/safer-eval-1.3.3.tgz",
+          "filename": "npm_safer-eval_1.3.3.tgz",
+          "sha256": "3260b0eb9fc4006ed252a9aae94cfe69dbfbd0f8723adc856c6d6dc7a6215fce",
+          "size": 24747,
+          "integrity_ok": true,
+          "metadata_check": "package.json safer-eval@1.3.3",
+          "integrity": "sha512-j/qb0rtnwTp5V1D7nR0Ns/14HU8OiHPaoZNJhM+Lfmv1nbXZCXG9LHaVW157agEocdSVAeeRNddK/yuWfalzGQ==",
+          "shasum": "0309e9fcc0609e66c1b599fd0d4772132b260ca8"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/safer-eval/-/safer-eval-1.3.4.tgz",
+          "filename": "npm_safer-eval_1.3.4.tgz",
+          "sha256": "05115a7820030717cdf73baa285f798a712d2ff728c05ba181b58bb38f8a2735",
+          "size": 24774,
+          "integrity_ok": true,
+          "metadata_check": "package.json safer-eval@1.3.4",
+          "integrity": "sha512-C6TNFu6w+oDw77OUrx1Fk6SXar9P4+BA2eIN45sPigcu3wiH4f1xXJIuQwpPNvSUZPtmjvmUUOdUNQlOE8nmFA==",
+          "shasum": "48eaf070b67f3c9b4016592ae3254fb6900d7690"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_030_before.cdx.json",
+        "after": "sboms/w2_030_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            3,
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 41,
+      "repo": "erelsgl/limdu",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "limdu",
+      "target_raw": "v1.0.0",
+      "targets": [
+        "1.0.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/limdu",
+      "pilot_target": "1.0.0",
+      "before_version": "0.9.4",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/limdu/-/limdu-0.9.4.tgz",
+          "filename": "npm_limdu_0.9.4.tgz",
+          "sha256": "da593e338f40e6cc650c4247478d676ccfc172cabb5d53a41466f5619b6752d4",
+          "size": 82004,
+          "integrity_ok": true,
+          "metadata_check": "package.json limdu@0.9.4",
+          "integrity": "sha512-H0528LLGi4iIf0AslLu3mKhIbg8BdGZUqeHS7AIx3j5S+iMSgVp+ctUOjrWlraWaPB9AuAvS7inDsS/Ct2urPg==",
+          "shasum": "70e24c4f73d0f83f8499e034b3eba9dd5cd2beba"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/limdu/-/limdu-1.0.0.tgz",
+          "filename": "npm_limdu_1.0.0.tgz",
+          "sha256": "47c79a43bae1939e6c23f84a861bc382585a1da5d72b0b69a4227265b65211bb",
+          "size": 87008,
+          "integrity_ok": true,
+          "metadata_check": "package.json limdu@1.0.0",
+          "integrity": "sha512-+rPoYXgIPtXHj0GRI/QImH3yeNLb50Ga3vQhQoNva3ULdLNyXhsZByu6IcgEHhSXzqmOayoYSVJ8R3RSoHcCHA==",
+          "shasum": "5160b43a0706f59e85e9b02c68e321ee0f2af3a3"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_041_before.cdx.json",
+        "after": "sboms/w2_041_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 43,
+      "repo": "expressjs/morgan",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "morgan",
+      "target_raw": "1.9.1",
+      "targets": [
+        "1.9.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/morgan",
+      "pilot_target": "1.9.1",
+      "before_version": "1.9.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/morgan/-/morgan-1.9.0.tgz",
+          "filename": "npm_morgan_1.9.0.tgz",
+          "sha256": "021522c78108ec66575949c7b908a16a5d4d2e4f54e6197eb9aef52ec02b16f2",
+          "size": 9373,
+          "integrity_ok": true,
+          "metadata_check": "package.json morgan@1.9.0",
+          "integrity": "sha512-vqY5UfyHbGQZ3KXlGtNvAqGzOkPxrFTtChQdP146QCjpUhbtgW/aQIb2gUVR0jY0rH+MNArmklXiXxDd+L8fmA==",
+          "shasum": "d01fa6c65859b76fcf31b3cb53a3821a311d8051"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/morgan/-/morgan-1.9.1.tgz",
+          "filename": "npm_morgan_1.9.1.tgz",
+          "sha256": "a899f9b6e5e755f0aa9e34c5cd78e1ce1efe90ff0b1a29d8bce1d9d377370669",
+          "size": 9418,
+          "integrity_ok": true,
+          "metadata_check": "package.json morgan@1.9.1",
+          "integrity": "sha512-HQStPIV4y3afTiCYVxirakhlCfGkI161c76kKFca7Fk1JusM//Qeo1ej2XaMniiNeaZklMVrh3vTtIzpzwbpmA==",
+          "shasum": "0a8d16734a1d9afbc824b99df87e738e58e2da59"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_043_before.cdx.json",
+        "after": "sboms/w2_043_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            9,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 45,
+      "repo": "facebook/create-react-app",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "react-dev-utils",
+      "target_raw": "1.0.4; 2.0.2; 3.1.2; 4.2.2",
+      "targets": [
+        "1.0.4",
+        "2.0.2",
+        "3.1.2",
+        "4.2.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [
+        "multi-target: pilot after uses highest target; before baseline is below the lowest target"
+      ],
+      "registry_url": "https://registry.npmjs.org/react-dev-utils",
+      "pilot_target": "4.2.2",
+      "before_version": "1.0.3",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/react-dev-utils/-/react-dev-utils-1.0.3.tgz",
+          "filename": "npm_react-dev-utils_1.0.3.tgz",
+          "sha256": "a7dfc6bd08b1e57a192a68cd7444f1a56f664ee9f915e6cd90b9fe1bade35ea4",
+          "size": 23207,
+          "integrity_ok": true,
+          "metadata_check": "package.json react-dev-utils@1.0.3",
+          "integrity": "sha512-Y7n/HVI4GaWmu5K4xQT5b09LbOPpnzXb0N61IZFbdQpZtyzoY7yE1QrJK/cvJ5cpDxISyDASF0U8SLHjoss8Fg==",
+          "shasum": "ff52a616e1d3aad388ad76aaa888cc4e10387537"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/react-dev-utils/-/react-dev-utils-4.2.2.tgz",
+          "filename": "npm_react-dev-utils_4.2.2.tgz",
+          "sha256": "c2db3462d1237dc072da76ff9d9b53dcdffcf3cad4555bac8fc2a9400e0a7754",
+          "size": 27227,
+          "integrity_ok": true,
+          "metadata_check": "package.json react-dev-utils@4.2.2",
+          "integrity": "sha512-HwN0EE+9DS7wB0kKy6Bc5kUTUGUAOyZorJeb+ZGeTrxd1ZNwEJn1TfCRuNpRRa+Iu3VeYBcQ2pjuordJ4eqmfA==",
+          "shasum": "e8f2ffdbf27bfb13ee88ac18e20c83163aac0659"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_045_before.cdx.json",
+        "after": "sboms/w2_045_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            4,
+            0
+          ],
+          [
+            2,
+            0,
+            2,
+            0
+          ],
+          [
+            3,
+            1,
+            2,
+            0
+          ],
+          [
+            4,
+            2,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 47,
+      "repo": "fagbokforlaget/pdfinfojs",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "pdfinfojs",
+      "target_raw": "v0.4.1",
+      "targets": [
+        "0.4.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/pdfinfojs",
+      "pilot_target": "0.4.1",
+      "before_version": "0.4.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/pdfinfojs/-/pdfinfojs-0.4.0.tgz",
+          "filename": "npm_pdfinfojs_0.4.0.tgz",
+          "sha256": "76ada1c3921f461364e6df79a29152fc0e4c20c4d5b36a5a917b2b3749626588",
+          "size": 62816,
+          "integrity_ok": true,
+          "metadata_check": "package.json pdfinfojs@0.4.0",
+          "integrity": "sha512-OUTVpkv5enCRiwVyrxnEzx54H53Bwoe2gdUKGbF7OrLUptgUbx6Qp1s0uzq6X0btinf4hNjQsYxPl1Nd5koKgA==",
+          "shasum": "cd0ce5991487fe5dec4e4aebfca07750a4d6cf79"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/pdfinfojs/-/pdfinfojs-0.4.1.tgz",
+          "filename": "npm_pdfinfojs_0.4.1.tgz",
+          "sha256": "ab128f0abc719ae4c7ba5dff0459dcc2bb0346b4227a747683fa747edc877456",
+          "size": 62817,
+          "integrity_ok": true,
+          "metadata_check": "package.json pdfinfojs@0.4.1",
+          "integrity": "sha512-5KaVJAu6F1wOYE3cGuJQCjFGtHO0aw+ZUmjN/Lx7g3EI8HpQTeMi1m7QJLpbICS4NWKkafXJ9Jjn4oMkB9bZ3A==",
+          "shasum": "3f69614afe3a6658e8a7566ccb44b70b0ca2761d"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_047_before.cdx.json",
+        "after": "sboms/w2_047_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            4,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 51,
+      "repo": "feathersjs-ecosystem/feathers-sequelize",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "feathers-sequelize",
+      "target_raw": "v7.0.1",
+      "targets": [
+        "7.0.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/feathers-sequelize",
+      "pilot_target": "7.0.1",
+      "before_version": "7.0.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/feathers-sequelize/-/feathers-sequelize-7.0.0.tgz",
+          "filename": "npm_feathers-sequelize_7.0.0.tgz",
+          "sha256": "edb4c0a57a45e40f1ef7da47a6b516e5900fe7cd5396ec33f8c41a2b9935ecbd",
+          "size": 35300,
+          "integrity_ok": true,
+          "metadata_check": "package.json feathers-sequelize@7.0.0",
+          "integrity": "sha512-aVM7HSKMy5RIoSC37wF5aH61LVtD5xy3I1swqrX6w6wbWaQJbbKI3Yv9Q0hgw7JD7Apm72JtK+WWU6z5EYHNiw==",
+          "shasum": "376bec859250a73da68cdbc468e5ed984bbaccf9"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/feathers-sequelize/-/feathers-sequelize-7.0.1.tgz",
+          "filename": "npm_feathers-sequelize_7.0.1.tgz",
+          "sha256": "cceddba3d829f804a9e1d480009371f8f9a5660dd44210d3d0add5b3dfb9d608",
+          "size": 35511,
+          "integrity_ok": true,
+          "metadata_check": "package.json feathers-sequelize@7.0.1",
+          "integrity": "sha512-v+oOV6ZRkPLl+RARsNQxXaQRIDv2+Yv3VKtkCqLtZNuMTrv8E3ynuoppuGyhtpoUUVOtViNSNUZP8kMNMd+clA==",
+          "shasum": "ca22527e0f4a9e99e8482da7525820e43462dbfb"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_051_before.cdx.json",
+        "after": "sboms/w2_051_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            7,
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 57,
+      "repo": "guybedford/devcert",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "devcert-sanscache",
+      "target_raw": "0.4.7",
+      "targets": [
+        "0.4.7"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/devcert-sanscache",
+      "pilot_target": "0.4.7",
+      "before_version": "0.4.6",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/devcert-sanscache/-/devcert-sanscache-0.4.6.tgz",
+          "filename": "npm_devcert-sanscache_0.4.6.tgz",
+          "sha256": "3f47b73b56f342ab4dbd679358250a7852170365f1994ecf1215eb8b665c6b88",
+          "size": 9407,
+          "integrity_ok": true,
+          "metadata_check": "package.json devcert-sanscache@0.4.6",
+          "integrity": "sha512-Itp0Y58HtMqZ1v8YHYmtXpSFN5l4NaBcy7vBQUFxy2hs/HpNVTrNEynF9E2N9SK0uqa0vn7LFL8Rwinm500Uag==",
+          "shasum": "93af370a21a1b33842325841cd6a26604ff1277a"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/devcert-sanscache/-/devcert-sanscache-0.4.7.tgz",
+          "filename": "npm_devcert-sanscache_0.4.7.tgz",
+          "sha256": "25d98d83949da3cab671f46b840c53a2635c2d243e31b0af0f8c557d1f5d2aae",
+          "size": 9412,
+          "integrity_ok": true,
+          "metadata_check": "package.json devcert-sanscache@0.4.7",
+          "integrity": "sha512-mrCZDM/WayeLIRErtbRGjEkb1chxe9Vg0Cwv88oUJiEmt6Ts8VWLe6G0WM9PbMlW0tVeYAOc0KBlIrm5KUkYHw==",
+          "shasum": "8eaeef4c7fdef4a0d5c00ebfe2c63dc682f54b1d"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_057_before.cdx.json",
+        "after": "sboms/w2_057_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            4,
+            7,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 58,
+      "repo": "GuyMograbi/kill-by-port",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "kill-by-port",
+      "target_raw": "0.0.2",
+      "targets": [
+        "0.0.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/kill-by-port",
+      "pilot_target": "0.0.2",
+      "before_version": "0.0.1",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/kill-by-port/-/kill-by-port-0.0.1.tgz",
+          "filename": "npm_kill-by-port_0.0.1.tgz",
+          "sha256": "448dfb0d283dd0df7fec5ebf0d46747cc56a239a6761211eb4cc85eba022763d",
+          "size": 2053,
+          "integrity_ok": true,
+          "metadata_check": "package.json kill-by-port@0.0.1",
+          "integrity": "sha512-Uju5EswbAj39wkCyqIXwBQAxVYqk9oXyfInC9rw+dif05ZtztP5e5XtC0vhtgsGa7bO4/5bRK9TEoMwNLeD9lg==",
+          "shasum": "e0814f7c39b617d2083d54e83551a39523494ed5"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/kill-by-port/-/kill-by-port-0.0.2.tgz",
+          "filename": "npm_kill-by-port_0.0.2.tgz",
+          "sha256": "9c84484d8681c5dbc2dc65b9382c3fd6afe3114f014167f2ff3335e0ba462c1c",
+          "size": 1956,
+          "integrity_ok": true,
+          "metadata_check": "package.json kill-by-port@0.0.2",
+          "integrity": "sha512-/e40Hrq3CP1GWVZel6k5Zjm5i9TG41tWa5QRlhsof0wI7/+EuufU4iCK1sroqQFg51uZ03jq7hmuq/VI6zbxug==",
+          "shasum": "1cdd530adb3acf22294851ca4cd79a62d425c80e"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_058_before.cdx.json",
+        "after": "sboms/w2_058_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            0,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 60,
+      "repo": "handsontable/formula-parser",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "hot-formula-parser",
+      "target_raw": "3.0.1",
+      "targets": [
+        "3.0.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/hot-formula-parser",
+      "pilot_target": "3.0.1",
+      "before_version": "3.0.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/hot-formula-parser/-/hot-formula-parser-3.0.0.tgz",
+          "filename": "npm_hot-formula-parser_3.0.0.tgz",
+          "sha256": "2001aea41c7b09cc3f105ccbfd72d37196d25b8a9cfa73c11dc1b16c7b23415a",
+          "size": 223055,
+          "integrity_ok": true,
+          "metadata_check": "package.json hot-formula-parser@3.0.0",
+          "integrity": "sha512-CHLTrsrv29it5XPcHalNO8ClcJGHefwf599MePlG5dYzxxtbPqx/qt8CkrqvxQeNA5XtkAUcxU62OFv0z2L49A==",
+          "shasum": "4019db8d565b84293ad7d1e46fcc1a4f894bb72e"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/hot-formula-parser/-/hot-formula-parser-3.0.1.tgz",
+          "filename": "npm_hot-formula-parser_3.0.1.tgz",
+          "sha256": "f8b030099506e9760afa00f0e575ec1f0d9d1648cf6e77720516e9e84787674d",
+          "size": 169886,
+          "integrity_ok": true,
+          "metadata_check": "package.json hot-formula-parser@3.0.1",
+          "integrity": "sha512-QhYPVlVh/GF/hHtBp+MwgDp5kpgrrjeJi3d3/GxTWtqwLBOOM4KlZT/YWcsfZj5JE68MNvFgj3ZzYpkGyvGtwA==",
+          "shasum": "9ec0d3abd691d9dbe3febec51027ebb7d4f1efd4"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_060_before.cdx.json",
+        "after": "sboms/w2_060_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 63,
+      "repo": "hoperyy/get-npm-package-version",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "get-npm-package-version",
+      "target_raw": "1.0.7",
+      "targets": [
+        "1.0.7"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/get-npm-package-version",
+      "pilot_target": "1.0.7",
+      "before_version": "1.0.6",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/get-npm-package-version/-/get-npm-package-version-1.0.6.tgz",
+          "filename": "npm_get-npm-package-version_1.0.6.tgz",
+          "sha256": "cb4ae6eea5337ff3f3e2d4e058dcb17f3b7fe68f962e3d04de9409566a842bf3",
+          "size": 14214,
+          "integrity_ok": true,
+          "metadata_check": "package.json get-npm-package-version@1.0.6",
+          "integrity": "sha512-bBc/N6Tg8hbUK9IIdfRfAcRmgsv54ldus3+mVfJSKmYhe+qjOJ+eZj750sjS6g6h5RyUWWgsTmyra8OoW140NQ==",
+          "shasum": "5e1acccc96c940f81996decfb1d224af8e3a8297"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/get-npm-package-version/-/get-npm-package-version-1.0.7.tgz",
+          "filename": "npm_get-npm-package-version_1.0.7.tgz",
+          "sha256": "af9e6db3d08fb3a29c1a6d1017ce40a44467546852c11d72c0a2391823ab8dc9",
+          "size": 14292,
+          "integrity_ok": true,
+          "metadata_check": "package.json get-npm-package-version@1.0.7",
+          "integrity": "sha512-Gq/QQNovP9bV3vvF+EsOwR31FywSrW4r4yw5yYoAXcpuFo/lWp5uukui6o53BFFlZspoV1ssH7gTzENtZNZLRQ==",
+          "shasum": "0098485ea1c696ecf99aa1ffb78462988ad1907d"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_063_before.cdx.json",
+        "after": "sboms/w2_063_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            7,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 65,
+      "repo": "inikulin/replicator",
+      "cwe": "CWE-502",
+      "ecosystem": "npm",
+      "package": "replicator",
+      "target_raw": "1.0.4",
+      "targets": [
+        "1.0.4"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/replicator",
+      "pilot_target": "1.0.4",
+      "before_version": "1.0.3",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/replicator/-/replicator-1.0.3.tgz",
+          "filename": "npm_replicator_1.0.3.tgz",
+          "sha256": "e54c57ce2ae13257ec5fde3ff881cc3d15e41ec1845b0b31488350e02628a91d",
+          "size": 6169,
+          "integrity_ok": true,
+          "metadata_check": "package.json replicator@1.0.3",
+          "integrity": "sha512-WsKsraaM0x0QHy5CtzdgFXUxyowoBhyNkmPqmZShW6h+rOWnyT6Od3zRdTX9r616rAA6kDC9MKQGnSM/CJKfVQ==",
+          "shasum": "c0b3ea31e749015bae5d52273f2ae35d541b87ef"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/replicator/-/replicator-1.0.4.tgz",
+          "filename": "npm_replicator_1.0.4.tgz",
+          "sha256": "625d8e99c8da37d2a693bda733b9817234b31b04e52edf9b6a9e52040355e21d",
+          "size": 6202,
+          "integrity_ok": true,
+          "metadata_check": "package.json replicator@1.0.4",
+          "integrity": "sha512-+sT0wnQLY7ny7RMXDsxxuGoWPMXmxrPPY9ebV0VIgi1I/8mBoWiKNzi7yA5Qb+dg61+jwAkNGGyF4WxHozFdpw==",
+          "shasum": "07abd2b4bc772d5baae3c807d49097dcfb572193"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_065_before.cdx.json",
+        "after": "sboms/w2_065_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            4,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 68,
+      "repo": "iximiuz/node-diskusage-ng",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "diskusage-ng",
+      "target_raw": "v1.0.0",
+      "targets": [
+        "1.0.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/diskusage-ng",
+      "pilot_target": "1.0.0",
+      "before_version": "0.2.6",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/diskusage-ng/-/diskusage-ng-0.2.6.tgz",
+          "filename": "npm_diskusage-ng_0.2.6.tgz",
+          "sha256": "216b5dcdc97b341b8e5c9fea7ce77b25d3234939e0ba4133a2c3e490c8cd1c3f",
+          "size": 4167,
+          "integrity_ok": true,
+          "metadata_check": "package.json diskusage-ng@0.2.6",
+          "integrity": "sha512-8tjPmYaS6VkACNnAQsF1s7WfYpId2pLUR+xVSEoPCiIodhdHKDYnhkehgzfWKJr71SkPJiGn8bhBtwVGl7Za4g==",
+          "shasum": "3d1e9148116649a2c066e2acecc1a78d45900097"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/diskusage-ng/-/diskusage-ng-1.0.0.tgz",
+          "filename": "npm_diskusage-ng_1.0.0.tgz",
+          "sha256": "09d9e11028cb8d37758e5bab0a223548d11c8207c0c072637c9a2c5f2c02bf45",
+          "size": 4198,
+          "integrity_ok": true,
+          "metadata_check": "package.json diskusage-ng@1.0.0",
+          "integrity": "sha512-XQq/mF23Oi8PmQ0rNnOFhyOz3yH3Fz8Dxhz2+p7Z5JEaS51s2OkvHLI9rqdidtbhA15WGvV6wzG/DXadPuQzyw==",
+          "shasum": "0d11f7c8843f702d822079e502590a845c9211cd"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_068_before.cdx.json",
+        "after": "sboms/w2_068_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 74,
+      "repo": "jhuckaby/pixl-class",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "pixl-class",
+      "target_raw": "1.0.3",
+      "targets": [
+        "1.0.3"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/pixl-class",
+      "pilot_target": "1.0.3",
+      "before_version": "1.0.2",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/pixl-class/-/pixl-class-1.0.2.tgz",
+          "filename": "npm_pixl-class_1.0.2.tgz",
+          "sha256": "a1ea728a8b46c6926b08cacfdc009eba6cf93d9e6f1ecf716a06662a01e94c1c",
+          "size": 5228,
+          "integrity_ok": true,
+          "metadata_check": "package.json pixl-class@1.0.2",
+          "integrity": "sha512-mmjOFWVGTCcRK+NnCBZqNKD8Tw3B11K9+x+l2CAAwWkrOyjJedUSkZKrkC0hufEkXsb7H50XohA7gHfj5P9RuQ==",
+          "shasum": "bbeabcf2a9e3a8aa7de52358ab52df12d3e24dfd"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/pixl-class/-/pixl-class-1.0.3.tgz",
+          "filename": "npm_pixl-class_1.0.3.tgz",
+          "sha256": "84ad2a1ffdabb5a703fb24e4dbbdbe38facd509c348f8acd5f388d87a67c098e",
+          "size": 5115,
+          "integrity_ok": true,
+          "metadata_check": "package.json pixl-class@1.0.3",
+          "integrity": "sha512-YS3MS4IuBNvy1gAuMJtQiZPMdmRjK2EwqomJNUG3PJtCz5bbG5MWgY7xV780jx/2oIj/IHNYGyZmfqQRs0KTZw==",
+          "shasum": "1d25d84a2db6ba86b6056b9c71bfbc19dde46c80"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_074_before.cdx.json",
+        "after": "sboms/w2_074_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 77,
+      "repo": "knex/knex",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "@curveball/a12n-server",
+      "target_raw": "0.23.0",
+      "targets": [
+        "0.23.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [
+        "工单包坐标与仓库不一致：仓库 knex/knex，但 npm 包为 @curveball/a12n-server（npm repository=curveball/a12n-server）；疑似历史 manifest 误配，真实升级前需核实/修正工单"
+      ],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/@curveball%2Fa12n-server",
+      "pilot_target": "0.23.0",
+      "before_version": "0.22.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/@curveball/a12n-server/-/a12n-server-0.22.0.tgz",
+          "filename": "npm_curveball_a12n-server_0.22.0.tgz",
+          "sha256": "2551a5a2ad30949a66cbfd6dddf4302e271344fcbb2010a61af19c98380f1661",
+          "size": 113207,
+          "integrity_ok": true,
+          "metadata_check": "package.json @curveball/a12n-server@0.22.0",
+          "integrity": "sha512-JDzkc1XbpbLVXj+ZfaxfoWULQGhkzMQ9a539t1uMAIfzxLkBFkIVYDm18/MRoH/cJVGEiXpsrWM4D1uyUXdk2A==",
+          "shasum": "16872e68f0b2f4db295f711a967e641706aa6b13"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/@curveball/a12n-server/-/a12n-server-0.23.0.tgz",
+          "filename": "npm_curveball_a12n-server_0.23.0.tgz",
+          "sha256": "db067f9cd11f6a184496472ed3c5095a15b983985cf1238e0ff59584ab8daead",
+          "size": 124107,
+          "integrity_ok": true,
+          "metadata_check": "package.json @curveball/a12n-server@0.23.0",
+          "integrity": "sha512-Du8hFATxG9D4HQApSgldPIJDq8/JG+3rQOEYpEx+5ani1Pr/ueEnpJ/gLvSg6H3bwv9zGIcHXcYFy0YYBOVu5w==",
+          "shasum": "a5419a5b50cfce7f64edbc62510bd0c430d7e8cd"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_077_before.cdx.json",
+        "after": "sboms/w2_077_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            23,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 79,
+      "repo": "kylefarris/clamscan",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "clamscan",
+      "target_raw": "v1.3.1",
+      "targets": [
+        "1.3.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/clamscan",
+      "pilot_target": "1.3.1",
+      "before_version": "1.3.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/clamscan/-/clamscan-1.3.0.tgz",
+          "filename": "npm_clamscan_1.3.0.tgz",
+          "sha256": "91aeb71d264bcb8740648a448245534f46e5f8d9243fac13d5749b7592b870a8",
+          "size": 40118,
+          "integrity_ok": true,
+          "metadata_check": "package.json clamscan@1.3.0",
+          "integrity": "sha512-hAfCBAsiNlvKSAGI9+/wtiCd9xp/oD6F08YIBKnZpybRoereUulNt8zK7LL1ZKw3ShqxHRTaom0bHWkdTA7XRQ==",
+          "shasum": "9fdf01168cf63f52a8a3f0c31d4d62b7b8aba3f3"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/clamscan/-/clamscan-1.3.1.tgz",
+          "filename": "npm_clamscan_1.3.1.tgz",
+          "sha256": "7b258afb1042264bf35a938447d632a2a53b9760c0efbe50969f494419d46add",
+          "size": 40103,
+          "integrity_ok": true,
+          "metadata_check": "package.json clamscan@1.3.1",
+          "integrity": "sha512-PhKK9CMuvvfPYDuoPCM5/X18+23lnuqRudm1aysPyNEW7TAwYgNxzMfGYFFpgpI30j8ctUcJyusCzd5g1kmBxw==",
+          "shasum": "8c27b89ddc850fbac16d12084437c232d8323718"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_079_before.cdx.json",
+        "after": "sboms/w2_079_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            3,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 83,
+      "repo": "mikaelbr/mversion",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "mversion",
+      "target_raw": "2.0.0",
+      "targets": [
+        "2.0.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/mversion",
+      "pilot_target": "2.0.0",
+      "before_version": "1.13.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/mversion/-/mversion-1.13.0.tgz",
+          "filename": "npm_mversion_1.13.0.tgz",
+          "sha256": "1a72b669c208d253fa8cc8e16fb3465cb6875717b5add44378a7b641b2b0d51d",
+          "size": 8945,
+          "integrity_ok": true,
+          "metadata_check": "package.json mversion@1.13.0",
+          "integrity": "sha512-882S8k+ZndowFEDwAzfOXfQvVVPZwTuoYIayqUck0b9h5VNfeppJTnJ8sMOXIiq8JvIzgXWGCOeMmf7ffScjJA==",
+          "shasum": "c241e7248bb0e5109a3b18e36773742fce7c9643"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/mversion/-/mversion-2.0.0.tgz",
+          "filename": "npm_mversion_2.0.0.tgz",
+          "sha256": "42627b1a0e290d4f3aab0ae810bea863b2d8247a18ba914ebbde14c0d4319fa7",
+          "size": 8966,
+          "integrity_ok": true,
+          "metadata_check": "package.json mversion@2.0.0",
+          "integrity": "sha512-skHZyXkEacl1S8PGhdawE5CTDgI3WxBnRaHnYDiTGNn+VuY7GLhZxOAiwZ9JHDk8x9bVt2buvGXnJrZXLONpiA==",
+          "shasum": "1b5eddf7f03c0f0227260318bbf0aad590e4c49d"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_083_before.cdx.json",
+        "after": "sboms/w2_083_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            2,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 85,
+      "repo": "mongo-express/mongo-express",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "mongo-express",
+      "target_raw": "0.54.0",
+      "targets": [
+        "0.54.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/mongo-express",
+      "pilot_target": "0.54.0",
+      "before_version": "0.53.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/mongo-express/-/mongo-express-0.53.0.tgz",
+          "filename": "npm_mongo-express_0.53.0.tgz",
+          "sha256": "8559974fe59eccde9d2cf39320095e96f9db35a59e5c6364a40da29e9d49fe07",
+          "size": 1194617,
+          "integrity_ok": true,
+          "metadata_check": "package.json mongo-express@0.53.0",
+          "integrity": "sha512-d0IhNT67ms6+9P477hIzmGbUpF0Ol1k/LvwXpPZ8CVVnlxkW+4VGB+wwBpValBq0sJSRCmwCM7IsVR5erld6KA==",
+          "shasum": "9e12f0ff4c42367148b15770135d1ca008e7ca6c"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/mongo-express/-/mongo-express-0.54.0.tgz",
+          "filename": "npm_mongo-express_0.54.0.tgz",
+          "sha256": "05dd813da05f360ba83f5ff64d7daf3a7d4c7968d13c692e6f5d8702b0c30db9",
+          "size": 1183640,
+          "integrity_ok": true,
+          "metadata_check": "package.json mongo-express@0.54.0",
+          "integrity": "sha512-WJmIH4ub1FaQXxlVQi/08PLMXKImSryRCeyRD/rdZeRxfXtnSEdqUpy7l7KOlpBlr5QOlKa+4BXJFKLqU2eSdQ==",
+          "shasum": "8225e5ecec6de52df4d4fa49d296b12e64700e25"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_085_before.cdx.json",
+        "after": "sboms/w2_085_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            54,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 86,
+      "repo": "MoOx/reduce-css-calc",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "reduce-css-calc",
+      "target_raw": "1.2.5",
+      "targets": [
+        "1.2.5"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/reduce-css-calc",
+      "pilot_target": "1.2.5",
+      "before_version": "1.2.4",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/reduce-css-calc/-/reduce-css-calc-1.2.4.tgz",
+          "filename": "npm_reduce-css-calc_1.2.4.tgz",
+          "sha256": "d52705535853d2b979d8c7a5388efe5c3c55f1754545d7505e9e1ab52d46de8d",
+          "size": 3786,
+          "integrity_ok": true,
+          "metadata_check": "package.json reduce-css-calc@1.2.4",
+          "integrity": "sha512-NCFoNUZVlTqaa8pwoRYWFhj3k8RqG0B8BFCK1r9yO4zqeyj01Y1A0QknqqGFQwTyxwJXBU3Oms3JP4UN7qobeQ==",
+          "shasum": "e585e484404801c8003afff6b936d96bb7611b3f"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/reduce-css-calc/-/reduce-css-calc-1.2.5.tgz",
+          "filename": "npm_reduce-css-calc_1.2.5.tgz",
+          "sha256": "c906cc743c26a1c2f412ff20779ce0da96540eb5efe8aae88b73429022e034b7",
+          "size": 3991,
+          "integrity_ok": true,
+          "metadata_check": "package.json reduce-css-calc@1.2.5",
+          "integrity": "sha512-OSgtHeeID+Henw8bfTktnGZIOYshoaVRSVLBeyfvaT/9wcVDP+HHV1EXZd6HiAfzcEYyJN3t2AZ2yTqAjWfcTg==",
+          "shasum": "197254fd7fa904e56d74be268baa19ce7894253e"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_086_before.cdx.json",
+        "after": "sboms/w2_086_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            2,
+            5,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 87,
+      "repo": "mysticatea/eslint-utils",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "eslint-utils",
+      "target_raw": "1.4.1",
+      "targets": [
+        "1.4.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/eslint-utils",
+      "pilot_target": "1.4.1",
+      "before_version": "1.4.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/eslint-utils/-/eslint-utils-1.4.0.tgz",
+          "filename": "npm_eslint-utils_1.4.0.tgz",
+          "sha256": "4460bc5cdcdbbe78154a0f6d44508d39cfe2dd050e9199911377c39e6e6902ad",
+          "size": 52444,
+          "integrity_ok": true,
+          "metadata_check": "package.json eslint-utils@1.4.0",
+          "integrity": "sha512-7ehnzPaP5IIEh1r1tkjuIrxqhNkzUJa9z3R92tLJdZIVdWaczEhr3EbhGtsMrVxi1KeR8qA7Off6SWc5WNQqyQ==",
+          "shasum": "e2c3c8dba768425f897cf0f9e51fe2e241485d4c"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/eslint-utils/-/eslint-utils-1.4.1.tgz",
+          "filename": "npm_eslint-utils_1.4.1.tgz",
+          "sha256": "53f0970ad3ee0372e865209ff593e95ab4911f396cc623279c03216cf0bd8339",
+          "size": 56408,
+          "integrity_ok": true,
+          "metadata_check": "package.json eslint-utils@1.4.1",
+          "integrity": "sha512-mRQKp/gEImJj7aP2be4F0cIQMxlgY9em9RFtxDmkwqV3cUKCK/mvso36wGQFJCNnrBKrEMBZkOLDrMSM+BpG3A==",
+          "shasum": "73f99ce55beebe4d956bfe51cb087bab2399fd9e"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_087_before.cdx.json",
+        "after": "sboms/w2_087_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            4,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 89,
+      "repo": "nodeca/js-yaml",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "js-yaml",
+      "target_raw": "3.13.1",
+      "targets": [
+        "3.13.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/js-yaml",
+      "pilot_target": "3.13.1",
+      "before_version": "3.13.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-3.13.0.tgz",
+          "filename": "npm_js-yaml_3.13.0.tgz",
+          "sha256": "7c77dad3a486510168c55d44359647e6b74510517ba9ba921e3d128a66086625",
+          "size": 73639,
+          "integrity_ok": true,
+          "metadata_check": "package.json js-yaml@3.13.0",
+          "integrity": "sha512-pZZoSxcCYco+DIKBTimr67J6Hy+EYGZDY/HCWC+iAEA9h1ByhMXAIVUXMcMFpOCxQ/xjXmPI2MkDL5HRm5eFrQ==",
+          "shasum": "38ee7178ac0eea2c97ff6d96fff4b18c7d8cf98e"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-3.13.1.tgz",
+          "filename": "npm_js-yaml_3.13.1.tgz",
+          "sha256": "662e32319bdd378e91f67578e56a34954b0a2e33aca11d70ab9f4826af24b941",
+          "size": 74050,
+          "integrity_ok": true,
+          "metadata_check": "package.json js-yaml@3.13.1",
+          "integrity": "sha512-YfbcO7jXDdyj0DGxYVSlSeQNHbD7XPWvrVWeVUujrQEoZzWJIRrCPoyk6kL6IAjAG2IolMK4T0hNUe0HOUs5Jw==",
+          "shasum": "aff151b30bfdfa8e49e05da22e7415e9dfa37847"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_089_before.cdx.json",
+        "after": "sboms/w2_089_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            13,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 93,
+      "repo": "patriksimek/vm2",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "vm2",
+      "target_raw": "3.6.11",
+      "targets": [
+        "3.6.11"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/vm2",
+      "pilot_target": "3.6.11",
+      "before_version": "3.6.10",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/vm2/-/vm2-3.6.10.tgz",
+          "filename": "npm_vm2_3.6.10.tgz",
+          "sha256": "b041bc412d0b2a60949d4317edead6ec7af400d82d37ccbe499e672da99caa0c",
+          "size": 16701,
+          "integrity_ok": true,
+          "metadata_check": "package.json vm2@3.6.10",
+          "integrity": "sha512-p4LBl7theIhmKaWPdCn25kEIG0bfDDEDx1lexXH7gcCu9pHIT+PKFgofwLHVHUGhe39lKExeaYVEZtdbQhdl2g==",
+          "shasum": "a9066c3849ad8a3ea35b9c0cf79a6589ce6e3cbe"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/vm2/-/vm2-3.6.11.tgz",
+          "filename": "npm_vm2_3.6.11.tgz",
+          "sha256": "99926d1872c185e25ae560c86570771ca5b70acbf3184cf3f01e2dade4a2ae4f",
+          "size": 16485,
+          "integrity_ok": true,
+          "metadata_check": "package.json vm2@3.6.11",
+          "integrity": "sha512-l/+GDkesWKCRpk+3meLDauXisAmsfRZLvZwa/dBx1YKvP60NwXJsLHGEPW+t9fxdX+qjofF0/jN9eu42WRHAbQ==",
+          "shasum": "35d725613777c37ea1c19cdd0225f1e8743b7f79"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_093_before.cdx.json",
+        "after": "sboms/w2_093_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            6,
+            11,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 94,
+      "repo": "peterbraden/node-opencv",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "opencv",
+      "target_raw": "6.1.0",
+      "targets": [
+        "6.1.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/opencv",
+      "pilot_target": "6.1.0",
+      "before_version": "6.0.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/opencv/-/opencv-6.0.0.tgz",
+          "filename": "npm_opencv_6.0.0.tgz",
+          "sha256": "4031717b69ab5d05c84985fcf7d23659c83f4bf6b32fc6555ec46fa173fd21eb",
+          "size": 6855475,
+          "integrity_ok": true,
+          "metadata_check": "package.json opencv@6.0.0",
+          "integrity": "sha512-4dh6lGZEfpqnH2aW7kZ9WcFd1CAxr5AukNxN2D9DrFlil8BSu844Q46nzqVBgk9jqESbGYa5SpHPKOzR4RB+lA==",
+          "shasum": "9682bc5c5f35e7d77421bddcf651cf3fe3debe56"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/opencv/-/opencv-6.1.0.tgz",
+          "filename": "npm_opencv_6.1.0.tgz",
+          "sha256": "32d838a8ce6fac7d3753534eba432f8647aa555096e640b8aae7d1279533d618",
+          "size": 7900211,
+          "integrity_ok": true,
+          "metadata_check": "package.json opencv@6.1.0",
+          "integrity": "sha512-jrvANuXtEoOVU56VOgYDareXOwyc/6kCGNSr55kGlPsr5VKFIktTFDzVbAcKkNNBHGrF1vrHwhcya0bEH8aPtw==",
+          "shasum": "a0f5cca7ff718d1e4be0a1ead718f315e8d79b00"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_094_before.cdx.json",
+        "after": "sboms/w2_094_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            6,
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 102,
+      "repo": "scravy/node-macaddress",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "macaddress",
+      "target_raw": "0.2.9",
+      "targets": [
+        "0.2.9"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/macaddress",
+      "pilot_target": "0.2.9",
+      "before_version": "0.2.8",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/macaddress/-/macaddress-0.2.8.tgz",
+          "filename": "npm_macaddress_0.2.8.tgz",
+          "sha256": "1b5dba1b0e7a69327e0a1788504afd30c744d3e8dca238d09421b4e4c280e1a4",
+          "size": 4423,
+          "integrity_ok": true,
+          "metadata_check": "package.json macaddress@0.2.8",
+          "integrity": "sha512-igFoAz9Ih4sE9MnJLA/3aS+GQeU5OUXKwV0JMIwyQtGqyNPdwJhcVdIDjFIFDeyaw7jdQvK1FxJv5GoNYkl6zA==",
+          "shasum": "5904dc537c39ec6dbefeae902327135fa8511f12"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/macaddress/-/macaddress-0.2.9.tgz",
+          "filename": "npm_macaddress_0.2.9.tgz",
+          "sha256": "76d58ab231919bcce0e739f51f38b7ede9362d7751a0fec302c2f3abfe15071f",
+          "size": 3971,
+          "integrity_ok": true,
+          "metadata_check": "package.json macaddress@0.2.9",
+          "integrity": "sha512-k4F1JUof6cQXxNFzx3thLby4oJzXTXQueAOOts944Vqizn+Rjc2QNFenT9FJSLU1CH3PmrHRSyZs2E+Cqw+P2w==",
+          "shasum": "3579b8b9acd5b96b4553abf0f394185a86813cb3"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_102_before.cdx.json",
+        "after": "sboms/w2_102_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            2,
+            9,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 103,
+      "repo": "sebhildebrandt/systeminformation",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "systeminformation",
+      "target_raw": "4.27.11",
+      "targets": [
+        "4.27.11"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/systeminformation",
+      "pilot_target": "4.27.11",
+      "before_version": "4.27.10",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/systeminformation/-/systeminformation-4.27.10.tgz",
+          "filename": "npm_systeminformation_4.27.10.tgz",
+          "sha256": "80d69d652d5c5f45349752d3e89bbb7e6e88fd5f2d221106e5a5aef9b43951f0",
+          "size": 93182,
+          "integrity_ok": true,
+          "metadata_check": "package.json systeminformation@4.27.10",
+          "integrity": "sha512-qXuJaa+3A1bLkFNr/rn3H9Uw8UGodSbq+1QjxDbXua9iexfw4UIdAZZTyu9kE5OkXG1Lt6u0z4aZfxYRVL68EA==",
+          "shasum": "d15181c2872c46de21607d302bd161659a78b148"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/systeminformation/-/systeminformation-4.27.11.tgz",
+          "filename": "npm_systeminformation_4.27.11.tgz",
+          "sha256": "0db957b41a2b97bf069edbe343ffce900fcbd61a1587e1e93c3deba5cfcfce0f",
+          "size": 93240,
+          "integrity_ok": true,
+          "metadata_check": "package.json systeminformation@4.27.11",
+          "integrity": "sha512-U7bigXbOnsB8k1vNHS0Y13RCsRz5/UohiUmND+3mMUL6vfzrpbe/h4ZqewowB+B+tJNnmGFDj08Z8xGfYo45dQ==",
+          "shasum": "6dbe96e48091444f80dab6c05ee1901286826b60"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_103_before.cdx.json",
+        "after": "sboms/w2_103_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            4,
+            27,
+            11,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 104,
+      "repo": "sequelize/sequelize",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "sequelize",
+      "target_raw": "4.12.0",
+      "targets": [
+        "4.12.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/sequelize",
+      "pilot_target": "4.12.0",
+      "before_version": "4.11.7",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/sequelize/-/sequelize-4.11.7.tgz",
+          "filename": "npm_sequelize_4.11.7.tgz",
+          "sha256": "a023bb82d9108ab083be6ab081f65b3233c246c4a0f9b47c4488908bada0d362",
+          "size": 184030,
+          "integrity_ok": true,
+          "metadata_check": "package.json sequelize@4.11.7",
+          "integrity": "sha512-4fnsAEJQEQXfpYJdCYnpseh/IpXbhEfV+CMxgZoXj6G/p9FIohJEIWQfxPYVs5qQlS5AmipzixKxiy1d+n/7/A==",
+          "shasum": "a92bf31f31950a931d9561a2c187f41be7bbb828"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/sequelize/-/sequelize-4.12.0.tgz",
+          "filename": "npm_sequelize_4.12.0.tgz",
+          "sha256": "6437891d2e693f3fd3e85c08decd237a49e01bf212e40ac807ba16580a28c6e7",
+          "size": 185519,
+          "integrity_ok": true,
+          "metadata_check": "package.json sequelize@4.12.0",
+          "integrity": "sha512-/w14ikVXJWQWGL48WZca1V3qKZxWuCNv6LN/bsblPErzERhmEJO1L/B0ksqqVE3/fZHB3lQJjcpTrUzTrCL9rQ==",
+          "shasum": "2702a3a5773ab3a6005ab7d4f8f99e89b54e3e7a"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_104_before.cdx.json",
+        "after": "sboms/w2_104_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            4,
+            12,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 105,
+      "repo": "skoranga/node-dns-sync",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "dns-sync",
+      "target_raw": "v0.1.3",
+      "targets": [
+        "0.1.3"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/dns-sync",
+      "pilot_target": "0.1.3",
+      "before_version": "0.1.2",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/dns-sync/-/dns-sync-0.1.2.tgz",
+          "filename": "npm_dns-sync_0.1.2.tgz",
+          "sha256": "82aa48d00b7f00dc173fde1384d3a3600028610ceb3426e8fa04b7a4bb6df0ca",
+          "size": 6134,
+          "integrity_ok": true,
+          "metadata_check": "package.json dns-sync@0.1.2",
+          "integrity": "sha512-37fF1RZN0m+RNMBYXp93VAN1Xe0AonY4sFQ2EwgUDmIcOli43RI3XjN1SHYieuWUtT3q/8YdXmrgweQTMPqDxQ==",
+          "shasum": "0320eec5254519f9fbe267201d1fd7bb2ea75261"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/dns-sync/-/dns-sync-0.1.3.tgz",
+          "filename": "npm_dns-sync_0.1.3.tgz",
+          "sha256": "a67c099624f116533924160391b5d1df2943c8261d28eb2a02fd88dfd6052a72",
+          "size": 6666,
+          "integrity_ok": true,
+          "metadata_check": "package.json dns-sync@0.1.3",
+          "integrity": "sha512-sBMM+ukXiUpkOH/2qrfAsLuYe/K4mUlbHH0wVlzjMCgawGbN/jn99qqebJAM7ojxo5QF6Wru4THbZbbHCHj91A==",
+          "shasum": "80f729142e75dd4b5f4b1d3e529731ee31299472"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_105_before.cdx.json",
+        "after": "sboms/w2_105_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            1,
+            3,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 106,
+      "repo": "skoranga/node-dns-sync",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "dns-sync",
+      "target_raw": "0.2.1",
+      "targets": [
+        "0.2.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/dns-sync",
+      "pilot_target": "0.2.1",
+      "before_version": "0.2.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/dns-sync/-/dns-sync-0.2.0.tgz",
+          "filename": "npm_dns-sync_0.2.0.tgz",
+          "sha256": "8d673490e2b738a6dc2b468f556d7fd28d689828f8382450da851f51c0584b27",
+          "size": 3382,
+          "integrity_ok": true,
+          "metadata_check": "package.json dns-sync@0.2.0",
+          "integrity": "sha512-Q1EQiI/LvnmuvjicxBWcWhfhSIhixVz9ywxAzB4odcTqqPPPumVckVoU/DqxlDKAovGs45iooOpMj0WuqIT1ug==",
+          "shasum": "bd1c6f59fa7ebbcfd300b87abd00e680e4baad37"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/dns-sync/-/dns-sync-0.2.1.tgz",
+          "filename": "npm_dns-sync_0.2.1.tgz",
+          "sha256": "dad7c04f3d18de68b5fe97671e554e401a2cb454b3964614eb4c088f6184e419",
+          "size": 3639,
+          "integrity_ok": true,
+          "metadata_check": "package.json dns-sync@0.2.1",
+          "integrity": "sha512-VB1pDSVs82kFsZuoHQ5/Ysx62WiIfDGn9sx/x55EoVyk8pLwdqWGB2XCaDDOusBllb+1y3XRijscFPJJfpbFiw==",
+          "shasum": "c519da400b90fa2e4a30a70030a1573330c72fa9"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_106_before.cdx.json",
+        "after": "sboms/w2_106_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            2,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 108,
+      "repo": "socketio/socket.io-parser",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "socket.io-parser",
+      "target_raw": "3.4.2",
+      "targets": [
+        "3.4.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/socket.io-parser",
+      "pilot_target": "3.4.2",
+      "before_version": "3.4.1",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/socket.io-parser/-/socket.io-parser-3.4.1.tgz",
+          "filename": "npm_socket.io-parser_3.4.1.tgz",
+          "sha256": "fd11dea8c3f0bdfaf9b514f6297e1d4fe19473aa17c3acc9ca53428646dda029",
+          "size": 5624,
+          "integrity_ok": true,
+          "metadata_check": "package.json socket.io-parser@3.4.1",
+          "integrity": "sha512-11hMgzL+WCLWf1uFtHSNvliI++tcRUWdoeYuwIl+Axvwy9z2gQM+7nJyN3STj1tLj5JyIUH8/gpDGxzAlDdi0A==",
+          "shasum": "b06af838302975837eab2dc980037da24054d64a"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/socket.io-parser/-/socket.io-parser-3.4.2.tgz",
+          "filename": "npm_socket.io-parser_3.4.2.tgz",
+          "sha256": "45bd1a8f95000de676aceabe658b66bd3d1db03e6c5cdb201453d57ef320bdd4",
+          "size": 5529,
+          "integrity_ok": true,
+          "metadata_check": "package.json socket.io-parser@3.4.2",
+          "integrity": "sha512-QFZBaZDNqZXeemwejc7D39jrq2eGK/qZuVDiMPKzZK1hLlNvjGilGt4ckfQZeVX4dGmuPzCytN9ZW1nQlEWjgA==",
+          "shasum": "d70a69f34900d8290a511995d26f581828a49065"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_108_before.cdx.json",
+        "after": "sboms/w2_108_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            4,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 109,
+      "repo": "soyuka/pidusage",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "pidusage",
+      "target_raw": "v2.0.17",
+      "targets": [
+        "2.0.17"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/pidusage",
+      "pilot_target": "2.0.17",
+      "before_version": "2.0.16",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/pidusage/-/pidusage-2.0.16.tgz",
+          "filename": "npm_pidusage_2.0.16.tgz",
+          "sha256": "542c7c129806c2199b641f9bcb77c7cb73b0eb3b0274e8365c159a1cfb7cc789",
+          "size": 9303,
+          "integrity_ok": true,
+          "metadata_check": "package.json pidusage@2.0.16",
+          "integrity": "sha512-9dhSBxpGvvpyycCukU8CqTqJ+YT8aVZ/AI1/hGWhU5nAAOs0zYBYMyIYBU/grKeCYuTS26TVllIRvf5vAfsgvw==",
+          "shasum": "46e2e3185eaef253ef6303f766f7aae72f74f98c"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/pidusage/-/pidusage-2.0.17.tgz",
+          "filename": "npm_pidusage_2.0.17.tgz",
+          "sha256": "7b2a3bc083be45404ccd8ccedcb1024502b9bc02d7a39de790aa5ff41bea635a",
+          "size": 10441,
+          "integrity_ok": true,
+          "metadata_check": "package.json pidusage@2.0.17",
+          "integrity": "sha512-N8X5v18rBmlBoArfS83vrnD0gIFyZkXEo7a5pAS2aT0i2OLVymFb2AzVg+v8l/QcXnE1JwZcaXR8daJcoJqtjw==",
+          "shasum": "6b4a2b4a09026f0e9828f7e5627837e4c0672581"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_109_before.cdx.json",
+        "after": "sboms/w2_109_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            2,
+            0,
+            17,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 118,
+      "repo": "tiaanduplessis/kill-port",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "kill-port",
+      "target_raw": "v1.3.2",
+      "targets": [
+        "1.3.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/kill-port",
+      "pilot_target": "1.3.2",
+      "before_version": "1.3.1",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/kill-port/-/kill-port-1.3.1.tgz",
+          "filename": "npm_kill-port_1.3.1.tgz",
+          "sha256": "1ff3b254499631bc1dccede987cab120535ace7823240ee30c0a72b9893c4af1",
+          "size": 3084,
+          "integrity_ok": true,
+          "metadata_check": "package.json kill-port@1.3.1",
+          "integrity": "sha512-A/Qvms2BjGCgZLTrvCaBNPJvAQ4IUIKnzYk4AaDICOZktxRpXqQP8sS3kETMv3d9/bi5DoIyuY6cVQdrcUODGA==",
+          "shasum": "11c26c8bbf1c0c2f1d0abe1e76a043f3d1501981"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/kill-port/-/kill-port-1.3.2.tgz",
+          "filename": "npm_kill-port_1.3.2.tgz",
+          "sha256": "ad9c6853109ee76c64fd00564eec99d98231a80a1a364ac0199ceaca4ba7a4f0",
+          "size": 3070,
+          "integrity_ok": true,
+          "metadata_check": "package.json kill-port@1.3.2",
+          "integrity": "sha512-Syu01pSJvpPzaRJQrylw/GKJUaOoiNntzZ5jElwe/RNAsfUG/9lJBTFDBbAlK/OktGU3eCkT2uAXNmLkk0W+HA==",
+          "shasum": "c406132d52fc9e7c9d51d54ea3221539f7dcf3bc"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_118_before.cdx.json",
+        "after": "sboms/w2_118_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            3,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 119,
+      "repo": "tj/node-growl",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "growl",
+      "target_raw": "1.10.2",
+      "targets": [
+        "1.10.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/growl",
+      "pilot_target": "1.10.2",
+      "before_version": "1.10.1",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/growl/-/growl-1.10.1.tgz",
+          "filename": "npm_growl_1.10.1.tgz",
+          "sha256": "74d9c79013b15dc166a75c92fc63a16566281c3129535e8bcddda949680feec4",
+          "size": 7744,
+          "integrity_ok": true,
+          "metadata_check": "package.json growl@1.10.1",
+          "integrity": "sha512-LV1hmegDNsZ4qPQw+QWpzKYgMy6Nrm7BFxmML1m4tENB8n4BeeH6FjgWlw9gxlKPljH1DQ3LMinnd4sWj5HRxg==",
+          "shasum": "791b57cb74bf77a94c6cdf13adc4c79a9731ab4c"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/growl/-/growl-1.10.2.tgz",
+          "filename": "npm_growl_1.10.2.tgz",
+          "sha256": "029f4dc1453660503e5223aeb0ace758706507731df6090492c0ad3a23246c4d",
+          "size": 8443,
+          "integrity_ok": true,
+          "metadata_check": "package.json growl@1.10.2",
+          "integrity": "sha512-nidsnaoWVZIBLwA3sUIp3dA2DP2rT3dwEqINVacQ0+rZmc6UOwj2D729HTEjQYUKb+3wL9MeDbxpZtEiEJoUHQ==",
+          "shasum": "8f16dfcd8fb7c04cfc1f4e0012e0ea858726979a"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_119_before.cdx.json",
+        "after": "sboms/w2_119_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            10,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 121,
+      "repo": "trentm/json",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "json",
+      "target_raw": "10.0.0",
+      "targets": [
+        "10.0.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/json",
+      "pilot_target": "10.0.0",
+      "before_version": "9.0.6",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/json/-/json-9.0.6.tgz",
+          "filename": "npm_json_9.0.6.tgz",
+          "sha256": "6e8bfb5cbb7e7ee53231d3e3439b2ab1de58caed81b8abb30b9e1168e8ac01e2",
+          "size": 34712,
+          "integrity_ok": true,
+          "metadata_check": "package.json json@9.0.6",
+          "integrity": "sha512-Nx+4WwMM1xadgqjjteOVEyjoIVq7fGH1hAlRDoxoq2tFzYsBYZDIKwYbyxolkTYwxsSOgAZD2ACLkeGjhFW2Jw==",
+          "shasum": "7972c2a5a48a42678db2730c7c2c4ee6e4e24585"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/json/-/json-10.0.0.tgz",
+          "filename": "npm_json_10.0.0.tgz",
+          "sha256": "8f5d4c88a2e1d46a241bad499f49adbbfec79b159a568fe4947af308151e3558",
+          "size": 35888,
+          "integrity_ok": true,
+          "metadata_check": "package.json json@10.0.0",
+          "integrity": "sha512-iK7tAZtpoghibjdB1ncCWykeBMmke3JThUe+rnkD4qkZaglOIQ70Pw7r5UJ4lyUT+7gnw7ehmmLUHDuhqzQD+g==",
+          "shasum": "c49a939d4abc7067cc225419d5dd17ab7bf2f66c"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_121_before.cdx.json",
+        "after": "sboms/w2_121_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            10,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 124,
+      "repo": "vincentmorneau/apex-publish-static-files",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "apex-publish-static-files",
+      "target_raw": "v2.0.2",
+      "targets": [
+        "2.0.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/apex-publish-static-files",
+      "pilot_target": "2.0.2",
+      "before_version": "2.0.1",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/apex-publish-static-files/-/apex-publish-static-files-2.0.1.tgz",
+          "filename": "npm_apex-publish-static-files_2.0.1.tgz",
+          "sha256": "20ba77bd4a96d9c9b84c1dd44280d97489d192c62dff1820e660739e00ec0194",
+          "size": 271221,
+          "integrity_ok": true,
+          "metadata_check": "package.json apex-publish-static-files@2.0.1",
+          "integrity": "sha512-o31aN6qykt0JogAoZKJwq4BJg+fl7JMbou4zSMbSG3wYDtoiPlkL7glMuPd0R0VAhTFFsp+YhHPqPUg5EyOriQ==",
+          "shasum": "c8b6eb81f70c959f38acae57d1ab9b925d17f4d5"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/apex-publish-static-files/-/apex-publish-static-files-2.0.2.tgz",
+          "filename": "npm_apex-publish-static-files_2.0.2.tgz",
+          "sha256": "903f0978219c841ad3eaea78efd863956db1644cf4c6d7b59099208483930070",
+          "size": 271209,
+          "integrity_ok": true,
+          "metadata_check": "package.json apex-publish-static-files@2.0.2",
+          "integrity": "sha512-h/V7Cyn5hN7tffwkBKOsSQOiHi8njSiQszryEiJ/lfXdXS24Mvr3Z/hSmkouIOb9poE5cBYqxnVxaivpLPwg0w==",
+          "shasum": "0a314320125243b62dbd004e6546f314d50d0274"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_124_before.cdx.json",
+        "after": "sboms/w2_124_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            2,
+            0,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 125,
+      "repo": "voxpelli/node-connect-pg-simple",
+      "cwe": "CWE-89",
+      "ecosystem": "npm",
+      "package": "connect-pg-simple",
+      "target_raw": "6.0.1",
+      "targets": [
+        "6.0.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/connect-pg-simple",
+      "pilot_target": "6.0.1",
+      "before_version": "6.0.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/connect-pg-simple/-/connect-pg-simple-6.0.0.tgz",
+          "filename": "npm_connect-pg-simple_6.0.0.tgz",
+          "sha256": "60caea9588faac3062cd2f305ff60e1567480d41f193c065b588bdcd6c2806e9",
+          "size": 10716,
+          "integrity_ok": true,
+          "metadata_check": "package.json connect-pg-simple@6.0.0",
+          "integrity": "sha512-6pQnRSGFyswyHMdKQp5C+g78fjU/1/6eY05VeixXwMixw5KYhAcoOCXyf8TdPE1IzRLNDBMQi64vojXK/HMXVw==",
+          "shasum": "d86c2a49b4f6ff36fc56635efd8dba93a3a6fbaa"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/connect-pg-simple/-/connect-pg-simple-6.0.1.tgz",
+          "filename": "npm_connect-pg-simple_6.0.1.tgz",
+          "sha256": "8f33a72b8802cd9db31c62da4b9a9cb44cefee1800fd740a8e045757877a64d3",
+          "size": 11523,
+          "integrity_ok": true,
+          "metadata_check": "package.json connect-pg-simple@6.0.1",
+          "integrity": "sha512-zW5AOtRNOLcXxphSmQ+oYj0snlLs1Je3u5K2NWyF7WhMVoPvnQXraK2wzS8f7qLwhMcmYukah2ymu0Gdxf7Qsg==",
+          "shasum": "c0987baaae343601e40fe70cffb8a25a25d7b62d"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_125_before.cdx.json",
+        "after": "sboms/w2_125_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            6,
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 126,
+      "repo": "vvakame/fs-git",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "fs-git",
+      "target_raw": "v1.0.2",
+      "targets": [
+        "1.0.2"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/fs-git",
+      "pilot_target": "1.0.2",
+      "before_version": "1.0.1",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/fs-git/-/fs-git-1.0.1.tgz",
+          "filename": "npm_fs-git_1.0.1.tgz",
+          "sha256": "f0e6d426c8517e30ededafa2ddff15c5e12f554e0d55eb649070eda996c792a4",
+          "size": 6877,
+          "integrity_ok": true,
+          "metadata_check": "package.json fs-git@1.0.1",
+          "integrity": "sha512-j7Rnuxe5hT+bEh0+jPTr6BN3fdIMT/ilk/f43NgBYzQzzTFlQkly7MKHrvFOP8h5jd11DZKPdopHi3+QH0h/sw==",
+          "shasum": "512f237acdf74cbe5276d28e262d9d4c3d643530"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/fs-git/-/fs-git-1.0.2.tgz",
+          "filename": "npm_fs-git_1.0.2.tgz",
+          "sha256": "f194f49b1d56222562a08ef05294a0c7ccc99af1b351a5efc1a04e4ab0898a37",
+          "size": 6599,
+          "integrity_ok": true,
+          "metadata_check": "package.json fs-git@1.0.2",
+          "integrity": "sha512-S+HpVZDYgWGoShXM34Hwsx0hDxvD8LmJWiyy3z5L6ChxzF7DUjqAAFL7Fr6kFik+6QE/CVyenf9NWlfLPNqNwA==",
+          "shasum": "73b899e01ae0a59b6536e5205c106149f9c7cad7"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_126_before.cdx.json",
+        "after": "sboms/w2_126_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            1,
+            0,
+            2,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 127,
+      "repo": "vvo/node-whereis",
+      "cwe": "CWE-94",
+      "ecosystem": "npm",
+      "package": "whereis",
+      "target_raw": "v0.4.1",
+      "targets": [
+        "0.4.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/whereis",
+      "pilot_target": "0.4.1",
+      "before_version": "0.4.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/whereis/-/whereis-0.4.0.tgz",
+          "filename": "npm_whereis_0.4.0.tgz",
+          "sha256": "d6ab59a2a6cafe407a221659a47d2de426c4777925a95e7539baef6988f2f4c9",
+          "size": 1421,
+          "integrity_ok": true,
+          "metadata_check": "package.json whereis@0.4.0",
+          "integrity": "sha512-KMG6EpPfQOf7k156v1nvefVgorbhr0fqZ4G/PERbaxzfep8sE8Ul9x5G7Vv69wD6dBzbYGe9aLgMsXFrZo27cw==",
+          "shasum": "7ace618a4b8c2a8863db36ff9f54ef8aa23d822b"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/whereis/-/whereis-0.4.1.tgz",
+          "filename": "npm_whereis_0.4.1.tgz",
+          "sha256": "a294565225d90e0fb151d81ac83dcab591d4fcca4424d7de40ebc66ca79eb4d3",
+          "size": 3986,
+          "integrity_ok": true,
+          "metadata_check": "package.json whereis@0.4.1",
+          "integrity": "sha512-deEBPBVS0sRTYs3kji1tYhi60YAYpQ974DxUUePrxSWXYCczd+prLKTH3OnTqZFZF4oJwGB/+EXDH8vf7bbw7g==",
+          "shasum": "03afb28ce396aef4a17abfde3cec04af0e609520"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_127_before.cdx.json",
+        "after": "sboms/w2_127_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            4,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 129,
+      "repo": "yahoo/serialize-javascript",
+      "cwe": "CWE-502",
+      "ecosystem": "npm",
+      "package": "serialize-javascript",
+      "target_raw": "3.1.0",
+      "targets": [
+        "3.1.0"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/serialize-javascript",
+      "pilot_target": "3.1.0",
+      "before_version": "3.0.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/serialize-javascript/-/serialize-javascript-3.0.0.tgz",
+          "filename": "npm_serialize-javascript_3.0.0.tgz",
+          "sha256": "53cba7e1c990cde2a801968f50662cddd9e936a92c83822d477fbe523bac086a",
+          "size": 5936,
+          "integrity_ok": true,
+          "metadata_check": "package.json serialize-javascript@3.0.0",
+          "integrity": "sha512-skZcHYw2vEX4bw90nAr2iTTsz6x2SrHEnfxgKYmZlvJYBEZrvbKtobJWlQ20zczKb3bsHHXXTYt48zBA7ni9cw==",
+          "shasum": "492e489a2d77b7b804ad391a5f5d97870952548e"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/serialize-javascript/-/serialize-javascript-3.1.0.tgz",
+          "filename": "npm_serialize-javascript_3.1.0.tgz",
+          "sha256": "e8c0f7cfec3163fca2bec603f881222d3af30af5a838140da8ff94cf54f3aa59",
+          "size": 6148,
+          "integrity_ok": true,
+          "metadata_check": "package.json serialize-javascript@3.1.0",
+          "integrity": "sha512-JIJT1DGiWmIKhzRsG91aS6Ze4sFUrYbltlkg2onR5OrnNM02Kl/hnY/T4FN2omvyeBbQmMJv+K4cPOpGzOTFBg==",
+          "shasum": "8bf3a9170712664ef2561b44b691eafe399214ea"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_129_before.cdx.json",
+        "after": "sboms/w2_129_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            3,
+            1,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "seq": 130,
+      "repo": "zamotany/logkitty",
+      "cwe": "CWE-78",
+      "ecosystem": "npm",
+      "package": "logkitty",
+      "target_raw": "v0.7.1",
+      "targets": [
+        "0.7.1"
+      ],
+      "status": "passed",
+      "error": "",
+      "warnings": [],
+      "notes": [],
+      "registry_url": "https://registry.npmjs.org/logkitty",
+      "pilot_target": "0.7.1",
+      "before_version": "0.7.0",
+      "before_basis": "nearest published version below lowest target (same major/minor first)",
+      "artifacts": {
+        "before": {
+          "url": "https://registry.npmjs.org/logkitty/-/logkitty-0.7.0.tgz",
+          "filename": "npm_logkitty_0.7.0.tgz",
+          "sha256": "5aabccd4f8f9a9582cfa863aebb72e2ca276ac5aaf1962197cca3d1f8f76690d",
+          "size": 27346,
+          "integrity_ok": true,
+          "metadata_check": "package.json logkitty@0.7.0",
+          "integrity": "sha512-DHwNCRNG2JQAbHm0V95Rjb/DA7bPopbAtXC3s6Z31DjuFnPWLfBk125Bv3Tj0SBdMiZXe4coTE9fNLT3V9W4eA==",
+          "shasum": "38d76b93ff493712a265bd77f0cfa649c6b6cdde"
+        },
+        "after": {
+          "url": "https://registry.npmjs.org/logkitty/-/logkitty-0.7.1.tgz",
+          "filename": "npm_logkitty_0.7.1.tgz",
+          "sha256": "599e1fab83fd2426fb8a378115ab7b48a6314888f27ad8f952c8aaab1377ba32",
+          "size": 27384,
+          "integrity_ok": true,
+          "metadata_check": "package.json logkitty@0.7.1",
+          "integrity": "sha512-/3ER20CTTbahrCrpYfPn7Xavv9diBROZpoXGVZDWMw4b/X4uuUwAC0ki85tgsdMRONURyIJbcOvS94QsUBYPbQ==",
+          "shasum": "8e8d62f4085a826e8d38987722570234e33c6aa7"
+        }
+      },
+      "sboms": {
+        "before": "sboms/w2_130_before.cdx.json",
+        "after": "sboms/w2_130_after.cdx.json"
+      },
+      "verification": {
+        "mode": "generic_version_check",
+        "status": "passed",
+        "before_affected": true,
+        "after_fixed": true,
+        "targets": [
+          [
+            0,
+            7,
+            1,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

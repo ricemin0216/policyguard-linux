@@ -1,0 +1,3 @@
+具体位置：index.php:3；候选漏洞类型：rce
+数据流与原因：A fixed shell executable receives a request-controlled command argument.
+此说明只列举已知候选，不表示代码中不存在其他漏洞。

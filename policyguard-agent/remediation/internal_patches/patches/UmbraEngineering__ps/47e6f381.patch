@@ -1,0 +1,323 @@
+From 47e6f3815c45ac491f0e9f08d3eeeed5217e97c4 Mon Sep 17 00:00:00 2001
+From: James Brumond <kbjr14@gmail.com>
+Date: Mon, 3 Sep 2018 13:59:59 -0700
+Subject: [PATCH] v1.0.0
+
+- finish refactoring code and updating to use promises
+- add new, more controlled searching options [fixes #4]
+- fixes a potential command injection issue [fixes #6]
+---
+ lib/index.js | 209 +++++++++++++++++++++++++++++++--------------------
+ package.json |   2 +-
+ readme.md    |  46 +++++-------
+ 3 files changed, 149 insertions(+), 108 deletions(-)
+
+diff --git a/lib/index.js b/lib/index.js
+index a4f1f2e..70661da 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -1,108 +1,155 @@
+ 
+-var cp = require('child_process');
++const { spawn } = require('child_process');
+ 
+-module.exports = exports = function(args, callback) {
+-	if (Array.isArray(args)) {
+-		args = args.join(' ');
++const whitespace = /\s+/;
++
++const validFields = new Set([
++	'group', 'ppid', 'user', 'args', 'comm', 'rgroup', 'nice', 'pid', 'pgid', 'etime',
++	'ruser', 'time', 'tty', 'vsz'
++]);
++
++const lookup = async ({ pid, ppid, user, group, command, all, fields = ['pid', 'ppid', 'comm'] }) => {
++	if (! fields.every((field) => validFields.has(field))) {
++		throw new Error('ps - invalid field provided');
+ 	}
+-	cp.exec('ps ' + args, function(err, stdout, stderr) {
+-		stdout = stdout.toString('utf8');
+-		stderr = stderr.toString('utf8');
+-		if (err || stderr) {
+-			return callback(stderr || err);
+-		}
+-		callback(null, stdout.trim() || false);
+-	});
+-};
+ 
+-exports.lookup = function(query, callback) {
+-	var format = query.format;
+-	
+-	// Lookup by PID
+-	if (query.pid) {
+-		format = parseFormat(format || 'comm pid');
++	if (ppid && fields.indexOf('ppid') < 0) {
++		fields.push('ppid');
++	}
+ 
+-		var pid = Array.isArray(pid)
+-			? pid.join(',')
+-			: query.pid;
++	const fieldOptions = fields.reduce(reduceFieldsToOptions, [ ]);
+ 
+-		return exports([ '-p', pid, '-o', format ], function(err, output) {
+-			if (err) {
+-				return callback(err);
+-			}
+-			if (query.parse) {
+-				output = parseGrid(output);
+-			}
+-			callback(null, output);
++	if (pid || pid === 0) {
++		const output = await ps([ '-p', processPids(pid), ...fieldOptions ]);
++
++		return parseGrid(output);
++	}
++
++	if (ppid || ppid === 0) {
++		const pids = processPids(ppid);
++		const ppidSet = new Set(String(pids).split(','));
++		const output = await ps([ '-p', pids, ...fieldOptions ]);
++		const processes = parseGrid(output);
++
++		return processes.filter((proc) => {
++			return ppidSet.has(proc.ppid);
+ 		});
+ 	}
+ 
+-	// Lookup by PPID
+-	if (query.ppid) {
+-		format = format || 'comm pid ppid';
+-		columns = format.split(' ');
+-		format = parseFormat(format);
++	if (all) {
++		const output = await ps([ '-e', ...fieldOptions ]);
+ 
+-		// Parsing is required for ppid queries as we do the filtering internally
+-		if (query.parse === void(0)) {
+-			query.parse = true;
+-		}
+-		if (! query.parse) {
+-			throw new Error('ps: the `parse` option cannot be false for ppid queries');
+-		}
++		return parseGrid(output);
++	}
+ 
+-		var ppid = Array.isArray(query.ppid)
+-			? query.ppid.join(',')
+-			: query.ppid;
++	if (user) {
++		const output = await ps([ '-u', user, ...fieldOptions ]);
+ 
+-		return exports([ '-p', ppid, '-o', format ], function(err, output) {
+-			if (err) {
+-				return callback(err);
+-			}
++		return parseGrid(output);
++	}
+ 
+-			output = parseGrid(output);
+-			var ppidIndex = columns.indexOf('ppid');
++	if (group) {
++		const output = await ps([ '-g', group, ...fieldOptions ]);
+ 
+-			var ppids = query.ppid;
+-			if (typeof ppids === 'string') {
+-				ppids = query.ppid.split(',');
+-			}
+-			if (typeof ppids === 'number') {
+-				ppids = [ ppids ];
+-			}
++		return parseGrid(output);
++	}
+ 
+-			ppids = ppids.map(String);
+-			output = output.filter(function(line) {
+-				return (ppids.indexOf(line[ppidIndex]) >= 0);
+-			});
++	if (command) {
++		const output = await ps([ '-C', command, ...fieldOptions ]);
+ 
+-			callback(null, output);
+-		});
++		return parseGrid(output);
+ 	}
++
++	throw new Error('ps - must provide a search query; one of "pid", "ppid", "all", "user", "group", "command"');
+ };
+ 
+-// ------------------------------------------------------------------
++// Export
++module.exports = lookup;
++lookup.lookup = lookup;
+ 
+-function parseGrid(output) {
+-	if (! output) {return output;}
+-	return output.split('\n').map(function(line) {
+-		var returnedOutput = [ ];
+-		line.split(/\s+/).forEach(function(item) {
+-			if (item) {
+-				returnedOutput.push(item);
++class Process {
++	constructor(fields) {
++		Object.assign(this, fields);
++		Object.freeze(this);
++	}
++}
++
++// Turns ['comm', 'pid'] into ['-o', 'comm', '-o', 'pid']
++const reduceFieldsToOptions = (options, field) => {
++	options.push('-o', field);
++
++	return options;
++};
++
++const ps = (args, callback) => {
++	return new Promise((resolve, reject) => {
++		const child = spawn('ps', args);
++
++		let stdout = '';
++		let stderr = '';
++
++		child.on('error', (error) => {
++			reject(error);
++		});
++
++		child.stdout.on('data', (data) => stdout += data);
++		child.stderr.on('data', (data) => stderr += data);
++
++		child.on('close', (code) => {
++			stderr = stderr.trim();
++
++			if (stderr) {
++				return reject(new Error(stderr));
+ 			}
++
++			resolve(stdout.trim());
+ 		});
+-		return returnedOutput;
+ 	});
+-}
++};
++
++const isValidPid = (pid) => {
++	const int = parseInt(pid, 10);
++
++	return ! isNaN(int) && String(int) === String(pid);
++};
++
++const processPids = (pid) => {
++	if (Array.isArray(pid)) {
++		if (! pid.every(isValidPid)) {
++			throw new Error('ps - pid must be a valid integer value');
++		}
+ 
+-function parseFormat(format) {
+-	if (typeof format === 'string') {
+-		format = format.split(' ');
++		return pid.join(',');
+ 	}
+-	format = format.map(function(item) {
+-		return item + '=';
+-	});
+-	return format.join(' -o ');
++
++	if (! isValidPid(pid)) {
++		throw new Error('ps - pid must be a valid integer value');
++	}
++
++	return pid;
+ }
+ 
++// Parses the resulting output from ps into `Process` objects
++const parseGrid = (output) => {
++	if (! output) {
++		return [ ];
++	}
++
++	const lines = output.split('\n');
++	const header = lines.shift()
++		.trim()
++		.split(whitespace)
++		.map((col) => col.toLowerCase());
++
++	return lines.map((line) => {
++		const proc = { };
++
++		line.trim().split(whitespace).forEach((item, index) => {
++			if (item) {
++				proc[header[index]] = item;
++			}
++		});
++		
++		return new Process(proc);
++	});
++};
+diff --git a/package.json b/package.json
+index 3fc4c7f..a9997bc 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "ps",
+-  "version": "0.0.2",
++  "version": "1.0.0-6",
+   "description": "A process lookup utility",
+   "main": "lib/index.js",
+   "scripts": {
+diff --git a/readme.md b/readme.md
+index a6ab33e..f3184d4 100644
+--- a/readme.md
++++ b/readme.md
+@@ -11,31 +11,25 @@ $ npm install ps
+ ## Usage
+ 
+ ```javascript
+-var ps = require('ps');
+-
+-// A simple pid lookup
+-ps.lookup({ pid: 12345 }, function(err, proc) {
+-    if (err) {throw err;}
+-    if (proc) {
+-        console.log(proc);  // Process name, something like "node" or "bash"
+-    } else {
+-        console.log('No such process');
+-    }
+-});
+-
+-// Lookup processes in a list of pids and format them
+-var query = {
+-    pid: [123, 234, 345],  // Look up these pids
+-    format: 'pid comm',    // Retrieve the pid and name, like running `ps -o pid= -o comm=`
+-    parse: true            // Parse the output results into a 2D array
+-};
+-ps.lookup(query, function(err, results) {
+-    if (err) {throw err;}
+-    if (results) {
+-        results.forEach(function(proc) {
+-            console.log('PID: ' + proc[0] + '; Name: ' + proc[1]);
+-        });
+-    }
+-});
++const ps = require('ps');
++
++const [ proc ] = await ps({ pid: 12345 });
++
++console.log(proc); // { "pid": 12345, "comm": "node" }
++
++const procs = await ps({ pid: [ 23456, 34567 ] });
++
++console.log(procs); // [ { "pid": 23456, "comm": "node" }, { "pid": 34567, "comm": "node" }
++
++// Available options
++{
++    pid: 12345 || [ 23456, 34567 ],  // Search by pid
++    ppid: 12345 || [ 23456, 34567 ],  // Search by parent pid
++    user: "bob",  // Search by user
++    group: "users",  // Search by group
++    command: "node",  // Search by command
++    all: true,  // List all processes
++    fields: [ 'pid', 'comm' ]  // The fields to return
++}
+ ```
+ 

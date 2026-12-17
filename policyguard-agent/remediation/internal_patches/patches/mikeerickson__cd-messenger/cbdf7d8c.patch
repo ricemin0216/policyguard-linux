@@ -1,0 +1,27 @@
+From f59ae545e8c381b6c9d66534275a656334161f63 Mon Sep 17 00:00:00 2001
+From: jammy <jammy@loves.shib.es>
+Date: Fri, 7 Aug 2020 11:13:00 +0200
+Subject: [PATCH] fix direct dynamic code evaluation
+
+---
+ src/messenger-node.js | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/messenger-node.js b/src/messenger-node.js
+index ec76b26..6a10fbc 100755
+--- a/src/messenger-node.js
++++ b/src/messenger-node.js
+@@ -67,10 +67,10 @@ const messenger = {
+   },
+   line: color => {
+     if (color.length > 0) {
+-      try {
+-        eval(`cl.${color}()`); // eslint-disable-line
++      if (typeof cl[color] === 'function') {
++        cl[color]();
+       }
+-      catch (e) {
++      else {
+         console.error(chalk.bgRed.bold(`Invalid Color: ${color}`));
+       }
+     }

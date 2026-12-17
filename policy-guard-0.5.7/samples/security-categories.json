@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "scope": "15类代码安全语义的内部固化样本分类；不代表静态规则已覆盖或真实漏洞已动态确认",
+  "categories": [
+    {
+      "id": "memory_lifecycle",
+      "name_zh": "内存访问与对象生命周期安全",
+      "representative_vuln_types": ["use_after_free"]
+    },
+    {
+      "id": "numeric_type_semantics",
+      "name_zh": "数值计算与类型语义安全",
+      "representative_vuln_types": ["integer_overflow"]
+    },
+    {
+      "id": "injection_dynamic_execution",
+      "name_zh": "注入与动态解释执行安全",
+      "representative_vuln_types": ["sql_injection", "rce", "ssti", "nosql_injection", "ldap_injection", "xpath_injection", "crlf_injection"]
+    },
+    {
+      "id": "authentication_identity",
+      "name_zh": "身份认证与身份可信性",
+      "representative_vuln_types": ["unauthorized_access"]
+    },
+    {
+      "id": "authorization_isolation",
+      "name_zh": "授权、权限与隔离",
+      "representative_vuln_types": ["idor", "unauthorized_access"]
+    },
+    {
+      "id": "session_token_credentials",
+      "name_zh": "会话、令牌与凭据生命周期",
+      "representative_vuln_types": ["session_fixation"]
+    },
+    {
+      "id": "sensitive_data_privacy",
+      "name_zh": "敏感信息与隐私保护",
+      "representative_vuln_types": ["sensitive_data_exposure"]
+    },
+    {
+      "id": "cryptography_integrity",
+      "name_zh": "密码机制、随机性与完整性保护",
+      "representative_vuln_types": ["weak_randomness"]
+    },
+    {
+      "id": "filesystem_path_file",
+      "name_zh": "文件系统、路径与文件处理",
+      "representative_vuln_types": ["path_traversal", "file_upload"]
+    },
+    {
+      "id": "deserialization_parsing_construction",
+      "name_zh": "反序列化、解析与对象构造",
+      "representative_vuln_types": ["deserialization", "xxe", "prototype_pollution"]
+    },
+    {
+      "id": "browser_cross_site_trust",
+      "name_zh": "浏览器交互与跨站信任",
+      "representative_vuln_types": ["xss", "csrf", "open_redirect", "clickjacking", "postmessage_origin"]
+    },
+    {
+      "id": "network_external_service_trust",
+      "name_zh": "网络通信与外部服务信任",
+      "representative_vuln_types": ["ssrf", "insecure_tls"]
+    },
+    {
+      "id": "business_logic_state",
+      "name_zh": "业务逻辑、流程与状态一致性",
+      "representative_vuln_types": ["business_logic"]
+    },
+    {
+      "id": "concurrency_atomicity",
+      "name_zh": "并发、时序与原子性",
+      "representative_vuln_types": ["race_condition"]
+    },
+    {
+      "id": "resource_availability_recovery",
+      "name_zh": "资源可用性与异常恢复",
+      "representative_vuln_types": ["redos"]
+    }
+  ]
+}

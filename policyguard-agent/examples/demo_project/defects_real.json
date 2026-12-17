@@ -1,0 +1,16 @@
+[
+  {
+    "defectId": "DEMO-SQL-001",
+    "filePath": "app.py",
+    "lineNum": 11,
+    "ruleName": "sql_injection",
+    "cweId": "CWE-89"
+  },
+  {
+    "defectId": "DEMO-XSS-002",
+    "filePath": "app.py",
+    "lineNum": 17,
+    "ruleName": "xss",
+    "cweId": "CWE-79"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "version": "0.3.0",
+  "protocol": "method_improvement_2026_11_01",
+  "frozen_at_utc": "2026-11-01T08:16:31.935757+00:00",
+  "before_engine_observation": true,
+  "baseline_cases": 172,
+  "new_cases": 30,
+  "total_cases": 202,
+  "new_positive_cases": 15,
+  "new_negative_cases": 15,
+  "description_files": 30,
+  "description_formats": {
+    "md": 10,
+    "txt": 19,
+    "docx": 1
+  },
+  "rules_count": 20,
+  "rules_sha256": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+  "manifest_sha256": "10d4b9c5b693ee688e00e4074607755654a96e4a3f9c5901817977d6733a0eab",
+  "frozen_manifest": "reports/scanning-manifest-0.3.0-method-improvement-labels-frozen.json",
+  "hash_manifest": "reports/scanning-method-improvement-labels-0.3.0.sha256",
+  "rule_or_label_changes_during_baseline": "not_permitted",
+  "validation_split_not_added_or_observed": "method_validation_2026_11_01",
+  "source_execution": "not_performed_parse_only"
+}

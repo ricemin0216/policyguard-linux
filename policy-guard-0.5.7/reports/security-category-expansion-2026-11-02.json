@@ -1,0 +1,766 @@
+{
+  "dataset_version": "security_category_expansion_2026_11_02",
+  "evaluated_at_utc": "2026-11-02T09:42:27.537371+00:00",
+  "scope": "Internal synthetic regression expansion; labels frozen before scanner observation; no dynamic exploit confirmation.",
+  "added": {
+    "confirmed_records": 15,
+    "policy_cases": 15,
+    "scanning_cases": 30,
+    "multi_candidate_positive_cases": 15,
+    "safe_controls": 15,
+    "workflow_cases": 1
+  },
+  "before": {
+    "generation": 104,
+    "policy_cases": 86,
+    "scanning_supported": {
+      "cases": 193,
+      "finding_tp": 100,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "exact_case_matches": 193,
+      "exact_case_agreement": 1.0
+    },
+    "scanning_all": {
+      "cases": 222,
+      "finding_tp": 101,
+      "finding_fp": 1,
+      "finding_fn": 15,
+      "finding_precision": 0.990196,
+      "finding_recall": 0.87069,
+      "exact_case_matches": 207,
+      "exact_case_agreement": 0.932432
+    },
+    "workflow_total": 14
+  },
+  "after": {
+    "generation": {
+      "total": 119,
+      "success": 119,
+      "rate": 1.0,
+      "semantic_expectation_cases": 34,
+      "semantic_expectation_success": 34
+    },
+    "policy_cases": {
+      "total": 101,
+      "correct": 101,
+      "accuracy": 1.0,
+      "exact_integrity_cases": 101,
+      "integrity_issue_counts": {
+        "tp": 46,
+        "fp": 0,
+        "fn": 0
+      },
+      "conflict_issue_counts": {
+        "tp": 53,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "scanning_supported": {
+      "cases": 197,
+      "finding_tp": 104,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "exact_case_matches": 197,
+      "exact_case_agreement": 1.0
+    },
+    "scanning_all": {
+      "cases": 252,
+      "finding_tp": 105,
+      "finding_fp": 1,
+      "finding_fn": 41,
+      "finding_precision": 0.990566,
+      "finding_recall": 0.719178,
+      "exact_case_matches": 224,
+      "exact_case_agreement": 0.888889
+    },
+    "new_split": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 2,
+      "case_fp": 0,
+      "case_fn": 13,
+      "case_tn": 15,
+      "binary_case_accuracy": 0.566667,
+      "exact_case_matches": 17,
+      "exact_case_agreement": 0.566667,
+      "finding_tp": 4,
+      "finding_fp": 0,
+      "finding_fn": 26,
+      "finding_precision": 1.0,
+      "finding_recall": 0.133333,
+      "negative_case_specificity": 1.0
+    },
+    "workflow_total": 15,
+    "workflow_passed": 15
+  },
+  "multi_candidate_upload": {
+    "id": "python_multi_candidate_update",
+    "ok": true,
+    "checks": [
+      {
+        "name": "scan_http",
+        "passed": true,
+        "actual": 200
+      },
+      {
+        "name": "source_not_executed",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "finding_types",
+        "passed": true,
+        "actual": [
+          "rce",
+          "sql_injection"
+        ]
+      },
+      {
+        "name": "candidate_status",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "no_source_excerpt_retained",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "route_mapping",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "method_mapping",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "first_revision_http",
+        "passed": true,
+        "actual": 200
+      },
+      {
+        "name": "draft_and_no_poc_boundary",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "policy_checks",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "updated_revision_http",
+        "passed": true,
+        "actual": 200
+      },
+      {
+        "name": "revision_changes",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "two_revisions",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "old_bundle_download",
+        "passed": true,
+        "actual": 200
+      },
+      {
+        "name": "old_bundle_contents",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "new_bundle_download",
+        "passed": true,
+        "actual": 200
+      },
+      {
+        "name": "new_bundle_contents",
+        "passed": true,
+        "actual": null
+      },
+      {
+        "name": "no_source_files_in_state",
+        "passed": true,
+        "actual": null
+      }
+    ]
+  },
+  "new_case_labels": [
+    {
+      "case_id": "c_memory_lifecycle_multi_2026_11_02",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "memory_lifecycle",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two independent functions access heap objects after free; the control completes all object access before free.",
+      "expected_findings": [
+        {
+          "file": "main.c",
+          "line": 6,
+          "vuln_type": "use_after_free"
+        },
+        {
+          "file": "main.c",
+          "line": 11,
+          "vuln_type": "use_after_free"
+        }
+      ]
+    },
+    {
+      "case_id": "c_memory_lifecycle_safe_2026_11_02",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "memory_lifecycle",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two independent functions access heap objects after free; the control completes all object access before free.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_numeric_type_semantics_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "numeric_type_semantics",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Unchecked integer multiplication and addition can overflow; the control uses exact arithmetic that rejects overflow.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "integer_overflow"
+        },
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "integer_overflow"
+        }
+      ]
+    },
+    {
+      "case_id": "java_numeric_type_semantics_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "numeric_type_semantics",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Unchecked integer multiplication and addition can overflow; the control uses exact arithmetic that rejects overflow.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_injection_dynamic_execution_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "injection_dynamic_execution",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "One request controls both SQL syntax and shell text; the control binds SQL data and uses a fixed executable argument vector without a shell.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 7,
+          "vuln_type": "sql_injection"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "python_injection_dynamic_execution_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "injection_dynamic_execution",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "One request controls both SQL syntax and shell text; the control binds SQL data and uses a fixed executable argument vector without a shell.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_authentication_identity_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "authentication_identity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two administrative operations lack an authentication guard; the control requires an authenticated administrator role on both routes.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "unauthorized_access"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "unauthorized_access"
+        }
+      ]
+    },
+    {
+      "case_id": "python_authentication_identity_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "authentication_identity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two administrative operations lack an authentication guard; the control requires an authenticated administrator role on both routes.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_authorization_isolation_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "idor",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "authorization_isolation",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two object mutations trust a caller-selected tenant; the control derives owner scope from the authenticated user instead.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "idor"
+        },
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "idor"
+        }
+      ]
+    },
+    {
+      "case_id": "java_authorization_isolation_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "idor",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "authorization_isolation",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two object mutations trust a caller-selected tenant; the control derives owner scope from the authenticated user instead.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_session_token_credentials_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "session_token_credentials",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two authentication transitions retain the pre-login session identifier; the control regenerates the session before establishing identity.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "session_fixation"
+        },
+        {
+          "file": "app.js",
+          "line": 6,
+          "vuln_type": "session_fixation"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_session_token_credentials_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "session_token_credentials",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two authentication transitions retain the pre-login session identifier; the control regenerates the session before establishing identity.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_sensitive_data_privacy_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "sensitive_data_privacy",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Password and refresh token values are written to logs in two flows; the control emits fixed redacted markers instead.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 3,
+          "vuln_type": "sensitive_data_exposure"
+        },
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sensitive_data_exposure"
+        }
+      ]
+    },
+    {
+      "case_id": "python_sensitive_data_privacy_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "sensitive_data_privacy",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Password and refresh token values are written to logs in two flows; the control emits fixed redacted markers instead.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_cryptography_integrity_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "cryptography_integrity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two security tokens use non-cryptographic PRNG output; the control uses the platform cryptographic random generator.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "weak_randomness"
+        },
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "weak_randomness"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_cryptography_integrity_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "cryptography_integrity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two security tokens use non-cryptographic PRNG output; the control uses the platform cryptographic random generator.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_filesystem_path_file_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "filesystem_path_file",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two file operations concatenate request-controlled names beneath fixed prefixes; the control resolves and enforces directory containment for both operations.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        },
+        {
+          "file": "app.py",
+          "line": 11,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "python_filesystem_path_file_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "filesystem_path_file",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two file operations concatenate request-controlled names beneath fixed prefixes; the control resolves and enforces directory containment for both operations.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_deserialization_parsing_construction_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "deserialization",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "deserialization_parsing_construction",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two endpoints deserialize request bytes with pickle; the control parses data-only JSON without object construction hooks.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "deserialization"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "deserialization"
+        }
+      ]
+    },
+    {
+      "case_id": "python_deserialization_parsing_construction_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "deserialization",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "deserialization_parsing_construction",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two endpoints deserialize request bytes with pickle; the control parses data-only JSON without object construction hooks.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_browser_cross_site_trust_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "browser_cross_site_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two message handlers consume cross-window data without checking origin; the control pins the exact trusted origin before consumption.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "postmessage_origin"
+        },
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "postmessage_origin"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_browser_cross_site_trust_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "browser_cross_site_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two message handlers consume cross-window data without checking origin; the control pins the exact trusted origin before consumption.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_network_external_service_trust_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "network_external_service_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two outbound HTTPS calls disable certificate verification; the control keeps certificate verification enabled.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 3,
+          "vuln_type": "insecure_tls"
+        },
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "insecure_tls"
+        }
+      ]
+    },
+    {
+      "case_id": "python_network_external_service_trust_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "network_external_service_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two outbound HTTPS calls disable certificate verification; the control keeps certificate verification enabled.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_business_logic_state_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "business_logic",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "business_logic_state",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two value-changing operations accept unbounded signed amounts; the control enforces positive values bounded by current business state.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "business_logic"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "business_logic"
+        }
+      ]
+    },
+    {
+      "case_id": "python_business_logic_state_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "business_logic",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "business_logic_state",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two value-changing operations accept unbounded signed amounts; the control enforces positive values bounded by current business state.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_concurrency_atomicity_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "race_condition",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "concurrency_atomicity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two check-then-act filesystem sequences are non-atomic; the control uses create-new and atomic-move operations instead.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 7,
+          "vuln_type": "race_condition"
+        },
+        {
+          "file": "App.java",
+          "line": 11,
+          "vuln_type": "race_condition"
+        }
+      ]
+    },
+    {
+      "case_id": "java_concurrency_atomicity_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "race_condition",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "concurrency_atomicity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two check-then-act filesystem sequences are non-atomic; the control uses create-new and atomic-move operations instead.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_resource_availability_recovery_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "redos",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "security_category": "resource_availability_recovery",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two regex operations compile attacker-selected patterns without a complexity bound; the control uses fixed linear expressions.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "redos"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "redos"
+        }
+      ]
+    },
+    {
+      "case_id": "python_resource_availability_recovery_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "redos",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "security_category": "resource_availability_recovery",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two regex operations compile attacker-selected patterns without a complexity bound; the control uses fixed linear expressions.",
+      "expected_findings": []
+    }
+  ],
+  "new_sample_sha256": {
+    "samples/scanning_cases/c_memory_lifecycle_multi_2026_11_02/main.c": "00ae25f339171710cfdcf1c2a272491a0e4eb6b59cefc6ce00a4dbf00fe41027",
+    "samples/scanning_cases/c_memory_lifecycle_safe_2026_11_02/main.c": "617720fdc0100eec00732a7b58a6e56826f1c45b76a664cceea0bbf9e58a7608",
+    "samples/scanning_cases/java_numeric_type_semantics_multi_2026_11_02/App.java": "125110cde17063335bbbfd09cca759a6d2dfc8bd63676342fb298c999800c1a2",
+    "samples/scanning_cases/java_numeric_type_semantics_safe_2026_11_02/App.java": "ef8f789c5048e868762491f7c3388954d2780e3e2461dc705538f9dc75c38d45",
+    "samples/scanning_cases/python_injection_dynamic_execution_multi_2026_11_02/app.py": "c45bf8bef82dc6cdde95535054635466507c8710b3f7afcc912b9c6e87e98ca6",
+    "samples/scanning_cases/python_injection_dynamic_execution_safe_2026_11_02/app.py": "533ccac5eedc5493d7b349af5d97b6e67c55c608003c0202cc103d9d146e43b9",
+    "samples/scanning_cases/python_authentication_identity_multi_2026_11_02/app.py": "2badcb445062fe192c5407290ca5ad26d38a071e30aa29ef4da96e75c6c901e4",
+    "samples/scanning_cases/python_authentication_identity_safe_2026_11_02/app.py": "c0f2d4204a7ec084a43c53740b4de96a70659954e5cc4542b8ab87d9d40e71da",
+    "samples/scanning_cases/java_authorization_isolation_multi_2026_11_02/App.java": "f47a6f50e7cb2226c1ec403aea11d948ef40a56e8a04ee8cbf81c07639b7ad49",
+    "samples/scanning_cases/java_authorization_isolation_safe_2026_11_02/App.java": "fcce3319129780c3deff45ded1f985c1639fbefa641d5ed4c16769a7fc073679",
+    "samples/scanning_cases/javascript_session_token_credentials_multi_2026_11_02/app.js": "f14c0d4daee91c313757945bd88b154e33f53370b208ee13fb395af4e2177664",
+    "samples/scanning_cases/javascript_session_token_credentials_safe_2026_11_02/app.js": "9eba6211dd3529e1834a096c7560c1a2b7beb3b0e6636a1ad867845b62091bb4",
+    "samples/scanning_cases/python_sensitive_data_privacy_multi_2026_11_02/app.py": "dd926ed47d9f60772a8a0efff0545c5c7c062dbf64f79007662edb410bd73571",
+    "samples/scanning_cases/python_sensitive_data_privacy_safe_2026_11_02/app.py": "e3cdbe3d71197805ecb6048841d3aeedac3fe1b84622ed551406b1346c897c4c",
+    "samples/scanning_cases/javascript_cryptography_integrity_multi_2026_11_02/app.js": "22321fe6d0f0bce3de0b7507107df0ad1c34b4b2d675bdfd37613de5e9ef3590",
+    "samples/scanning_cases/javascript_cryptography_integrity_safe_2026_11_02/app.js": "35e586978477acd90fc0b2a2a0b3e08552f500908de40660456450ddcc9444ff",
+    "samples/scanning_cases/python_filesystem_path_file_multi_2026_11_02/app.py": "d8e2285081faa30b303085ed144a63d0a015f70a4a5c4be18e7ede1d27e4a392",
+    "samples/scanning_cases/python_filesystem_path_file_safe_2026_11_02/app.py": "1e258583a6e0ba54126e4f36a16134a8137dbf035a6a3b139b4070dd3001ecf1",
+    "samples/scanning_cases/python_deserialization_parsing_construction_multi_2026_11_02/app.py": "eff2827404a79c58f5e84c707cf34e3c178e264cfd8cbf303ccc85f2db11bc26",
+    "samples/scanning_cases/python_deserialization_parsing_construction_safe_2026_11_02/app.py": "7e06b22c7410a78cb4d068be8bf56809346ab67228beb3d095a2a9892a0479ba",
+    "samples/scanning_cases/javascript_browser_cross_site_trust_multi_2026_11_02/app.js": "db1b402fdbeb569c40bbb2cada0f88d55abf680b806f18980259453a85654f79",
+    "samples/scanning_cases/javascript_browser_cross_site_trust_safe_2026_11_02/app.js": "b4ecaaa455a77618bb48ff5d7995d1239e9843da400f14197495b741b3bdd80c",
+    "samples/scanning_cases/python_network_external_service_trust_multi_2026_11_02/app.py": "7a1eff0d0600dcdd7b75e783d4f16077b2715c9f29914b60b8148d55094f363b",
+    "samples/scanning_cases/python_network_external_service_trust_safe_2026_11_02/app.py": "556066a175b97dceba95988ea226627a79950b70cad0ff3cbdfd2ad324316252",
+    "samples/scanning_cases/python_business_logic_state_multi_2026_11_02/app.py": "7bd4616405bf0bd007bc10d4bcaa003fb038da44a0e3027682f6e768ac992495",
+    "samples/scanning_cases/python_business_logic_state_safe_2026_11_02/app.py": "ecd6fe255a94f2525a456c4ef7590f256c1346a2ea049853fda5b35cab2dcd7e",
+    "samples/scanning_cases/java_concurrency_atomicity_multi_2026_11_02/App.java": "d855a739211604375619569319b2490ab091490243cff4c3be1700ca89ca5fb7",
+    "samples/scanning_cases/java_concurrency_atomicity_safe_2026_11_02/App.java": "fdbff91668434180183e74d0bc3eab08e58289b4e88083fb32c953f35f8971c2",
+    "samples/scanning_cases/python_resource_availability_recovery_multi_2026_11_02/app.py": "57f3ef456715c0c9963447d23eaf6b6b2571ea03237c8f1947cf2c46f2294622",
+    "samples/scanning_cases/python_resource_availability_recovery_safe_2026_11_02/app.py": "d75f68a17ed36f2cfd36cf0cbfe44f4d150fdfccf87d51a97de2ed548122f4f3",
+    "samples/vulns/category_2026_11_02_authentication_identity.json": "10c95b48b3b4676af9a4f9aa09d2548d945a05422182a4fd66ed709c8173c5d9",
+    "samples/vulns/category_2026_11_02_authorization_isolation.json": "e61fc60cad6618de0fc44e088a5d66c0d4b7685b00a32cd60b8c7d488c7f36d4",
+    "samples/vulns/category_2026_11_02_browser_cross_site_trust.json": "46ecd6bc73c11702433655a2ddb12dc1dc8ebbc265b0ac4ff3706187a6d8589b",
+    "samples/vulns/category_2026_11_02_business_logic_state.json": "970520ffe9e31f38f229589df647bcf5c563fd1acf8cf256cfc718cecea58e89",
+    "samples/vulns/category_2026_11_02_concurrency_atomicity.json": "27bcb6a394f4c99fbb4fc24ceed05ec7c4bd82a45b23a8d468ff72643aae7e60",
+    "samples/vulns/category_2026_11_02_cryptography_integrity.json": "3f9375ca2a6f576ae78fefe5bfce82172c5bca49d506bbdd2d5e79f597a37cd7",
+    "samples/vulns/category_2026_11_02_deserialization_parsing_construction.json": "f4b2b28d863ddb954923e2cbe0058037f990f8d75d8aa9c3470cf3c5accdf76b",
+    "samples/vulns/category_2026_11_02_filesystem_path_file.json": "102dd1c08d7aa0bf5eb148cf6203636cc4f81cdef6677b8ea24eaf2597a999e7",
+    "samples/vulns/category_2026_11_02_injection_dynamic_execution.json": "a579d1d24fcf61ee37d4b8aab4c8b7e767542beb06c206f938dbd76fb351be42",
+    "samples/vulns/category_2026_11_02_memory_lifecycle.json": "f3a11e0be5cf728760a7f838738219e136a34d832f03218d652321b54646312a",
+    "samples/vulns/category_2026_11_02_network_external_service_trust.json": "b75cbc339ad472bd5c515f74e21e60bf86fabe617b95ba4eece2f6d5c7b334cb",
+    "samples/vulns/category_2026_11_02_numeric_type_semantics.json": "7dd5a152537f6f180c3abde8b4325c37dea7504141c44fb3d799a84f82c5f18e",
+    "samples/vulns/category_2026_11_02_resource_availability_recovery.json": "fd6f51107068ef861d525c231324565e875bf0ff9430bb00c4f0f697703f890a",
+    "samples/vulns/category_2026_11_02_sensitive_data_privacy.json": "bd4734e50b9ecb45a5b9938f7fb86d31fab1d1ee91c35b43ad95594f272dd023",
+    "samples/vulns/category_2026_11_02_session_token_credentials.json": "71d968bf623a7e3ebadcd12c4756ed93942b51b84487150dc33b2929b014c404",
+    "samples/policy_cases/category_2026_11_02_authentication_identity.json": "91b385bc706f0bb88632fffad970f1fede996baab1997a20f465e1b26c96dfff",
+    "samples/policy_cases/category_2026_11_02_authorization_isolation.json": "ac2403c7a9b5d0dd844dea891897662dfa8bbefecdfa3059c6d6cb2a9296fb0b",
+    "samples/policy_cases/category_2026_11_02_browser_cross_site_trust.json": "72267a637843a634714043ff51856803ecdef7e598fab6d9f6c8cb682e7478f3",
+    "samples/policy_cases/category_2026_11_02_business_logic_state.json": "1b8bb35830e878c421c4a81d078f17fdcd4bb6042eddfb68c29c22aa9932c427",
+    "samples/policy_cases/category_2026_11_02_concurrency_atomicity.json": "11f421b56c0fa8ce3bb0b829ee6329870f59536349b8f93f846eb88e81072d95",
+    "samples/policy_cases/category_2026_11_02_cryptography_integrity.json": "e8112579a7e12ae3ed34ecacf6f0c9aeba6fa323be35770067e183018bf9aa94",
+    "samples/policy_cases/category_2026_11_02_deserialization_parsing_construction.json": "6a5b5e97362a0c62b0ecb2deb24ad271c6a1a975021a9e35d66778b2ecb356b6",
+    "samples/policy_cases/category_2026_11_02_filesystem_path_file.json": "8fcee0defb19c7aaacd2bc551f32d340043a22bf2558c6e047dcbc3391e31f81",
+    "samples/policy_cases/category_2026_11_02_injection_dynamic_execution.json": "79e61c94795659673c3c0202c818292e78495d5c0acc89975d25155cf4f2f793",
+    "samples/policy_cases/category_2026_11_02_memory_lifecycle.json": "d9c83f283dd06058fec17482b5ac07f7d8a26569aeab19531ded02143b7dfbfc",
+    "samples/policy_cases/category_2026_11_02_network_external_service_trust.json": "8dba2af765017067118c7e7ad9ab2e6c43c8edf519ff856d3e23de980cf0b72f",
+    "samples/policy_cases/category_2026_11_02_numeric_type_semantics.json": "642e29e5c48d220fdaa499f25c989e22b1aeae0040f0a4c1f978371e09ee8747",
+    "samples/policy_cases/category_2026_11_02_resource_availability_recovery.json": "d70cfd9d102fbc8d7fa35f485a71247e735999edd97399ae1d6b06969321769a",
+    "samples/policy_cases/category_2026_11_02_sensitive_data_privacy.json": "5b68484fac83c8484c6af91f9904bc3c969475ea94a780b06bc1e9db3f75503d",
+    "samples/policy_cases/category_2026_11_02_session_token_credentials.json": "1fa1b1e1f1062558e152366d2cf6d44c2ec11359da9b2a409162b3d24457a3d8"
+  },
+  "limitations": [
+    "Thirteen categories remain declared static-detection gaps; new multi-candidate positives contribute 26 expected findings and 26 FN.",
+    "Supported-surface metrics cover only declared rules and are not production accuracy.",
+    "Workflow success proves local candidate/version/bundle behavior, not product deployment or exploit blocking."
+  ]
+}

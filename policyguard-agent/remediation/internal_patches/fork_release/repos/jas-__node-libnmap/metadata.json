@@ -1,0 +1,34 @@
+{
+  "repo": "jas-/node-libnmap",
+  "cve": "CVE-2018-16461",
+  "cwe": "CWE-78",
+  "sample": "03-103",
+  "fix": "c235b24b0342",
+  "patch_source": "c235b24b0342e12a5dbf502f89daabe95883b6c8",
+  "parent": "49b72239b144ab7ffdf673b62e18bfd0760948f6",
+  "committed": "2018-10-21T23:19:20.000Z",
+  "subject": "\\u003cdiv\\u003ev0.4.16: Version bump \\u0026amp; move to a stream object with .spawn()\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2018-16461-c235b24b",
+  "tag": "policyguard-CVE-2018-16461-c235b24b",
+  "patch_name": "c235b24b.patch",
+  "sha256": "c2a668b6d3ddb7077f6d5af41ee63307d6652b6bf65a95da263ebd2afc2efe18",
+  "files": [
+    [
+      "lib/classes/tools.js",
+      "lib/classes/tools.js"
+    ],
+    [
+      "package.json",
+      "package.json"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

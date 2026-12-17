@@ -1,0 +1,8 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.5.0"
+  },
+  "task_state_after_restart": "SUCCESS",
+  "package_sha256_unchanged": true
+}

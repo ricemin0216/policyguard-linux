@@ -1,0 +1,138 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:59842e5f-2094-4460-a4bf-8c6a4754281b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T08:57:53Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "org.cyclonedx"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "cyclonedx-core-java-11.0.1.jar\\nwar-deps-YUWelN\\cyclonedx-core-java-11.0.1.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "org.cyclonedx",
+      "name": "cyclonedx-core-java",
+      "version": "11.0.1",
+      "bom-ref": "pkg:maven/org.cyclonedx/cyclonedx-core-java@11.0.1",
+      "purl": "pkg:maven/org.cyclonedx/cyclonedx-core-java@11.0.1",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "org.cyclonedx",
+      "name": "cyclonedx-core-java",
+      "version": "11.0.1",
+      "purl": "pkg:maven/org.cyclonedx/cyclonedx-core-java@11.0.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.cyclonedx/cyclonedx-core-java@11.0.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-YUWelN\\cyclonedx-core-java-11.0.1.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "org.cyclonedx.CycloneDxMediaType\norg.cyclonedx.CycloneDxSchema\norg.cyclonedx.Format\norg.cyclonedx.Version\norg.cyclonedx.exception.BomLinkException\norg.cyclonedx.exception.GeneratorException\norg.cyclonedx.exception.ParseException\norg.cyclonedx.generators.AbstractBomGenerator\norg.cyclonedx.generators.BomGeneratorFactory$1\norg.cyclonedx.generators.BomGeneratorFactory\norg.cyclonedx.generators.json.BomJsonGenerator\norg.cyclonedx.generators.xml.BomXmlGenerator\norg.cyclonedx.model.Ancestors\norg.cyclonedx.model.Annotation\norg.cyclonedx.model.Annotator\norg.cyclonedx.model.AttachmentText\norg.cyclonedx.model.Attribute\norg.cyclonedx.model.Bom\norg.cyclonedx.model.BomReference\norg.cyclonedx.model.Commit\norg.cyclonedx.model.Component$Scope\norg.cyclonedx.model.Component$Type\norg.cyclonedx.model.Component\norg.cyclonedx.model.ComponentWrapper\norg.cyclonedx.model.Composition$Aggregate\norg.cyclonedx.model.Composition\norg.cyclonedx.model.Copyright\norg.cyclonedx.model.Dependency\norg.cyclonedx.model.DependencyList\norg.cyclonedx.model.Descendants\norg.cyclonedx.model.Diff\norg.cyclonedx.model.Evidence\norg.cyclonedx.model.ExtensibleElement\norg.cyclonedx.model.ExtensibleType\norg.cyclonedx.model.Extension$ExtensionType\norg.cyclonedx.model.Extension\norg.cyclonedx.model.ExternalReference$Type\norg.cyclonedx.model.ExternalReference\norg.cyclonedx.model.Hash$Algorithm\norg.cyclonedx.model.Hash\norg.cyclonedx.model.IdentifiableActionType\norg.cyclonedx.model.Issue$Type\norg.cyclonedx.model.Issue\norg.cyclonedx.model.JsonOnly\norg.cyclonedx.model.License\norg.cyclonedx.model.LicenseChoice\norg.cyclonedx.model.Licensing$LicensingType\norg.cyclonedx.model.Licensing\norg.cyclonedx.model.LifecycleChoice$Phase\norg.cyclonedx.model.LifecycleChoice\norg.cyclonedx.model.Lifecycles\norg.cyclonedx.model.Metadata\norg.cyclonedx.model.OrganizationalChoice\norg.cyclonedx.model.OrganizationalContact\norg.cyclonedx.model.OrganizationalEntity\norg.cyclonedx.model.Patch$Type\norg.cyclonedx.model.Patch\norg.cyclonedx.model.Pedigree\norg.cyclonedx.model.Property\norg.cyclonedx.model.ReleaseNotes$Notes\norg.cyclonedx.model.ReleaseNotes$Resolves$Type\norg.cyclonedx.model.ReleaseNotes$Resolves\norg.cyclonedx.model.ReleaseNotes\norg.cyclonedx.model.Service\norg.cyclonedx.model.ServiceData$Flow\norg.cyclonedx.model.ServiceData\norg.cyclonedx.model.Signature$Algorithm\norg.cyclonedx.model.Signature$PublicKey$Crv\norg.cyclonedx.model.Signature$PublicKey$Kty\norg.cyclonedx.model.Signature$PublicKey\norg.cyclonedx.model.Signature\norg.cyclonedx.model.Source\norg.cyclonedx.model.Swid\norg.cyclonedx.model.Tool\norg.cyclonedx.model.Variants\norg.cyclonedx.model.VersionFilter\norg.cyclonedx.model.XmlOnly\norg.cyclonedx.model.attestation.Assessor\norg.cyclonedx.model.attestation.Attestation\norg.cyclonedx.model.attestation.AttestationMap\norg.cyclonedx.model.attestation.Claim\norg.cyclonedx.model.attestation.Confidence\norg.cyclonedx.model.attestation.Conformance\norg.cyclonedx.model.attestation.Declarations\norg.cyclonedx.model.attestation.Targets\norg.cyclonedx.model.attestation.affirmation.Affirmation\norg.cyclonedx.model.attestation.affirmation.Signatory\norg.cyclonedx.model.attestation.evidence.Contents\norg.cyclonedx.model.attestation.evidence.Data\norg.cyclonedx.model.attestation.evidence.Evidence\norg.cyclonedx.model.component.ModelCard\norg.cyclonedx.model.component.Tags\norg.cyclonedx.model.component.crypto.AlgorithmProperties\norg.cyclonedx.model.component.crypto.CertificateProperties\norg.cyclonedx.model.component.crypto.CipherSuite\norg.cyclonedx.model.component.crypto.CryptoProperties\norg.cyclonedx.model.component.crypto.Ikev2TransformTypes\norg.cyclonedx.model.component.crypto.ProtocolProperties\norg.cyclonedx.model.component.crypto.RelatedCryptoMaterialProperties\norg.cyclonedx.model.component.crypto.SecuredBy\norg.cyclonedx.model.component.crypto.enums.AssetType\norg.cyclonedx.model.component.crypto.enums.CertificationLevel\norg.cyclonedx.model.component.crypto.enums.CryptoFunction\norg.cyclonedx.model.component.crypto.enums.ExecutionEnvironment\norg.cyclonedx.model.component.crypto.enums.FipsLevel\norg.cyclonedx.model.component.crypto.enums.ImplementationPlatform\norg.cyclonedx.model.component.crypto.enums.Mechanism\norg.cyclonedx.model.component.crypto.enums.MemoryType\norg.cyclonedx.model.component.crypto.enums.Mode\norg.cyclonedx.model.component.crypto.enums.Padding\norg.cyclonedx.model.component.crypto.enums.Primitive\norg.cyclonedx.model.component.crypto.enums.ProtocolType\norg.cyclonedx.model.component.crypto.enums.RelatedCryptoMaterialType\norg.cyclonedx.model.component.crypto.enums.State\norg.cyclonedx.model.component.data.ComponentData$ComponentDataType\norg.cyclonedx.model.component.data.ComponentData\norg.cyclonedx.model.component.data.Content\norg.cyclonedx.model.component.data.DatasetChoice\norg.cyclonedx.model.component.data.Governance$DataGovernanceResponsibleParty\norg.cyclonedx.model.component.data.Governance\norg.cyclonedx.model.component.data.Graphics$Graphic\norg.cyclonedx.model.component.data.Graphics\norg.cyclonedx.model.component.evidence.Callstack\norg.cyclonedx.model.component.evidence.Frame\norg.cyclonedx.model.component.evidence.Identity$Field\norg.cyclonedx.model.component.evidence.Identity\norg.cyclonedx.model.component.evidence.Method$Technique\norg.cyclonedx.model.component.evidence.Method\norg.cyclonedx.model.component.evidence.Occurrence\norg.cyclonedx.model.component.modelCard.Considerations\norg.cyclonedx.model.component.modelCard.InputOutputParameter\norg.cyclonedx.model.component.modelCard.ModelParameters$Approach$ApproachType\norg.cyclonedx.model.component.modelCard.ModelParameters$Approach\norg.cyclonedx.model.component.modelCard.ModelParameters\norg.cyclonedx.model.component.modelCard.PerformanceMetric$ConfidenceInterval\norg.cyclonedx.model.component.modelCard.PerformanceMetric\norg.cyclonedx.model.component.modelCard.QuantitativeAnalysis\norg.cyclonedx.model.component.modelCard.consideration.EnvironmentalConsideration\norg.cyclonedx.model.component.modelCard.consideration.FairnessAssessment\norg.cyclonedx.model.component.modelCard.consideration.Risk\norg.cyclonedx.model.component.modelCard.consideration.consumption.Activity\norg.cyclonedx.model.component.modelCard.consideration.consumption.EnergyConsumption\norg.cyclonedx.model.component.modelCard.consideration.consumption.co2.CO2Measure\norg.cyclonedx.model.component.modelCard.consideration.consumption.co2.Unit\norg.cyclonedx.model.component.modelCard.consideration.consumption.energy.EnergyMeasure\norg.cyclonedx.model.component.modelCard.consideration.consumption.energy.EnergyProvider\norg.cyclonedx.model.component.modelCard.consideration.consumption.energy.EnergySource\norg.cyclonedx.model.component.modelCard.consideration.consumption.energy.Unit\norg.cyclonedx.model.definition.Definition\norg.cyclonedx.model.definition.Level\norg.cyclonedx.model.definition.Requirement\norg.cyclonedx.model.definition.Standard\norg.cyclonedx.model.formulation.Formula\norg.cyclonedx.model.formulation.FormulationCommon$TaskType\norg.cyclonedx.model.formulation.FormulationCommon\norg.cyclonedx.model.formulation.Workflow\norg.cyclonedx.model.formulation.common.AbstractType\norg.cyclonedx.model.formulation.common.BasicDataAbstract\norg.cyclonedx.model.formulation.common.EnvironmentVars\norg.cyclonedx.model.formulation.common.InputType$Parameter\norg.cyclonedx.model.formulation.common.InputType\norg.cyclonedx.model.formulation.common.OutputType$OutputTypeEnum\norg.cyclonedx.model.formulation.common.OutputType\norg.cyclonedx.model.formulation.common.ResourceReferenceChoice\norg.cyclonedx.model.formulation.task.Command\norg.cyclonedx.model.formulation.task.Step\norg.cyclonedx.model.formulation.task.Task\norg.cyclonedx.model.formulation.trigger.Condition\norg.cyclonedx.model.formulation.trigger.Event\norg.cyclonedx.model.formulation.trigger.Trigger\norg.cyclonedx.model.formulation.workspace.Volume$Mode\norg.cyclonedx.model.formulation.workspace.Volume\norg.cyclonedx.model.formulation.workspace.Workspace$AccessMode\norg.cyclonedx.model.formulation.workspace.Workspace\norg.cyclonedx.model.license.Acknowledgement\norg.cyclonedx.model.license.Expression\norg.cyclonedx.model.metadata.ToolInformation\norg.cyclonedx.model.organization.PostalAddress\norg.cyclonedx.model.vulnerability.ProofOfConcept\norg.cyclonedx.model.vulnerability.Rating\norg.cyclonedx.model.vulnerability.Vulnerability$Advisory\norg.cyclonedx.model.vulnerability.Vulnerability$Affect\norg.cyclonedx.model.vulnerability.Vulnerability$Analysis$Justification\norg.cyclonedx.model.vulnerability.Vulnerability$Analysis$Response\norg.cyclonedx.model.vulnerability.Vulnerability$Analysis$State\norg.cyclonedx.model.vulnerability.Vulnerability$Analysis\norg.cyclonedx.model.vulnerability.Vulnerability$Credits\norg.cyclonedx.model.vulnerability.Vulnerability$Rating$Method\norg.cyclonedx.model.vulnerability.Vulnerability$Rating$Severity\norg.cyclonedx.model.vulnerability.Vulnerability$Rating\norg.cyclonedx.model.vulnerability.Vulnerability$Reference\norg.cyclonedx.model.vulnerability.Vulnerability$Source\norg.cyclonedx.model.vulnerability.Vulnerability$Version$Status\norg.cyclonedx.model.vulnerability.Vulnerability$Version\norg.cyclonedx.model.vulnerability.Vulnerability\norg.cyclonedx.model.vulnerability.Vulnerability10$Advisory\norg.cyclonedx.model.vulnerability.Vulnerability10$Cwe\norg.cyclonedx.model.vulnerability.Vulnerability10$Recommendation\norg.cyclonedx.model.vulnerability.Vulnerability10$Score\norg.cyclonedx.model.vulnerability.Vulnerability10$ScoreSource\norg.cyclonedx.model.vulnerability.Vulnerability10$Severity\norg.cyclonedx.model.vulnerability.Vulnerability10$Source\norg.cyclonedx.model.vulnerability.Vulnerability10\norg.cyclonedx.parsers.BomParserFactory\norg.cyclonedx.parsers.JsonParser\norg.cyclonedx.parsers.Parser\norg.cyclonedx.parsers.XmlParser$1\norg.cyclonedx.parsers.XmlParser\norg.cyclonedx.util.BomLink\norg.cyclonedx.util.BomUtils\norg.cyclonedx.util.LicenseResolver$1\norg.cyclonedx.util.LicenseResolver$LicenseDetail\norg.cyclonedx.util.LicenseResolver$LicenseEncoding\norg.cyclonedx.util.LicenseResolver$LicenseList\norg.cyclonedx.util.LicenseResolver$LicenseTextSettings\norg.cyclonedx.util.LicenseResolver$SpdxLicenseMapping\norg.cyclonedx.util.LicenseResolver\norg.cyclonedx.util.ObjectLocator\norg.cyclonedx.util.ResourceReferenceChoiceDeserializer\norg.cyclonedx.util.TimestampUtils\norg.cyclonedx.util.ToolsJsonParser\norg.cyclonedx.util.deserializer.AbstractDataTypeDeserializer$1\norg.cyclonedx.util.deserializer.AbstractDataTypeDeserializer\norg.cyclonedx.util.deserializer.AffectDeserializer$1\norg.cyclonedx.util.deserializer.AffectDeserializer$2\norg.cyclonedx.util.deserializer.AffectDeserializer\norg.cyclonedx.util.deserializer.AffectsDeserializer\norg.cyclonedx.util.deserializer.AttachmentTextDeserializer\norg.cyclonedx.util.deserializer.ComponentListDeserializer\norg.cyclonedx.util.deserializer.ComponentWrapperDeserializer\norg.cyclonedx.util.deserializer.DatasetsChoiceDeserializer\norg.cyclonedx.util.deserializer.DependencyDeserializer\norg.cyclonedx.util.deserializer.DeserializerUtils\norg.cyclonedx.util.deserializer.EnvironmentVarsDeserializer\norg.cyclonedx.util.deserializer.ExpressionDeserializer\norg.cyclonedx.util.deserializer.ExtensionDeserializer\norg.cyclonedx.util.deserializer.ExternalReferencesDeserializer\norg.cyclonedx.util.deserializer.HashesDeserializer\norg.cyclonedx.util.deserializer.IdentityDeserializer\norg.cyclonedx.util.deserializer.InputTypeDeserializer$1\norg.cyclonedx.util.deserializer.InputTypeDeserializer\norg.cyclonedx.util.deserializer.LicenseDeserializer\norg.cyclonedx.util.deserializer.LicensingTypeDeserializer\norg.cyclonedx.util.deserializer.LifecycleDeserializer\norg.cyclonedx.util.deserializer.MetadataDeserializer\norg.cyclonedx.util.deserializer.NotesDeserializer\norg.cyclonedx.util.deserializer.OrganizationalChoiceDeserializer\norg.cyclonedx.util.deserializer.OrganizationalEntityDeserializer$1\norg.cyclonedx.util.deserializer.OrganizationalEntityDeserializer\norg.cyclonedx.util.deserializer.OutputTypeDeserializer\norg.cyclonedx.util.deserializer.PropertiesDeserializer\norg.cyclonedx.util.deserializer.PropertyDeserializer\norg.cyclonedx.util.deserializer.ResolvesDeserializer\norg.cyclonedx.util.deserializer.RiskDeserializer\norg.cyclonedx.util.deserializer.SignatoryDeserializer\norg.cyclonedx.util.deserializer.StringListDeserializer\norg.cyclonedx.util.deserializer.TagsDeserializer\norg.cyclonedx.util.deserializer.ToolDeserializer\norg.cyclonedx.util.deserializer.ToolInformationDeserializer$1\norg.cyclonedx.util.deserializer.ToolInformationDeserializer$2\norg.cyclonedx.util.deserializer.ToolInformationDeserializer$3\norg.cyclonedx.util.deserializer.ToolInformationDeserializer$4\norg.cyclonedx.util.deserializer.ToolInformationDeserializer\norg.cyclonedx.util.deserializer.ToolsDeserializer\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$1\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$10\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$11\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$12\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$2\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$3\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$4\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$5\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$6\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$7\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$8\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer$9\norg.cyclonedx.util.deserializer.VulnerabilityDeserializer\norg.cyclonedx.util.introspector.VersionJsonAnnotationIntrospector\norg.cyclonedx.util.introspector.VersionXmlAnnotationIntrospector\norg.cyclonedx.util.mixin.MixInBomReference\norg.cyclonedx.util.serializer.CollectionTypeSerializer\norg.cyclonedx.util.serializer.ComponentWrapperSerializer\norg.cyclonedx.util.serializer.CustomDateSerializer\norg.cyclonedx.util.serializer.CustomSerializerModifier\norg.cyclonedx.util.serializer.DependencySerializer\norg.cyclonedx.util.serializer.EnvironmentVarsSerializer\norg.cyclonedx.util.serializer.EvidenceSerializer\norg.cyclonedx.util.serializer.ExtensibleTypesSerializer\norg.cyclonedx.util.serializer.ExtensionSerializer\norg.cyclonedx.util.serializer.ExternalReferenceSerializer\norg.cyclonedx.util.serializer.HashSerializer\norg.cyclonedx.util.serializer.InputTypeSerializer\norg.cyclonedx.util.serializer.LicenseChoiceSerializer\norg.cyclonedx.util.serializer.LifecycleSerializer\norg.cyclonedx.util.serializer.MetadataSerializer\norg.cyclonedx.util.serializer.OutputTypeSerializer\norg.cyclonedx.util.serializer.PropertiesSerializer\norg.cyclonedx.util.serializer.SerializerUtils\norg.cyclonedx.util.serializer.SignatorySerializer\norg.cyclonedx.util.serializer.TrimStringSerializer"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.5,
+                "value": "cyclonedx-core-java-11.0.1.jar"
+              }
+            ],
+            "concludedValue": "cyclonedx-core-java-11.0.1.jar"
+          }
+        ]
+      },
+      "tags": [
+        "algorithm",
+        "crypto",
+        "graphics",
+        "xml"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:59842e5f-2094-4460-a4bf-8c6a4754281b"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T08:57:53Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'org.cyclonedx' described under components. The components were identified from the source files: cyclonedx-core-java-11.0.1.jar, war-deps-YUWelN\\cyclonedx-core-java-11.0.1.jar."
+    }
+  ]
+}

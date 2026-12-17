@@ -1,0 +1,33 @@
+{
+  "repo": "adriano-di-giovanni/node-df",
+  "cve": "CVE-2019-15597",
+  "cwe": "CWE-94",
+  "sample": "03-012",
+  "fix": "72bcceab653b",
+  "patch_source": "72bcceab653bc064583d438072eb20f2d73654be",
+  "parent": "c0b554a9ed73eef970ce5d72cf3ec2d89c542a5d",
+  "committed": "2020-02-22T16:56:01.000+05:30",
+  "subject": "\\u003cdiv\\u003eFixed Command Injection Vulnerability\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2019-15597-72bcceab",
+  "tag": "policyguard-CVE-2019-15597-72bcceab",
+  "patch_name": "72bcceab.patch",
+  "sha256": "7527de1bb93fdac953e27e10e34e0486905ddb5b28a961035397029c756ffcc5",
+  "files": [
+    [
+      "lib/index.js",
+      "lib/index.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布",
+  "commits": 2,
+  "backport_fix_commit": "78e00bd1315bac66b847f1ea3c35bce5d5ea8003",
+  "backport_fix_note": "fix backport: invoke df via execFile to avoid shell escaping regression"
+}

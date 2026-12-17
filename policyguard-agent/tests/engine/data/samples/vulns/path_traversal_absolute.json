@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0062",
+  "vuln_type": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "日志查看接口绝对路径读取",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "ops.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://ops.example.com/log/view?path=C%3A%5Cwindows%5Csystem32%5Cconfig%5Csam",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://ops.example.com/"
+    },
+    "query": {"path": "C:\\windows\\system32\\config\\sam"},
+    "client_ip": "198.51.100.201"
+  },
+  "description": "边界样本：Windows 绝对路径不匹配内置穿越特征，仅生成结构性防护规则"
+}

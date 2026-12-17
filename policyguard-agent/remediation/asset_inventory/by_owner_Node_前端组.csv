@@ -1,0 +1,39 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+adriano-di-giovanni/node-df,CWE-94,03-012,修复提交 72bcceab（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+alanshaw/markdown-pdf,CWE-94,03-106,v9.0.0,markdown-pdf,npm,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+Automattic/mongoose,CWE-89,03-063,8.8.3,mongoose,npm,npm/pnpm 依赖树或 SBOM,npm ls mongoose --all
+awspilot/cli-lambda-deploy,CWE-78,03-118,v1.0.6,aws-lambda,npm,npm/pnpm 依赖树或 SBOM,npm ls aws-lambda --all
+browserify/static-eval,CWE-94,03-108,v2.0.3,static-eval,npm,npm/pnpm 依赖树或 SBOM,npm ls static-eval --all
+codecov/codecov-node,CWE-78,03-095,v3.8.0,codecov,npm,npm/pnpm 依赖树或 SBOM,npm ls codecov --all
+commenthol/safer-eval,CWE-94,03-111,1.3.4,safer-eval,npm,npm/pnpm 依赖树或 SBOM,npm ls safer-eval --all
+eggjs/egg-scripts,CWE-78,03-120,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+erelsgl/limdu,CWE-78,03-119,v1.0.0,limdu,npm,npm/pnpm 依赖树或 SBOM,npm ls limdu --all
+expressjs/morgan,CWE-94,03-091,1.9.1,morgan,npm,npm/pnpm 依赖树或 SBOM,npm ls morgan --all
+fagbokforlaget/pdfinfojs,CWE-78,03-107,v0.4.1,pdfinfojs,npm,npm/pnpm 依赖树或 SBOM,npm ls pdfinfojs --all
+feathersjs-ecosystem/feathers-sequelize,CWE-89,03-044,v7.0.1,feathers-sequelize,npm,npm/pnpm 依赖树或 SBOM,npm ls feathers-sequelize --all
+guybedford/devcert,CWE-78,03-087,0.4.7,devcert-sanscache,npm,npm/pnpm 依赖树或 SBOM,npm ls devcert-sanscache --all
+handsontable/formula-parser,CWE-94,03-098,3.0.1,hot-formula-parser,npm,npm/pnpm 依赖树或 SBOM,npm ls hot-formula-parser --all
+jas-/node-libnmap,CWE-78,03-103,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+korzio/djv,CWE-94,03-126,修复提交 c2a5adef（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+KyleRoss/windows-cpu,CWE-78,03-101,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+michaelschwarz/Ajax.NET-Professional,CWE-502,10-092,修复提交 c89e39b9（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+mikaelbr/mversion,CWE-78,03-097,2.0.0,mversion,npm,npm/pnpm 依赖树或 SBOM,npm ls mversion --all
+mongo-express/mongo-express,CWE-94,03-086,0.54.0,mongo-express,npm,npm/pnpm 依赖树或 SBOM,npm ls mongo-express --all
+mysticatea/eslint-utils,CWE-94,03-114,1.4.1,eslint-utils,npm,npm/pnpm 依赖树或 SBOM,npm ls eslint-utils --all
+peterbraden/node-opencv,CWE-78,03-083,6.1.0,opencv,npm,npm/pnpm 依赖树或 SBOM,npm ls opencv --all
+scravy/node-macaddress,CWE-78,03-102,0.2.9,macaddress,npm,npm/pnpm 依赖树或 SBOM,npm ls macaddress --all
+sebhildebrandt/systeminformation,CWE-78,03-112,4.27.11,systeminformation,npm,npm/pnpm 依赖树或 SBOM,npm ls systeminformation --all
+skoranga/node-dns-sync,CWE-94,03-005,v0.1.3,dns-sync,npm,npm/pnpm 依赖树或 SBOM,npm ls dns-sync --all
+socketio/socket.io-parser,CWE-89,03-041,3.4.2,socket.io-parser,npm,npm/pnpm 依赖树或 SBOM,npm ls socket.io-parser --all
+soyuka/pidusage,CWE-78,03-109,v2.0.17,pidusage,npm,npm/pnpm 依赖树或 SBOM,npm ls pidusage --all
+stevemao/git-dummy-commit,CWE-78,03-007,修复提交 71ab972f（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+strapi/strapi,CWE-89,03-113,3.0.0,strapi-monorepo,npm,npm/pnpm 依赖树或 SBOM,npm ls strapi-monorepo --all
+tiaanduplessis/kill-port,CWE-78,03-092,v1.3.2,kill-port,npm,npm/pnpm 依赖树或 SBOM,npm ls kill-port --all
+trentm/json,CWE-78,03-135,10.0.0,json,npm,npm/pnpm 依赖树或 SBOM,npm ls json --all
+UmbraEngineering/ps,CWE-78,03-079,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+vincentmorneau/apex-publish-static-files,CWE-78,03-080,v2.0.2,apex-publish-static-files,npm,npm/pnpm 依赖树或 SBOM,npm ls apex-publish-static-files --all
+voxpelli/node-connect-pg-simple,CWE-89,03-104,6.0.1,connect-pg-simple,npm,npm/pnpm 依赖树或 SBOM,npm ls connect-pg-simple --all
+vvakame/fs-git,CWE-78,03-122,v1.0.2,fs-git,npm,npm/pnpm 依赖树或 SBOM,npm ls fs-git --all
+vvo/node-whereis,CWE-94,03-006,v0.4.1,whereis,npm,npm/pnpm 依赖树或 SBOM,npm ls whereis --all
+yahoo/serialize-javascript,CWE-502,10-017,3.1.0,serialize-javascript,npm,npm/pnpm 依赖树或 SBOM,npm ls serialize-javascript --all
+zamotany/logkitty,CWE-78,03-115,v0.7.1,logkitty,npm,npm/pnpm 依赖树或 SBOM,npm ls logkitty --all

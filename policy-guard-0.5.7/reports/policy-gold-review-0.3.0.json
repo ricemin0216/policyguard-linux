@@ -1,0 +1,449 @@
+{
+  "reviewed_at_utc": "2026-10-26T12:26:01.021285+00:00",
+  "version": "0.3.0",
+  "dataset": {
+    "previous_cases": 66,
+    "new_cases": 20,
+    "total_cases": 86,
+    "legacy_cases_upgraded_to_exact": 61,
+    "exact_integrity_cases": 86,
+    "legacy_code_set_only_cases": 0,
+    "expected_integrity_occurrences": 46,
+    "cases_with_integrity_issues": 38,
+    "cases_with_expected_conflicts": 37
+  },
+  "gold_review_method": [
+    "The original 61 integrity expectations were manually assigned to specific rule IDs and error severities from fixture fields and PoC values. No validator output was serialized to author labels.",
+    "Clean legacy cases received an explicit empty expected_integrity_issues list after field/TTL/regex/CIDR and any PoC coverage review.",
+    "Original expected_conflicts were preserved. New conflict labels were authored from stage, HTTP header name, condition-set containment, path boundary and conjunction semantics before running evaluate_checks.",
+    "The corpus is internally authored/reviewed within this project, not an external independent benchmark or production traffic sample."
+  ],
+  "new_case_topics": {
+    "67": "nested template path, host case and method scope clean",
+    "68": "policy-level method mismatch",
+    "69": "invalid policy path regex with PoC",
+    "70": "target host mismatch",
+    "71": "policy scope and rule coverage miss counted separately",
+    "72": "distinct execution stages",
+    "73": "case-insensitive header-name contradiction",
+    "74": "fewer-condition broad rule shadows URI+method rule",
+    "75": "/api versus /api2 boundary",
+    "76": "not_exists header guard hits missing header",
+    "77": "not_exists guard misses present header",
+    "78": "policy-level missing TTL",
+    "79": "empty products",
+    "80": "unknown product",
+    "81": "zero rate count",
+    "82": "missing rate value",
+    "83": "unsupported method operator",
+    "84": "duplicate rule IDs across stages",
+    "85": "duplicate identical conjunction should remain semantically equivalent",
+    "86": "invalid rule regex with PoC must report rather than crash"
+  },
+  "contractual_metric_scope": {
+    "integrity": "Exact multiset of (rule_id, code, severity), including multiplicity, for all cases.",
+    "conflicts": "Exact multiset of (rule_a, rule_b, code); original rule-pair orientation and duplicate counts are preserved.",
+    "code_sets": "Retained only as backward-compatible summaries; no case remains code-set-only."
+  },
+  "important_boundaries": [
+    "The IR checker conservatively recognizes selected regex/CIDR containment and supported operators. No reported relation is not a general proof of conflict freedom.",
+    "Legacy case45 contains-operator containment intentionally remains outside the supported relation classifier; its empty expected_conflicts is an IR contract label, not a production semantic claim.",
+    "Rule priority, cross-product execution ordering, native WAF/API gateway loading and runtime business outcomes are not validated by these fixture labels.",
+    "case53 retains a historical skip name; its IP ne condition is actually true for the provided source IP under current semantics, so the clean expected result remains valid.",
+    "case54 has no explicit stage and therefore uses request-stage default; generated response_filter rules use response stage and are separately covered by cases65/72."
+  ],
+  "actual_results": {
+    "correct": 86,
+    "total": 86,
+    "accuracy": 1.0,
+    "failures": []
+  },
+  "known_discrepancies": [
+    {
+      "case": "case85_repeated_field_equivalent",
+      "type": "false_negative_conflict",
+      "expected": "REDUNDANT for repeated identical A AND A versus A with same action",
+      "observed": "no conflict",
+      "reason": "_rule_relation currently returns None whenever a field appears more than once",
+      "label_changed_to_match_code": false,
+      "status": "resolved_in_validator",
+      "post_fix_observed": "REDUNDANT",
+      "resolution": "Exact duplicate predicates are deduplicated before relation comparison. Non-identical repeated-field conjunctions remain conservatively unclassified."
+    }
+  ],
+  "sample_manifest": [
+    {
+      "file": "samples/policy_cases/case01_clean_pair.json",
+      "sha256": "3f01caccb795587ebda006162ccd66dcece4869033b0d18f0fc77c8bd2cd71a0"
+    },
+    {
+      "file": "samples/policy_cases/case02_contradict.json",
+      "sha256": "d5de1033e13b000ffc0b10e908c89c1e298a8418777b766ce9136169f2c3cb69"
+    },
+    {
+      "file": "samples/policy_cases/case03_redundant.json",
+      "sha256": "90831646839756a58825909916d32a1f3324f8174466bb37515b04b35da22a42"
+    },
+    {
+      "file": "samples/policy_cases/case04_shadow_uri.json",
+      "sha256": "bc66dd3d7fdaa539822b05b1a2231dabd62b71fd7c07046733f6db0322b4442e"
+    },
+    {
+      "file": "samples/policy_cases/case05_shadow_cidr.json",
+      "sha256": "975380efbe9ff4a82b517de4f10e0ba49eefd57321cfc30de7e70a180f1843e7"
+    },
+    {
+      "file": "samples/policy_cases/case06_ttl_missing.json",
+      "sha256": "7a990f6b30c7dfd1a664af22da67298d0ee1fe8cd8142b98fff77393897b36c8"
+    },
+    {
+      "file": "samples/policy_cases/case07_syntax_error.json",
+      "sha256": "3400af1ebf16f31efbfb72659b0df778753d4f91d5e216ac95a7332b58377229"
+    },
+    {
+      "file": "samples/policy_cases/case08_missing_condition.json",
+      "sha256": "d2629f4d85d3c38c3ad9b2dce5739d18012cec6cc3453d85f451fd32bc55e358"
+    },
+    {
+      "file": "samples/policy_cases/case09_coverage_miss.json",
+      "sha256": "ec9e585793420e36859097dc61aa8c1e926fd69d7ee94543b8b6bfc5586fc3ee"
+    },
+    {
+      "file": "samples/policy_cases/case10_duplicate_id.json",
+      "sha256": "f991ee8b0fd5b393b41ba8ec3bc89b1b4ecd72fd1c2386e4dfcb7fefaa467d8e"
+    },
+    {
+      "file": "samples/policy_cases/case11_invalid_cidr.json",
+      "sha256": "f139e3e63e4568f64033deb9aa742185a58838cbb2d87e7df399a4cd1fab4a0a"
+    },
+    {
+      "file": "samples/policy_cases/case12_unknown_op.json",
+      "sha256": "aec9d2e417fca33e00214811e83d37f5c302ebfd737da3a9f5d25b0231327fef"
+    },
+    {
+      "file": "samples/policy_cases/case13_missing_value.json",
+      "sha256": "02aed73b864ab28ab5e4690102b0521f303e7215d9f23ddb37049da4808a57d7"
+    },
+    {
+      "file": "samples/policy_cases/case14_empty_rule_id.json",
+      "sha256": "7086815f132c3ec5ffcca1ec8c5baee2cfb4762953426fa7b3443d6f59b386ae"
+    },
+    {
+      "file": "samples/policy_cases/case15_rate_redundant.json",
+      "sha256": "ac27e10adaca9b9a254380759593b9b04448f3fd71e9774151a164e360e188dd"
+    },
+    {
+      "file": "samples/policy_cases/case16_multi_condition_shadow.json",
+      "sha256": "d70dfe81f3f6e63c8e2464afcbdfc22667cd313df8c3e5e196e69dae8d9ae445"
+    },
+    {
+      "file": "samples/policy_cases/case17_three_rule_chain.json",
+      "sha256": "03f27f31cc14746adbda829a0fb8fddf94d83d55f87ea848f919f07fe1a9e606"
+    },
+    {
+      "file": "samples/policy_cases/case18_existing_contradict.json",
+      "sha256": "a7f3df82fd5df22f2b31fd700eb17c98d2544b9b5b263b0f5c47c21d72918170"
+    },
+    {
+      "file": "samples/policy_cases/case19_existing_duplicate_id.json",
+      "sha256": "9ed4b08a2a1e9d7c03c1c3135e659e4f25aa337b713fd25dae53a6ec7938787a"
+    },
+    {
+      "file": "samples/policy_cases/case20_coverage_miss_uri.json",
+      "sha256": "34a712381b8a603729bf264f605431e3f48e0a3da989da33ddab8b09e1464742"
+    },
+    {
+      "file": "samples/policy_cases/case21_allowlist_covered.json",
+      "sha256": "3264abe9d8768dffc91912e9a694b8412f4ed8e3beb5f9b408839821f60af564"
+    },
+    {
+      "file": "samples/policy_cases/case22_allowlist_miss.json",
+      "sha256": "a1cd5ea8c9044da98e49410db0bb1c7ce49775d6ba430ad52ca212d7762791b6"
+    },
+    {
+      "file": "samples/policy_cases/case23_ip_coverage_miss.json",
+      "sha256": "0917419ace7eb050ae2024857865d0f90dc88090563d4e926d611fd117aa3756"
+    },
+    {
+      "file": "samples/policy_cases/case24_mixed_issues.json",
+      "sha256": "cc0a85339a855ef90c74d64c054b94f0f7efb59575ff728190bff1d95b1fcc10"
+    },
+    {
+      "file": "samples/policy_cases/case25_header_coverage.json",
+      "sha256": "5477d7d1d4d37c0f2b36373f89988e285209f1192daaa623342015a7693dac55"
+    },
+    {
+      "file": "samples/policy_cases/case26_regex_paren_rest_shadow.json",
+      "sha256": "d605194f9290d6654913bc75eb0709f11a87e5e28b6f46c6663d95c31c5d2460"
+    },
+    {
+      "file": "samples/policy_cases/case27_existing_cidr_shadow.json",
+      "sha256": "11d11f059cc1fca310229f4a4c0645cb3b8e0c97253d19d2db51908ecbc68541"
+    },
+    {
+      "file": "samples/policy_cases/case28_three_rule_mixed_chain.json",
+      "sha256": "5d23ff3f1afd86feb41ac5e2a91d356b22e8fbafe63228e27926824e1ba456e8"
+    },
+    {
+      "file": "samples/policy_cases/case29_rate_contradict.json",
+      "sha256": "9261c104e826a56fc70ee5360f3859f0e69e8f1833a7451e15feade97548a107"
+    },
+    {
+      "file": "samples/policy_cases/case30_clean_mixed_fields.json",
+      "sha256": "7b04472c209d14f1d10685751bda533e1d574abe55214882b7c88fceadc40e26"
+    },
+    {
+      "file": "samples/policy_cases/case31_equivalent_redundant_ttl.json",
+      "sha256": "cdbbbad6f54e68d903d70f62e57d7bd0b756b61bae10b80822c2706c54352c45"
+    },
+    {
+      "file": "samples/policy_cases/case32_triple_syntax_error.json",
+      "sha256": "0c76a1fc1c5eeb77bfea99f9296055c74bddb6b21b26336171ee4af2c726e3f3"
+    },
+    {
+      "file": "samples/policy_cases/case33_hook_coverage_ok.json",
+      "sha256": "0f77e157798b9c0baadfb314e1a8dc230a12432674f649462c6d4d7e3fc9a0d4"
+    },
+    {
+      "file": "samples/policy_cases/case34_hook_coverage_miss.json",
+      "sha256": "213bde62644a220ac0306ce9a6a617832aef17f21f200f9ef4685d59e6e075b6"
+    },
+    {
+      "file": "samples/policy_cases/case35_combined_existing_mixed.json",
+      "sha256": "c5314c17e4bd6e89614cddec4838f97439913c457a16a4ced4fbdc151e5ab23d"
+    },
+    {
+      "file": "samples/policy_cases/case36_header_value_coverage.json",
+      "sha256": "121c41354158c0fdc682218a2bc0e0ec86657d9e336fc90f7c7e98f390b794e4"
+    },
+    {
+      "file": "samples/policy_cases/case37_allow_shadow_deny.json",
+      "sha256": "f4ed5a2f7b569d4cb0b3e6c17c8ab2a8b5f2a372ce880b48aec10b9b8fbfc9ec"
+    },
+    {
+      "file": "samples/policy_cases/case38_cidr_three_chain.json",
+      "sha256": "050c875d1a12d9643a9995473e1378904d4934ea6482c5b79e19039956295abe"
+    },
+    {
+      "file": "samples/policy_cases/case39_method_mismatch_clean.json",
+      "sha256": "f9b6a9a259338e63b1af1e9b1eec88bfcbaaa96827456f1f62d7cf806b775a73"
+    },
+    {
+      "file": "samples/policy_cases/case40_equivalent_note_diff.json",
+      "sha256": "4de2a7d527ae7b65c316351f0968caf7801d4a0c94131f222662828da23d05ce"
+    },
+    {
+      "file": "samples/policy_cases/case41_existing_double_shadow.json",
+      "sha256": "a35024595376c8a3f8d953e16200f29d7ed5c7ab59cbd23fde5ab305a1df4f8f"
+    },
+    {
+      "file": "samples/policy_cases/case42_dotstar_wildcard_shadow.json",
+      "sha256": "a3a39407bbe0e96eb36752cddad1887b0ce6952bfc2a1f81fba4f5cf071ef67d"
+    },
+    {
+      "file": "samples/policy_cases/case43_two_condition_contradict.json",
+      "sha256": "0346c790b3e1b134c1bdd2fe11c235884ca38c7dda0f27c24558f195ffa8a855"
+    },
+    {
+      "file": "samples/policy_cases/case44_ip_eq_coverage.json",
+      "sha256": "04f68db6f3952180d13b73224bdba73b202b32af7bb18559c3a081d008949c8b"
+    },
+    {
+      "file": "samples/policy_cases/case45_contains_no_relation.json",
+      "sha256": "c540442be52cb5866111f68efb9c07821e1b8063c409b26b2db7f8d432ee360d"
+    },
+    {
+      "file": "samples/policy_cases/case46_existing_same_action_redundant.json",
+      "sha256": "a8b8609b54eb1907bb4d40ff94f8dfd7550749352b2dedadec8bc5eba360359a"
+    },
+    {
+      "file": "samples/policy_cases/case47_allow_uri_coverage_miss.json",
+      "sha256": "0d984e3529cea6cbd5d21342f8601bb60cd279711a9a4eafd9d1ad16097cc162"
+    },
+    {
+      "file": "samples/policy_cases/case48_allow_deny_chain.json",
+      "sha256": "f6aa301d783a41b43315dee7e49a690d921bcf8742dc1437341e24dc85673420"
+    },
+    {
+      "file": "samples/policy_cases/case49_duplicate_id_three.json",
+      "sha256": "3acdfe076280e1ee9f52ede8b15ec8f741bd1169d30428b5307e9c0dbf6bc9ae"
+    },
+    {
+      "file": "samples/policy_cases/case50_multi_ttl_missing.json",
+      "sha256": "5f02f12f98c3d176a7b0adb4ddf48528deb2b1c8e1b7882e4e0095fb0e45d629"
+    },
+    {
+      "file": "samples/policy_cases/case51_existing_mixed_three.json",
+      "sha256": "b984fb0a4d0b20ecd1620b3645bbed6af96bd032a663b7fd6a7a95e8084f7acf"
+    },
+    {
+      "file": "samples/policy_cases/case52_regex_anchor_clean.json",
+      "sha256": "2b12e74a8475799f1a7955c07a89e2ab116b801c46b120d5ce001c9c19f35f72"
+    },
+    {
+      "file": "samples/policy_cases/case53_ip_ne_skip.json",
+      "sha256": "50daf39b23d959ea7c287bca9fdacb466ff37a561d7f4bf78a4ff501aa1c9011"
+    },
+    {
+      "file": "samples/policy_cases/case54_sanitize_deny_shadow.json",
+      "sha256": "8b69bd8f7d0db67b8e488d8f537cebd8349c447460acbfa8c59f985dd2414edf"
+    },
+    {
+      "file": "samples/policy_cases/case55_log_action_contradict.json",
+      "sha256": "64595145a7ab5ab59f2f9b8eb513fe9da6a7f4d7b8feeeb43ecd22570dac034a"
+    },
+    {
+      "file": "samples/policy_cases/case56_existing_ip_three_chain.json",
+      "sha256": "da55eaafe29e3b7444d2e6967edbde104a24cf06c364257920c38f695c950c78"
+    },
+    {
+      "file": "samples/policy_cases/case57_cidr_host_bits.json",
+      "sha256": "a01302b60e02dcb0b618c4e940c40f8cb76c255dc459f7e0277f2a1c0b8768f5"
+    },
+    {
+      "file": "samples/policy_cases/case58_empty_conditions_ttl.json",
+      "sha256": "1193b1e67683ef6da888f89316bf2887a6ed95b781f3954219fe3a8ced28ca18"
+    },
+    {
+      "file": "samples/policy_cases/case59_param_field_differs.json",
+      "sha256": "99c8b070789643fcf379d61c0e4278fbf394c413a84096cf8f3d89d95c722784"
+    },
+    {
+      "file": "samples/policy_cases/case60_method_coverage_miss.json",
+      "sha256": "440dd1eeb4bca33f86155917f21e1b070527f0deb9cb5735542c2b8fdb7c2a9d"
+    },
+    {
+      "file": "samples/policy_cases/case61_five_rule_grid.json",
+      "sha256": "733d44d1f608e65740671fac277d2f820f5ec073931e8b3cfc7202d569ad9d46"
+    },
+    {
+      "file": "samples/policy_cases/case62_empty_policy.json",
+      "sha256": "5505d48aaa921284cf01464e0513e0ab80d108d465fa1deeae2c9e9ce6ef8cd7"
+    },
+    {
+      "file": "samples/policy_cases/case63_invalid_rate.json",
+      "sha256": "ec565f9e61401a2ea2a603c813fd359b2ede053f64c7b80d3644f5f389caac8e"
+    },
+    {
+      "file": "samples/policy_cases/case64_subset_conditions_shadow.json",
+      "sha256": "c8b16f896bef79ad638873fb3dc6c3e84a6083cc3dc98caec4eddb4459c50081"
+    },
+    {
+      "file": "samples/policy_cases/case65_separate_stages_clean.json",
+      "sha256": "c68559e045c7369017b1c8bb49c074c8087b5c361668120b54406566e002b147"
+    },
+    {
+      "file": "samples/policy_cases/case66_unknown_field.json",
+      "sha256": "181a18fbe51f3a73dcc904f491338370da6c396029ada13f7e69f88e6f07c210"
+    },
+    {
+      "file": "samples/policy_cases/case67_template_scope_nested_clean.json",
+      "sha256": "64f4d96d340c1e0919f355d4ac96c87a5b6580d5908750115af4b4fe8c58a291"
+    },
+    {
+      "file": "samples/policy_cases/case68_target_method_miss.json",
+      "sha256": "43455a19c56fffc12101f654c1ea2d24eede0ac60ef873c62d0c8881bbbf2b26"
+    },
+    {
+      "file": "samples/policy_cases/case69_invalid_scope_regex_with_poc.json",
+      "sha256": "002d27ee7c74522b081ba81eac44f4567657d24398db4ec8b08b942f733fcef1"
+    },
+    {
+      "file": "samples/policy_cases/case70_target_host_miss.json",
+      "sha256": "527f03ac15090b507973412db015333292eef08ebae31d8e96266eb4e1b990bc"
+    },
+    {
+      "file": "samples/policy_cases/case71_policy_and_rule_path_miss.json",
+      "sha256": "cfa8069da137fdeda6c85a28337ae34b8d9c2f6157919e60ee275a873060fd9e"
+    },
+    {
+      "file": "samples/policy_cases/case72_same_conditions_separate_stages.json",
+      "sha256": "46cf3284064b75acbd44ec15af499dd06c028d8bada956c14afcb395d8515b6c"
+    },
+    {
+      "file": "samples/policy_cases/case73_header_name_case_contradict.json",
+      "sha256": "bdba117ba371d53f109e3598d21073c83d1f401622a67ed656578645e714189d"
+    },
+    {
+      "file": "samples/policy_cases/case74_subset_method_shadow.json",
+      "sha256": "5a56acef4b5835a2e09d392c41bae02c4f5c8a465f32ecc71cb19ffa65c7fab8"
+    },
+    {
+      "file": "samples/policy_cases/case75_uri_prefix_sibling_clean.json",
+      "sha256": "2dc14e791a7d26811b90caf601d70fd900323fc88fb0b0ff7cd8a768559302ad"
+    },
+    {
+      "file": "samples/policy_cases/case76_missing_header_guard_covers.json",
+      "sha256": "4fa85f540188b8bdfe410be187eb9a7c92542759a3b6145a3471a61e94dfe26e"
+    },
+    {
+      "file": "samples/policy_cases/case77_missing_header_guard_miss.json",
+      "sha256": "cd55958db5dfb03bb8255df4655e6dca5f89b9a31551e3ed8fa5656e41295cb8"
+    },
+    {
+      "file": "samples/policy_cases/case78_policy_ttl_missing.json",
+      "sha256": "5ddf68d26ba5751ed6d25909babaec6ac6ab00b4ac56c8a214af51e420b4a010"
+    },
+    {
+      "file": "samples/policy_cases/case79_empty_products.json",
+      "sha256": "92c86e506ad57d3c0a9d020b5dbb806badd77d543cecc2a423f99e874f2bee6b"
+    },
+    {
+      "file": "samples/policy_cases/case80_unknown_product.json",
+      "sha256": "58f45688f929103004e29ae08db7ebe1c8ddd6eb0749a00cb992a46950f81137"
+    },
+    {
+      "file": "samples/policy_cases/case81_zero_rate_count.json",
+      "sha256": "b21626d7b6bd3a91a016d393a2620715194c3dc14815a394da8b78c3043afcf0"
+    },
+    {
+      "file": "samples/policy_cases/case82_missing_rate_value.json",
+      "sha256": "9fdc970d1d88e49baeaa59920775182ce9850f2748f27a007f32ba79eae4e8a6"
+    },
+    {
+      "file": "samples/policy_cases/case83_method_operator_invalid.json",
+      "sha256": "1ebf570862f2390ca28a4b2f7219e6c715b63e5ad66771e79cf0492e85f8f161"
+    },
+    {
+      "file": "samples/policy_cases/case84_duplicate_id_cross_stage.json",
+      "sha256": "0263d9d2acd93f4218caf5f1a900f59428afe48ee21b32dadd4fa33f26fcab32"
+    },
+    {
+      "file": "samples/policy_cases/case85_repeated_field_equivalent.json",
+      "sha256": "f50d92dde664a1de6f4ac649d59606f6c0f67d39bc5155da3864d0c9d6e21787"
+    },
+    {
+      "file": "samples/policy_cases/case86_invalid_rule_regex_with_poc.json",
+      "sha256": "fb72b1c81a15a124ef0913062d8c959d1c1c055c29df715796dc9cd48ee021ae"
+    }
+  ],
+  "dataset_manifest_sha256": "1d45bfebce35cbd3f204f4485ec9fa5e3b71ff951ae79856841ba6de52579ac1",
+  "pre_fix_results": {
+    "correct": 85,
+    "total": 86,
+    "accuracy": 0.9884,
+    "failures": [
+      {
+        "case": "case85_repeated_field_equivalent",
+        "ok": false,
+        "expected_integrity": [],
+        "got_integrity": [],
+        "expected_conflicts": [
+          [
+            "repeated",
+            "single",
+            "REDUNDANT"
+          ]
+        ],
+        "got_conflicts": [],
+        "expected_integrity_issues": [],
+        "got_integrity_issues": [],
+        "integrity_ok": true,
+        "conflict_ok": false
+      }
+    ]
+  },
+  "post_fix_verified_at_utc": "2026-10-26T12:30:37.430537+00:00",
+  "post_fix_exact_integrity_cases": 86,
+  "post_fix_legacy_code_set_cases": 0
+}

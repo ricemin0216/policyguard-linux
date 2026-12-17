@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0047",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "报表查询接口表单报文 UNION 注入",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/report/query",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "query=1 UNION SELECT user,password FROM users",
+    "client_ip": "198.51.100.192"
+  },
+  "description": "边界样本：表单报文体 UNION 载荷，参数提取与 RASP 检测规则均生成"
+}

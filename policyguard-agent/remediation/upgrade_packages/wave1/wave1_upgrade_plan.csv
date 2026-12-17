@@ -1,0 +1,13 @@
+﻿序号,仓库,CWE,wave1 样本,生态,包名,目标版本,当前版本,升级命令,建议负责团队,截止日期,版本存在性,状态,备注
+1,apache/camel,CWE-502,"10-058, 10-060, 10-144",Maven,org.apache.camel:camel-core,4.14.6,,在 dependencyManagement 中将 org.apache.camel:camel-core 升级到 4.14.6；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,多维护分支：4.14.6/4.18.2/4.20.0，按当前分支选
+2,alanshaw/markdown-pdf,CWE-94,03-106,npm,markdown-pdf,9.0.0,,npm install markdown-pdf@9.0.0；更新 lockfile；npm test,Node/前端组,2026-12-15,存在,待执行,
+3,apache/airflow,CWE-94,03-059,PyPI,apache-airflow,2.9.3,,"pip install ""apache-airflow>=2.9.3""；更新锁文件；pytest",数据平台组,2026-12-15,存在,待执行,
+4,apache/camel,CWE-611,10-001,Maven,org.apache.camel:camel-core,4.22.0,,在 dependencyManagement 中将 org.apache.camel:camel-core 升级到 4.22.0；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,
+5,apache/commons-text,CWE-94,03-071,Maven,org.apache.commons:commons-text,1.10.0,,在 dependencyManagement 中将 org.apache.commons:commons-text 升级到 1.10.0；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,
+6,apache/dolphinscheduler,CWE-94,03-132,Maven,org.apache.dolphinscheduler:dolphinscheduler-api,3.2.1,,在 dependencyManagement 中将 org.apache.dolphinscheduler:dolphinscheduler-api 升级到 3.2.1；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,
+7,apache/dubbo,CWE-502,10-035,Maven,org.apache.dubbo:dubbo,2.7.13,,在 dependencyManagement 中将 org.apache.dubbo:dubbo 升级到 2.7.13；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,
+8,apache/logging-log4j2,CWE-502,10-020,Maven,org.apache.logging.log4j:log4j-core,2.8.2,,在 dependencyManagement 中将 org.apache.logging.log4j:log4j-core 升级到 2.8.2；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,
+9,apache/lucene-solr,CWE-611,10-057,Maven,org.apache.solr:solr-core,4.1.0,,在 dependencyManagement 中将 org.apache.solr:solr-core 升级到 4.1.0；mvn test,基础架构/依赖治理组,2026-12-15,存在,待执行,公告 4.1，Maven 实际版本为 4.1.0；受影响模块为 solr-core（原工单误写 lucene-core）
+10,apache/pinot,CWE-94,03-139,Maven,org.apache.pinot:pinot-broker,0.11.0,,在 dependencyManagement 中将 org.apache.pinot:pinot-broker 升级到 0.11.0；mvn test,数据平台组,2026-12-15,存在,待执行,
+11,apache/superset,CWE-89,03-055,PyPI,apache-superset,2.1.2,,"pip install ""apache-superset>=2.1.2""；更新锁文件；pytest",数据平台组,2026-12-15,存在,待执行,公告另含 3.0.2，按分支选
+12,strapi/strapi,CWE-89,03-113,npm,strapi,3.0.0,,npm install strapi@3.0.0；更新 lockfile；npm test,Node/前端组,2026-12-15,存在,待执行,Strapi v3 包名；v4+ 为 @strapi/strapi

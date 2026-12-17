@@ -1,0 +1,4 @@
+﻿资产编号,包名,当前版本,生态,匹配工单,目标版本,影响结论,校验状态,来源
+LOCAL-DEV-PY-01,cookiecutter,2.6.0,pypi,32,2.1.1,可能已修复,已匹配,pip list --format=json
+LOCAL-DEV-PY-01,GitPython,3.1.37,pypi,56,3.1.32,可能已修复,已匹配,pip list --format=json
+LOCAL-DEV-PY-01,numexpr,2.8.7,pypi,98,v2.8.5,可能已修复,已匹配,pip list --format=json

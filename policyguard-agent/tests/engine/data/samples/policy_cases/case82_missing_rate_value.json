@@ -1,0 +1,33 @@
+{
+  "policy": {
+    "policy_id": "P82",
+    "vuln_id": "V82",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "rate",
+            "op": "gt"
+          }
+        ],
+        "action": "deny"
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "MISSING_FIELD"
+  ],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "MISSING_FIELD",
+      "severity": "error"
+    }
+  ],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "gt操作符必须有阈值；空值定位到该规则。"
+}

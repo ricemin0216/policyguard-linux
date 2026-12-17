@@ -1,0 +1,498 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:6723b966-6688-47b2-bdd1-f7b4b74a2485",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T12:28:59Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "pre-build"
+      }
+    ],
+    "component": {
+      "group": "",
+      "name": "cwlviewer",
+      "version": "1.3.0",
+      "type": "application",
+      "bom-ref": "pkg:application/cwlviewer@1.3.0",
+      "purl": "pkg:application/cwlviewer@1.3.0"
+    },
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "com.fasterxml.jackson.core\\ncom.github.jabbalaci\\ncom.github.jsonld-java\\norg.apache.commons\\norg.apache.jena\\norg.apache.taverna.language\\norg.eclipse.jgit\\norg.mockito\\norg.springframework.boot\\norg.yaml"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "pom.xml"
+      }
+    ]
+  },
+  "components": [
+    {
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-data-mongodb",
+      "version": "",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-data-mongodb?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-starter-data-mongodb?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-thymeleaf",
+      "version": "",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-thymeleaf?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-starter-thymeleaf?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-web",
+      "version": "",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-web?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-starter-web?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-test",
+      "version": "",
+      "scope": "optional",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-test?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-starter-test?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.commons",
+      "name": "commons-io",
+      "version": "1.3.2",
+      "purl": "pkg:maven/org.apache.commons/commons-io@1.3.2?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.commons/commons-io@1.3.2?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.yaml",
+      "name": "snakeyaml",
+      "version": "1.7",
+      "purl": "pkg:maven/org.yaml/snakeyaml@1.7?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.yaml/snakeyaml@1.7?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.github.jabbalaci",
+      "name": "graphviz-java-api",
+      "version": "f9bf94896776de6e98b5004e819b63fb4c15b15d",
+      "purl": "pkg:maven/com.github.jabbalaci/graphviz-java-api@f9bf94896776de6e98b5004e819b63fb4c15b15d?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.github.jabbalaci/graphviz-java-api@f9bf94896776de6e98b5004e819b63fb4c15b15d?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.taverna.language",
+      "name": "taverna-robundle",
+      "version": "0.16.0-incubating-SNAPSHOT",
+      "purl": "pkg:maven/org.apache.taverna.language/taverna-robundle@0.16.0-incubating-SNAPSHOT?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.taverna.language/taverna-robundle@0.16.0-incubating-SNAPSHOT?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-core",
+      "version": "2.9.0.pr4",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.9.0.pr4?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.9.0.pr4?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.apache.jena",
+      "name": "jena-osgi",
+      "version": "3.3.0",
+      "purl": "pkg:maven/org.apache.jena/jena-osgi@3.3.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.jena/jena-osgi@3.3.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "com.github.jsonld-java",
+      "name": "jsonld-java",
+      "version": "0.9.0",
+      "purl": "pkg:maven/com.github.jsonld-java/jsonld-java@0.9.0?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.github.jsonld-java/jsonld-java@0.9.0?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.eclipse.jgit",
+      "name": "org.eclipse.jgit",
+      "version": "4.8.0.201706111038-r",
+      "purl": "pkg:maven/org.eclipse.jgit/org.eclipse.jgit@4.8.0.201706111038-r?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.jgit/org.eclipse.jgit@4.8.0.201706111038-r?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "group": "org.mockito",
+      "name": "mockito-all",
+      "version": "1.10.19",
+      "scope": "optional",
+      "purl": "pkg:maven/org.mockito/mockito-all@1.10.19?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/org.mockito/mockito-all@1.10.19?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "pom.xml"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.6,
+                "value": "pom.xml"
+              }
+            ],
+            "concludedValue": "pom.xml"
+          }
+        ]
+      }
+    },
+    {
+      "type": "application",
+      "group": "org.commonwl.view",
+      "name": "cwlviewer",
+      "version": "1.3.0",
+      "purl": "pkg:maven/org.commonwl.view/cwlviewer@1.3.0",
+      "bom-ref": "pkg:maven/org.commonwl.view/cwlviewer@1.3.0",
+      "properties": [
+        {
+          "name": "policyguard.mapped",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.source",
+          "value": "https://codeload.github.com/common-workflow-language/cwlviewer/tar.gz/refs/tags/v1.3.0"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "pkg:application/cwlviewer@1.3.0"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T12:28:59Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the pre-build lifecycle phase without building the application. The document describes an application named 'cwlviewer' with version '1.3.0'. The package type in this SBOM is maven with 10 purl namespaces described under components. The components were identified from the source files: pom.xml."
+    }
+  ]
+}

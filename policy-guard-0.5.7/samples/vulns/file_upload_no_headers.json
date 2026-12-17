@@ -1,0 +1,17 @@
+{
+  "vuln_id": "VULN-2026-0031",
+  "vuln_type": "file_upload",
+  "cwe": "CWE-434",
+  "title": "上传接口恶意文件名（无请求头记录）",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "upload.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://upload.example.com/api/upload",
+    "headers": {},
+    "query": {},
+    "body": "filename=shell.php",
+    "client_ip": "198.51.100.141"
+  },
+  "description": "边界样本：无请求头记录，跳过请求头校验；表单参数载荷生成参数校验与 RASP 检测规则"
+}

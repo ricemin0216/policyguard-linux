@@ -1,0 +1,34 @@
+{
+  "repo": "tuhh-softsec/Vul4J",
+  "cve": "CVE-2016-6798",
+  "cwe": "CWE-611",
+  "sample": "10-004",
+  "fix": "fb2719e8299f",
+  "patch_source": "fb2719e8299fadddae62245482de112052a0e08c",
+  "parent": "2e8c7a1aeebacd275f21d88edede79117f84b4f7",
+  "committed": "2016-08-10T09:57:15.000Z",
+  "subject": "\\u003cdiv\\u003eSLING-5954 - Disable non-essential features in XML parser\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2016-6798-fb2719e8",
+  "tag": "policyguard-CVE-2016-6798-fb2719e8",
+  "patch_name": "fb2719e8.patch",
+  "sha256": "bb2f63b0577985cf4b9783de2f7546139d6788e2624030177134a2895c7e12f7",
+  "files": [
+    [
+      "bundles/extensions/xss/src/main/java/org/apache/sling/xss/impl/XSSAPIImpl.java",
+      "bundles/extensions/xss/src/main/java/org/apache/sling/xss/impl/XSSAPIImpl.java"
+    ],
+    [
+      "bundles/extensions/xss/src/test/java/org/apache/sling/xss/impl/XSSAPIImplTest.java",
+      "bundles/extensions/xss/src/test/java/org/apache/sling/xss/impl/XSSAPIImplTest.java"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 0,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

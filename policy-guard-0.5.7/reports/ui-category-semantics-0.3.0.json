@@ -1,0 +1,26 @@
+{
+  "checked_at_utc": "2026-11-02T14:24:53.733788+00:00",
+  "url": "http://127.0.0.1:8011/",
+  "action": "Selected and uploaded main.c through the real browser form, then ran the local scanner.",
+  "uploaded_file": "samples/scanning_cases/c_memory_lifecycle_semantic_multi_2026_11_02/main.c",
+  "candidate_count": 2,
+  "findings": [
+    {
+      "file": "main.c",
+      "line": 6,
+      "language": "c",
+      "vuln_type": "use_after_free",
+      "status": "candidate"
+    },
+    {
+      "file": "main.c",
+      "line": 11,
+      "language": "c",
+      "vuln_type": "use_after_free",
+      "status": "candidate"
+    }
+  ],
+  "console_errors_or_warnings": 0,
+  "uploaded_source_executed": false,
+  "scope": "Browser upload and static-candidate display only; no exploit confirmation or product deployment."
+}

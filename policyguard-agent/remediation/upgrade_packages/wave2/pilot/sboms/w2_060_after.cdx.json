@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:22:01+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "hot-formula-parser",
+      "version": "3.0.1",
+      "purl": "pkg:npm/hot-formula-parser@3.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f8b030099506e9760afa00f0e575ec1f0d9d1648cf6e77720516e9e84787674d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/hot-formula-parser/-/hot-formula-parser-3.0.1.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+3,严重,mmaitre314/picklescan,CWE-502,1.0.1; 0.0.33,Python,pip,Python 后端组,picklescan,PyPI,既有工单（manifest 解析）,
+6,严重,trailofbits/fickling,CWE-502,0.1.6,Python,pip,Python 后端组,fickling,PyPI,pyproject.toml,
+23,严重,binary-husky/gpt_academic,CWE-502,version3.74,Python,pip,Python 后端组,（应用自身）,应用,无公开库坐标,GPT Academic 为应用；按修复提交修复 Cookie 反序列化
+26,严重,celery/celery,CWE-94,5.2.2,Python,pip,Python 后端组,celery,PyPI,PyPI 核对,5.2.2 已发布
+32,严重,cookiecutter/cookiecutter,CWE-94,2.1.1,Python,pip,Python 后端组,cookiecutter,PyPI,setup.py,
+35,严重,deepset-ai/haystack,CWE-1336,v2.11.2,Python,pip,Python 后端组,haystack-ai,PyPI,pyproject.toml,
+36,严重,dgilland/pydash,CWE-94,6.0.0,Python,pip,Python 后端组,pydash,PyPI,setup.cfg,
+46,严重,facebookresearch/ParlAI,CWE-502,v1.1.0,Python,pip,Python 后端组,parlai,PyPI,setup.py,
+56,严重,gitpython-developers/GitPython,CWE-94,3.1.32,Python,pip,Python 后端组,GitPython,PyPI,setup.py,
+64,严重,hydralabs/pyamf,CWE-611,v0.8.0,Python,pip,Python 后端组,PyAMF,PyPI,setup.py,
+66,严重,iterative/PyDrive2,CWE-502,1.16.2,Python,pip,Python 后端组,PyDrive2,PyPI,setup.py,
+78,严重,kovidgoyal/calibre,CWE-502,v6.10.0,Python,pip,Python 后端组,（应用自身）,应用,无公开库坐标,Calibre 桌面应用；PyPI calibre 非本项目
+90,严重,NYUCCL/psiTurk,CWE-94,v3.2.1,Python,pip,Python 后端组,PsiTurk,PyPI,setup.cfg,
+95,严重,petl-developers/petl,CWE-611,1.68,Python,pip,Python 后端组,petl,PyPI,setup.py,
+97,严重,pikepdf/pikepdf,CWE-611,v8.5.3,Python,pip,Python 后端组,pikepdf,PyPI,setup.py,
+98,严重,pydata/numexpr,CWE-94,v2.8.5,Python,pip,Python 后端组,numexpr,PyPI,setup.cfg,
+99,严重,Qiskit/qiskit-ibm-runtime,CWE-502,0.21.2,Python,pip,Python 后端组,qiskit-ibm-runtime,PyPI,setup.py,
+107,严重,snowflakedb/snowflake-connector-python,CWE-94,3.0.2,Python,pip,Python 后端组,snowflake.connector.arrow_iterator,PyPI,setup.py,
+117,严重,tensorflow/tensorflow,CWE-502,2.7.0,Python,pip,Python 后端组,tensorflow,PyPI,PyPI 核对,受影响的 Python 包为 tensorflow；v2.7.0 去掉 v 前缀
+131,严重,zmister2016/mrdoc,CWE-502,v0.9.3,Python,pip,Python 后端组,（应用自身）,应用,无公开库坐标,MrDoc 应用；按源码补丁修复
+132,严重,zwczou/weixin-python,CWE-611,v0.5.5,Python,pip,Python 后端组,weixin-python,PyPI,setup.py,

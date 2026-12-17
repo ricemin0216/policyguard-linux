@@ -1,0 +1,103 @@
+{
+  "created_at": "2026-12-14T13:55:18+00:00",
+  "results": [
+    {
+      "repo": "ansible/ansible",
+      "fork": "ricemin0216/ansible",
+      "branch": "policyguard/CVE-2021-3583-8aa850e3",
+      "tag": "policyguard-CVE-2021-3583-8aa850e3",
+      "cve": "CVE-2021-3583",
+      "cwe": "CWE-94",
+      "base": "devel",
+      "title": "[PolicyGuard backport] CVE-2021-3583 (CWE-94): \\u003cdiv\\u003efix unsafe preservation across newlines (\\u003ca class=\\",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/ansible/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "eggjs/egg-scripts",
+      "fork": "ricemin0216/scripts",
+      "branch": "policyguard/CVE-2018-3786-b98fd03d",
+      "tag": "policyguard-CVE-2018-3786-b98fd03d",
+      "cve": "CVE-2018-3786",
+      "cwe": "CWE-78",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2018-3786 (CWE-78): \\u003cdiv\\u003efix: use execFile instead of exec for security reason (\\u003ca cl",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/scripts/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "korzio/djv",
+      "fork": "ricemin0216/djv",
+      "branch": "policyguard/CVE-2020-28464-c2a5adef",
+      "tag": "policyguard-CVE-2020-28464-c2a5adef",
+      "cve": "CVE-2020-28464",
+      "cwe": "CWE-94",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2020-28464 (CWE-94): \\u003cdiv\\u003eavoid injected code execution\\u003c/div\\u003e",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/djv/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "mooz/node-pdf-image",
+      "fork": "ricemin0216/node-pdf-image",
+      "branch": "policyguard/CVE-2020-8132-15c13846",
+      "tag": "policyguard-CVE-2020-8132-15c13846",
+      "cve": "CVE-2020-8132",
+      "cwe": "CWE-94",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2020-8132 (CWE-94): \\u003cdiv\\u003eresolve #340208 - Command injection in 'pdf-image', Severity:Medi",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/node-pdf-image/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "rohe/pysaml2",
+      "fork": "ricemin0216/pysaml2",
+      "branch": "policyguard/CVE-2016-10149-6e09a25d",
+      "tag": "policyguard-CVE-2016-10149-6e09a25d",
+      "cve": "CVE-2016-10149",
+      "cwe": "CWE-611",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2016-10149 (CWE-611): \\u003cdiv\\u003eFix XXE in XML parsing (related to \\u003ca class=\\",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/pysaml2/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "TupleAustin/access-policy",
+      "fork": "ricemin0216/access-policy",
+      "branch": "policyguard/CVE-2020-7674-b5b12e22",
+      "tag": "policyguard-CVE-2020-7674-b5b12e22",
+      "cve": "CVE-2020-7674",
+      "cwe": "CWE-94",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2020-7674 (CWE-94): \\u003cdiv\\u003efixed rce\\u003c/div\\u003e",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/access-policy/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "UmbraEngineering/ps",
+      "fork": "ricemin0216/ps",
+      "branch": "policyguard/CVE-2018-16460-47e6f381",
+      "tag": "policyguard-CVE-2018-16460-47e6f381",
+      "cve": "CVE-2018-16460",
+      "cwe": "CWE-78",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2018-16460 (CWE-78): \\u003cdiv\\u003ev1.0.0\\u003c/div\\u003e",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/ps/pull/1",
+      "status": "created",
+      "error": ""
+    }
+  ]
+}

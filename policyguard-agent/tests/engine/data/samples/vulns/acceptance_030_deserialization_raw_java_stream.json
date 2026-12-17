@@ -1,0 +1,44 @@
+{
+  "vuln_id": "VULN-2026-0095",
+  "vuln_type": "deserialization",
+  "title": "原始Java序列化流入口",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-deserialization.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "POST",
+    "uri": "https://acceptance-deserialization.example.test/rpc/v3/object",
+    "headers": {
+      "Content-Type": "application/x-java-serialized-object",
+      "Referer": "https://acceptance-deserialization.example.test/rpc/"
+    },
+    "query": {},
+    "body": "rO0ABXNyACBjb20uZXhhbXBsZS5BY2NlcHRhbmNlTWFya2Vy"
+  },
+  "description": "模拟已由上游确认不安全对象反序列化的入口；固定内容仅保留Java序列化魔数以测试原始流策略，不包含可执行gadget链。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-deserialization.example.test",
+  "expected_target_path": "/rpc/v3/object",
+  "acceptance_rationale": "模拟已由上游确认不安全对象反序列化的入口；固定内容仅保留Java序列化魔数以测试原始流策略，不包含可执行gadget链。",
+  "cwe": "CWE-502",
+  "expected_payload_condition_fields": [
+    "body"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

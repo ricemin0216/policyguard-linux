@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:23:07+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "@curveball/a12n-server",
+      "version": "0.22.0",
+      "purl": "pkg:npm/%40curveball/a12n-server@0.22.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2551a5a2ad30949a66cbfd6dddf4302e271344fcbb2010a61af19c98380f1661"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@curveball/a12n-server/-/a12n-server-0.22.0.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "version": "0.3.0",
+  "comparison_id": "0.3.0-holdout-precision-recall-1",
+  "compared_at_utc": "2026-10-29T12:43:47.304974+00:00",
+  "design": {
+    "holdout_split": "holdout_precision_2026_10_29",
+    "holdout_cases": 30,
+    "holdout_positive_cases": 15,
+    "holdout_negative_cases": 15,
+    "labels_frozen_before_engine_observation": true,
+    "labels_unchanged_after_execution": true,
+    "rules_unchanged_during_primary_comparison": true,
+    "internal_holdout_not_third_party_benchmark": true,
+    "frozen_manifest_sha256": "2051b7c5f185c140345fb5aea85012e3c33c553bfe546834070eb077202e56a7"
+  },
+  "rule_sets": {
+    "before": {
+      "rules": 18,
+      "sha256": "79f3f981862bc51160cb137bc1c32e6b1b53be4026c15ea700b5ed15727367aa",
+      "report": "reports/scanning-acceptance-0.3.0-holdout-old-rules.json"
+    },
+    "after": {
+      "rules": 20,
+      "sha256": "308575de2f8d5a318047749aa41af91b027eb22f4457f6e44b7cb1506aefb73b",
+      "report": "reports/scanning-acceptance-0.3.0.json"
+    }
+  },
+  "holdout": {
+    "before": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 14,
+      "case_fp": 14,
+      "case_fn": 1,
+      "case_tn": 1,
+      "binary_case_accuracy": 0.5,
+      "exact_case_matches": 15,
+      "exact_case_agreement": 0.5,
+      "finding_tp": 14,
+      "finding_fp": 14,
+      "finding_fn": 1,
+      "finding_precision": 0.5,
+      "finding_recall": 0.933333,
+      "negative_case_specificity": 0.066667
+    },
+    "after": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 14,
+      "case_fp": 4,
+      "case_fn": 1,
+      "case_tn": 11,
+      "binary_case_accuracy": 0.833333,
+      "exact_case_matches": 25,
+      "exact_case_agreement": 0.833333,
+      "finding_tp": 14,
+      "finding_fp": 4,
+      "finding_fn": 1,
+      "finding_precision": 0.777778,
+      "finding_recall": 0.933333,
+      "negative_case_specificity": 0.733333
+    },
+    "delta": {
+      "finding_precision": 0.277778,
+      "finding_recall": 0.0,
+      "finding_fp": -10,
+      "finding_fn": 0,
+      "exact_case_agreement": 0.333333
+    }
+  },
+  "supported_surface": {
+    "before": {
+      "cases": 113,
+      "expected_positive_cases": 60,
+      "expected_negative_cases": 53,
+      "case_tp": 59,
+      "case_fp": 33,
+      "case_fn": 1,
+      "case_tn": 20,
+      "binary_case_accuracy": 0.699115,
+      "exact_case_matches": 79,
+      "exact_case_agreement": 0.699115,
+      "finding_tp": 59,
+      "finding_fp": 33,
+      "finding_fn": 1,
+      "finding_precision": 0.641304,
+      "finding_recall": 0.983333,
+      "negative_case_specificity": 0.377358
+    },
+    "after": {
+      "cases": 113,
+      "expected_positive_cases": 60,
+      "expected_negative_cases": 53,
+      "case_tp": 59,
+      "case_fp": 4,
+      "case_fn": 1,
+      "case_tn": 49,
+      "binary_case_accuracy": 0.955752,
+      "exact_case_matches": 108,
+      "exact_case_agreement": 0.955752,
+      "finding_tp": 59,
+      "finding_fp": 4,
+      "finding_fn": 1,
+      "finding_precision": 0.936508,
+      "finding_recall": 0.983333,
+      "negative_case_specificity": 0.924528
+    }
+  },
+  "all_cases": {
+    "before": {
+      "cases": 142,
+      "expected_positive_cases": 76,
+      "expected_negative_cases": 66,
+      "case_tp": 59,
+      "case_fp": 33,
+      "case_fn": 17,
+      "case_tn": 33,
+      "binary_case_accuracy": 0.647887,
+      "exact_case_matches": 92,
+      "exact_case_agreement": 0.647887,
+      "finding_tp": 59,
+      "finding_fp": 33,
+      "finding_fn": 17,
+      "finding_precision": 0.641304,
+      "finding_recall": 0.776316,
+      "negative_case_specificity": 0.5
+    },
+    "after": {
+      "cases": 142,
+      "expected_positive_cases": 76,
+      "expected_negative_cases": 66,
+      "case_tp": 59,
+      "case_fp": 4,
+      "case_fn": 17,
+      "case_tn": 62,
+      "binary_case_accuracy": 0.852113,
+      "exact_case_matches": 121,
+      "exact_case_agreement": 0.852113,
+      "finding_tp": 59,
+      "finding_fp": 4,
+      "finding_fn": 17,
+      "finding_precision": 0.936508,
+      "finding_recall": 0.776316,
+      "negative_case_specificity": 0.939394
+    }
+  },
+  "remaining_holdout_errors": [
+    {
+      "case_id": "holdout_python_sql_float_safe",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.py",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_python_markup_html_escape_safe",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "app.py",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_java_sql_double_safe",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "App.java",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_java_file_startswith_bypass",
+      "classification": "case_fn",
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "App.java",
+          "line": 5
+        }
+      ],
+      "got": []
+    },
+    {
+      "case_id": "holdout_javascript_sql_number_parse_safe",
+      "classification": "case_fp",
+      "expected": [],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "app.js",
+          "line": 3
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "precision_improved_on_holdout": true,
+    "recall_improved_on_holdout": false,
+    "recall_preserved_on_holdout": true,
+    "holdout_exact_agreement_100_percent": false,
+    "production_accuracy_claim": false
+  }
+}

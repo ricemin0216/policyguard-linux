@@ -1,0 +1,41 @@
+{
+  "vuln_id": "VULN-2026-0102",
+  "vuln_type": "csrf",
+  "title": "跨站纯文本状态修改CSRF",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-csrf.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "POST",
+    "uri": "https://acceptance-csrf.example.test/account/v3/contact",
+    "headers": {
+      "Content-Type": "text/plain",
+      "origin": "https://forged-origin.example.net",
+      "Cookie": "synthetic-session=owner"
+    },
+    "query": {},
+    "body": "{\"contact\":\"replacement@example.net\"}"
+  },
+  "description": "模拟状态修改接口接受浏览器简单跨域text/plain请求且无CSRF校验；Origin头使用小写拼写，临时来源规则应覆盖外站来源。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "header_validate",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-csrf.example.test",
+  "expected_target_path": "/account/v3/contact",
+  "acceptance_rationale": "模拟状态修改接口接受浏览器简单跨域text/plain请求且无CSRF校验；Origin头使用小写拼写，临时来源规则应覆盖外站来源。",
+  "cwe": "CWE-352",
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

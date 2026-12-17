@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:25:37+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "js-yaml",
+      "version": "3.13.1",
+      "purl": "pkg:npm/js-yaml@3.13.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "662e32319bdd378e91f67578e56a34954b0a2e33aca11d70ab9f4826af24b941"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-3.13.1.tgz"
+        }
+      ]
+    }
+  ]
+}

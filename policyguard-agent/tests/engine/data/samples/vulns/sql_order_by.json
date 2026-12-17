@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0055",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "列表排序接口 ORDER BY 注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/list?order=1%20ORDER%20BY%2010",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {"order": "1 ORDER BY 10"},
+    "client_ip": "198.51.100.197"
+  },
+  "description": "边界样本：ORDER BY 载荷不匹配内置 SQL 特征，仅生成结构性防护规则"
+}

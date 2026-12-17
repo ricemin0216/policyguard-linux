@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:28+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "pinot-broker",
+      "version": "0.10.0",
+      "purl": "pkg:maven/org.apache.pinot/pinot-broker@0.10.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cde0fbe36c3c1212d02b3592628e6338f439f93f0cb86feac2383e48b95dc592"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/pinot/pinot-broker/0.10.0/pinot-broker-0.10.0.pom"
+        }
+      ],
+      "group": "org.apache.pinot"
+    }
+  ]
+}

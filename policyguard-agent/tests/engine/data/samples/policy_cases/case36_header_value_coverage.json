@@ -1,0 +1,111 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-36",
+    "vuln_id": "VULN-CASE-36",
+    "vuln_type": "csrf",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "header_validate",
+        "conditions": [
+          {
+            "field": "header:User-Agent",
+            "op": "eq",
+            "value": "curl/7.68.0"
+          }
+        ],
+        "action": "deny",
+        "priority": 35,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "header_validate",
+        "conditions": [
+          {
+            "field": "header:Referer",
+            "op": "contains",
+            "value": "evil"
+          }
+        ],
+        "action": "deny",
+        "priority": 35,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r3",
+        "type": "header_validate",
+        "conditions": [
+          {
+            "field": "header:Accept",
+            "op": "eq",
+            "value": "application/json"
+          }
+        ],
+        "action": "deny",
+        "priority": 35,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r4",
+        "type": "allowlist",
+        "conditions": [
+          {
+            "field": "header:Authorization",
+            "op": "exists"
+          }
+        ],
+        "action": "allow",
+        "priority": 5,
+        "ttl_hours": 72,
+        "products": [
+          "api_gateway"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-36",
+    "vuln_type": "csrf",
+    "cwe": "CWE-352",
+    "title": "请求头值匹配覆盖度样本",
+    "severity": "high",
+    "target": {
+      "scheme": "https",
+      "host": "app.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "POST",
+      "uri": "https://app.example.com/api/x",
+      "headers": {
+        "User-Agent": "curl/7.68.0",
+        "Referer": "https://evil.example.com/"
+      },
+      "query": {},
+      "client_ip": "203.0.113.9"
+    }
+  },
+  "expected_integrity_codes": [
+    "COVERAGE_MISS"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r3",
+      "code": "COVERAGE_MISS",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

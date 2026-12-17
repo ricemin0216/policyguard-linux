@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:12+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "markdown-pdf",
+      "version": "9.0.0",
+      "purl": "pkg:npm/markdown-pdf@9.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f8636a25b407aef921c16deb0293336af1c83b3eca8f4446edd374efc0d402d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/markdown-pdf/-/markdown-pdf-9.0.0.tgz"
+        }
+      ]
+    }
+  ]
+}

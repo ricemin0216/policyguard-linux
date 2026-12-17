@@ -1,0 +1,45 @@
+name: policyguard-backport
+
+on:
+  push:
+    branches:
+      - "policyguard/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # Toolchains are installed unconditionally so one workflow can cover the
+      # Python/Node/Java/.NET backports. Remove the ones a repo does not need.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - uses: anchore/sbom-action/download-syft@v0
+
+      - name: Run backport gate
+        run: bash release_gate/run_repo_tests.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: policyguard-sbom
+          path: sbom.cdx.json
+          if-no-files-found: warn

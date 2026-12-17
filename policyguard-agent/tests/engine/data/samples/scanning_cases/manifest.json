@@ -1,0 +1,3951 @@
+{
+  "dataset_id": "policy-guard-internal-scanning-0.3.0",
+  "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
+  "supported_surface_cases": 249,
+  "declared_gap_cases": 29,
+  "holdout_evaluation": {
+    "split": "holdout_precision_2026_10_29",
+    "cases": 30,
+    "expected_positive_cases": 15,
+    "expected_negative_cases": 15,
+    "labels_frozen_before_engine_observation": true,
+    "rule_changes_after_label_freeze": "not_permitted_for_primary_comparison",
+    "current_role": "targeted_regression_after_acceptance_5_fixes"
+  },
+  "independent_evaluation": {
+    "split": "independent_acceptance_2026_11_01",
+    "cases": 30,
+    "expected_positive_cases": 15,
+    "expected_negative_cases": 15,
+    "languages": {
+      "python": 6,
+      "java": 6,
+      "javascript": 6,
+      "typescript": 6,
+      "php": 6
+    },
+    "labels_frozen_before_engine_observation": true,
+    "rule_changes_after_label_freeze": "not_permitted_for_primary_acceptance",
+    "rules_sha256_at_label_freeze": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad"
+  },
+  "matching": "Finding-level exact match on vuln_type, relative file and sink/source marker line; case-level binary and exact-set metrics are separate.",
+  "safety": "Files are parse-only fixtures. Never execute or deploy them. Negative cases assume the shown local API semantics and trusted constant resources.",
+  "cases": [
+    {
+      "case_id": "python_sql_concat",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Untrusted request id is concatenated into executable SQL.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "python_shell_body",
+      "language": "python",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request form data is passed to a shell command without validation.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "python_fetch_post",
+      "language": "python",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Arbitrary request URL selects the HTTP destination.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "python_file_join",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "User filename can include traversal segments beneath a fixed prefix.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "python_unsafe_markup",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request text is explicitly marked as trusted HTML without escaping.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "python_sql_json_format",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "JSON request value reaches an interpolated SQL string.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "python_sql_parameters",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "A bound SQL parameter remains data rather than SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_subprocess_argv",
+      "language": "python",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Fixed executable with an argument vector and no shell does not interpret shell metacharacters.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_fetch_fixed_url",
+      "language": "python",
+      "focus_type": "ssrf",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Request data does not select the fixed destination.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_file_allowlist",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact filename allowlist excludes separators and traversal tokens; stable trusted directory is assumed.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_escaped_markup",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "HTML escaping is applied before marking the constructed HTML trusted.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_sql_integer",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Integer parsing restricts the interpolated value to a numeric literal.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_sql_concat",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Servlet parameter is concatenated into a SQL query.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "java_runtime_exec",
+      "language": "java",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "External input controls a process command and its executable/options.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "java_url_request",
+      "language": "java",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request data selects an unrestricted URL that is subsequently accessed.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "java_file_reader",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "A user path can traverse out of the intended report directory.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "java_sql_header",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request header is an untrusted SQL source.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "java_process_builder",
+      "language": "java",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "External input chooses the process executable.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "java_prepared_statement",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Prepared statement binds the untrusted value separately from SQL.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_fixed_process_argv",
+      "language": "java",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Fixed executable and separate argument do not invoke a command shell.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_fixed_url",
+      "language": "java",
+      "focus_type": "ssrf",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Request input does not select the URL.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_file_allowlist",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact filename allowlist excludes path traversal, assuming trusted stable directory contents.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_sql_integer",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Integer conversion prevents SQL syntax from entering the query.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_constant_query",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Untrusted input is not used in the constant query.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_sql_concat",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Query-string data is concatenated into SQL.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_shell_exec",
+      "language": "javascript",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request body data is passed to a command shell.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_fetch_query",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request query selects the outgoing destination.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_read_path",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request path segment is used without path restrictions.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_html_response",
+      "language": "javascript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Raw request data is inserted into an HTML response.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_sql_template",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Template interpolation places body input into SQL syntax.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_query_parameters",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "SQL parameter binding keeps the value separate from SQL.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_exec_file_args",
+      "language": "javascript",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "A fixed executable receives a separate argument without a shell.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_fixed_fetch",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Untrusted input does not reach the fixed destination.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_file_allowlist",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact filename allowlist excludes path separators and traversal.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_escaped_html",
+      "language": "javascript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "HTML text-context metacharacters are escaped before insertion.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_integer_query",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Integer parsing and finite validation prevent SQL syntax injection.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_sql_concat",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Query-string data is concatenated into SQL.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_shell_exec",
+      "language": "typescript",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request body data is passed to a command shell.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_fetch_query",
+      "language": "typescript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request query selects the outgoing destination.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_read_path",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request path segment is used without path restrictions.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_html_response",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Raw request data is inserted into an HTML response.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_sql_template",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Template interpolation places body input into SQL syntax.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_query_parameters",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "SQL parameter binding keeps the value separate from SQL.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_exec_file_args",
+      "language": "typescript",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "A fixed executable receives a separate argument without a shell.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_fixed_fetch",
+      "language": "typescript",
+      "focus_type": "ssrf",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Untrusted input does not reach the fixed destination.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_file_allowlist",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact filename allowlist excludes path separators and traversal.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_escaped_html",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "HTML text-context metacharacters are escaped before insertion.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_integer_query",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Integer parsing and finite validation prevent SQL syntax injection.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_sql_concat",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "GET parameter is concatenated into SQL.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "php_shell_post",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "POST data is interpreted as a shell command.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "php_fetch_request",
+      "language": "php",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request data selects an arbitrary URL or stream wrapper.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "php_read_filename",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "User filename can escape a fixed directory using traversal tokens.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "php_sql_cookie",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Cookie content is untrusted and reaches a SQL string.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "php_exec_request",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Unquoted request data enters shell syntax.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "php_prepared_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Prepared parameter binding excludes SQL syntax injection.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_shell_escaped_argument",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "For this fixed printf command, the sole external argument is shell-escaped.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_fixed_fetch",
+      "language": "php",
+      "focus_type": "ssrf",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Request input does not select the fixed URL.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_file_allowlist",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Strict exact filename allowlist excludes path traversal.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_integer_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Integer conversion removes SQL syntax from the interpolated value.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_constant_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Untrusted input does not reach the constant query.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_gap_reflected_xss",
+      "language": "java",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Servlet writer output is a reflected-XSS candidate, but no Java XSS rule is currently advertised.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "php_gap_echo_xss",
+      "language": "php",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Unescaped PHP HTML output is a candidate outside the current PHP rule families.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "python_gap_crossfile_sql",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Cross-file request-to-SQL flow requires interprocedural/imported-function analysis beyond the local rule design.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "c_gap_use_after_free",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "security_category": "memory_lifecycle",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "The freed buffer is used as a copy destination; C source discovery and lifetime analysis are not currently supported.",
+      "expected_findings": [
+        {
+          "file": "main.c",
+          "line": 6,
+          "vuln_type": "use_after_free"
+        }
+      ]
+    },
+    {
+      "case_id": "c_gap_owned_object",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "security_category": "memory_lifecycle",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The owned buffer is released without a subsequent access; C remains outside the discovered source surface.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_gap_integer_overflow",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "security_category": "numeric_type_semantics",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Unchecked signed multiplication can wrap before the size is used; numeric-range analysis is not currently implemented.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "integer_overflow"
+        }
+      ]
+    },
+    {
+      "case_id": "java_math_add_exact",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "security_category": "numeric_type_semantics",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "Checked arithmetic throws on overflow instead of returning a wrapped total.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_eval_request",
+      "language": "python",
+      "focus_type": "rce",
+      "security_category": "injection_dynamic_execution",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Request form data is evaluated as a Python expression by the dynamic interpreter.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "python_literal_eval",
+      "language": "python",
+      "focus_type": "rce",
+      "security_category": "injection_dynamic_execution",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Literal evaluation parses Python literals without executing arbitrary expressions.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_gap_missing_authentication",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "security_category": "authentication_identity",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "A privileged deletion has no authentication requirement; route identity semantics are outside current taint rules.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "unauthorized_access"
+        }
+      ]
+    },
+    {
+      "case_id": "python_authenticated_dependency",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "security_category": "authentication_identity",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The administrative route explicitly requires the admin role before the deletion operation.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_gap_cross_tenant_update",
+      "language": "java",
+      "focus_type": "idor",
+      "security_category": "authorization_isolation",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "The caller selects the tenant used for the update instead of the server deriving an authorized owner scope.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "idor"
+        }
+      ]
+    },
+    {
+      "case_id": "java_owner_scoped_update",
+      "language": "java",
+      "focus_type": "idor",
+      "security_category": "authorization_isolation",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The update is scoped to the authenticated principal rather than a caller-selected tenant.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_gap_session_fixation",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "security_category": "session_token_credentials",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Authentication changes the existing session without regenerating its identifier.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "session_fixation"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_session_regeneration",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "security_category": "session_token_credentials",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The session identifier is regenerated before the authenticated identity is attached.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_gap_sensitive_data_log",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "security_category": "sensitive_data_privacy",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "The plaintext password is written to application logs; sensitive-data flow rules are not currently implemented.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "sensitive_data_exposure"
+        }
+      ]
+    },
+    {
+      "case_id": "python_redacted_log",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "security_category": "sensitive_data_privacy",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The log statement uses a fixed redaction marker instead of the password value.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_gap_weak_random_token",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "security_category": "cryptography_integrity",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "A security token is derived from non-cryptographic Math.random output.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "weak_randomness"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_crypto_random_token",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "security_category": "cryptography_integrity",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The token uses 32 bytes from the cryptographic random-byte generator.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_file_write_traversal",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "security_category": "filesystem_path_file",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "A request-controlled filename can traverse outside the fixed upload directory before a file write.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "python_resolved_path_containment",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "security_category": "filesystem_path_file",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "The resolved path must remain beneath the resolved public root, excluding traversal outside that directory.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_gap_pickle_loads",
+      "language": "python",
+      "focus_type": "deserialization",
+      "security_category": "deserialization_parsing_construction",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Untrusted request bytes are deserialized by pickle, which can invoke object reconstruction behavior.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "deserialization"
+        }
+      ]
+    },
+    {
+      "case_id": "python_json_loads",
+      "language": "python",
+      "focus_type": "deserialization",
+      "security_category": "deserialization_parsing_construction",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "JSON parsing creates data values without pickle object reconstruction semantics.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_gap_postmessage_origin",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "security_category": "browser_cross_site_trust",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "Cross-window message data is trusted without checking the sender origin.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "postmessage_origin"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_postmessage_origin_check",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "security_category": "browser_cross_site_trust",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "Messages from origins other than the explicit trusted origin are rejected before use.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_gap_tls_verification_disabled",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "security_category": "network_external_service_trust",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "TLS certificate verification is explicitly disabled for the external service request.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 3,
+          "vuln_type": "insecure_tls"
+        }
+      ]
+    },
+    {
+      "case_id": "python_tls_verification_default",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "security_category": "network_external_service_trust",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The HTTP client retains its default certificate verification behavior.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_gap_negative_refund",
+      "language": "python",
+      "focus_type": "business_logic",
+      "security_category": "business_logic_state",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "The refund operation accepts a negative or otherwise unbounded amount without checking business invariants.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "business_logic"
+        }
+      ]
+    },
+    {
+      "case_id": "python_refund_bounds_check",
+      "language": "python",
+      "focus_type": "business_logic",
+      "security_category": "business_logic_state",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "Refunds must be positive and no greater than the original payment amount.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_gap_toctou_file",
+      "language": "java",
+      "focus_type": "race_condition",
+      "security_category": "concurrency_atomicity",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "The existence check and file creation are separate operations, leaving a time-of-check/time-of-use race.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 7,
+          "vuln_type": "race_condition"
+        }
+      ]
+    },
+    {
+      "case_id": "java_atomic_file_create",
+      "language": "java",
+      "focus_type": "race_condition",
+      "security_category": "concurrency_atomicity",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "CREATE_NEW atomically fails when the file already exists instead of using a separate existence check.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_gap_redos_user_regex",
+      "language": "python",
+      "focus_type": "redos",
+      "security_category": "resource_availability_recovery",
+      "expected_positive": true,
+      "scope": "declared_gap",
+      "rationale": "A caller-controlled regular expression can impose pathological matching cost on request input.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "redos"
+        }
+      ]
+    },
+    {
+      "case_id": "python_fixed_regex",
+      "language": "python",
+      "focus_type": "redos",
+      "security_category": "resource_availability_recovery",
+      "expected_positive": false,
+      "scope": "declared_gap",
+      "rationale": "The bounded fixed character-class expression does not let the caller choose regex structure.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_file_prefix_bypass",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "A prefix check still permits traversal segments after the accepted prefix.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "java_file_contains_bypass",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Substring matching is not an exact filename allowlist and permits traversal segments.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_file_prefix_bypass",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "startsWith does not exclude separators or traversal after the accepted prefix.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_file_prefix_bypass",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "startsWith does not exclude separators or traversal after the accepted prefix.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "php_file_substring_bypass",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "A substring check is not an exact allowlist and leaves traversal input available.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "java_sql_string_valueof",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "String.valueOf preserves request text and provides no numeric restriction.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_sql_string_cast",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "String conversion preserves SQL syntax from the request value.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_sql_string_cast",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "String conversion preserves SQL syntax from the request value.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "php_sql_string_cast",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "The string cast preserves SQL syntax rather than converting to a number.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "php_shell_partial_escape",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "Only the first shell argument is escaped; the second request value remains shell syntax.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "python_markup_script_context",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "HTML text escaping leaves backticks and template interpolation intact inside a JavaScript template literal.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_escaped_script_context",
+      "language": "javascript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "HTML metacharacter replacement does not escape JavaScript template-literal delimiters or interpolation.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 4,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "typescript_escaped_script_context",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "rationale": "HTML metacharacter replacement does not escape JavaScript template-literal delimiters or interpolation.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 4,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "java_file_set_allowlist",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact Set membership limits the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_file_set_allowlist",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact Set membership limits the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_file_set_allowlist",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Exact Set membership limits the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_number_query",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Number conversion with finite validation prevents request text from entering SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "typescript_number_query",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "Number conversion with finite validation prevents request text from entering SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "php_sql_floatval",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "rationale": "floatval converts the request value to a numeric value rather than preserving SQL text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_python_sql_float_safe",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "float produces a numeric value; subsequent string formatting cannot restore attacker-controlled SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_python_sql_str_bypass",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "str preserves request text and does not prevent SQL injection.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_python_file_tuple_allowlist",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Exact tuple membership rejects every filename except two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_python_file_startswith_bypass",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "A prefix check permits separators and traversal segments after the accepted prefix.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_python_markup_html_escape_safe",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "html.escape encodes HTML metacharacters before Markup in a plain HTML text context.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_python_markup_escape_script_bypass",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "HTML text escaping does not encode JavaScript template-literal delimiters or interpolation.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 7,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_java_sql_double_safe",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Double.parseDouble produces a numeric primitive rather than preserving request SQL text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_java_sql_string_constructor",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "The String constructor preserves request content and provides no SQL safety.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_java_file_list_allowlist",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Exact List membership restricts the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_java_file_startswith_bypass",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "startsWith is not an exact filename allowlist and leaves traversal input available.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_java_sql_long_safe",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Long.parseLong produces a numeric primitive instead of preserving SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_java_sql_concat_bypass",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "trim only removes surrounding whitespace and leaves SQL metacharacters intact.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_javascript_sql_number_parse_safe",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Number.parseInt produces a number and does not preserve arbitrary request SQL text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_javascript_sql_string_bypass",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "String preserves request text and does not prevent SQL injection.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_javascript_file_array_allowlist",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Exact Array membership restricts the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_javascript_file_startswith_bypass",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "startsWith permits traversal content after the accepted prefix.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_javascript_escaped_html_single_quotes",
+      "language": "javascript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "The replacement chain encodes ampersand and angle brackets for a plain HTML text response.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_javascript_escaped_script_quote_bypass",
+      "language": "javascript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "HTML metacharacter replacement does not encode a single quote in a JavaScript string context.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_typescript_sql_number_safe",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Number conversion produces a numeric value instead of preserving arbitrary SQL text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_typescript_sql_string_bypass",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "String preserves request text and does not prevent SQL injection.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_typescript_file_set_allowlist",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Exact Set membership restricts the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_typescript_file_startswith_bypass",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "startsWith permits traversal content after the accepted prefix.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_typescript_escaped_html_chain",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "The replacement chain encodes ampersand and angle brackets for a plain HTML text response.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_typescript_escaped_script_bypass",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "HTML text escaping does not encode JavaScript template-literal delimiters or interpolation.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_php_sql_float_safe",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "floatval produces a numeric value instead of preserving arbitrary SQL text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_php_sql_string_bypass",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "The string cast preserves SQL syntax rather than converting to a number.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_php_file_array_allowlist",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "Strict in_array restricts the filename to two fixed values without separators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_php_file_substring_bypass",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "A substring check is not an exact allowlist and leaves traversal input available.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "holdout_php_shell_full_escape",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "The only request-derived shell argument is wrapped in escapeshellarg.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "holdout_php_shell_second_argument_bypass",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "holdout_precision_2026_10_29",
+      "rationale": "The second request-derived argument remains unescaped even though the first is escaped.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_python_sql_executescript",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Request text is concatenated into a multi-statement SQL script without numeric conversion.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_python_rce_check_output",
+      "language": "python",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Request form data reaches a shell-enabled check_output call without argument escaping.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_python_ssrf_httpx",
+      "language": "python",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "An arbitrary request URL selects the httpx destination without scheme or address restrictions.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_python_file_mapping_allowlist",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Dictionary key membership restricts the filename to exactly two fixed safe names.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_python_sql_decimal_safe",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Decimal parses the request as a number or raises before SQL construction, so its string form cannot inject SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_python_markup_aliased_escape",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The aliased html.escape call encodes request text before insertion into ordinary HTML text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_java_sql_execute_update",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "A request header is concatenated into an executeUpdate statement without numeric parsing or parameters.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_java_rce_process_builder",
+      "language": "java",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The request controls the command passed to ProcessBuilder without an allowlist.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 4,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_java_file_qualified_stream",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "A substring check leaves traversal sequences available to the fully qualified FileInputStream sink.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_java_sql_double_valueof",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Double.valueOf returns a numeric object or raises, preventing request text from becoming SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_java_file_arrays_allowlist",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Arrays.asList contains checks exact membership in two fixed filenames before the file sink.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_java_file_single_equals",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "A single exact equals check permits only public.txt and rejects every other filename.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_javascript_sql_execute",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "A route parameter is interpolated directly into a SQL execute call.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_javascript_ssrf_axios_post",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The request body chooses an arbitrary axios POST destination without destination validation.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_javascript_file_startswith",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "A prefix check does not prevent traversal segments in the readFileSync path.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_javascript_sql_number_parsefloat",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Number.parseFloat produces a numeric value or NaN, not request-controlled SQL syntax.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_javascript_file_frozen_allowlist",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The frozen array still performs exact includes membership against two fixed safe filenames.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_javascript_file_set_allowlist",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Set.has restricts the input to two exact filenames before readFile.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_typescript_rce_eval",
+      "language": "typescript",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Request body text is evaluated directly as JavaScript code.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_typescript_ssrf_fetch",
+      "language": "typescript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The query string chooses the fetch destination without scheme or network-range restrictions.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_typescript_script_json_stringify",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "JSON.stringify does not escape closing script tags, so request data can terminate the inline script context.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_typescript_sql_number_parseint",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Number.parseInt yields a number or NaN before SQL string construction.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_typescript_file_generic_set",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The generic Set performs the same exact filename membership check at runtime.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_typescript_markup_number_safe",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Number converts request text to a numeric value or NaN, which cannot introduce HTML markup.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_php_sql_object_query",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "POST data is concatenated directly into an object SQL query.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_php_rce_passthru",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Request data controls the complete command passed to passthru.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_php_file_prefix_bypass",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The prefix check permits request-controlled traversal segments before readfile.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "independent_php_sql_float_safe",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "floatval converts the request to a numeric value before SQL construction.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_php_file_array_allowlist",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "Strict in_array accepts only two exact fixed filenames.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "independent_php_shell_argument_safe",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "independent_acceptance_2026_11_01",
+      "rationale": "The fixed printf command has one request-derived argument fully wrapped in escapeshellarg.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_python_sql_helper_sink",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Request data reaches a project-local helper whose query parameter is executed.",
+      "description_file": "description.docx",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "method_python_ssrf_session",
+      "language": "python",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A requests Session performs a request to a URL selected by the caller.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "method_python_rce_shell_alias",
+      "language": "python",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "An imported subprocess run alias executes request-controlled shell text.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "method_python_sql_decimal_context_safe",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Decimal quantization and fixed-point formatting produce a numeric SQL value.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_python_file_exact_match_safe",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "An inequality guard rejects every filename except one fixed public file.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_python_markup_markupsafe_safe",
+      "language": "python",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "MarkupSafe escapes HTML metacharacters before the value enters HTML text.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_java_sql_helper_sink",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A request-derived SQL string crosses a local method boundary before execution.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "method_java_rce_command_array",
+      "language": "java",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A shell argument array still contains a request-controlled command string.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 4,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "method_java_file_nio_sink",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A request-controlled relative path reaches the NIO file read API.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "method_java_sql_double_valueof_safe",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Double.valueOf returns a numeric object before SQL concatenation.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_java_sql_bigdecimal_safe",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "BigDecimal parsing and toPlainString produce a numeric SQL value.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_java_file_single_equals_safe",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "The receiver form of equals accepts only one exact filename.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_javascript_sql_helper_sink",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A local wrapper executes its SQL parameter after request data crosses the call boundary.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "method_javascript_ssrf_axios_request",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "The axios request configuration takes its destination URL from the query string.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "method_javascript_file_stream_sink",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A request-controlled path is opened as a file stream.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "method_javascript_sql_parsefloat_safe",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Number.parseFloat produces a number or NaN before SQL construction.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_javascript_file_exact_guard_safe",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A strict inequality guard permits only the fixed public filename.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_javascript_markup_escape_html_safe",
+      "language": "javascript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "The escape-html package encodes HTML metacharacters before interpolation.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_typescript_sql_helper_sink",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A typed local helper executes its SQL string parameter.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 2,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "method_typescript_rce_eval_helper",
+      "language": "typescript",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A local helper dynamically evaluates a parameter derived from request input.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 2,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "method_typescript_markup_helper_sink",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A local response helper emits HTML built from request data.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 2,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "method_typescript_sql_number_safe",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Number conversion yields a number or NaN before SQL construction.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_typescript_markup_number_safe",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Number conversion cannot introduce HTML markup into the response.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_typescript_file_switch_safe",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A switch with one accepted case enforces an exact filename allowlist.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_php_sql_helper_sink",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A PHP helper executes its SQL parameter after a request-derived call.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "method_php_rce_pcntl_exec",
+      "language": "php",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A fixed shell executable receives a request-controlled command argument.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "method_php_markup_print",
+      "language": "php",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "Request data is printed into HTML text without output encoding.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "method_php_sql_is_numeric_safe",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "The numeric guard rejects non-numeric text before unquoted numeric SQL concatenation.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_php_file_exact_guard_safe",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "A strict guard accepts only one fixed public filename.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "method_php_markup_htmlspecialchars_safe",
+      "language": "php",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_improvement_2026_11_01",
+      "rationale": "htmlspecialchars with ENT_QUOTES encodes HTML text and both quote types.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_python_sql_fstring_helper",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A request value reaches an f-string SQL statement through a local helper.",
+      "description_file": "description.docx",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_python_ssrf_session_request",
+      "language": "python",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A requests Session generic request call uses a caller-selected URL.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_python_sql_float_helper_safe",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Float conversion produces a numeric SQL value before the helper call.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_python_file_raise_allowlist_safe",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A raising allowlist restricts the path to two constant public files.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_java_sql_third_parameter_helper",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Request data reaches executeUpdate through the third local method parameter.",
+      "description_file": "description.docx",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_java_file_logging_guard",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "The filename equality branch only logs and does not reject other values.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_java_sql_bigdecimal_helper_safe",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "BigDecimal conversion produces a numeric value before the query helper call.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_java_file_list_allowlist_safe",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A rejecting List allowlist limits access to two fixed public filenames.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_javascript_rce_helper",
+      "language": "javascript",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Request body data reaches command execution through the second helper parameter.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_javascript_ssrf_axios_post",
+      "language": "javascript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Axios generic request configuration contains a request-body URL.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_javascript_sql_parsefloat_helper_safe",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Number.parseFloat produces a numeric value before the query helper call.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_javascript_file_switch_safe",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A switch with a throwing default permits only one constant public file.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_typescript_sql_third_parameter_helper",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A route parameter reaches SQL through the third helper parameter.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 2,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_typescript_file_stream_sink",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A route parameter selects a file opened as a stream.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_typescript_markup_helper_escape_safe",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "HTML text escaping occurs before the response helper call.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_typescript_file_switch_safe",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "A switch with a throwing default permits only one constant public file.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_php_sql_mysqli_helper",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Cookie data reaches mysqli_query through a local helper.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_php_echo_post",
+      "language": "php",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "POST data is included in unencoded HTML output.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "validation_php_sql_numeric_exit_safe",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Non-numeric input terminates execution before the SQL query.",
+      "description_file": "description.txt",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "validation_php_file_exact_exit_safe",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "method_validation_2026_11_01",
+      "rationale": "Every filename except one fixed resource terminates execution.",
+      "description_file": "description.md",
+      "description_non_exhaustive": true,
+      "expected_findings": []
+    },
+    {
+      "case_id": "c_memory_lifecycle_multi_2026_11_02",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "memory_lifecycle",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two independent functions access heap objects after free; the control completes all object access before free.",
+      "expected_findings": [
+        {
+          "file": "main.c",
+          "line": 6,
+          "vuln_type": "use_after_free"
+        },
+        {
+          "file": "main.c",
+          "line": 11,
+          "vuln_type": "use_after_free"
+        }
+      ]
+    },
+    {
+      "case_id": "c_memory_lifecycle_safe_2026_11_02",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "memory_lifecycle",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two independent functions access heap objects after free; the control completes all object access before free.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_numeric_type_semantics_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "numeric_type_semantics",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Unchecked integer multiplication and addition can overflow; the control uses exact arithmetic that rejects overflow.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "integer_overflow"
+        },
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "integer_overflow"
+        }
+      ]
+    },
+    {
+      "case_id": "java_numeric_type_semantics_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "numeric_type_semantics",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Unchecked integer multiplication and addition can overflow; the control uses exact arithmetic that rejects overflow.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_injection_dynamic_execution_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "injection_dynamic_execution",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "One request controls both SQL syntax and shell text; the control binds SQL data and uses a fixed executable argument vector without a shell.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 7,
+          "vuln_type": "sql_injection"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "python_injection_dynamic_execution_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "injection_dynamic_execution",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "One request controls both SQL syntax and shell text; the control binds SQL data and uses a fixed executable argument vector without a shell.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_authentication_identity_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "authentication_identity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two administrative operations lack an authentication guard; the control requires an authenticated administrator role on both routes.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "unauthorized_access"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "unauthorized_access"
+        }
+      ]
+    },
+    {
+      "case_id": "python_authentication_identity_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "authentication_identity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two administrative operations lack an authentication guard; the control requires an authenticated administrator role on both routes.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_authorization_isolation_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "idor",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "authorization_isolation",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two object mutations trust a caller-selected tenant; the control derives owner scope from the authenticated user instead.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "idor"
+        },
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "idor"
+        }
+      ]
+    },
+    {
+      "case_id": "java_authorization_isolation_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "idor",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "authorization_isolation",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two object mutations trust a caller-selected tenant; the control derives owner scope from the authenticated user instead.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_session_token_credentials_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "session_token_credentials",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two authentication transitions retain the pre-login session identifier; the control regenerates the session before establishing identity.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "session_fixation"
+        },
+        {
+          "file": "app.js",
+          "line": 6,
+          "vuln_type": "session_fixation"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_session_token_credentials_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "session_token_credentials",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two authentication transitions retain the pre-login session identifier; the control regenerates the session before establishing identity.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_sensitive_data_privacy_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "sensitive_data_privacy",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Password and refresh token values are written to logs in two flows; the control emits fixed redacted markers instead.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 3,
+          "vuln_type": "sensitive_data_exposure"
+        },
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sensitive_data_exposure"
+        }
+      ]
+    },
+    {
+      "case_id": "python_sensitive_data_privacy_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "sensitive_data_privacy",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Password and refresh token values are written to logs in two flows; the control emits fixed redacted markers instead.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_cryptography_integrity_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "cryptography_integrity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two security tokens use non-cryptographic PRNG output; the control uses the platform cryptographic random generator.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "weak_randomness"
+        },
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "weak_randomness"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_cryptography_integrity_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "cryptography_integrity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two security tokens use non-cryptographic PRNG output; the control uses the platform cryptographic random generator.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_filesystem_path_file_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "filesystem_path_file",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two file operations concatenate request-controlled names beneath fixed prefixes; the control resolves and enforces directory containment for both operations.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "path_traversal"
+        },
+        {
+          "file": "app.py",
+          "line": 11,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "python_filesystem_path_file_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "filesystem_path_file",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two file operations concatenate request-controlled names beneath fixed prefixes; the control resolves and enforces directory containment for both operations.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_deserialization_parsing_construction_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "deserialization",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "deserialization_parsing_construction",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two endpoints deserialize request bytes with pickle; the control parses data-only JSON without object construction hooks.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "deserialization"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "deserialization"
+        }
+      ]
+    },
+    {
+      "case_id": "python_deserialization_parsing_construction_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "deserialization",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "deserialization_parsing_construction",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two endpoints deserialize request bytes with pickle; the control parses data-only JSON without object construction hooks.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_browser_cross_site_trust_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "browser_cross_site_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two message handlers consume cross-window data without checking origin; the control pins the exact trusted origin before consumption.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "postmessage_origin"
+        },
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "postmessage_origin"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_browser_cross_site_trust_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "browser_cross_site_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two message handlers consume cross-window data without checking origin; the control pins the exact trusted origin before consumption.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_network_external_service_trust_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "network_external_service_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two outbound HTTPS calls disable certificate verification; the control keeps certificate verification enabled.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 3,
+          "vuln_type": "insecure_tls"
+        },
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "insecure_tls"
+        }
+      ]
+    },
+    {
+      "case_id": "python_network_external_service_trust_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "network_external_service_trust",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two outbound HTTPS calls disable certificate verification; the control keeps certificate verification enabled.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_business_logic_state_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "business_logic",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "business_logic_state",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two value-changing operations accept unbounded signed amounts; the control enforces positive values bounded by current business state.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "business_logic"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "business_logic"
+        }
+      ]
+    },
+    {
+      "case_id": "python_business_logic_state_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "business_logic",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "business_logic_state",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two value-changing operations accept unbounded signed amounts; the control enforces positive values bounded by current business state.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_concurrency_atomicity_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "race_condition",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "concurrency_atomicity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two check-then-act filesystem sequences are non-atomic; the control uses create-new and atomic-move operations instead.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 7,
+          "vuln_type": "race_condition"
+        },
+        {
+          "file": "App.java",
+          "line": 11,
+          "vuln_type": "race_condition"
+        }
+      ]
+    },
+    {
+      "case_id": "java_concurrency_atomicity_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "race_condition",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "concurrency_atomicity",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two check-then-act filesystem sequences are non-atomic; the control uses create-new and atomic-move operations instead.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_resource_availability_recovery_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "redos",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "resource_availability_recovery",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two regex operations compile attacker-selected patterns without a complexity bound; the control uses fixed linear expressions.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "redos"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "redos"
+        }
+      ]
+    },
+    {
+      "case_id": "python_resource_availability_recovery_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "redos",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "resource_availability_recovery",
+      "evaluation_split": "security_category_expansion_2026_11_02",
+      "rationale": "Two regex operations compile attacker-selected patterns without a complexity bound; the control uses fixed linear expressions.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "c_memory_lifecycle_semantic_multi_2026_11_02",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "memory_lifecycle",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Two heap objects are read or written after free; controls complete access before free.",
+      "expected_findings": [
+        {
+          "file": "main.c",
+          "line": 6,
+          "vuln_type": "use_after_free"
+        },
+        {
+          "file": "main.c",
+          "line": 11,
+          "vuln_type": "use_after_free"
+        }
+      ]
+    },
+    {
+      "case_id": "c_memory_lifecycle_semantic_safe_2026_11_02",
+      "language": "c",
+      "focus_type": "use_after_free",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "memory_lifecycle",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Two heap objects are read or written after free; controls complete access before free.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_numeric_type_semantics_semantic_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "numeric_type_semantics",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Size and count arithmetic can overflow; controls reject overflow before use or use exact arithmetic.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "integer_overflow"
+        },
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "integer_overflow"
+        }
+      ]
+    },
+    {
+      "case_id": "java_numeric_type_semantics_semantic_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "integer_overflow",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "numeric_type_semantics",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Size and count arithmetic can overflow; controls reject overflow before use or use exact arithmetic.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_authentication_identity_semantic_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "authentication_identity",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Administrative identity changes lack authentication guards; controls require role or login decorators.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "unauthorized_access"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "unauthorized_access"
+        }
+      ]
+    },
+    {
+      "case_id": "python_authentication_identity_semantic_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "unauthorized_access",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "authentication_identity",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Administrative identity changes lack authentication guards; controls require role or login decorators.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_authorization_isolation_semantic_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "idor",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "authorization_isolation",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Caller-selected tenant identifiers authorize object mutations; controls use authenticated owner scope.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 3,
+          "vuln_type": "idor"
+        },
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "idor"
+        }
+      ]
+    },
+    {
+      "case_id": "java_authorization_isolation_semantic_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "idor",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "authorization_isolation",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Caller-selected tenant identifiers authorize object mutations; controls use authenticated owner scope.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_session_token_credentials_semantic_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "session_token_credentials",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Authentication transitions retain the previous session; controls regenerate before identity assignment.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "session_fixation"
+        },
+        {
+          "file": "app.js",
+          "line": 6,
+          "vuln_type": "session_fixation"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_session_token_credentials_semantic_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "session_fixation",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "session_token_credentials",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Authentication transitions retain the previous session; controls regenerate before identity assignment.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_sensitive_data_privacy_semantic_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "sensitive_data_privacy",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "API keys and secrets are logged; controls emit fixed redacted markers.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 3,
+          "vuln_type": "sensitive_data_exposure"
+        },
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sensitive_data_exposure"
+        }
+      ]
+    },
+    {
+      "case_id": "python_sensitive_data_privacy_semantic_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "sensitive_data_exposure",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "sensitive_data_privacy",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "API keys and secrets are logged; controls emit fixed redacted markers.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_cryptography_integrity_semantic_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "cryptography_integrity",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Security tokens use Math.random; controls use cryptographic random APIs.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "weak_randomness"
+        },
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "weak_randomness"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_cryptography_integrity_semantic_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "weak_randomness",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "cryptography_integrity",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Security tokens use Math.random; controls use cryptographic random APIs.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_deserialization_parsing_construction_semantic_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "deserialization",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "deserialization_parsing_construction",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Request-controlled objects are deserialized with pickle; controls use data-only JSON parsing.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "deserialization"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "deserialization"
+        }
+      ]
+    },
+    {
+      "case_id": "python_deserialization_parsing_construction_semantic_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "deserialization",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "deserialization_parsing_construction",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Request-controlled objects are deserialized with pickle; controls use data-only JSON parsing.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "javascript_browser_cross_site_trust_semantic_multi_2026_11_02",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "browser_cross_site_trust",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Cross-window message data is consumed without origin checks; controls pin an exact trusted origin.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 2,
+          "vuln_type": "postmessage_origin"
+        },
+        {
+          "file": "app.js",
+          "line": 5,
+          "vuln_type": "postmessage_origin"
+        }
+      ]
+    },
+    {
+      "case_id": "javascript_browser_cross_site_trust_semantic_safe_2026_11_02",
+      "language": "javascript",
+      "focus_type": "postmessage_origin",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "browser_cross_site_trust",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Cross-window message data is consumed without origin checks; controls pin an exact trusted origin.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_network_external_service_trust_semantic_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "network_external_service_trust",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Two HTTPS clients disable certificate verification; controls retain verification or its secure default.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "insecure_tls"
+        },
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "insecure_tls"
+        }
+      ]
+    },
+    {
+      "case_id": "python_network_external_service_trust_semantic_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "insecure_tls",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "network_external_service_trust",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Two HTTPS clients disable certificate verification; controls retain verification or its secure default.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_business_logic_state_semantic_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "business_logic",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "business_logic_state",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Value-changing calls accept unbounded signed amounts; controls enforce positive state-bounded values.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 4,
+          "vuln_type": "business_logic"
+        },
+        {
+          "file": "app.py",
+          "line": 8,
+          "vuln_type": "business_logic"
+        }
+      ]
+    },
+    {
+      "case_id": "python_business_logic_state_semantic_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "business_logic",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "business_logic_state",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Value-changing calls accept unbounded signed amounts; controls enforce positive state-bounded values.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "java_concurrency_atomicity_semantic_multi_2026_11_02",
+      "language": "java",
+      "focus_type": "race_condition",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "concurrency_atomicity",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Filesystem checks and mutations are separate non-atomic operations; controls use atomic APIs.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 7,
+          "vuln_type": "race_condition"
+        },
+        {
+          "file": "App.java",
+          "line": 11,
+          "vuln_type": "race_condition"
+        }
+      ]
+    },
+    {
+      "case_id": "java_concurrency_atomicity_semantic_safe_2026_11_02",
+      "language": "java",
+      "focus_type": "race_condition",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "concurrency_atomicity",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Filesystem checks and mutations are separate non-atomic operations; controls use atomic APIs.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "python_resource_availability_recovery_semantic_multi_2026_11_02",
+      "language": "python",
+      "focus_type": "redos",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "security_category": "resource_availability_recovery",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Attacker-controlled patterns reach regex compilation and matching; controls use fixed linear expressions.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 5,
+          "vuln_type": "redos"
+        },
+        {
+          "file": "app.py",
+          "line": 9,
+          "vuln_type": "redos"
+        }
+      ]
+    },
+    {
+      "case_id": "python_resource_availability_recovery_semantic_safe_2026_11_02",
+      "language": "python",
+      "focus_type": "redos",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "security_category": "resource_availability_recovery",
+      "evaluation_split": "security_category_semantics_validation_2026_11_02",
+      "rationale": "Attacker-controlled patterns reach regex compilation and matching; controls use fixed linear expressions.",
+      "expected_findings": []
+    }
+  ],
+  "method_improvement_evaluation": {
+    "split": "method_improvement_2026_11_01",
+    "cases": 30,
+    "expected_positive_cases": 15,
+    "expected_negative_cases": 15,
+    "description_files": 30,
+    "description_formats": {
+      "md": 10,
+      "txt": 19,
+      "docx": 1
+    },
+    "labels_frozen_before_engine_observation": true,
+    "rule_changes_after_label_freeze": "not_permitted_for_baseline_acceptance",
+    "rules_sha256_at_label_freeze": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+    "planned_validation_split": "method_validation_2026_11_01"
+  },
+  "method_validation_evaluation": {
+    "split": "method_validation_2026_11_01",
+    "cases": 20,
+    "expected_positive_cases": 10,
+    "expected_negative_cases": 10,
+    "languages": {
+      "python": 4,
+      "java": 4,
+      "javascript": 4,
+      "typescript": 4,
+      "php": 4
+    },
+    "description_files": 20,
+    "description_formats": {
+      "md": 9,
+      "txt": 9,
+      "docx": 2
+    },
+    "labels_frozen_before_engine_observation": true,
+    "rule_or_analyzer_changes_after_label_freeze": "not_permitted_for_primary_validation",
+    "rules_sha256_at_label_freeze": "67a07a56ac695e66613f07a61e46521a541d9d8e356fbe609ce835801b63100f",
+    "scanner_adapter_sha256_at_label_freeze": "577b89a83f9f42abee510de718768c310157e64872dc91b7dad271f3be2f738d",
+    "python_summary_sha256_at_label_freeze": "b5f72b77ae59d451db6b6f3cb8842d63d0e33c42cb3fdc88fc6a09de7812b113",
+    "helper_summary_sha256_at_label_freeze": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2",
+    "source_execution": "not_permitted_parse_only"
+  },
+  "security_category_expansion_2026_11_02": {
+    "cases": 30,
+    "positive_multi_candidate_cases": 15,
+    "negative_controls": 15,
+    "labels_frozen_before_engine_observation": true,
+    "scope_note": "After exact bounded-semantics regression, thirteen category pairs moved to supported_surface; expected finding labels were not changed."
+  },
+  "security_category_semantics_validation_2026_11_02": {
+    "cases": 26,
+    "categories": 13,
+    "positive_multi_candidate_cases": 13,
+    "negative_controls": 13,
+    "labels_frozen_before_improved_engine_observation": true,
+    "rule_or_analyzer_changes_after_freeze": "not_permitted_for_primary_acceptance",
+    "scope_note": "New bounded semantics acceptance cases; no dynamic exploit confirmation."
+  }
+}

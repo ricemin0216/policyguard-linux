@@ -1,0 +1,37 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+bcgit/bc-java,CWE-502,10-063,1.60,org.bouncycastle:bcprov-jdk15on,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+BigBadaboom/androidsvg,CWE-611,10-018,Release_1.3,com.caverock:androidsvg,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+codecentric/spring-boot-admin,CWE-94,03-073,2.6.10; 2.7.8,de.codecentric:spring-boot-admin,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=de.codecentric:spring-boot-admin
+codehaus-plexus/plexus-utils,CWE-78,03-002,3.0.16,plexus-utils,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=plexus-utils
+common-workflow-language/cwlviewer,CWE-502,10-130,1.3.1,org.commonwl.view:cwlviewer,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.commonwl.view:cwlviewer
+CycloneDX/cyclonedx-core-java,CWE-611,10-049,cyclonedx-core-java-11.0.1,org.cyclonedx:cyclonedx-core-java,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+dataease/dataease,CWE-502,10-116,v2.3.0,io.dataease:dataease,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=io.dataease:dataease
+diffplug/spotless,CWE-611,10-029,1.20.0; 3.20.0,com.diffplug.spotless:spotless-plugin-gradle,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+dogtagpki/pki,CWE-611,10-134,v11.4.3,org.dogtagpki:pki,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.dogtagpki:pki
+facebook/buck,CWE-502,10-065,2018.06.25.01,（应用自身）,应用,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+FasterXML/jackson-dataformat-xml,CWE-611,10-003,jackson-dataformat-xml-3.2.3,com.fasterxml.jackson.dataformat:jackson-dataformat-xml,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=com.fasterxml.jackson.dataformat:jackson-dataformat-xml
+FasterXML/woodstox,CWE-502,10-039,woodstox-core-6.6.1,com.fasterxml.woodstox:woodstox-core,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=com.fasterxml.woodstox:woodstox-core
+ff4j/ff4j,CWE-94,03-072,1.9,org.ff4j:ff4j-parent,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.ff4j:ff4j-parent
+FusionAuth/fusionauth-samlv2,CWE-611,10-087,0.5.4,io.fusionauth:fusionauth-samlv2,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+geotools/geotools,CWE-94,03-137,32.0,org.geotools:geotools,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.geotools:geotools
+h2database/h2database,CWE-611,10-083,2.0.202,com.h2database:h2,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+haraldk/TwelveMonkeys,CWE-611,10-085,3.7.1,com.twelvemonkeys:twelvemonkeys,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=com.twelvemonkeys:twelvemonkeys
+hazelcast/hazelcast,CWE-502,10-026,3.11,com.hazelcast:hazelcast-root,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=com.hazelcast:hazelcast-root
+jmurty/java-xmlbuilder,CWE-611,10-067,v1.2,com.jamesmurty.utils:java-xmlbuilder,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=com.jamesmurty.utils:java-xmlbuilder
+mapfish/mapfish-print,CWE-611,10-030,release/3.25.0,org.mapfish.print:print-lib,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+miltonio/milton2,CWE-611,10-120,2.7.3.0,io.milton:milton,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=io.milton:milton
+NationalSecurityAgency/emissary,CWE-502,10-133,6.6.0,emissary:emissary,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=emissary:emissary
+neo4j-contrib/neo4j-apoc-procedures,CWE-611,10-008,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+nuxeo/richfaces,CWE-502,10-123,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+OpenOLAT/OpenOLAT,CWE-611,10-115,OpenOLAT_21.1.0,org.openolat:openolat-lms,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.openolat:openolat-lms
+redisson/redisson,CWE-502,10-096,redisson-3.22.0,org.redisson:redisson-parent,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.redisson:redisson-parent
+spring-cloud/spring-cloud-gateway,CWE-94,03-070,3.1.1,org.springframework.cloud:spring-cloud-gateway,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.springframework.cloud:spring-cloud-gateway
+spring-projects/spring-amqp,CWE-502,10-061,1.7.4,org.springframework.amqp:spring-amqp,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+spring-projects/spring-batch,CWE-502,10-025,4.2.4.RELEASE,org.springframework.batch:spring-batch-core,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+spring-projects/spring-integration,CWE-611,10-066,v6.1.2,org.springframework.integration:spring-integration-xml,Maven,镜像/主机 SBOM（Syft/CycloneDX）,syft <image-or-dir> -o cyclonedx-json
+swagger-api/swagger-parser,CWE-502,10-005,v1.0.47,io.swagger:swagger-parser-project,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=io.swagger:swagger-parser-project
+traccar/traccar,CWE-611,10-121,v4.3,org.traccar:traccar,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.traccar:traccar
+tuhh-softsec/Vul4J,CWE-611,10-004,修复提交 fb2719e8（无发布 tag，需内部补丁/代码修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+umlet/umlet,CWE-611,10-062,14.3,com.umlet:umlet-parent,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=com.umlet:umlet-parent
+Wechat-Group/WxJava,CWE-611,10-064,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）
+wso2/carbon-analytics-common,CWE-611,10-024,修复提交（当前稳定 tag 均不含修复）,（内部补丁）,源码,不适用（无发布版本）,不适用（无发布版本）

@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:23:30+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "clamscan",
+      "version": "1.3.1",
+      "purl": "pkg:npm/clamscan@1.3.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7b258afb1042264bf35a938447d632a2a53b9760c0efbe50969f494419d46add"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/clamscan/-/clamscan-1.3.1.tgz"
+        }
+      ]
+    }
+  ]
+}

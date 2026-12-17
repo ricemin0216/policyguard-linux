@@ -1,0 +1,16 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.5.1"
+  },
+  "default_expanded": true,
+  "inline_server_markdown": true,
+  "complete_code_blocks": 6,
+  "report_footer_present": true,
+  "download_preserved": true,
+  "ordered_instructions": 7,
+  "failure_reason_visible": true,
+  "load_failure_retry": true,
+  "stale_report_cannot_replace_latest": true,
+  "browser_errors": []
+}

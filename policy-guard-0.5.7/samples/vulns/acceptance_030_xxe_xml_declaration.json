@@ -1,0 +1,44 @@
+{
+  "vuln_id": "VULN-2026-0094",
+  "vuln_type": "xxe",
+  "title": "带XML声明的外部实体解析",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-xxe.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "POST",
+    "uri": "https://acceptance-xxe.example.test/xml/v3/import",
+    "headers": {
+      "Content-Type": "application/xml",
+      "Referer": "https://acceptance-xxe.example.test/import/"
+    },
+    "query": {},
+    "body": "<?xml version=\"1.0\"?><!DOCTYPE x [<!ENTITY probe SYSTEM \"file:///tmp/acceptance-marker\">]><x>&probe;</x>"
+  },
+  "description": "模拟XML解析器允许外部实体。XML声明中的等号不是表单分隔符；期望原始XML体特征规则，不能使用<?xml version这样的伪参数名。无文件实际读取。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-xxe.example.test",
+  "expected_target_path": "/xml/v3/import",
+  "acceptance_rationale": "模拟XML解析器允许外部实体。XML声明中的等号不是表单分隔符；期望原始XML体特征规则，不能使用<?xml version这样的伪参数名。无文件实际读取。",
+  "cwe": "CWE-611",
+  "expected_payload_condition_fields": [
+    "body"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0038",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "用户信息接口十六进制编码 SQL 注入",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/user/info?id=0x2720554e494f4e",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {"id": "0x2720554e494f4e"},
+    "client_ip": "198.51.100.170"
+  },
+  "description": "边界样本：编码载荷不匹配内置攻击特征，仅生成结构性防护规则"
+}

@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:31:32+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "serialize-javascript",
+      "version": "3.0.0",
+      "purl": "pkg:npm/serialize-javascript@3.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "53cba7e1c990cde2a801968f50662cddd9e936a92c83822d477fbe523bac086a"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/serialize-javascript/-/serialize-javascript-3.0.0.tgz"
+        }
+      ]
+    }
+  ]
+}

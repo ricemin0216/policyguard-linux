@@ -1,0 +1,39 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-07",
+    "vuln_id": "VULN-CASE-07",
+    "vuln_type": "xss",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "param_validate",
+        "conditions": [
+          {
+            "field": "param:q",
+            "op": "regex",
+            "value": "(<script"
+          }
+        ],
+        "action": "deny",
+        "priority": 30,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "SYNTAX_ERROR"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "SYNTAX_ERROR",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

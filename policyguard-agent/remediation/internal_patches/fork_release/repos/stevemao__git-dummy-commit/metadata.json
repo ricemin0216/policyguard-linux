@@ -1,0 +1,34 @@
+{
+  "repo": "stevemao/git-dummy-commit",
+  "cve": "CVE-2018-3785",
+  "cwe": "CWE-78",
+  "sample": "03-007",
+  "fix": "71ab972fc7cd",
+  "patch_source": "71ab972fc7cd5f49b15a9eb82b9df2e41100d391",
+  "parent": "927a226f2419f16aac4335a080b392edbc10c27d",
+  "committed": "2019-04-02T15:58:38.000+02:00",
+  "subject": "\\u003cdiv\\u003efix(security): replace shelljs with execa \\u003cspan class=\\",
+  "branch": "policyguard/CVE-2018-3785-71ab972f",
+  "tag": "policyguard-CVE-2018-3785-71ab972f",
+  "patch_name": "71ab972f.patch",
+  "sha256": "1bc4ae96bde568c6b661a4e350154eb18ad2135e730c1b8aa38ebcdc1dc519b7",
+  "files": [
+    [
+      "index.js",
+      "index.js"
+    ],
+    [
+      "package.json",
+      "package.json"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

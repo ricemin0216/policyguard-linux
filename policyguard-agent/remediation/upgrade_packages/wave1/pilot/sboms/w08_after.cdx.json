@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:26+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "log4j-core",
+      "version": "2.8.2",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.8.2",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "256da7d1f451f09161fe294891a274310049dfdcdc57911a06b6e69aea38baf2"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.8.2/log4j-core-2.8.2.pom"
+        }
+      ],
+      "group": "org.apache.logging.log4j"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "policy_id": "P75",
+    "vuln_id": "V75",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "a",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api(/.*)?$"
+          }
+        ],
+        "action": "deny"
+      },
+      {
+        "rule_id": "b",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api2/item$"
+          }
+        ],
+        "action": "allow"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "/api2不是/api的后代；不能用字面字符串前缀推导包含。"
+}

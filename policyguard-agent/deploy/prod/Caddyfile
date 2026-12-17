@@ -1,0 +1,35 @@
+# Alternative to nginx. Requires Caddy 2.7+; TLS can use files or `tls internal`.
+{
+    admin off
+    auto_https off
+}
+
+:8443 {
+    tls /etc/caddy/certs/tls.crt /etc/caddy/certs/tls.key
+
+    @bad_ip not remote_ip 127.0.0.1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+    respond @bad_ip "forbidden" 403
+
+    @unauth not header Authorization "Bearer {env.PG_PROXY_TOKEN}"
+    respond @unauth "unauthorized" 401
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        -Server
+    }
+
+    reverse_proxy {env.PG_UPSTREAM} {
+        transport http {
+            read_timeout 120s
+            write_timeout 120s
+        }
+    }
+
+    log {
+        output file /var/log/caddy/pg_access.log
+        format json
+    }
+}

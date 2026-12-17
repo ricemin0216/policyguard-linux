@@ -1,0 +1,47 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-30",
+    "vuln_id": "VULN-CASE-30",
+    "vuln_type": "unauthorized_access",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/admin(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "allowlist",
+        "conditions": [
+          {
+            "field": "header:Authorization",
+            "op": "exists"
+          }
+        ],
+        "action": "allow",
+        "priority": 5,
+        "ttl_hours": 72,
+        "products": [
+          "api_gateway"
+        ]
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [],
+  "gold_review_version": "0.3.0-exact"
+}

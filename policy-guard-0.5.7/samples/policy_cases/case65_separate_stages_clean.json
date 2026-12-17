@@ -1,0 +1,9 @@
+{
+  "policy": {"policy_id": "P65", "vuln_id": "V65", "vuln_type": "xss", "rules": [
+    {"rule_id": "request", "type": "block_uri", "action": "deny", "stage": "request", "conditions": [{"field": "uri", "op": "eq", "value": "/page"}]},
+    {"rule_id": "response", "type": "response_filter", "action": "sanitize", "stage": "response", "conditions": [{"field": "uri", "op": "eq", "value": "/page"}]}
+  ]},
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": []
+}

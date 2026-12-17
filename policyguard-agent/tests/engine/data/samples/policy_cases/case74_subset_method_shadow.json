@@ -1,0 +1,49 @@
+{
+  "policy": {
+    "policy_id": "P74",
+    "vuln_id": "V74",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "broad",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api/.*"
+          }
+        ],
+        "action": "deny"
+      },
+      {
+        "rule_id": "narrow",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api/item$"
+          },
+          {
+            "field": "method",
+            "op": "eq",
+            "value": "POST"
+          }
+        ],
+        "action": "allow"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [
+    {
+      "a": "broad",
+      "b": "narrow",
+      "code": "SHADOW"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "只限定URI的宽规则包含URI+POST窄规则。"
+}

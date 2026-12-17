@@ -1,0 +1,6 @@
+{
+  "policy": {"policy_id": "P62", "vuln_id": "V62", "vuln_type": "test", "rules": []},
+  "expected_integrity_codes": ["MISSING_FIELD"],
+  "expected_integrity_issues": [{"rule_id": "<policy>", "code": "MISSING_FIELD", "severity": "error"}],
+  "expected_conflicts": []
+}

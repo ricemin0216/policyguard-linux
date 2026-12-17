@@ -1,0 +1,4 @@
+﻿序号,优先级,仓库,CWE,目标版本,语言,生态,建议负责团队,包名,OSV 生态,包名来源,备注
+81,严重,melisplatform/melis-cms,CWE-502,v5.0.1,PHP,composer,基础架构组,melisplatform/melis-cms,Packagist,composer.json,
+82,严重,melisplatform/melis-front,CWE-502,v5.0.1,PHP,composer,基础架构组,melisplatform/melis-front,Packagist,composer.json,
+96,严重,PHPSocialNetwork/phpfastcache,CWE-502,5.1.3,PHP,composer,基础架构组,phpfastcache/phpfastcache,Packagist,composer.json,

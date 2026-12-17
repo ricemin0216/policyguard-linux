@@ -1,0 +1,147 @@
+import json
+
+from policyguard_agent.config import AgentConfig
+from policyguard_agent.tools import ToolRegistry
+
+
+def test_plan_binding_writes_fragment_only(stub, tmp_path):
+    registry = ToolRegistry(AgentConfig(base_url=stub), work_dir=tmp_path)
+    try:
+        result = registry.call(
+            "pg_plan_binding",
+            {
+                "project_id": "P1",
+                "target_base_url": "https://demo.internal",
+                "routes": {"app.py:11": {"path": "/search", "method": "get"}},
+            },
+        )
+        assert result["ok"] is True
+        fragment_path = tmp_path / "bindings_fragment.json"
+        assert fragment_path.is_file()
+        data = json.loads(fragment_path.read_text(encoding="utf-8"))
+        assert data["P1"]["targetBaseUrl"] == "https://demo.internal"
+        assert data["P1"]["routes"]["app.py:11"]["method"] == "GET"
+        assert "不会修改服务端" in result["data"]["note"]
+    finally:
+        registry.close()
+
+
+def test_plan_binding_rejects_bad_target(stub, tmp_path):
+    registry = ToolRegistry(AgentConfig(base_url=stub), work_dir=tmp_path)
+    try:
+        result = registry.call(
+            "pg_plan_binding", {"project_id": "P1", "target_base_url": "demo.internal"}
+        )
+        assert result["ok"] is False
+        assert result["error"]["type"] == "ValueError"
+    finally:
+        registry.close()
+
+
+def test_pg_advise_calls_openai_compatible_endpoint(monkeypatch, stub, tmp_path):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    captured = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):
+            pass
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length") or 0)
+            captured["path"] = self.path
+            captured["auth"] = self.headers.get("Authorization")
+            captured["json"] = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = json.dumps(
+                {"choices": [{"message": {"content": "审核提示：人工确认模板绑定，不要自动部署。"}}]},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setenv("PG_AGENT_LLM_BASE_URL", f"http://127.0.0.1:{server.server_address[1]}/v1")
+    monkeypatch.setenv("PG_AGENT_LLM_API_KEY", "test-key")
+    monkeypatch.setenv("PG_AGENT_LLM_MODEL", "env-model")
+    registry = ToolRegistry(AgentConfig(base_url=stub), work_dir=tmp_path)
+    try:
+        result = registry.call(
+            "pg_advise", {"summary": {"counts": {"TEMPLATE": 2}}, "model": "override-model"}
+        )
+        assert result["ok"] is True
+        assert result["data"]["note"].startswith("审核提示")
+        assert result["data"]["model"] == "override-model"
+        assert result["data"]["advisoryOnly"] is True
+        assert captured["path"] == "/v1/chat/completions"
+        assert captured["auth"] == "Bearer test-key"
+        assert captured["json"]["model"] == "override-model"
+        assert "TEMPLATE" in captured["json"]["messages"][0]["content"]
+    finally:
+        registry.close()
+        server.shutdown()
+        server.server_close()
+
+
+def test_pg_advise_disabled_and_input_validation(monkeypatch, stub, tmp_path):
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_API_KEY", "PG_AGENT_LLM_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    registry = ToolRegistry(AgentConfig(base_url=stub), work_dir=tmp_path)
+    try:
+        disabled = registry.call("pg_advise", {"summary": {"counts": {}}})
+        assert disabled["ok"] is False
+        assert "未启用" in disabled["error"]["message"]
+
+        monkeypatch.setenv("PG_AGENT_LLM_BASE_URL", "http://127.0.0.1:1/v1")
+        monkeypatch.setenv("PG_AGENT_LLM_MODEL", "env-model")
+        monkeypatch.setattr(
+            "policyguard_agent.brain.LLMAdvisor.review",
+            lambda self, summary: f"reviewed:{summary.get('marker')}",
+        )
+        run_dir = tmp_path / "run"
+        run_dir.mkdir()
+        (run_dir / "run_summary.json").write_text(
+            json.dumps({"marker": 7, "counts": {"TEMPLATE": 1}}, ensure_ascii=False), encoding="utf-8"
+        )
+        ok = registry.call("pg_advise", {"run_dir": str(run_dir)})
+        assert ok["ok"] is True
+        assert ok["data"]["note"] == "reviewed:7"
+        assert ok["data"]["model"] == "env-model"
+
+        missing = registry.call("pg_advise", {})
+        assert missing["ok"] is False and missing["error"]["type"] == "ValueError"
+        both = registry.call("pg_advise", {"summary": {}, "run_dir": str(run_dir)})
+        assert both["ok"] is False and both["error"]["type"] == "ValueError"
+    finally:
+        registry.close()
+
+
+def test_pg_advise_package_dir_uses_inspect_summary(monkeypatch, stub, tmp_path):
+    monkeypatch.setenv("PG_AGENT_LLM_BASE_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setenv("PG_AGENT_LLM_MODEL", "env-model")
+    seen = {}
+
+    def fake_review(self, summary):
+        seen.update(summary)
+        return "package review"
+
+    monkeypatch.setattr("policyguard_agent.brain.LLMAdvisor.review", fake_review)
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "配置包清单.json").write_text(
+        json.dumps({"files": [{"path": "waf/modsecurity.conf"}]}, ensure_ascii=False), encoding="utf-8"
+    )
+    (pkg / "防护报告.md").write_text("# 报告\n\n- 目标：demo.internal\n", encoding="utf-8")
+    registry = ToolRegistry(AgentConfig(base_url=stub), work_dir=tmp_path)
+    try:
+        result = registry.call("pg_advise", {"package_dir": str(pkg)})
+        assert result["ok"] is True
+        assert result["data"]["note"] == "package review"
+        assert "package" in seen and "summary" in seen
+    finally:
+        registry.close()

@@ -1,0 +1,34 @@
+{
+  "repo": "pytorch/pytorch",
+  "cve": "CVE-2026-24747",
+  "cwe": "CWE-502",
+  "sample": "10-141",
+  "fix": "167ad09be5af",
+  "patch_source": "167ad09be5af5c52666759412a3804068c6955d1",
+  "parent": "bcbb45b74647c698db1f3a0cde6ebd6009afe59b",
+  "committed": "2025-09-17T18:17:26.000Z",
+  "subject": "\\u003cdiv\\u003e[optim] override SWALR.state_dict and load_state_dict (\\u003ca class=\\",
+  "branch": "policyguard/CVE-2026-24747-167ad09b",
+  "tag": "policyguard-CVE-2026-24747-167ad09b",
+  "patch_name": "167ad09b.patch",
+  "sha256": "d54dba705a40665d949c1e2059c36f4a714bd0395cf96737af022becdb426d36",
+  "files": [
+    [
+      "test/optim/test_lrscheduler.py",
+      "test/optim/test_lrscheduler.py"
+    ],
+    [
+      "torch/optim/swa_utils.py",
+      "torch/optim/swa_utils.py"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 2,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

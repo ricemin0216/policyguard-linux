@@ -1,0 +1,29 @@
+{
+  "checked_at_utc": "2026-11-12T04:54:19.899021+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "version": "0.3.1",
+  "executable": "D:\\monitor\\monitor\\dist\\policy-guard-0.3.1-win64.exe",
+  "sha256": "4b8bbb55f34c19bc152f3b2f13e7fb84e20be902448bc38e535b0840fc014a9f",
+  "health_status": 200,
+  "setup_status": 200,
+  "ui_status": 200,
+  "scan_status": 200,
+  "findings": 1,
+  "same_language_files_scanned": 2,
+  "rce_finding_status": "candidate",
+  "first_revision": "r0001-856a2e84",
+  "updated_revision": "r0002-20c08f8e",
+  "history_count": 2,
+  "download_status": 200,
+  "download_bytes": 6314,
+  "state_outside_bundle": true,
+  "uploaded_source_executed": false,
+  "packaged_evaluation": {
+    "status": 200,
+    "generation_success": 119,
+    "generation_total": 119,
+    "check_correct": 101,
+    "check_total": 101,
+    "exact_integrity_cases": 101
+  }
+}

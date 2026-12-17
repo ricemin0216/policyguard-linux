@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-12-14T14:31:41+00:00",
+  "results": [
+    {
+      "repo": "nuxeo/richfaces",
+      "fork": "ricemin0216/richfaces-3.3",
+      "branch": "policyguard/CVE-2013-4521-6cbad2a6",
+      "tag": "policyguard-CVE-2013-4521-6cbad2a6",
+      "cve": "CVE-2013-4521",
+      "cwe": "CWE-502",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2013-4521 (CWE-502): \\u003cdiv\\u003eNXBT-661: apply patch for \\u003ca title=\\",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/richfaces-3.3/pull/1",
+      "status": "created",
+      "error": ""
+    }
+  ]
+}

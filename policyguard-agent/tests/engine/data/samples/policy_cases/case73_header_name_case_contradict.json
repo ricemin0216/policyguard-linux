@@ -1,0 +1,42 @@
+{
+  "policy": {
+    "policy_id": "P73",
+    "vuln_id": "V73",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "a",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "header:Authorization",
+            "op": "exists"
+          }
+        ],
+        "action": "deny"
+      },
+      {
+        "rule_id": "b",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "header:authorization",
+            "op": "exists"
+          }
+        ],
+        "action": "allow"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [
+    {
+      "a": "a",
+      "b": "b",
+      "code": "CONTRADICT"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "HTTP头字段名大小写不敏感，条件等价且动作不同。"
+}

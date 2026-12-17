@@ -1,0 +1,41 @@
+{
+  "checked_at_utc": "2026-10-26T10:46:43.339956+00:00",
+  "platform": "macOS-26.6-arm64-arm-64bit",
+  "version": "0.2.0",
+  "archive": "/Users/rice/Downloads/monitor/dist/policy-guard-0.2.0-macos-arm64.zip",
+  "extracted_executable": "/private/tmp/policy-guard-0.2.0-smoke/policy-guard/policy-guard",
+  "executable_mode": "0o755",
+  "healthz": {
+    "status": 200,
+    "body": {
+      "status": "ok"
+    }
+  },
+  "generate": {
+    "status": 200,
+    "rule_count": 5,
+    "renderers": [
+      "abstract",
+      "apisix",
+      "modsecurity",
+      "openrasp"
+    ]
+  },
+  "validate": {
+    "status": 200,
+    "integrity_passed": true
+  },
+  "evaluate": {
+    "status": 200,
+    "strategy_types": 8,
+    "generation_success": 85,
+    "generation_total": 85,
+    "check_correct": 66,
+    "check_total": 66
+  },
+  "export": {
+    "status": 200,
+    "bytes": 41168,
+    "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "group": "PG-005",
+  "repo": "alanshaw/markdown-pdf",
+  "package": "markdown-pdf",
+  "target": "v9.0.0",
+  "before_versions": [],
+  "after_versions": [
+    "8.1.1"
+  ],
+  "matched_by": [
+    "markdown-pdf(精确匹配)"
+  ],
+  "status": "failed",
+  "errors": [
+    "after version 8.1.1 is below all target branches"
+  ]
+}

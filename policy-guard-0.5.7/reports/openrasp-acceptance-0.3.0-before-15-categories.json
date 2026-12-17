@@ -1,0 +1,356 @@
+{
+  "version": "0.3.0",
+  "evaluated_at_utc": "2026-10-26T12:38:00.362414+00:00",
+  "node_version": "v24.22.1",
+  "total_vulnerability_samples": 104,
+  "plugin_supported_samples": 38,
+  "plugin_load_passed": 38,
+  "registered_callback_count": 44,
+  "manual_rasp_suggestion_samples": 33,
+  "samples_without_rasp_rule": 33,
+  "scope": "Node vm syntax/RegExp construction/registration only; actual OpenRASP agent integration remains untested",
+  "details": [
+    {
+      "sample": "acceptance_030_file_upload_put_raw_with_filename",
+      "ok": true,
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "acceptance_030_path_traversal_windows_form_body",
+      "ok": true,
+      "checkpoints": [
+        "readFile",
+        "directory"
+      ]
+    },
+    {
+      "sample": "acceptance_030_rce_form_subshell",
+      "ok": true,
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "acceptance_030_sql_injection_patch_json_ipv6",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "acceptance_030_ssrf_ipv6_destination_source",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "file_upload",
+      "ok": true,
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_double_ext",
+      "ok": true,
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_multipart",
+      "ok": true,
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_no_headers",
+      "ok": true,
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "file_upload_war",
+      "ok": true,
+      "checkpoints": [
+        "fileUpload"
+      ]
+    },
+    {
+      "sample": "path_traversal",
+      "ok": true,
+      "checkpoints": [
+        "readFile",
+        "directory"
+      ]
+    },
+    {
+      "sample": "path_traversal_absolute",
+      "ok": true,
+      "checkpoints": [
+        "readFile",
+        "directory"
+      ]
+    },
+    {
+      "sample": "path_traversal_double_encode",
+      "ok": true,
+      "checkpoints": [
+        "readFile",
+        "directory"
+      ]
+    },
+    {
+      "sample": "path_traversal_encoded",
+      "ok": true,
+      "checkpoints": [
+        "readFile",
+        "directory"
+      ]
+    },
+    {
+      "sample": "path_traversal_windows",
+      "ok": true,
+      "checkpoints": [
+        "readFile",
+        "directory"
+      ]
+    },
+    {
+      "sample": "rce_backtick",
+      "ok": true,
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "rce_command",
+      "ok": true,
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "rce_pipe",
+      "ok": true,
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "rce_subshell",
+      "ok": true,
+      "checkpoints": [
+        "command"
+      ]
+    },
+    {
+      "sample": "sql_comment_only",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_hex_encoded",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_body",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_query",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_time_based",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_injection_union",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_json_body",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_no_client_ip",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_no_headers",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_order_by",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_time_body",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_union_body",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "sql_xff_client_ip",
+      "ok": true,
+      "checkpoints": [
+        "sql"
+      ]
+    },
+    {
+      "sample": "ssrf_aws_metadata",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_dns_metadata",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_fetch",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_ipv6_loopback",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_localhost",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    },
+    {
+      "sample": "ssrf_zeronet",
+      "ok": true,
+      "checkpoints": [
+        "ssrf"
+      ]
+    }
+  ],
+  "manual_samples": [
+    "acceptance_030_crlf_injection_decoded_query",
+    "acceptance_030_deserialization_raw_java_stream",
+    "acceptance_030_nosql_injection_nested_json_operators",
+    "acceptance_030_prototype_pollution_json_proto_key",
+    "acceptance_030_ssti_plain_body_expression",
+    "acceptance_030_xss_json_event_handler",
+    "acceptance_030_xxe_xml_declaration",
+    "crlf_encoded_token",
+    "crlf_filename_header",
+    "crlf_location_split",
+    "deserialization_default",
+    "deserialization_ysoserial",
+    "nosql_login_ne",
+    "nosql_query_gt",
+    "nosql_where_js",
+    "prototype_pollution_dotpath",
+    "prototype_pollution_merge",
+    "prototype_pollution_query",
+    "ssti_body_newline",
+    "ssti_dollar_brace",
+    "ssti_render",
+    "xss_attribute",
+    "xss_dom",
+    "xss_iframe_javascript",
+    "xss_img_onerror",
+    "xss_jsonp_callback",
+    "xss_reflected",
+    "xss_stored",
+    "xss_stored_json",
+    "xss_svg_onload",
+    "xxe_billion_laughs",
+    "xxe_oob",
+    "xxe_unknown"
+  ],
+  "no_rasp_rule_samples": [
+    "acceptance_030_clickjacking_iframe_navigation",
+    "acceptance_030_csrf_text_plain_cross_origin",
+    "acceptance_030_idor_delete_cross_tenant",
+    "acceptance_030_ldap_injection_post_filter_form",
+    "acceptance_030_open_redirect_post_absolute_return",
+    "acceptance_030_unauthorized_access_missing_auth_fetch",
+    "acceptance_030_xpath_injection_json_union_path",
+    "clickjacking",
+    "clickjacking_iframe_embed",
+    "clickjacking_no_csp",
+    "csrf_no_headers",
+    "csrf_origin_spoof",
+    "csrf_samesite_none",
+    "csrf_transfer",
+    "deserialization_hessian",
+    "idor_default",
+    "idor_guid",
+    "idor_uuid",
+    "ldap_encoded_filter",
+    "ldap_injection",
+    "ldap_or_injection",
+    "open_redirect",
+    "open_redirect_double_encode",
+    "open_redirect_protocol_relative",
+    "path_in_uri",
+    "sql_header_injection",
+    "unauthorized_access",
+    "unauthorized_access_actuator",
+    "unauthorized_jwt_none",
+    "xpath_bracket_bypass",
+    "xpath_count_bypass",
+    "xpath_injection",
+    "xss_referer_payload"
+  ]
+}

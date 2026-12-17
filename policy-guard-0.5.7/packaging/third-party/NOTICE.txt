@@ -1,0 +1,13 @@
+This distribution includes an unmodified native Semgrep Community Edition engine.
+
+Tested engine version: 1.182.1
+Project and corresponding source: https://github.com/semgrep/semgrep/tree/v1.182.1
+Upstream package: https://pypi.org/project/semgrep/1.182.1/
+License: GNU Lesser General Public License, version 2.1 (see semgrep-LICENSE.txt).
+
+The native engine and its accompanying libraries remain separate bundled files
+and are extracted to the scanner resource directory by the one-file launcher.
+Policy Guard's local scanning rules are stored in rules/scanning.yml.
+
+The certificate trust bundle is supplied by certifi:
+https://github.com/certifi/python-certifi

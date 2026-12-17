@@ -1,0 +1,50 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-01",
+    "vuln_id": "VULN-CASE-01",
+    "vuln_type": "sql_injection",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api/user(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf",
+          "api_gateway"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "block_ip",
+        "conditions": [
+          {
+            "field": "ip",
+            "op": "cidr",
+            "value": "203.0.113.9/32"
+          }
+        ],
+        "action": "deny",
+        "priority": 10,
+        "ttl_hours": 72,
+        "products": [
+          "waf",
+          "api_gateway"
+        ]
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [],
+  "gold_review_version": "0.3.0-exact"
+}

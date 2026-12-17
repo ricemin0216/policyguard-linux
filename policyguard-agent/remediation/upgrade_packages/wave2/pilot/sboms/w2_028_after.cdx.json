@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:20:30+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "codecov",
+      "version": "3.8.0",
+      "purl": "pkg:npm/codecov@3.8.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f7840b72049fa1bc70c3e45c4ac7de1af8e94c8c8f2eab9219d20a2f5d8021be"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/codecov/-/codecov-3.8.0.tgz"
+        }
+      ]
+    }
+  ]
+}

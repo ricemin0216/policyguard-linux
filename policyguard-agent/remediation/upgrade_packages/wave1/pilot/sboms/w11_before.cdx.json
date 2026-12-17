@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:38+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "apache-superset",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/apache-superset@2.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "84f4cf986438f4eb3a8b2f6e924e4217e7f1b2eb5a2904731f154e1f99d601d9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/dc/f3/2c97fbe0925ae290f8d112479f4b713eb1e279c6aac1182ab4f7494b35dc/apache-superset-2.1.1.tar.gz"
+        }
+      ]
+    }
+  ]
+}

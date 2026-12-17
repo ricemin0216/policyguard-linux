@@ -1,0 +1,141 @@
+{
+  "version": "0.3.0",
+  "acceptance_snapshot": "0.3.0-acceptance-1",
+  "finalized_at_utc": "2026-10-26T13:25:20.853633+00:00",
+  "client_timezone": "Asia/Shanghai",
+  "platform_tested": "macOS arm64",
+  "original_metric_results": {
+    "strategy_types": "8/8",
+    "generation": {
+      "success": 104,
+      "total": 104
+    },
+    "checks": {
+      "correct": 86,
+      "total": 86,
+      "exact_gold_cases": 86
+    }
+  },
+  "scanner_supported_surface": {
+    "cases": 60,
+    "expected_positive_cases": 30,
+    "expected_negative_cases": 30,
+    "case_tp": 30,
+    "case_fp": 13,
+    "case_fn": 0,
+    "case_tn": 17,
+    "binary_case_accuracy": 0.783333,
+    "exact_case_matches": 47,
+    "exact_case_agreement": 0.783333,
+    "finding_tp": 30,
+    "finding_fp": 13,
+    "finding_fn": 0,
+    "finding_precision": 0.697674,
+    "finding_recall": 1.0,
+    "negative_case_specificity": 0.566667
+  },
+  "scanner_all_cases": {
+    "cases": 63,
+    "expected_positive_cases": 33,
+    "expected_negative_cases": 30,
+    "case_tp": 30,
+    "case_fp": 13,
+    "case_fn": 3,
+    "case_tn": 17,
+    "binary_case_accuracy": 0.746032,
+    "exact_case_matches": 47,
+    "exact_case_agreement": 0.746032,
+    "finding_tp": 30,
+    "finding_fp": 13,
+    "finding_fn": 3,
+    "finding_precision": 0.697674,
+    "finding_recall": 0.909091,
+    "negative_case_specificity": 0.566667
+  },
+  "workflow_cases": {
+    "passed": 14,
+    "total": 14
+  },
+  "unit_tests": {
+    "passed": 63,
+    "skipped": 0
+  },
+  "native_executable": {
+    "path": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-macos-arm64",
+    "sha256": "1334ea3baadafdcb352c6b39010bdd392d27d4bc553cb0a4d79d967e32fff918",
+    "same_language_files_scanned": 2,
+    "packaged_evaluation": {
+      "status": 200,
+      "generation_success": 104,
+      "generation_total": 104,
+      "check_correct": 86,
+      "check_total": 86,
+      "exact_integrity_cases": 86
+    }
+  },
+  "limitations": [
+    "Internal synthetic corpora, not third-party independent production evaluation",
+    "Code scanning precision69.77%; supported case agreement78.33%, all case agreement74.60%; no code detection90% claim",
+    "Windows native executable untested",
+    "Native ModSecurity/APISIX/OpenRASP load/blocking/legitimate traffic untested",
+    "No automatic production deployment or device rollback, no dynamic exploit confirmation"
+  ],
+  "report_sha256": {
+    "evaluation-0.3.0.json": "4cfd2b516afb90ffbdd60765915873383e83d1d098fdc1d3ff20452402dc3de0",
+    "scanning-acceptance-0.3.0.json": "4ccb26126c5a67a482218a71e12d59f8bad5df5b1d8c3c686048370fcf8b516f",
+    "workflow-acceptance-0.3.0.json": "ef1c6b26bbdb98aa3f0fd3a7467fdd5f58757d53abff5368507e3708f011def2",
+    "openrasp-acceptance-0.3.0.json": "0067437bfacd3afc328105bb5f96db1b3746be9a9d2ec5eafe2596b9a37cb440",
+    "test-results-0.3.0.xml": "c5d5f66258487fb28a27089d67d771b0bcbe6bb56a0888a03ea1baf0ebd9a63e",
+    "onefile-smoke-0.3.0.json": "1946076881efe313a1110a816af5bb801d107bdd4d2060944c21b2c65d7adda8",
+    "generation-sample-review-0.3.0.json": "435a1b8533f66c1ca6a3175320337b87f3fb031a53168a9d3d9171c6a9994493",
+    "policy-gold-review-0.3.0.json": "5d729441a2d5bba7753941878d0ffe6151486192fa69167ffdf557c3d47afa16",
+    "sample-manifest-0.3.0.sha256": "707a339c5270e5a0d8e88d028bf466dd06f6ab44eab7d36458ba64f8addc72cb"
+  },
+  "code_sha256": {
+    "app/__init__.py": "56b5e91c3bb77ab933c25fd65eba883419bdc5691cc94cb9dc840e8f4e3674eb",
+    "app/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/routes_code.py": "27d1ee0e174ae51dd7c00da03e786df3f580740853c5a6a9cf869ce8a41e6cf0",
+    "app/api/routes_evaluate.py": "77b9f53d761c0b9de18e1136621f349878335c8d9b39f2228fa5d92bb0fc732d",
+    "app/api/routes_export.py": "c83881de9e8e26538bf33970d986ca26ac07653709bafd1d48bf0092463382fd",
+    "app/api/routes_generate.py": "3e88a31e29bd83097efac300efc49bff7beb778a6e587fff6e1f5ddd30e7ba0e",
+    "app/api/routes_meta.py": "6f4feac36de1e73aeaa4b0e64baec3dacc970135dfb5d56abe9a52f9fb1b61f1",
+    "app/api/routes_validate.py": "bcec88a76a6a49f38273183fe0eec982c203b4c2046ca86d4364fd65a531dfaa",
+    "app/api/schemas.py": "3bfd9454b8bdadbe876ab42b67629da34186c4777b3d658693e0c29b2cdbdc11",
+    "app/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/core/code_workflow.py": "420d4d525c6462e73414c81f60e84c0498e41195676306b7dc65657d3afad97a",
+    "app/core/evaluator.py": "82c8bae6b2665abb6c1a12b3d73035c6dcb98b8412089a8d87d8642f86c5d87f",
+    "app/core/extractor.py": "23dd115adef289b0cfe4fdf98a8270bf69b3bd474f7d790c6b8d6b0cf0fe1f8a",
+    "app/core/generator.py": "063150b21f4669692b21e37631004d54430b2c9dbed0661fe3c2b7fb1ba820c7",
+    "app/core/http_body.py": "3d4b5ed7c01e9ff48b6b08c6cc23b3fb124890f4ede729b1e5281a4c551c9e98",
+    "app/core/paths.py": "5ea87497645a1109450c614b855ab3aae3b18dc822704101986a1d9032704631",
+    "app/core/registry.py": "c59356b1b6e218dfc37348b2b78edd7b18e43c038b1dcbd3c0d764afa4130c8b",
+    "app/core/validator/__init__.py": "c14ba139258c27e5d6fae463ba0ce6c9ba16d8f2f820b29cebc24d03f524b841",
+    "app/core/validator/conflict.py": "96539fe045d818c0bde2254d49b14dbfbbaf5cdc23d4d84bd5fbcb33722adecd",
+    "app/core/validator/integrity.py": "1c01b6db8c3a9a65da8f2a0848337f29c493f253d82d590fa085b156ff216ae5",
+    "app/exporters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/exporters/docx.py": "6a3e351b68f9294d577119ee97c6ce11d6be516c6184ca89adb32cca3851dc66",
+    "app/launcher.py": "063de0bcb20246af11d41366eb1648430f454127e006467fe26be1f6b4726fc1",
+    "app/main.py": "278c80178bd156430dce6c4ca1a0053e3a21d76b8e73202de430a691ed1dbb8b",
+    "app/models/__init__.py": "41ffd953a3c24dc0ca74d8b40940dbab7cc3dd45474de3b987ecb85ddd7d588b",
+    "app/models/policy.py": "396ded0d40d47360d8d02b247250f78a202369690947719724a9fa1e96182e6d",
+    "app/models/report.py": "68c8b5ac6ccbeaa801ab75421cb702aa56a4b38e96cff9612e41654abd4fe0a8",
+    "app/models/vuln.py": "d5d0ce1fa70c31dd828a8ddd65bbc56864b6fe3a20001268dfcad8235648d4f2",
+    "app/renderers/__init__.py": "88d018079c93fc21d36298efc38675efa1092232503fdf32eaf2f15859a55eb2",
+    "app/renderers/abstract.py": "5885ddcb816fdb3725ca8ac34c44b26ef7ee36e5ec7fb72b4539cb003ddba5c2",
+    "app/renderers/apisix.py": "245628bf0787d2cdd816d9cad3945f93272020aaf990bd29d2dbe4e7be0a9090",
+    "app/renderers/modsecurity.py": "f1668e67fa37c90821a4facc114a822b57bb83d5c3bbe8345c94ffa22f247441",
+    "app/renderers/openrasp.py": "a565aa277ee2ab56716d0f8278be3ab1418c17d64f184a36df9645cda0482a4e",
+    "app/scanning/__init__.py": "4f8d4172f4d0713a4ca028f5b976384f905535a5e6193c0bab64360195f24a1e",
+    "app/scanning/scanner.py": "e9713a89a1f1c72c846b3cb68b8757fbf48f7e75facaf32ff81bbf423f5e2b64",
+    "eval/check_environment.py": "b2ec144a69d83d9d16857b7160942631244501a61ee0cd664729e3fcc6339f1e",
+    "eval/run_eval.py": "1256a5102158801fb87df64b75649ea7fab68fcf8c5dceedf0927c258837b712",
+    "eval/run_rasp_eval.py": "3317c8128981c7867ebd2d040fd2df096628205b67872b567d4e2d90e1181bbd",
+    "eval/run_scan_eval.py": "2450b2b47d32f4fc4788aff0c67a50018db463965d95f92b12ed3496be6497c7",
+    "eval/run_workflow_eval.py": "671dbe2703e1f49e7b21990d7cc87391d4f5ac97c15d25321d4d85c34acd2b23",
+    "rules/scanning.yml": "79f3f981862bc51160cb137bc1c32e6b1b53be4026c15ea700b5ed15727367aa"
+  },
+  "acceptance_document_sha256": {
+    "验收说明.md": "bf70f94c04f12060251b4abcb9b0488368ce0b4c7a4dfc5b4d10f3b9b27626d8",
+    "验收口径与边界.md": "5ed5dbc6aed1b0b84f08fc155ec438329c3e2b2ccf86469a0bcb18bdeb02cf39"
+  }
+}

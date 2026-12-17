@@ -1,0 +1,91 @@
+{
+  "created_at": "2026-12-14T14:09:58+00:00",
+  "results": [
+    {
+      "repo": "apache/activemq-artemis",
+      "fork": "ricemin0216/artemis",
+      "branch": "policyguard/CVE-2015-3208-48d9951d",
+      "tag": "policyguard-CVE-2015-3208-48d9951d",
+      "cve": "CVE-2015-3208",
+      "cwe": "CWE-611",
+      "base": "main",
+      "title": "[PolicyGuard backport] CVE-2015-3208 (CWE-611): \\u003cdiv\\u003eActiveMQ6-112 Add defaults to the selector parser doc builder\\u00",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/artemis/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "apache/inlong",
+      "fork": "ricemin0216/inlong",
+      "branch": "policyguard/CVE-2023-43668-46c4e96a",
+      "tag": "policyguard-CVE-2023-43668-46c4e96a",
+      "cve": "CVE-2023-43668",
+      "cwe": "CWE-502",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2023-43668 (CWE-502): \\u003cdiv\\u003e[INLONG-8603][Manager] Fix the vulnerability to security attacks ",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/inlong/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "neo4j-contrib/neo4j-apoc-procedures",
+      "fork": "ricemin0216/neo4j-apoc-procedures",
+      "branch": "policyguard/CVE-2018-1000820-45bc09c8",
+      "tag": "policyguard-CVE-2018-1000820-45bc09c8",
+      "cve": "CVE-2018-1000820",
+      "cwe": "CWE-611",
+      "base": "dev",
+      "title": "[PolicyGuard backport] CVE-2018-1000820 (CWE-611): \\u003cdiv\\u003e\\n\\u003cspan class=\\",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/neo4j-apoc-procedures/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "tuhh-softsec/Vul4J",
+      "fork": "ricemin0216/Vul4J",
+      "branch": "policyguard/CVE-2016-6798-fb2719e8",
+      "tag": "policyguard-CVE-2016-6798-fb2719e8",
+      "cve": "CVE-2016-6798",
+      "cwe": "CWE-611",
+      "base": "VUL4J-24",
+      "title": "[PolicyGuard backport] CVE-2016-6798 (CWE-611): \\u003cdiv\\u003eSLING-5954 - Disable non-essential features in XML parser\\u003c/d",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/Vul4J/pull/1",
+      "status": "created",
+      "error": "",
+      "note": "fork default main 与补丁历史无共同祖先；改以共享 Sling 历史的 VUL4J-24 为 base"
+    },
+    {
+      "repo": "Wechat-Group/WxJava",
+      "fork": "ricemin0216/WxJava",
+      "branch": "policyguard/CVE-2018-20318-6272639f",
+      "tag": "policyguard-CVE-2018-20318-6272639f",
+      "cve": "CVE-2018-20318",
+      "cwe": "CWE-611",
+      "base": "develop",
+      "title": "[PolicyGuard backport] CVE-2018-20318 (CWE-611): \\u003cdiv\\u003e\\n\\u003ca class=\\",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/WxJava/pull/1",
+      "status": "created",
+      "error": ""
+    },
+    {
+      "repo": "wso2/carbon-analytics-common",
+      "fork": "ricemin0216/carbon-analytics-common",
+      "branch": "policyguard/CVE-2020-12719-a519819c",
+      "tag": "policyguard-CVE-2020-12719-a519819c",
+      "cve": "CVE-2020-12719",
+      "cwe": "CWE-611",
+      "base": "master",
+      "title": "[PolicyGuard backport] CVE-2020-12719 (CWE-611): \\u003cdiv\\u003eFix issue occurs when updating EventPublishers\\u003c/div\\u003e",
+      "pr_number": 1,
+      "html_url": "https://github.com/ricemin0216/carbon-analytics-common/pull/1",
+      "status": "created",
+      "error": ""
+    }
+  ],
+  "updated_at": "2026-12-14T14:39:11+00:00"
+}

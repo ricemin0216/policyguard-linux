@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:25:17+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "mongo-express",
+      "version": "0.54.0",
+      "purl": "pkg:npm/mongo-express@0.54.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "05dd813da05f360ba83f5ff64d7daf3a7d4c7968d13c692e6f5d8702b0c30db9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/mongo-express/-/mongo-express-0.54.0.tgz"
+        }
+      ]
+    }
+  ]
+}

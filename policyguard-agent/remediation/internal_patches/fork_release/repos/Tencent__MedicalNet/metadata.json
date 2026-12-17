@@ -1,0 +1,30 @@
+{
+  "repo": "Tencent/MedicalNet",
+  "cve": "CVE-2025-13714",
+  "cwe": "CWE-502",
+  "sample": "10-140",
+  "fix": "1679f7ced8fd",
+  "patch_source": "1679f7ced8fd3e9ce1acc3b86cd840b5abdaa836",
+  "parent": "18c8bb6cd564eb1b964bffef1f4c2283f1ae6e7b",
+  "committed": "2025-11-27T14:39:55.000+08:00",
+  "subject": "\\u003cdiv\\u003eUpdate model.py\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2025-13714-1679f7ce",
+  "tag": "policyguard-CVE-2025-13714-1679f7ce",
+  "patch_name": "1679f7ce.patch",
+  "sha256": "a5c41489a86668d65e1b8c8aede5d13d4740f5d717b9253f25f52c3b29d24314",
+  "files": [
+    [
+      "model.py",
+      "model.py"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 1,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

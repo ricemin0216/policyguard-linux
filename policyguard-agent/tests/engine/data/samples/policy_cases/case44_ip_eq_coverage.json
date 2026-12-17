@@ -1,0 +1,78 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-44",
+    "vuln_id": "VULN-CASE-44",
+    "vuln_type": "rce",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_ip",
+        "conditions": [
+          {
+            "field": "ip",
+            "op": "eq",
+            "value": "203.0.113.9"
+          }
+        ],
+        "action": "deny",
+        "priority": 10,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "block_ip",
+        "conditions": [
+          {
+            "field": "ip",
+            "op": "eq",
+            "value": "10.0.0.1"
+          }
+        ],
+        "action": "deny",
+        "priority": 10,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-44",
+    "vuln_type": "rce",
+    "cwe": "CWE-78",
+    "title": "IP 等值匹配覆盖度样本",
+    "severity": "critical",
+    "target": {
+      "scheme": "https",
+      "host": "x.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://x.example.com/api/run",
+      "headers": {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://x.example.com/"
+      },
+      "query": {},
+      "client_ip": "203.0.113.9"
+    }
+  },
+  "expected_integrity_codes": [
+    "COVERAGE_MISS"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r2",
+      "code": "COVERAGE_MISS",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

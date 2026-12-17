@@ -1,0 +1,2 @@
+﻿request_id,host,task_name,run_as,trigger,delay_seconds,run_level,action,python_path,requester,service_owner,change_ticket,maintenance_window,status,admin,approved_at,notes
+REQ-001,LAPTOP-ESHSC0U3,PolicyGuardAgent,LAPTOP-ESHSC0U3\Lenovo,AtLogon,30,Highest,run-task.ps1,D:\Anaconda\python.exe,,,,,待提交,,,

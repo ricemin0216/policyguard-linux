@@ -1,0 +1,21 @@
+{
+  "application_version": "0.5.0",
+  "contract_version": "2.1.1",
+  "integration_endpoints": 5,
+  "schema_constraints_verified": true,
+  "full_regression": {
+    "passed": 143,
+    "warnings": 1,
+    "seconds": 94.44
+  },
+  "final_worker_cleanup_targeted_regression": {
+    "passed": 4
+  },
+  "phase_checks": {
+    "project_storage": 10,
+    "project_and_generation": 17,
+    "all_integration_checks": 32
+  },
+  "kylin_script_syntax": "passed",
+  "hygon_machine_retested": false
+}

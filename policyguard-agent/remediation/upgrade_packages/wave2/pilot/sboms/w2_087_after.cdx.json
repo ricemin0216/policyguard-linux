@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:25:28+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "eslint-utils",
+      "version": "1.4.1",
+      "purl": "pkg:npm/eslint-utils@1.4.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "53f0970ad3ee0372e865209ff593e95ab4911f396cc623279c03216cf0bd8339"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/eslint-utils/-/eslint-utils-1.4.1.tgz"
+        }
+      ]
+    }
+  ]
+}

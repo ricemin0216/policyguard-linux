@@ -1,0 +1,30 @@
+{
+  "repo": "apache/activemq-artemis",
+  "cve": "CVE-2015-3208",
+  "cwe": "CWE-611",
+  "sample": "10-059",
+  "fix": "48d9951d879e",
+  "patch_source": "48d9951d879e0c8cbb59d4b64ab59d53ef88310d",
+  "parent": "879f4a6bb3b15dfc3d00bcde2d982194bd2dadc4",
+  "committed": "2015-05-21T13:00:11.000+01:00",
+  "subject": "\\u003cdiv\\u003eActiveMQ6-112 Add defaults to the selector parser doc builder\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2015-3208-48d9951d",
+  "tag": "policyguard-CVE-2015-3208-48d9951d",
+  "patch_name": "48d9951d.patch",
+  "sha256": "73cf040fea7bf486718dce580d55aa33ee037f4ddc665c543f28f9a13cfb7d45",
+  "files": [
+    [
+      "artemis-selector/src/main/java/org/apache/activemq/artemis/selector/filter/XalanXPathEvaluator.java",
+      "artemis-selector/src/main/java/org/apache/activemq/artemis/selector/filter/XalanXPathEvaluator.java"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 1,
+    "missing": [],
+    "syntax_checked": 0,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

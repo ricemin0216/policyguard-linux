@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:23+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "dolphinscheduler-api",
+      "version": "3.2.1",
+      "purl": "pkg:maven/org.apache.dolphinscheduler/dolphinscheduler-api@3.2.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "25a4a92c300e5167464ea35551993e9056913f118aa223fdd0df8ae0db0ca93c"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/dolphinscheduler/dolphinscheduler-api/3.2.1/dolphinscheduler-api-3.2.1.pom"
+        }
+      ],
+      "group": "org.apache.dolphinscheduler"
+    }
+  ]
+}

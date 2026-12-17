@@ -1,0 +1,2 @@
+# Preserve exact bytes of prepared patches (some contain CRLF) for SHA256 checks.
+remediation/internal_patches/fork_release/repos/*/*.patch -text

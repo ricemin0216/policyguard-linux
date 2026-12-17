@@ -1,0 +1,21 @@
+# Copy to the internal fork root as .gitlab-ci.yml (adjust image/toolchains).
+stages:
+  - test
+
+policyguard-backport-gate:
+  stage: test
+  image: ubuntu:22.04
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^policyguard\//'
+  before_script:
+    - apt-get update
+    # Base image covers Java/Node/Python; .NET repo should use a dotnet SDK image.
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y git curl ca-certificates openjdk-17-jdk maven nodejs npm python3 python3-pip
+    - curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+  script:
+    - bash release_gate/run_repo_tests.sh
+  artifacts:
+    when: always
+    paths:
+      - sbom.cdx.json
+    expire_in: 30 days

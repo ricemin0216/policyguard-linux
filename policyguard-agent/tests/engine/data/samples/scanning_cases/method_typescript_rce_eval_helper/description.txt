@@ -1,0 +1,3 @@
+具体位置：app.ts:2；候选漏洞类型：rce
+数据流与原因：A local helper dynamically evaluates a parameter derived from request input.
+此说明只列举已知候选，不表示代码中不存在其他漏洞。

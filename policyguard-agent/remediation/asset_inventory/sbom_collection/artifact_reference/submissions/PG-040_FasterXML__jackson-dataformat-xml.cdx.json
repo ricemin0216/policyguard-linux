@@ -1,0 +1,135 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:8644709f-f790-49c9-88aa-5455cf19120a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T08:58:33Z",
+    "tools": {
+      "components": [
+        {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      ]
+    },
+    "authors": [
+      {
+        "name": "OWASP Foundation"
+      }
+    ],
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "properties": [
+      {
+        "name": "cdx:bom:componentTypes",
+        "value": "maven"
+      },
+      {
+        "name": "cdx:bom:componentNamespaces",
+        "value": "com.fasterxml.jackson.dataformat"
+      },
+      {
+        "name": "cdx:bom:componentSrcFiles",
+        "value": "jackson-dataformat-xml-2.23.1.jar\\nwar-deps-yHU9zZ\\jackson-dataformat-xml-2.23.1.jar"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "group": "com.fasterxml.jackson.dataformat",
+      "name": "jackson-dataformat-xml",
+      "version": "2.23.1",
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-xml@2.23.1",
+      "purl": "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-xml@2.23.1",
+      "properties": [
+        {
+          "name": "policyguard.reference",
+          "value": "true"
+        },
+        {
+          "name": "policyguard.quality",
+          "value": "manifest-reference"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "group": "com.fasterxml.jackson.dataformat",
+      "name": "jackson-dataformat-xml",
+      "version": "2.23.1",
+      "purl": "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-xml@2.23.1?type=jar",
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-xml@2.23.1?type=jar",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "war-deps-yHU9zZ\\jackson-dataformat-xml-2.23.1.jar"
+        },
+        {
+          "name": "Namespaces",
+          "value": "com.fasterxml.jackson.dataformat.xml.DefaultingXmlTypeResolverBuilder$1\ncom.fasterxml.jackson.dataformat.xml.DefaultingXmlTypeResolverBuilder\ncom.fasterxml.jackson.dataformat.xml.JacksonXmlAnnotationIntrospector\ncom.fasterxml.jackson.dataformat.xml.JacksonXmlModule\ncom.fasterxml.jackson.dataformat.xml.PackageVersion\ncom.fasterxml.jackson.dataformat.xml.XmlAnnotationIntrospector$Pair\ncom.fasterxml.jackson.dataformat.xml.XmlAnnotationIntrospector\ncom.fasterxml.jackson.dataformat.xml.XmlFactory\ncom.fasterxml.jackson.dataformat.xml.XmlFactoryBuilder\ncom.fasterxml.jackson.dataformat.xml.XmlMapper$Builder\ncom.fasterxml.jackson.dataformat.xml.XmlMapper\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessor$XmlName\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessor\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessors$AlwaysOnBase64NameProcessor\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessors$Base64NameProcessor\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessors$PassthroughProcessor\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessors$ReplaceNameProcessor\ncom.fasterxml.jackson.dataformat.xml.XmlNameProcessors\ncom.fasterxml.jackson.dataformat.xml.XmlPrettyPrinter\ncom.fasterxml.jackson.dataformat.xml.XmlTypeResolverBuilder$1\ncom.fasterxml.jackson.dataformat.xml.XmlTypeResolverBuilder$XmlClassNameIdResolver\ncom.fasterxml.jackson.dataformat.xml.XmlTypeResolverBuilder$XmlMinimalClassNameIdResolver\ncom.fasterxml.jackson.dataformat.xml.XmlTypeResolverBuilder\ncom.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlCData\ncom.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper\ncom.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty\ncom.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement\ncom.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlText\ncom.fasterxml.jackson.dataformat.xml.annotation.package-info\ncom.fasterxml.jackson.dataformat.xml.deser.ElementWrappable\ncom.fasterxml.jackson.dataformat.xml.deser.ElementWrapper\ncom.fasterxml.jackson.dataformat.xml.deser.FromXmlParser$1\ncom.fasterxml.jackson.dataformat.xml.deser.FromXmlParser$Feature\ncom.fasterxml.jackson.dataformat.xml.deser.FromXmlParser\ncom.fasterxml.jackson.dataformat.xml.deser.WrapperHandlingDeserializer\ncom.fasterxml.jackson.dataformat.xml.deser.XmlBeanDeserializerModifier\ncom.fasterxml.jackson.dataformat.xml.deser.XmlDeserializationContext\ncom.fasterxml.jackson.dataformat.xml.deser.XmlReadContext\ncom.fasterxml.jackson.dataformat.xml.deser.XmlTextDeserializer\ncom.fasterxml.jackson.dataformat.xml.deser.XmlTokenStream\ncom.fasterxml.jackson.dataformat.xml.jaxb.XmlJaxbAnnotationIntrospector\ncom.fasterxml.jackson.dataformat.xml.package-info\ncom.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator$Feature\ncom.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator\ncom.fasterxml.jackson.dataformat.xml.ser.UnwrappingXmlBeanSerializer\ncom.fasterxml.jackson.dataformat.xml.ser.XmlBeanPropertyWriter\ncom.fasterxml.jackson.dataformat.xml.ser.XmlBeanSerializer\ncom.fasterxml.jackson.dataformat.xml.ser.XmlBeanSerializerBase\ncom.fasterxml.jackson.dataformat.xml.ser.XmlBeanSerializerModifier\ncom.fasterxml.jackson.dataformat.xml.ser.XmlSerializerProvider\ncom.fasterxml.jackson.dataformat.xml.util.AnnotationUtil\ncom.fasterxml.jackson.dataformat.xml.util.CaseInsensitiveNameSet\ncom.fasterxml.jackson.dataformat.xml.util.DefaultXmlPrettyPrinter$FixedSpaceIndenter\ncom.fasterxml.jackson.dataformat.xml.util.DefaultXmlPrettyPrinter$Indenter\ncom.fasterxml.jackson.dataformat.xml.util.DefaultXmlPrettyPrinter$Lf2SpacesIndenter\ncom.fasterxml.jackson.dataformat.xml.util.DefaultXmlPrettyPrinter$NopIndenter\ncom.fasterxml.jackson.dataformat.xml.util.DefaultXmlPrettyPrinter\ncom.fasterxml.jackson.dataformat.xml.util.Stax2JacksonReaderAdapter\ncom.fasterxml.jackson.dataformat.xml.util.StaxUtil$Base64Mapper\ncom.fasterxml.jackson.dataformat.xml.util.StaxUtil\ncom.fasterxml.jackson.dataformat.xml.util.TypeUtil\ncom.fasterxml.jackson.dataformat.xml.util.XmlInfo\ncom.fasterxml.jackson.dataformat.xml.util.XmlRootNameLookup"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 0.5,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 0.5,
+                "value": "jackson-dataformat-xml-2.23.1.jar"
+              }
+            ],
+            "concludedValue": "jackson-dataformat-xml-2.23.1.jar"
+          }
+        ]
+      },
+      "tags": [
+        "xml"
+      ]
+    }
+  ],
+  "dependencies": [],
+  "annotations": [
+    {
+      "bom-ref": "metadata-annotations",
+      "subjects": [
+        "urn:uuid:8644709f-f790-49c9-88aa-5455cf19120a"
+      ],
+      "annotator": {
+        "component": {
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "12.9.3",
+          "purl": "pkg:npm/%40cyclonedx/cdxgen@12.9.3",
+          "type": "application",
+          "bom-ref": "pkg:npm/@cyclonedx/cdxgen@12.9.3",
+          "publisher": "OWASP Foundation",
+          "authors": [
+            {
+              "name": "OWASP Foundation"
+            }
+          ]
+        }
+      },
+      "timestamp": "2026-12-13T08:58:33Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 13, 2026 with cdxgen. The data was captured during the build lifecycle phase. The package type in this SBOM is maven with a single purl namespace 'com.fasterxml.jackson.dataformat' described under components. The components were identified from the source files: jackson-dataformat-xml-2.23.1.jar, war-deps-yHU9zZ\\jackson-dataformat-xml-2.23.1.jar."
+    }
+  ]
+}

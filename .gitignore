@@ -1,0 +1,29 @@
+# Python caches / virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.venv-*/
+
+# Build outputs
+build/
+dist/
+
+# Local engine / agent runtime state
+pg_agent_engine/
+pg_agent_runs/
+pg_agent_mcp/
+.pg_linux_data/
+.pg_local_data/
+runs/
+demo_run/
+*.sqlite
+*.sqlite3
+
+# deploy/linux runtime artifacts and secrets
+**/deploy/linux/.env
+**/deploy/linux/certs/
+**/deploy/linux/run/
+**/deploy/linux/logs/
+**/deploy/linux/data/

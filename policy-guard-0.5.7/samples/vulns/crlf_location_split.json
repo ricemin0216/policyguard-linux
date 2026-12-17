@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0080",
+  "vuln_type": "crlf_injection",
+  "cwe": "CWE-93",
+  "title": "登录回跳接口 CRLF 响应头注入",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "auth.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://auth.example.com/login/redirect?url=https%3A%2F%2Fauth.example.com%2Fhome%0d%0aSet-Cookie%3Aevil%3D1",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://auth.example.com/"
+    },
+    "query": {"url": "https://auth.example.com/home\r\nSet-Cookie: evil=1"},
+    "client_ip": "203.0.113.136"
+  },
+  "description": "新增漏洞类型：换行符进入 Location 响应头拆分出 Set-Cookie，参数值命中 CRLF 特征"
+}

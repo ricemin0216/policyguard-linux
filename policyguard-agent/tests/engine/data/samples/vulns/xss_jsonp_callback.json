@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0060",
+  "vuln_type": "xss",
+  "cwe": "CWE-79",
+  "title": "数据接口 JSONP 回调 XSS",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "data.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://data.example.com/api/jsonp?callback=alert%281%29%2F%2F",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://data.example.com/"
+    },
+    "query": {"callback": "alert(1)//"},
+    "client_ip": "203.0.113.130"
+  },
+  "description": "边界样本：JSONP 回调函数载荷，alert 特征匹配生成参数校验与 RASP 检测规则"
+}

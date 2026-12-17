@@ -1,0 +1,1195 @@
+{
+  "version": "0.3.0",
+  "acceptance_snapshot": "0.3.0-acceptance-8",
+  "finalized_at_utc": "2026-11-02T09:59:22.113951+00:00",
+  "client_timezone": "Asia/Shanghai",
+  "platform_tested": "macOS arm64",
+  "original_metric_results": {
+    "strategy_types": "8/8",
+    "generation": {
+      "success": 119,
+      "total": 119
+    },
+    "checks": {
+      "correct": 101,
+      "total": 101,
+      "exact_integrity_cases": 101
+    },
+    "semantic_expectations": {
+      "success": 34,
+      "total": 34
+    }
+  },
+  "scanner_supported_surface": {
+    "cases": 197,
+    "expected_positive_cases": 102,
+    "expected_negative_cases": 95,
+    "case_tp": 102,
+    "case_fp": 0,
+    "case_fn": 0,
+    "case_tn": 95,
+    "binary_case_accuracy": 1.0,
+    "exact_case_matches": 197,
+    "exact_case_agreement": 1.0,
+    "finding_tp": 104,
+    "finding_fp": 0,
+    "finding_fn": 0,
+    "finding_precision": 1.0,
+    "finding_recall": 1.0,
+    "negative_case_specificity": 1.0
+  },
+  "scanner_all_cases": {
+    "cases": 252,
+    "expected_positive_cases": 131,
+    "expected_negative_cases": 121,
+    "case_tp": 104,
+    "case_fp": 0,
+    "case_fn": 27,
+    "case_tn": 121,
+    "binary_case_accuracy": 0.892857,
+    "exact_case_matches": 224,
+    "exact_case_agreement": 0.888889,
+    "finding_tp": 105,
+    "finding_fp": 1,
+    "finding_fn": 41,
+    "finding_precision": 0.990566,
+    "finding_recall": 0.719178,
+    "negative_case_specificity": 1.0
+  },
+  "workflow_cases": {
+    "passed": 15,
+    "total": 15
+  },
+  "unit_tests": {
+    "passed": 90,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "warnings": 1
+  },
+  "native_executable": {
+    "path": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-macos-arm64",
+    "sha256": "186b718d3dc7cf6b624c68ea542a40f71b62268bd2446ef70a96eefe14c83d8d",
+    "same_language_files_scanned": 2,
+    "packaged_evaluation": {
+      "status": 200,
+      "generation_success": 119,
+      "generation_total": 119,
+      "check_correct": 101,
+      "check_total": 101,
+      "exact_integrity_cases": 101
+    },
+    "uploaded_source_executed": false,
+    "history_count": 2,
+    "download_status": 200,
+    "scanning_cases_verified": 252,
+    "description_files_verified": 50,
+    "sample_files_verified": 530,
+    "embedded_sample_and_rule_files_compared": 531,
+    "scanning_rules_verified": 21,
+    "packaged_rules_sha256": "98b995f84df17ccab2f495ecf6dc7938634df608127b24419cc6633d020cb8ea",
+    "embedded_python_modules": [
+      "app.scanning.scanner",
+      "app.scanning.python_summary",
+      "app.scanning.helper_summary"
+    ],
+    "package_content_comparison": "exact_bytes_against_current_source",
+    "onefile_archive_sha256": "a8b3cb30c136d99fcdfea06ad1480f923cc480cda4304299172d8943ac556c9e",
+    "package_content_evidence": "reports/package-content-0.3.0.json"
+  },
+  "limitations": [
+    "Internal synthetic corpora and internally authored labels; no third-party independent production benchmark or production accuracy estimate.",
+    "All 119 newly expanded and existing confirmation records are synthetic upstream inputs with live_target_tested=false; generation success is not dynamic vulnerability confirmation.",
+    "Supported surface: 197 cases, 104 finding TP, 0 FP, 0 FN; all 252 cases: 105 TP, 1 FP, 41 FN, 71.92% finding recall and 88.89% exact case agreement.",
+    "The 30-case security-category expansion has 4 finding TP, 0 FP, 26 FN and 15 TN; only two of fifteen new positive categories entered the supported surface.",
+    "Fifty-five pre-declared capability-gap cases remain; thirteen newly expanded categories still have no supported positive detection case. Safe-control TNs are not detection coverage.",
+    "Multi-candidate upload produced SQL injection and RCE candidates and passed draft/revision/download checks; uploaded source was parsed only and never executed or deployed.",
+    "Three historical CVE experiments demonstrated ModSecurity dynamic before/after control in the owned isolated lab; this does not establish APISIX or OpenRASP native dynamic blocking.",
+    "Current RASP run validates Node vm syntax, RegExp construction and registration only (38/38); native OpenRASP agent integration remains untested.",
+    "Windows native executable untested; current native smoke covers macOS arm64 only.",
+    "Native ModSecurity/APISIX/OpenRASP load, legitimate-traffic false blocking and production deployment/rollback were not rerun in this sample-expansion acceptance.",
+    "No controlled latency or resource benchmark was performed; no speedup or resource-reduction claim is made.",
+    "Temporary generated policies are not root-cause fixes; affected software still requires upgrade or vendor remediation."
+  ],
+  "report_sha256": {
+    "evaluation-0.3.0.json": "a40e60ca28d1f05cf08a5c243df434dc0c4660c3f2e1808fa452433823c9cdfb",
+    "generation-sample-review-0.3.0.json": "435a1b8533f66c1ca6a3175320337b87f3fb031a53168a9d3d9171c6a9994493",
+    "onefile-method-summary-smoke-0.3.0.json": "37ba8cc04bfdd1473fbc981f7f6e4147416708f2b1cf271d379bed43321ae678",
+    "onefile-smoke-0.3.0.json": "78cc79d7dd6f2dcecc68fb763147a831ecf37ccf3e1d7801d893954e8d41be20",
+    "openrasp-acceptance-0.3.0-before-15-categories.json": "0067437bfacd3afc328105bb5f96db1b3746be9a9d2ec5eafe2596b9a37cb440",
+    "openrasp-acceptance-0.3.0.json": "befc55f4c5fce41cb9edab0367d86233f60cccda834a6c8a4d4480dd5f91d3bc",
+    "package-content-0.3.0.json": "dde2f1c27bd7c70a6a829abd407be0068797397f092c8c9a8e3c7b02a8965498",
+    "policy-gold-review-0.3.0.json": "5d729441a2d5bba7753941878d0ffe6151486192fa69167ffdf557c3d47afa16",
+    "sample-manifest-0.3.0.sha256": "bcb43b22be01668b4297da43f3fb1cbf052ac17dbdbdbadf1baed2299aab1dfb",
+    "scanning-acceptance-0.3.0-before-method-improvement.json": "bd33fdecfe53897143ff9e7d9c6ff05101041250572a755328b8f0965b9390f6",
+    "scanning-acceptance-0.3.0-method-improvement-dual.json": "437c812c858d999f667ef6ac23de46855a07668c0031ecb730f1479c28439901",
+    "scanning-acceptance-0.3.0-method-validation-postfix-regression.json": "6e1419139467b3c74d7515ca9f2f465ee34e1ec1d5036ffc62718df89465ad4a",
+    "scanning-acceptance-0.3.0-method-validation-primary.json": "d7a131ea80169112dc6debda87ee56e6f7ffa1ae7dd36dd9224de77b622d22e1",
+    "scanning-acceptance-0.3.0.json": "4c6ff5c7939fc281b52dfac9a6443f7426256b99a58b5b9acb480ff6ddbe3868",
+    "scanning-independent-acceptance-0.3.0.json": "30fece091a87424853d7cc1a368469bd3b01c4079c4a58d01d0650c7f26acaba",
+    "scanning-manifest-0.3.0-method-validation-labels-frozen.json": "e92b6f6a32fd23cf9f847ee3ab01d979dbf0574dc7d1fd89f93bbc5cd146bf99",
+    "scanning-method-improvement-comparison-0.3.0.json": "33eab0fd846c1f4442f3cbe869bd0a42ccb54193fb2e27306f2c5543c8793834",
+    "scanning-method-improvement-description-v2-0.3.0.json": "c3464069d985ea29dbed656990891ddf9207e4c82856b7320fa047e8ca7a3ffa",
+    "scanning-method-improvement-description-v2-0.3.0.sha256": "168352e8adadd9b019e007c6e95acad3a94c8445edb6616a498968a606c85467",
+    "scanning-method-validation-labels-0.3.0.sha256": "a40990e4eb0e7c834a7f720b5ccb7cc7ebd406fde02c271bffa5a9ede4927d37",
+    "scanning-method-validation-protocol-0.3.0.json": "4fade3cce1434478d1106551b9689405554c7593fae33924ce0a546f748ce6e2",
+    "scanning-precision-recall-comparison-0.3.0.json": "18d4a01abb4a372496edda56c72d57b3585a4dd0d3678c3e976018cd67c5ac5e",
+    "security-category-expansion-2026-11-02.json": "d4e5fb9614409e1d32ef6dbc742a2192ef973dc6ca7bb4d6bee99c6d6a9c567e",
+    "test-results-0.3.0.xml": "88d4fcbf1030710cb60f27dff98744945753081ae93fa0f969c3f53f0d28b925",
+    "ui-acceptance-0.3.0.json": "27208e5b0dc3d11487583408a2586a9911ab108b22b7910230c97a5795577531",
+    "workflow-acceptance-0.3.0.json": "4ef6853bfb9e6ad5a4d0d66d85674066d5dafa8f12aa3849ec56d57f6fd3582e"
+  },
+  "code_sha256": {
+    "app/__init__.py": "56b5e91c3bb77ab933c25fd65eba883419bdc5691cc94cb9dc840e8f4e3674eb",
+    "app/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/routes_code.py": "0f60b2ae691110c75a87ff3ae0e4047de00e745dc9e4f9a1aaeb1a6eb8f8ec09",
+    "app/api/routes_evaluate.py": "77b9f53d761c0b9de18e1136621f349878335c8d9b39f2228fa5d92bb0fc732d",
+    "app/api/routes_export.py": "c83881de9e8e26538bf33970d986ca26ac07653709bafd1d48bf0092463382fd",
+    "app/api/routes_generate.py": "3e88a31e29bd83097efac300efc49bff7beb778a6e587fff6e1f5ddd30e7ba0e",
+    "app/api/routes_meta.py": "6f4feac36de1e73aeaa4b0e64baec3dacc970135dfb5d56abe9a52f9fb1b61f1",
+    "app/api/routes_validate.py": "bcec88a76a6a49f38273183fe0eec982c203b4c2046ca86d4364fd65a531dfaa",
+    "app/api/schemas.py": "3bfd9454b8bdadbe876ab42b67629da34186c4777b3d658693e0c29b2cdbdc11",
+    "app/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/core/code_workflow.py": "1477fe4b2e6d31ddc38f84f0ceaeef4a5b355861ddb665f70def6ff5809ac5da",
+    "app/core/evaluator.py": "82c8bae6b2665abb6c1a12b3d73035c6dcb98b8412089a8d87d8642f86c5d87f",
+    "app/core/extractor.py": "cf12f4eed5b2d9e8c05de99ac6c41675e9caed78996b7b0bc36dd384d81a77e3",
+    "app/core/generator.py": "af33638a34b04d87600c50fbf6a5171480bec0afe3754ca93bd30e443ec6ef88",
+    "app/core/http_body.py": "3d4b5ed7c01e9ff48b6b08c6cc23b3fb124890f4ede729b1e5281a4c551c9e98",
+    "app/core/paths.py": "5ea87497645a1109450c614b855ab3aae3b18dc822704101986a1d9032704631",
+    "app/core/registry.py": "1a5dfe113ea0aa38bc1fbe7e2d17467af797aa3642cd557805dd6bcf92923ef0",
+    "app/core/validator/__init__.py": "c14ba139258c27e5d6fae463ba0ce6c9ba16d8f2f820b29cebc24d03f524b841",
+    "app/core/validator/conflict.py": "96539fe045d818c0bde2254d49b14dbfbbaf5cdc23d4d84bd5fbcb33722adecd",
+    "app/core/validator/integrity.py": "1c01b6db8c3a9a65da8f2a0848337f29c493f253d82d590fa085b156ff216ae5",
+    "app/exporters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/exporters/docx.py": "6a3e351b68f9294d577119ee97c6ce11d6be516c6184ca89adb32cca3851dc66",
+    "app/launcher.py": "063de0bcb20246af11d41366eb1648430f454127e006467fe26be1f6b4726fc1",
+    "app/main.py": "278c80178bd156430dce6c4ca1a0053e3a21d76b8e73202de430a691ed1dbb8b",
+    "app/models/__init__.py": "41ffd953a3c24dc0ca74d8b40940dbab7cc3dd45474de3b987ecb85ddd7d588b",
+    "app/models/policy.py": "396ded0d40d47360d8d02b247250f78a202369690947719724a9fa1e96182e6d",
+    "app/models/report.py": "68c8b5ac6ccbeaa801ab75421cb702aa56a4b38e96cff9612e41654abd4fe0a8",
+    "app/models/vuln.py": "d5d0ce1fa70c31dd828a8ddd65bbc56864b6fe3a20001268dfcad8235648d4f2",
+    "app/renderers/__init__.py": "88d018079c93fc21d36298efc38675efa1092232503fdf32eaf2f15859a55eb2",
+    "app/renderers/abstract.py": "5885ddcb816fdb3725ca8ac34c44b26ef7ee36e5ec7fb72b4539cb003ddba5c2",
+    "app/renderers/apisix.py": "245628bf0787d2cdd816d9cad3945f93272020aaf990bd29d2dbe4e7be0a9090",
+    "app/renderers/modsecurity.py": "b2727c22c826b9c5f5d22b63898f353a57a34f9ca09cc0f475bfeee920415543",
+    "app/renderers/openrasp.py": "a565aa277ee2ab56716d0f8278be3ab1418c17d64f184a36df9645cda0482a4e",
+    "app/scanning/__init__.py": "4f8d4172f4d0713a4ca028f5b976384f905535a5e6193c0bab64360195f24a1e",
+    "app/scanning/helper_summary.py": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2",
+    "app/scanning/python_summary.py": "b5f72b77ae59d451db6b6f3cb8842d63d0e33c42cb3fdc88fc6a09de7812b113",
+    "app/scanning/scanner.py": "577b89a83f9f42abee510de718768c310157e64872dc91b7dad271f3be2f738d",
+    "eval/check_environment.py": "b2ec144a69d83d9d16857b7160942631244501a61ee0cd664729e3fcc6339f1e",
+    "eval/run_eval.py": "1256a5102158801fb87df64b75649ea7fab68fcf8c5dceedf0927c258837b712",
+    "eval/run_rasp_eval.py": "3317c8128981c7867ebd2d040fd2df096628205b67872b567d4e2d90e1181bbd",
+    "eval/run_scan_eval.py": "8f1974fe3bdc272c3444be66b68783bff3a598741832fd025a03eaba62f6a8b7",
+    "eval/run_workflow_eval.py": "671dbe2703e1f49e7b21990d7cc87391d4f5ac97c15d25321d4d85c34acd2b23",
+    "rules/scanning.yml": "98b995f84df17ccab2f495ecf6dc7938634df608127b24419cc6633d020cb8ea",
+    "samples/scanning_cases/manifest.json": "3795a0fea920d7b1923ccd15967a13925e61949255d2b08c1f93acaa68b46ea0",
+    "samples/workflow_cases/manifest.json": "854007c20c8e6567abf2f19e5154370be712e9b1ad64c3efc434771317e84135",
+    "tests/test_acceptance.py": "4dbf0d3727371918072d1508234aa1ec8aaedb8dea9f5cc3d8e59c91662c7bc3"
+  },
+  "acceptance_document_sha256": {
+    "README.md": "d81fe4e4acb44c9752d124dde78c34157fb0ca3fbc6ce82a068f5098b1bb9f3f",
+    "验收说明.md": "2562ec830f69b4d6ca5c5180d56327f42dbeffc97539ac1d39adc469725b994a",
+    "验收口径与边界.md": "0dacf78b72f24e8cddd70b8821fa131d342f928e0859dd2b06e72a94eb2685c4",
+    "samples/scanning_cases/README.md": "c2cfaa87d41abddac628b87b4744e03d7764208100e4bff96fdc5033babaf548"
+  },
+  "security_category_expansion": {
+    "dataset_version": "security_category_expansion_2026_11_02",
+    "added": {
+      "confirmed_records": 15,
+      "policy_cases": 15,
+      "scanning_cases": 30,
+      "multi_candidate_positive_cases": 15,
+      "safe_controls": 15,
+      "workflow_cases": 1
+    },
+    "before": {
+      "generation": 104,
+      "policy_cases": 86,
+      "scanning_supported": {
+        "cases": 193,
+        "finding_tp": 100,
+        "finding_fp": 0,
+        "finding_fn": 0,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "exact_case_matches": 193,
+        "exact_case_agreement": 1.0
+      },
+      "scanning_all": {
+        "cases": 222,
+        "finding_tp": 101,
+        "finding_fp": 1,
+        "finding_fn": 15,
+        "finding_precision": 0.990196,
+        "finding_recall": 0.87069,
+        "exact_case_matches": 207,
+        "exact_case_agreement": 0.932432
+      },
+      "workflow_total": 14
+    },
+    "after": {
+      "generation": {
+        "total": 119,
+        "success": 119,
+        "rate": 1.0,
+        "semantic_expectation_cases": 34,
+        "semantic_expectation_success": 34
+      },
+      "policy_cases": {
+        "total": 101,
+        "correct": 101,
+        "accuracy": 1.0,
+        "exact_integrity_cases": 101,
+        "integrity_issue_counts": {
+          "tp": 46,
+          "fp": 0,
+          "fn": 0
+        },
+        "conflict_issue_counts": {
+          "tp": 53,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "scanning_supported": {
+        "cases": 197,
+        "finding_tp": 104,
+        "finding_fp": 0,
+        "finding_fn": 0,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "exact_case_matches": 197,
+        "exact_case_agreement": 1.0
+      },
+      "scanning_all": {
+        "cases": 252,
+        "finding_tp": 105,
+        "finding_fp": 1,
+        "finding_fn": 41,
+        "finding_precision": 0.990566,
+        "finding_recall": 0.719178,
+        "exact_case_matches": 224,
+        "exact_case_agreement": 0.888889
+      },
+      "new_split": {
+        "cases": 30,
+        "expected_positive_cases": 15,
+        "expected_negative_cases": 15,
+        "case_tp": 2,
+        "case_fp": 0,
+        "case_fn": 13,
+        "case_tn": 15,
+        "binary_case_accuracy": 0.566667,
+        "exact_case_matches": 17,
+        "exact_case_agreement": 0.566667,
+        "finding_tp": 4,
+        "finding_fp": 0,
+        "finding_fn": 26,
+        "finding_precision": 1.0,
+        "finding_recall": 0.133333,
+        "negative_case_specificity": 1.0
+      },
+      "workflow_total": 15,
+      "workflow_passed": 15
+    },
+    "multi_candidate_upload": {
+      "id": "python_multi_candidate_update",
+      "ok": true,
+      "finding_types": [
+        "rce",
+        "sql_injection"
+      ]
+    },
+    "limitations": [
+      "Thirteen categories remain declared static-detection gaps; new multi-candidate positives contribute 26 expected findings and 26 FN.",
+      "Supported-surface metrics cover only declared rules and are not production accuracy.",
+      "Workflow success proves local candidate/version/bundle behavior, not product deployment or exploit blocking."
+    ],
+    "evidence": "reports/security-category-expansion-2026-11-02.json"
+  },
+  "rasp_validation": {
+    "current_run": "executed_node_vm_syntax_registration_only",
+    "node_version": "v24.22.1",
+    "total_vulnerability_samples": 119,
+    "plugin_supported_samples": 38,
+    "plugin_load_passed": 38,
+    "registered_callback_count": 44,
+    "manual_rasp_suggestion_samples": 33,
+    "samples_without_rasp_rule": 48,
+    "scope": "Node vm syntax/RegExp construction/registration only; actual OpenRASP agent integration remains untested",
+    "evidence": "reports/openrasp-acceptance-0.3.0.json"
+  },
+  "scanner_precision_optimization": {
+    "new_regression_cases": 19,
+    "labels_fixed_before_rule_changes": true,
+    "supported_surface_before": {
+      "cases": 83,
+      "expected_positive_cases": 45,
+      "expected_negative_cases": 38,
+      "case_tp": 45,
+      "case_fp": 19,
+      "case_fn": 0,
+      "case_tn": 19,
+      "binary_case_accuracy": 0.771084,
+      "exact_case_matches": 64,
+      "exact_case_agreement": 0.771084,
+      "finding_tp": 45,
+      "finding_fp": 19,
+      "finding_fn": 0,
+      "finding_precision": 0.703125,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.5
+    },
+    "supported_surface_after": {
+      "cases": 83,
+      "expected_positive_cases": 45,
+      "expected_negative_cases": 38,
+      "case_tp": 45,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 38,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 83,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 45,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "all_cases_before": {
+      "cases": 112,
+      "expected_positive_cases": 61,
+      "expected_negative_cases": 51,
+      "case_tp": 45,
+      "case_fp": 19,
+      "case_fn": 16,
+      "case_tn": 32,
+      "binary_case_accuracy": 0.6875,
+      "exact_case_matches": 77,
+      "exact_case_agreement": 0.6875,
+      "finding_tp": 45,
+      "finding_fp": 19,
+      "finding_fn": 16,
+      "finding_precision": 0.703125,
+      "finding_recall": 0.737705,
+      "negative_case_specificity": 0.627451
+    },
+    "all_cases_after": {
+      "cases": 112,
+      "expected_positive_cases": 61,
+      "expected_negative_cases": 51,
+      "case_tp": 45,
+      "case_fp": 0,
+      "case_fn": 16,
+      "case_tn": 51,
+      "binary_case_accuracy": 0.857143,
+      "exact_case_matches": 96,
+      "exact_case_agreement": 0.857143,
+      "finding_tp": 45,
+      "finding_fp": 0,
+      "finding_fn": 16,
+      "finding_precision": 1.0,
+      "finding_recall": 0.737705,
+      "negative_case_specificity": 1.0
+    },
+    "false_positives_eliminated": 19,
+    "supported_true_positives_preserved": 45,
+    "declared_gap_false_negatives_preserved": 16,
+    "baseline_report": "reports/scanning-acceptance-0.3.0-expanded-before-precision.json",
+    "optimized_report": "reports/scanning-acceptance-0.3.0-before-holdout-fixes.json",
+    "evidence_sha256": {
+      "scanning-acceptance-0.3.0-before-precision.json": "cd1e4c7f1ebd98aec66471c0cf3c0088c2cb49f429ce7cb9d41e45debc7bf554",
+      "scanning-acceptance-0.3.0-expanded-before-precision.json": "a6077ccc4f6a339ac2e5dde7b833eb253bae54d4b353aab326f0ef5e3c9506b0",
+      "scanning-rules-0.3.0-before-precision.yml": "79f3f981862bc51160cb137bc1c32e6b1b53be4026c15ea700b5ed15727367aa",
+      "release-acceptance-0.3.0-before-precision.json": "27c7fcc3720c757ae1819e271e5eb15f49ed9be9b453bc553a2a401e91a2fbeb"
+    },
+    "scope": "previous_83_case_tuning_regression; superseded as primary evidence by holdout_validation"
+  },
+  "holdout_validation": {
+    "version": "0.3.0",
+    "comparison_id": "0.3.0-holdout-precision-recall-1",
+    "compared_at_utc": "2026-10-29T12:43:47.304974+00:00",
+    "design": {
+      "holdout_split": "holdout_precision_2026_10_29",
+      "holdout_cases": 30,
+      "holdout_positive_cases": 15,
+      "holdout_negative_cases": 15,
+      "labels_frozen_before_engine_observation": true,
+      "labels_unchanged_after_execution": true,
+      "rules_unchanged_during_primary_comparison": true,
+      "internal_holdout_not_third_party_benchmark": true,
+      "frozen_manifest_sha256": "2051b7c5f185c140345fb5aea85012e3c33c553bfe546834070eb077202e56a7",
+      "subsequent_use": "The 30 cases were reviewed for targeted fixes and are regression inputs for the current rules, not an untouched holdout."
+    },
+    "rule_sets": {
+      "before": {
+        "rules": 18,
+        "sha256": "79f3f981862bc51160cb137bc1c32e6b1b53be4026c15ea700b5ed15727367aa",
+        "report": "reports/scanning-acceptance-0.3.0-holdout-old-rules.json"
+      },
+      "after": {
+        "rules": 20,
+        "sha256": "308575de2f8d5a318047749aa41af91b027eb22f4457f6e44b7cb1506aefb73b",
+        "report": "reports/scanning-acceptance-0.3.0-before-holdout-fixes.json"
+      }
+    },
+    "holdout": {
+      "before": {
+        "cases": 30,
+        "expected_positive_cases": 15,
+        "expected_negative_cases": 15,
+        "case_tp": 14,
+        "case_fp": 14,
+        "case_fn": 1,
+        "case_tn": 1,
+        "binary_case_accuracy": 0.5,
+        "exact_case_matches": 15,
+        "exact_case_agreement": 0.5,
+        "finding_tp": 14,
+        "finding_fp": 14,
+        "finding_fn": 1,
+        "finding_precision": 0.5,
+        "finding_recall": 0.933333,
+        "negative_case_specificity": 0.066667
+      },
+      "after": {
+        "cases": 30,
+        "expected_positive_cases": 15,
+        "expected_negative_cases": 15,
+        "case_tp": 14,
+        "case_fp": 4,
+        "case_fn": 1,
+        "case_tn": 11,
+        "binary_case_accuracy": 0.833333,
+        "exact_case_matches": 25,
+        "exact_case_agreement": 0.833333,
+        "finding_tp": 14,
+        "finding_fp": 4,
+        "finding_fn": 1,
+        "finding_precision": 0.777778,
+        "finding_recall": 0.933333,
+        "negative_case_specificity": 0.733333
+      },
+      "delta": {
+        "finding_precision": 0.277778,
+        "finding_recall": 0.0,
+        "finding_fp": -10,
+        "finding_fn": 0,
+        "exact_case_agreement": 0.333333
+      }
+    },
+    "supported_surface": {
+      "before": {
+        "cases": 113,
+        "expected_positive_cases": 60,
+        "expected_negative_cases": 53,
+        "case_tp": 59,
+        "case_fp": 33,
+        "case_fn": 1,
+        "case_tn": 20,
+        "binary_case_accuracy": 0.699115,
+        "exact_case_matches": 79,
+        "exact_case_agreement": 0.699115,
+        "finding_tp": 59,
+        "finding_fp": 33,
+        "finding_fn": 1,
+        "finding_precision": 0.641304,
+        "finding_recall": 0.983333,
+        "negative_case_specificity": 0.377358
+      },
+      "after": {
+        "cases": 113,
+        "expected_positive_cases": 60,
+        "expected_negative_cases": 53,
+        "case_tp": 59,
+        "case_fp": 4,
+        "case_fn": 1,
+        "case_tn": 49,
+        "binary_case_accuracy": 0.955752,
+        "exact_case_matches": 108,
+        "exact_case_agreement": 0.955752,
+        "finding_tp": 59,
+        "finding_fp": 4,
+        "finding_fn": 1,
+        "finding_precision": 0.936508,
+        "finding_recall": 0.983333,
+        "negative_case_specificity": 0.924528
+      }
+    },
+    "all_cases": {
+      "before": {
+        "cases": 142,
+        "expected_positive_cases": 76,
+        "expected_negative_cases": 66,
+        "case_tp": 59,
+        "case_fp": 33,
+        "case_fn": 17,
+        "case_tn": 33,
+        "binary_case_accuracy": 0.647887,
+        "exact_case_matches": 92,
+        "exact_case_agreement": 0.647887,
+        "finding_tp": 59,
+        "finding_fp": 33,
+        "finding_fn": 17,
+        "finding_precision": 0.641304,
+        "finding_recall": 0.776316,
+        "negative_case_specificity": 0.5
+      },
+      "after": {
+        "cases": 142,
+        "expected_positive_cases": 76,
+        "expected_negative_cases": 66,
+        "case_tp": 59,
+        "case_fp": 4,
+        "case_fn": 17,
+        "case_tn": 62,
+        "binary_case_accuracy": 0.852113,
+        "exact_case_matches": 121,
+        "exact_case_agreement": 0.852113,
+        "finding_tp": 59,
+        "finding_fp": 4,
+        "finding_fn": 17,
+        "finding_precision": 0.936508,
+        "finding_recall": 0.776316,
+        "negative_case_specificity": 0.939394
+      }
+    },
+    "remaining_holdout_errors": [
+      {
+        "case_id": "holdout_python_sql_float_safe",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "sql_injection",
+            "file": "app.py",
+            "line": 6
+          }
+        ]
+      },
+      {
+        "case_id": "holdout_python_markup_html_escape_safe",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "xss",
+            "file": "app.py",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "case_id": "holdout_java_sql_double_safe",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "sql_injection",
+            "file": "App.java",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "case_id": "holdout_java_file_startswith_bypass",
+        "classification": "case_fn",
+        "expected": [
+          {
+            "vuln_type": "path_traversal",
+            "file": "App.java",
+            "line": 5
+          }
+        ],
+        "got": []
+      },
+      {
+        "case_id": "holdout_javascript_sql_number_parse_safe",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "sql_injection",
+            "file": "app.js",
+            "line": 3
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "precision_improved_on_holdout": true,
+      "recall_improved_on_holdout": false,
+      "recall_preserved_on_holdout": true,
+      "holdout_exact_agreement_100_percent": false,
+      "production_accuracy_claim": false
+    }
+  },
+  "targeted_rule_fix_iteration": {
+    "iteration": "targeted-holdout-fixes-1",
+    "report": "reports/scanning-holdout-fix-iteration-0.3.0.json",
+    "scope": "Targeted fixes after reviewing the previous holdout; the same 30 cases are now regression inputs, not an untouched holdout for the new rules.",
+    "labels_unchanged": true,
+    "before": {
+      "rules_sha256": "308575de2f8d5a318047749aa41af91b027eb22f4457f6e44b7cb1506aefb73b",
+      "scanning_report": "reports/scanning-acceptance-0.3.0-before-holdout-fixes.json",
+      "rules_snapshot": "reports/scanning-rules-0.3.0-before-holdout-fixes.yml",
+      "release_snapshot": "reports/release-acceptance-0.3.0-before-holdout-fixes.json",
+      "previous_holdout": {
+        "cases": 30,
+        "expected_positive_cases": 15,
+        "expected_negative_cases": 15,
+        "case_tp": 14,
+        "case_fp": 4,
+        "case_fn": 1,
+        "case_tn": 11,
+        "binary_case_accuracy": 0.833333,
+        "exact_case_matches": 25,
+        "exact_case_agreement": 0.833333,
+        "finding_tp": 14,
+        "finding_fp": 4,
+        "finding_fn": 1,
+        "finding_precision": 0.777778,
+        "finding_recall": 0.933333,
+        "negative_case_specificity": 0.733333
+      }
+    },
+    "after": {
+      "rules_sha256": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+      "scanning_report": "reports/scanning-acceptance-0.3.0-before-independent-expansion.json",
+      "previous_holdout_now_regression": {
+        "cases": 30,
+        "expected_positive_cases": 15,
+        "expected_negative_cases": 15,
+        "case_tp": 15,
+        "case_fp": 0,
+        "case_fn": 0,
+        "case_tn": 15,
+        "binary_case_accuracy": 1.0,
+        "exact_case_matches": 30,
+        "exact_case_agreement": 1.0,
+        "finding_tp": 15,
+        "finding_fp": 0,
+        "finding_fn": 0,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "negative_case_specificity": 1.0
+      }
+    },
+    "fixes": [
+      {
+        "area": "python_sql_injection",
+        "change": "Add float(...) sanitizer",
+        "effect": "Numeric conversion no longer reported as request-text SQL injection."
+      },
+      {
+        "area": "python_xss",
+        "change": "Add html.escape(...) sanitizer only to the plain HTML rule",
+        "effect": "Attribute-call HTML escaping recognized; separate script-context rule remains without that sanitizer."
+      },
+      {
+        "area": "java_sql_injection",
+        "change": "Add Double.parseDouble(...) sanitizer",
+        "effect": "Numeric primitive conversion recognized."
+      },
+      {
+        "area": "javascript_typescript_sql_injection",
+        "change": "Add Number.parseInt(...) sanitizer",
+        "effect": "Namespaced numeric parsing recognized."
+      },
+      {
+        "area": "java_path_traversal",
+        "change": "Add java.io.FileReader and java.io.FileInputStream sink forms",
+        "effect": "Fully qualified file sinks detected without suppressing prefix-bypass input."
+      }
+    ],
+    "remaining_limitations": [
+      "Sixteen pre-declared capability-gap positives remain FN.",
+      "One hundred percent on the previous holdout is now a targeted regression result, not independent generalization evidence.",
+      "No production accuracy, third-party benchmark, or dynamic exploit confirmation claim."
+    ]
+  },
+  "independent_acceptance": {
+    "version": "0.3.0",
+    "acceptance_snapshot": "0.3.0-acceptance-6",
+    "evaluated_at_utc": "2026-11-01T07:47:26.891625+00:00",
+    "protocol": {
+      "version": "0.3.0",
+      "protocol": "independent_acceptance_2026_11_01",
+      "frozen_at_utc": "2026-11-01T07:41:58.168129+00:00",
+      "before_engine_observation": true,
+      "total_cases": 172,
+      "new_cases": 30,
+      "new_positive_cases": 15,
+      "new_negative_cases": 15,
+      "per_language": "6 cases each: 3 positive and 3 negative",
+      "rules_count": 20,
+      "rules_sha256": "ad1e8a6b540412b2fa98e1ef74beb674a57b84ae9aff022fab4524377534e7ad",
+      "manifest_sha256": "17e4a043fa538b19e4a12b1d5ea40483e1a5f30b2592bef0e5e04d0f0e7643fa",
+      "frozen_manifest": "reports/scanning-manifest-0.3.0-independent-labels-frozen.json",
+      "hash_manifest": "reports/scanning-independent-labels-0.3.0.sha256",
+      "rule_or_label_changes_during_primary_acceptance": "not_permitted",
+      "source_execution": "not_performed_parse_only"
+    },
+    "labels_and_rules_unchanged": true,
+    "prior_142_case_results_unchanged": true,
+    "before_expansion": {
+      "supported_surface": {
+        "cases": 113,
+        "expected_positive_cases": 60,
+        "expected_negative_cases": 53,
+        "case_tp": 60,
+        "case_fp": 0,
+        "case_fn": 0,
+        "case_tn": 53,
+        "binary_case_accuracy": 1.0,
+        "exact_case_matches": 113,
+        "exact_case_agreement": 1.0,
+        "finding_tp": 60,
+        "finding_fp": 0,
+        "finding_fn": 0,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "negative_case_specificity": 1.0
+      },
+      "all_cases": {
+        "cases": 142,
+        "expected_positive_cases": 76,
+        "expected_negative_cases": 66,
+        "case_tp": 60,
+        "case_fp": 0,
+        "case_fn": 16,
+        "case_tn": 66,
+        "binary_case_accuracy": 0.887324,
+        "exact_case_matches": 126,
+        "exact_case_agreement": 0.887324,
+        "finding_tp": 60,
+        "finding_fp": 0,
+        "finding_fn": 16,
+        "finding_precision": 1.0,
+        "finding_recall": 0.789474,
+        "negative_case_specificity": 1.0
+      }
+    },
+    "independent_30_cases": {
+      "cases": 30,
+      "expected_positive_cases": 15,
+      "expected_negative_cases": 15,
+      "case_tp": 15,
+      "case_fp": 5,
+      "case_fn": 0,
+      "case_tn": 10,
+      "binary_case_accuracy": 0.833333,
+      "exact_case_matches": 25,
+      "exact_case_agreement": 0.833333,
+      "finding_tp": 15,
+      "finding_fp": 5,
+      "finding_fn": 0,
+      "finding_precision": 0.75,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 0.666667
+    },
+    "after_expansion": {
+      "supported_surface": {
+        "cases": 143,
+        "expected_positive_cases": 75,
+        "expected_negative_cases": 68,
+        "case_tp": 75,
+        "case_fp": 5,
+        "case_fn": 0,
+        "case_tn": 63,
+        "binary_case_accuracy": 0.965035,
+        "exact_case_matches": 138,
+        "exact_case_agreement": 0.965035,
+        "finding_tp": 75,
+        "finding_fp": 5,
+        "finding_fn": 0,
+        "finding_precision": 0.9375,
+        "finding_recall": 1.0,
+        "negative_case_specificity": 0.926471
+      },
+      "all_cases": {
+        "cases": 172,
+        "expected_positive_cases": 91,
+        "expected_negative_cases": 81,
+        "case_tp": 75,
+        "case_fp": 5,
+        "case_fn": 16,
+        "case_tn": 76,
+        "binary_case_accuracy": 0.877907,
+        "exact_case_matches": 151,
+        "exact_case_agreement": 0.877907,
+        "finding_tp": 75,
+        "finding_fp": 5,
+        "finding_fn": 16,
+        "finding_precision": 0.9375,
+        "finding_recall": 0.824176,
+        "negative_case_specificity": 0.938272
+      }
+    },
+    "errors": [
+      {
+        "case_id": "independent_python_sql_decimal_safe",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "sql_injection",
+            "file": "app.py",
+            "line": 6
+          }
+        ]
+      },
+      {
+        "case_id": "independent_java_sql_double_valueof",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "sql_injection",
+            "file": "App.java",
+            "line": 4
+          }
+        ]
+      },
+      {
+        "case_id": "independent_java_file_single_equals",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "path_traversal",
+            "file": "App.java",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "case_id": "independent_javascript_sql_number_parsefloat",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "sql_injection",
+            "file": "app.js",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "case_id": "independent_typescript_markup_number_safe",
+        "classification": "case_fp",
+        "expected": [],
+        "got": [
+          {
+            "vuln_type": "xss",
+            "file": "app.ts",
+            "line": 3
+          }
+        ]
+      }
+    ],
+    "conclusion": {
+      "independent_positive_recall": "15/15 = 100%",
+      "independent_finding_precision": "15/20 = 75.00%",
+      "independent_exact_case_agreement": "25/30 = 83.33%",
+      "previous_100_percent_generalized_to_new_safe_controls": false,
+      "production_accuracy_claim": false
+    },
+    "remaining_limitations": [
+      "Five new safe controls are false positives: Python Decimal, Java Double.valueOf, Java single exact equals, JavaScript Number.parseFloat, and TypeScript Number in HTML text.",
+      "Sixteen pre-declared capability-gap positives remain FN.",
+      "Internal synthetic samples are not a third-party benchmark or dynamic exploit confirmation."
+    ]
+  },
+  "browser_acceptance": {
+    "checked_at_utc": "2026-11-01T09:11:34+00:00",
+    "url": "http://127.0.0.1:8010/",
+    "project_name": "方法改进浏览器验收",
+    "target_base_url": "https://app.example.com",
+    "browser_operation": {
+      "in_app_surface": "hidden",
+      "dom_activation_used": true,
+      "file_inputs_used": true
+    },
+    "description_uploads": [
+      {
+        "format": "DOCX",
+        "source": "samples/scanning_cases/validation_python_sql_fstring_helper/app.py",
+        "description": "samples/scanning_cases/validation_python_sql_fstring_helper/description.docx",
+        "status": "passed",
+        "candidate_findings": 1,
+        "vuln_type": "sql_injection",
+        "location": "app.py:4",
+        "ui_detection_explanation": "请求数据经项目内函数摘要流入 SQL 执行点",
+        "recognized_hints": 1,
+        "matched_source_findings": 1,
+        "added_candidates": 0
+      },
+      {
+        "format": "TXT",
+        "source": "samples/scanning_cases/method_python_ssrf_session/app.py",
+        "description": "samples/scanning_cases/method_python_ssrf_session/description.txt",
+        "status": "passed",
+        "candidate_findings": 1,
+        "vuln_type": "ssrf",
+        "location": "app.py:6",
+        "recognized_hints": 1,
+        "matched_source_findings": 1,
+        "added_candidates": 0
+      },
+      {
+        "format": "MD",
+        "source": "samples/scanning_cases/validation_javascript_ssrf_axios_post/app.js",
+        "description": "samples/scanning_cases/validation_javascript_ssrf_axios_post/description.md",
+        "status": "passed",
+        "candidate_findings": 1,
+        "vuln_type": "ssrf",
+        "location": "app.js:3",
+        "recognized_hints": 1,
+        "matched_source_findings": 1,
+        "added_candidates": 0
+      }
+    ],
+    "patch": {
+      "status": "passed",
+      "revision": "r0001-a878677b",
+      "policies": 1,
+      "integrity": "passed",
+      "conflicts": 0,
+      "route": "ANY /search"
+    },
+    "tabs_verified": [
+      "上传与扫描",
+      "核对发现与接口",
+      "生成临时防护包",
+      "历史防护记录",
+      "WAF",
+      "RASP",
+      "API 网关"
+    ],
+    "markdown_preview": "not_rechecked_in_this_run",
+    "history": {
+      "status": "passed",
+      "revision": "r0001-a878677b",
+      "vuln_type": "SQL 注入",
+      "route": "* /search",
+      "protection": "URI 阻断、RASP 检测点",
+      "products": "API 网关 / RASP / WAF",
+      "state": "待部署验证"
+    },
+    "console_errors": 0,
+    "console_warnings": 0,
+    "source_execution": false,
+    "product_deployment": false,
+    "dynamic_exploit_confirmation": false
+  },
+  "source_archive": {
+    "path": "/Users/rice/Downloads/monitor/dist/policy-guard-0.3.0-source.zip",
+    "sample_files_verified": 530,
+    "sample_and_rule_files_compared": 531,
+    "scanning_cases_verified": 252,
+    "description_files_verified": 50,
+    "package_content_comparison": "exact_bytes_against_current_source",
+    "acceptance_documents_exact": true,
+    "analyzers_and_rules_exact": true
+  },
+  "description_assistance": {
+    "declared_cases": 50,
+    "evaluated_cases": 50,
+    "completed_without_errors": true,
+    "recognized_hints": 25,
+    "matched_source_findings": 25,
+    "added_candidates": 0,
+    "all_source_findings_retained": true,
+    "source_only_on_same_cases": {
+      "cases": 50,
+      "expected_positive_cases": 25,
+      "expected_negative_cases": 25,
+      "case_tp": 25,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 25,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 50,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 25,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "description_assisted": {
+      "cases": 50,
+      "expected_positive_cases": 25,
+      "expected_negative_cases": 25,
+      "case_tp": 25,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 25,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 50,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 25,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "metric_scope": "Description-assisted metrics are reported only on described cases and never merged into source-only engine metrics."
+  },
+  "scanner_methods": {
+    "base_semgrep_taint_rules": 21,
+    "python_ast_summary": "same-file and direct absolute-import cross-file SQL parameter summaries; at most 8 fixed-point iterations",
+    "semgrep_helper_summary": "same-file declarative Java/JavaScript/TypeScript/PHP functions or methods; at most 4 parameters",
+    "composition": "additive confirmations or findings; original Semgrep findings are not suppressed",
+    "analyzer_sha256": {
+      "python_summary.py": "b5f72b77ae59d451db6b6f3cb8842d63d0e33c42cb3fdc88fc6a09de7812b113",
+      "helper_summary.py": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2"
+    }
+  },
+  "method_improvement_validation": {
+    "version": "0.3.0",
+    "comparison_id": "method-improvement-and-validation-2026-11-01",
+    "scope": "Internal synthetic source cases; source execution and dynamic exploit confirmation were not performed.",
+    "development_iteration": {
+      "split": "method_improvement_2026_11_01",
+      "cases": 30,
+      "labels_frozen_before_engine_observation": true,
+      "before": {
+        "report": "reports/scanning-acceptance-0.3.0-method-improvement-before.json",
+        "case_tp": 2,
+        "case_fp": 11,
+        "case_fn": 13,
+        "case_tn": 4,
+        "finding_precision": 0.153846,
+        "finding_recall": 0.133333,
+        "exact_case_agreement": 0.2
+      },
+      "after": {
+        "report": "reports/scanning-acceptance-0.3.0-method-improvement-dual.json",
+        "case_tp": 15,
+        "case_fp": 0,
+        "case_fn": 0,
+        "case_tn": 15,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "exact_case_agreement": 1.0
+      },
+      "supported_surface_before": {
+        "cases": 173,
+        "finding_tp": 77,
+        "finding_fp": 16,
+        "finding_fn": 13,
+        "finding_precision": 0.827957,
+        "finding_recall": 0.855556,
+        "exact_case_agreement": 0.83237
+      },
+      "supported_surface_after": {
+        "cases": 173,
+        "finding_tp": 90,
+        "finding_fp": 0,
+        "finding_fn": 0,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "exact_case_agreement": 1.0
+      },
+      "interpretation": "Targeted development regression after rule and analyzer changes, not independent generalization evidence."
+    },
+    "frozen_validation": {
+      "split": "method_validation_2026_11_01",
+      "cases": 20,
+      "labels_frozen_before_engine_observation": true,
+      "frozen_manifest_sha256": "e92b6f6a32fd23cf9f847ee3ab01d979dbf0574dc7d1fd89f93bbc5cd146bf99",
+      "primary": {
+        "report": "reports/scanning-acceptance-0.3.0-method-validation-primary.json",
+        "rules_sha256": "67a07a56ac695e66613f07a61e46521a541d9d8e356fbe609ce835801b63100f",
+        "case_tp": 10,
+        "case_fp": 2,
+        "case_fn": 0,
+        "case_tn": 8,
+        "finding_precision": 0.833333,
+        "finding_recall": 1.0,
+        "exact_case_agreement": 0.9,
+        "false_positives": [
+          "validation_php_sql_numeric_exit_safe",
+          "validation_php_file_exact_exit_safe"
+        ]
+      },
+      "postfix_regression": {
+        "report": "reports/scanning-acceptance-0.3.0-method-validation-postfix-regression.json",
+        "rules_sha256": "98b995f84df17ccab2f495ecf6dc7938634df608127b24419cc6633d020cb8ea",
+        "case_tp": 10,
+        "case_fp": 0,
+        "case_fn": 0,
+        "case_tn": 10,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "exact_case_agreement": 1.0,
+        "interpretation": "Same-set regression after adding exit/die rejecting guards; not a new independent validation."
+      }
+    },
+    "current_default_report": {
+      "report": "reports/scanning-acceptance-0.3.0.json",
+      "supported_surface": {
+        "cases": 197,
+        "expected_positive_cases": 102,
+        "expected_negative_cases": 95,
+        "case_tp": 102,
+        "case_fp": 0,
+        "case_fn": 0,
+        "case_tn": 95,
+        "binary_case_accuracy": 1.0,
+        "exact_case_matches": 197,
+        "exact_case_agreement": 1.0,
+        "finding_tp": 104,
+        "finding_fp": 0,
+        "finding_fn": 0,
+        "finding_precision": 1.0,
+        "finding_recall": 1.0,
+        "negative_case_specificity": 1.0
+      },
+      "all_cases": {
+        "cases": 252,
+        "expected_positive_cases": 131,
+        "expected_negative_cases": 121,
+        "case_tp": 104,
+        "case_fp": 0,
+        "case_fn": 27,
+        "case_tn": 121,
+        "binary_case_accuracy": 0.892857,
+        "exact_case_matches": 224,
+        "exact_case_agreement": 0.888889,
+        "finding_tp": 105,
+        "finding_fp": 1,
+        "finding_fn": 41,
+        "finding_precision": 0.990566,
+        "finding_recall": 0.719178,
+        "negative_case_specificity": 1.0
+      },
+      "description_assistance": {
+        "declared_cases": 50,
+        "evaluated_cases": 50,
+        "recognized_hints": 25,
+        "matched_source_findings": 25,
+        "added_candidates": 0,
+        "all_source_findings_retained": true,
+        "formats": {
+          "md": 23,
+          "txt": 24,
+          "docx": 3
+        }
+      }
+    },
+    "remaining_limits": [
+      "Fifty-five pre-declared capability-gap cases remain in all_cases and are not presented as supported detection coverage.",
+      "Python cross-file SQL summary reports the real sink in helper.py:2 while the historical label names caller app.py:5; the label was not changed to improve metrics.",
+      "Cross-language helper summaries are same-file, declarative functions/methods, and inspect at most four parameters.",
+      "Internal synthetic cases are not a third-party benchmark or production accuracy estimate."
+    ]
+  }
+}

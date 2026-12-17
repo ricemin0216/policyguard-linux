@@ -1,0 +1,68 @@
+Policy Guard — 代码扫描与临时防护策略工具
+========================================
+
+一、启动
+  Windows：双击 policy-guard-<版本>-win64.exe。
+  macOS：在终端运行对应架构的 policy-guard-<版本>-macos-<架构>。
+  Linux：在终端运行对应架构的 policy-guard-<版本>-linux-<架构>，
+        或从源码运行 python -m app.launcher --port 27080 --no-browser。
+  单文件程序内置服务、网页和本机扫描引擎，不需要用户安装 Python。
+  启动后自动打开本机网页；若未打开，请访问终端显示的地址。
+  默认从 http://127.0.0.1:27080/ 开始选择空闲端口，占用时自动顺延。
+
+二、使用
+  1. 上传目标代码文件或 ZIP 项目，填写项目名与目标业务服务地址。
+  2. 查看静态扫描发现，核对受影响文件、行号、漏洞类型和接口路径。
+  3. 选择候选漏洞并补全/修正接口映射，生成或更新临时防护包。
+  4. 下载 WAF/RASP/API 网关配置建议及校验报告；历史版本可供对比与恢复。
+
+  静态发现属于候选漏洞，不能仅凭命中规则认定漏洞已被实际利用。
+  上传代码不会被运行，源码在扫描结束后删除。产品配置部署前应在目标环境
+  核对适用范围、正常流量及产品版本。程序不会自动登录防护设备下发策略。
+
+三、数据与有效期
+  Windows 数据目录：%LOCALAPPDATA%/PolicyGuard
+  macOS 数据目录：~/Library/Application Support/PolicyGuard
+  Linux 数据目录：${XDG_DATA_HOME:-~/.local/share}/policy-guard
+  可通过 POLICY_GUARD_DATA_DIR 更改数据目录。单文件的临时解包目录不存业务状态。
+  临时策略默认 72 小时；到期或漏洞修复后应撤除。RASP 插件在到期后自动忽略，
+  WAF/APISIX 配置仍需部署方撤除。
+
+四、命令行与停止
+  policy-guard --port 9000       指定起始端口
+  policy-guard --host 0.0.0.0    指定监听地址（Linux 服务器场景，默认仅本机 127.0.0.1）
+  policy-guard --no-browser      不自动打开浏览器
+  Windows 下命令名为对应的 .exe。
+  终端中按 Ctrl+C 或关闭启动窗口可停止服务。
+  Linux 无 Docker 的 systemd 部署见源码目录 deploy/linux/README.md。
+
+五、原有接口
+  POST /api/v1/policies/generate  生成策略与产品配置建议
+  POST /api/v1/policies/validate  完整性与冲突检查
+  POST /api/v1/policies/export    导出 Word 报告
+  POST /api/v1/evaluate           固化策略样本评估
+  GET  /healthz                  健康检查
+
+  新版 Windows .exe 必须在 Windows 原生构建和验收。
+  原目录中保留的旧版 0.1.0 Windows 包不具备新版代码上传扫描功能。
+
+0.4.0 更新
+  上传支持多选。源码与 ZIP 必须附上含路径、行号和漏洞类型的说明文件。
+  目标地址可留空，缺少真实目标或接口时输出待绑定模板。
+  每条发现自动生成独立配置包和 Markdown 报告，失败条目仅提供原因和报告。
+
+0.5.0 对接接口
+  新增项目 ZIP 上传、单缺陷异步任务、状态/结果查询、ZIP 下载和任务取消。
+  五个对接接口免登录，按受信内网协议提供；原网页与管理后台继续要求登录。
+  源码快照与任务存储在实际数据目录的 integration 下，备份需包含该目录。
+  SUCCESS 表示已生成包，可以是待绑定模板；不代表配置已部署生效。
+  详细协议和调用示例见交付包内的 docs/integration。
+
+0.5.1 报告预览修复
+  结果页默认展开完整 Markdown 报告，与下载内容一致，保留下载及加载失败重试。
+
+0.5.2 配置包文档名称
+  包内统一为 防护报告.md 和 临时防护配置使用说明.txt，标题及内部引用同步修改。
+
+0.5.3 防护配置部署说明
+  包内说明按实际配置列出 WAF、RASP、API 网关的加载、验收与撤回方法，附产品官方参考。

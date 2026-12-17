@@ -1,0 +1,136 @@
+"""In-process PolicyGuard engine backend: same six methods as PolicyGuardClient, no HTTP.
+
+The vendored ``policyguard_engine`` package performs source snapshot validation, defect
+normalisation, policy generation, validation, rendering and packaging inside the agent
+process. Remote mode (``engine=remote``) keeps using the PolicyGuard integration API.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import shutil
+import threading
+import uuid
+from pathlib import Path
+
+from policyguard_engine import ENGINE_VERSION
+from policyguard_engine.core.integration_projects import commit_project
+from policyguard_engine.core.integration_results import execute_task
+from policyguard_engine.core.integration_store import Store
+from policyguard_engine.models.integration import IntegrationError
+from policyguard_engine.scanning import discover_core
+
+from .errors import PolicyGuardError
+
+
+def _translate(exc: IntegrationError) -> PolicyGuardError:
+    body = {"status": exc.status} if exc.status else None
+    return PolicyGuardError(exc.http_status, exc.message, body)
+
+
+class LocalEngineClient:
+    """Run PolicyGuard 0.5.7 generation locally; drop-in replacement for PolicyGuardClient."""
+
+    def __init__(self, config):
+        self.config = config
+        self.root = Path(config.engine_data_dir).expanduser().resolve()
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.store = Store(self.root)
+        self.store.recover()
+        self._lock = threading.Lock()
+
+    def close(self) -> None:
+        pass
+
+    def __enter__(self) -> "LocalEngineClient":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
+    # ------------------------------------------------------------------ API
+    def health(self) -> dict:
+        core = discover_core()
+        return {
+            "alive": True,
+            "baseUrl": "local://engine",
+            "probeStatus": 200,
+            "engine": "local",
+            "engineVersion": ENGINE_VERSION,
+            "semgrepCore": str(core) if core else None,
+        }
+
+    def upload_project(self, project_id: str, zip_path: str | Path) -> dict:
+        if not isinstance(project_id, str) or not project_id.strip():
+            raise PolicyGuardError(400, "externalProjectId is required")
+        source = Path(zip_path)
+        if not source.is_file():
+            raise FileNotFoundError(f"source ZIP not found: {source}")
+        digest = hashlib.sha256()
+        with source.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        revision = digest.hexdigest()
+        uploads = self.root / "uploads"
+        uploads.mkdir(parents=True, exist_ok=True)
+        temporary = uploads / f"{uuid.uuid4().hex}.tmp"
+        try:
+            shutil.copyfile(source, temporary)
+            with self._lock:
+                commit_project(self.store, project_id, temporary, revision)
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+        finally:
+            temporary.unlink(missing_ok=True)
+        return {"projectId": project_id}
+
+    def create_task(self, project_id: str, defect_payload: dict) -> dict:
+        try:
+            with self._lock:
+                task_id = self.store.create_task(project_id, defect_payload)
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+        threading.Thread(target=self._drain, name="pg-local-worker", daemon=True).start()
+        return {"taskId": task_id, "status": "PENDING"}
+
+    def task_status(self, task_id: str) -> dict:
+        try:
+            return self.store.status(task_id)
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+
+    def download_package(self, task_id: str, dest_path: str | Path) -> Path:
+        try:
+            source = self.store.package(task_id)
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+        dest = Path(dest_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        shutil.copyfile(source, tmp)
+        tmp.replace(dest)
+        return dest
+
+    def cancel_task(self, task_id: str) -> dict:
+        try:
+            self.store.cancel(task_id)
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+        return {"taskId": task_id, "status": "CANCELED"}
+
+    # -------------------------------------------------------------- internal
+    def _drain(self) -> None:
+        """Claim and execute pending tasks until the queue is empty."""
+        while True:
+            with self._lock:
+                claimed = self.store.claim()
+            if claimed is None:
+                return
+            task_id, token = claimed
+            try:
+                execute_task(self.store, task_id, token)
+            except Exception as exc:  # execute_task records TaskFailure itself
+                try:
+                    self.store.fail(task_id, f"EXECUTION_ERROR: {type(exc).__name__}: {exc}", token)
+                except Exception:
+                    pass

@@ -1,0 +1,48 @@
+{
+  "declared_cases": 63,
+  "evaluated_cases": 63,
+  "supported_surface": {
+    "cases": 60,
+    "expected_positive_cases": 30,
+    "expected_negative_cases": 30,
+    "case_tp": 30,
+    "case_fp": 13,
+    "case_fn": 0,
+    "case_tn": 17,
+    "binary_case_accuracy": 0.783333,
+    "exact_case_matches": 47,
+    "exact_case_agreement": 0.783333,
+    "finding_tp": 30,
+    "finding_fp": 13,
+    "finding_fn": 0,
+    "finding_precision": 0.697674,
+    "finding_recall": 1.0,
+    "negative_case_specificity": 0.566667
+  },
+  "declared_gaps": {
+    "summary": {
+      "cases": 3,
+      "expected_positive_cases": 3,
+      "expected_negative_cases": 0,
+      "case_tp": 0,
+      "case_fp": 0,
+      "case_fn": 3,
+      "case_tn": 0,
+      "binary_case_accuracy": 0.0,
+      "exact_case_matches": 0,
+      "exact_case_agreement": 0.0,
+      "finding_tp": 0,
+      "finding_fp": 0,
+      "finding_fn": 3,
+      "finding_precision": null,
+      "finding_recall": 0.0,
+      "negative_case_specificity": null
+    },
+    "case_ids": [
+      "java_gap_reflected_xss",
+      "php_gap_echo_xss",
+      "python_gap_crossfile_sql"
+    ]
+  },
+  "engine_errors": []
+}

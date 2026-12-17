@@ -1,0 +1,38 @@
+{
+  "repo": "mooz/node-pdf-image",
+  "cve": "CVE-2020-8132",
+  "cwe": "CWE-94",
+  "sample": "03-026",
+  "fix": "15c13846a966",
+  "patch_source": "15c13846a966c8513e30aff58471163a872b3b6d",
+  "parent": "5803471830e0227df33a4b645aefd6521ff441e0",
+  "committed": "2018-07-10T16:11:03.000+02:00",
+  "subject": "\\u003cdiv\\u003eresolve #340208 - Command injection in 'pdf-image', Severity:Medium (6.1) - \\u003cspan class=\\",
+  "branch": "policyguard/CVE-2020-8132-15c13846",
+  "tag": "policyguard-CVE-2020-8132-15c13846",
+  "patch_name": "15c13846.patch",
+  "sha256": "c37f196a896bc55db3a5fc947a1386fca434d48f542810d26aa21c45b4ad78a9",
+  "files": [
+    [
+      "index.js",
+      "index.js"
+    ],
+    [
+      "package.json",
+      "package.json"
+    ],
+    [
+      "tests/test-main.js",
+      "tests/test-main.js"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 3,
+    "missing": [],
+    "syntax_checked": 2,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

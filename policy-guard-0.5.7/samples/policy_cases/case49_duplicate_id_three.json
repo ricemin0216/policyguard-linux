@@ -1,0 +1,81 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-49",
+    "vuln_id": "VULN-CASE-49",
+    "vuln_type": "sql_injection",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "dup",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/a(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "dup",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/b(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "dup",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/c(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_conflicts": [
+    {
+      "a": "dup",
+      "b": "dup",
+      "code": "REDUNDANT"
+    },
+    {
+      "a": "dup",
+      "b": "dup",
+      "code": "REDUNDANT"
+    },
+    {
+      "a": "dup",
+      "b": "dup",
+      "code": "REDUNDANT"
+    }
+  ],
+  "expected_integrity_issues": [],
+  "gold_review_version": "0.3.0-exact"
+}

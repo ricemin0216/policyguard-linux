@@ -1,0 +1,51 @@
+{
+  "policy": {
+    "policy_id": "P77",
+    "vuln_id": "V77",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "header:Origin",
+            "op": "not_exists"
+          }
+        ],
+        "action": "deny"
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "COVERAGE_MISS"
+  ],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "COVERAGE_MISS",
+      "severity": "error"
+    }
+  ],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "PoC已有Origin，缺失头防护不命中该PoC。",
+  "vuln": {
+    "vuln_id": "V-ACCEPT",
+    "vuln_type": "path_traversal",
+    "title": "固定策略校验复现输入",
+    "target": {
+      "scheme": "https",
+      "host": "app.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://app.example.com/files/a/b",
+      "headers": {
+        "Origin": "https://app.example.com"
+      },
+      "query": {}
+    }
+  }
+}

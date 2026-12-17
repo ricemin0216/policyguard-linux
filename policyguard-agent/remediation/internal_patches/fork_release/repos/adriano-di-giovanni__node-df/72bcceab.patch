@@ -1,0 +1,71 @@
+From 72bcceab653bc064583d438072eb20f2d73654be Mon Sep 17 00:00:00 2001
+From: Mufeed VH <mufeedvh@gmail.com>
+Date: Sat, 22 Feb 2020 16:56:01 +0530
+Subject: [PATCH] Fixed Command Injection Vulnerability
+
+---
+ lib/index.js | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/lib/index.js b/lib/index.js
+index 767584b..58b1550 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -38,7 +38,12 @@ module.exports = function df(aOptions, aCallback) {
+         command += ' ' + options.file
+     }
+ 
+-    exec(command, function(err, stdout, stderr) {
++    // escaping chars to prevent command injection
++    var escapeShell = function(command) {
++        return '"'+command.replace(/(["\s'$`\\])/g,'\\$1')+'"'
++    };
++
++    exec(escapeShell(command), function(err, stdout, stderr) {
+         if (err) {
+             callback(err)
+             return
+From 78e00bd1315bac66b847f1ea3c35bce5d5ea8003 Mon Sep 17 00:00:00 2001
+From: PolicyGuard Agent <policyguard@localhost>
+Date: Tue, 15 Dec 2026 00:21:34 +0800
+Subject: [PATCH] fix backport: invoke df via execFile to avoid shell escaping
+ regression
+
+---
+ lib/index.js | 13 ++++---------
+ 1 file changed, 4 insertions(+), 9 deletions(-)
+
+diff --git a/lib/index.js b/lib/index.js
+index 58b1550..804d233 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -1,4 +1,4 @@
+-var exec = require('child_process').exec
++var execFile = require('child_process').execFile
+ var parse = require('./parse')
+ 
+ module.exports = function df(aOptions, aCallback) {
+@@ -33,17 +33,12 @@ module.exports = function df(aOptions, aCallback) {
+ 
+     // TODO: should fail if unit is not a string
+ 
+-    var command = 'df -kP'
++    var args = ['-kP']
+     if (options.file) {
+-        command += ' ' + options.file
++        args.push(String(options.file))
+     }
+ 
+-    // escaping chars to prevent command injection
+-    var escapeShell = function(command) {
+-        return '"'+command.replace(/(["\s'$`\\])/g,'\\$1')+'"'
+-    };
+-
+-    exec(escapeShell(command), function(err, stdout, stderr) {
++    execFile('df', args, function(err, stdout, stderr) {
+         if (err) {
+             callback(err)
+             return
+-- 
+2.52.0.windows.1
+

@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:14:27+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave1-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave1-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "solr-core",
+      "version": "4.0.0",
+      "purl": "pkg:maven/org.apache.solr/solr-core@4.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bebc81307e688f64d8df9e305caaae993d02d76c9f0c8f8b9d219c77e52e82f5"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://repo1.maven.org/maven2/org/apache/solr/solr-core/4.0.0/solr-core-4.0.0.pom"
+        }
+      ],
+      "group": "org.apache.solr"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "policy": {
+    "policy_id": "P72",
+    "vuln_id": "V72",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "request",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "deny",
+        "stage": "request"
+      },
+      {
+        "rule_id": "runtime",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "log",
+        "stage": "runtime"
+      },
+      {
+        "rule_id": "response",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "sanitize",
+        "stage": "response"
+      }
+    ]
+  },
+  "expected_integrity_codes": [],
+  "expected_integrity_issues": [],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "本IR按不同执行阶段分别判定；相同条件跨阶段不直接构成同阶段动作矛盾。"
+}

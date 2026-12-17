@@ -1,0 +1,17 @@
+{
+  "group": "PG-014",
+  "repo": "apache/pinot",
+  "package": "org.apache.pinot:pinot",
+  "target": "release-0.11.0",
+  "before_versions": [
+    "0.10.0"
+  ],
+  "after_versions": [
+    "0.11.0"
+  ],
+  "matched_by": [
+    "org.apache.pinot:pinot-broker(家族匹配)"
+  ],
+  "status": "passed",
+  "errors": []
+}

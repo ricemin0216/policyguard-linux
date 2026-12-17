@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:30:09+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "macaddress",
+      "version": "0.2.9",
+      "purl": "pkg:npm/macaddress@0.2.9",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "76d58ab231919bcce0e739f51f38b7ede9362d7751a0fec302c2f3abfe15071f"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/macaddress/-/macaddress-0.2.9.tgz"
+        }
+      ]
+    }
+  ]
+}

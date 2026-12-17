@@ -1,0 +1,17 @@
+{
+  "group": "PG-013",
+  "repo": "apache/lucene-solr",
+  "package": "org.apache.solr:solr-core",
+  "target": "4.1",
+  "before_versions": [],
+  "after_versions": [
+    "4.0.0"
+  ],
+  "matched_by": [
+    "org.apache.solr:solr-core(精确匹配)"
+  ],
+  "status": "failed",
+  "errors": [
+    "after version 4.0.0 is below all target branches"
+  ]
+}

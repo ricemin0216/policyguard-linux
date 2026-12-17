@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:31:27+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "fs-git",
+      "version": "1.0.1",
+      "purl": "pkg:npm/fs-git@1.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f0e6d426c8517e30ededafa2ddff15c5e12f554e0d55eb649070eda996c792a4"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/fs-git/-/fs-git-1.0.1.tgz"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "checked_at_utc": "2026-11-01T09:11:34+00:00",
+  "url": "http://127.0.0.1:8010/",
+  "project_name": "方法改进浏览器验收",
+  "target_base_url": "https://app.example.com",
+  "browser_operation": {
+    "in_app_surface": "hidden",
+    "dom_activation_used": true,
+    "file_inputs_used": true
+  },
+  "description_uploads": [
+    {
+      "format": "DOCX",
+      "source": "samples/scanning_cases/validation_python_sql_fstring_helper/app.py",
+      "description": "samples/scanning_cases/validation_python_sql_fstring_helper/description.docx",
+      "status": "passed",
+      "candidate_findings": 1,
+      "vuln_type": "sql_injection",
+      "location": "app.py:4",
+      "ui_detection_explanation": "请求数据经项目内函数摘要流入 SQL 执行点",
+      "recognized_hints": 1,
+      "matched_source_findings": 1,
+      "added_candidates": 0
+    },
+    {
+      "format": "TXT",
+      "source": "samples/scanning_cases/method_python_ssrf_session/app.py",
+      "description": "samples/scanning_cases/method_python_ssrf_session/description.txt",
+      "status": "passed",
+      "candidate_findings": 1,
+      "vuln_type": "ssrf",
+      "location": "app.py:6",
+      "recognized_hints": 1,
+      "matched_source_findings": 1,
+      "added_candidates": 0
+    },
+    {
+      "format": "MD",
+      "source": "samples/scanning_cases/validation_javascript_ssrf_axios_post/app.js",
+      "description": "samples/scanning_cases/validation_javascript_ssrf_axios_post/description.md",
+      "status": "passed",
+      "candidate_findings": 1,
+      "vuln_type": "ssrf",
+      "location": "app.js:3",
+      "recognized_hints": 1,
+      "matched_source_findings": 1,
+      "added_candidates": 0
+    }
+  ],
+  "patch": {
+    "status": "passed",
+    "revision": "r0001-a878677b",
+    "policies": 1,
+    "integrity": "passed",
+    "conflicts": 0,
+    "route": "ANY /search"
+  },
+  "tabs_verified": [
+    "上传与扫描",
+    "核对发现与接口",
+    "生成临时防护包",
+    "历史防护记录",
+    "WAF",
+    "RASP",
+    "API 网关"
+  ],
+  "markdown_preview": "not_rechecked_in_this_run",
+  "history": {
+    "status": "passed",
+    "revision": "r0001-a878677b",
+    "vuln_type": "SQL 注入",
+    "route": "* /search",
+    "protection": "URI 阻断、RASP 检测点",
+    "products": "API 网关 / RASP / WAF",
+    "state": "待部署验证"
+  },
+  "console_errors": 0,
+  "console_warnings": 0,
+  "source_execution": false,
+  "product_deployment": false,
+  "dynamic_exploit_confirmation": false
+}

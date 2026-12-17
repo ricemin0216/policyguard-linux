@@ -1,0 +1,158 @@
+268 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+296 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.9
+296 INFO: Python: 3.12.4 (conda)
+396 INFO: Platform: Windows-11-10.0.26200-SP0
+396 INFO: Python environment: D:\monitor\monitor\.venv
+399 INFO: Removing temporary files and cleaning cache in D:\monitor\monitor\build\pyinstaller-cache\win64\pyinstaller
+158 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+218 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+2090 INFO: Module search paths (PYTHONPATH):
+['D:\\monitor\\monitor',
+ 'D:\\Anaconda\\python312.zip',
+ 'D:\\Anaconda\\DLLs',
+ 'D:\\Anaconda\\Lib',
+ 'D:\\Anaconda',
+ 'D:\\monitor\\monitor\\.venv',
+ 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages',
+ 'D:\\monitor\\monitor']
+200 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+2894 INFO: Appending 'binaries' from .spec
+2897 INFO: Appending 'datas' from .spec
+2962 INFO: checking Analysis
+2962 INFO: Building Analysis because Analysis-00.toc is non existent
+2962 INFO: Looking for Python shared library...
+2962 INFO: Using Python shared library: D:\Anaconda\python312.dll
+2962 INFO: Running Analysis Analysis-00.toc
+2962 INFO: Target bytecode optimization level: 0
+2962 INFO: Initializing module dependency graph...
+2964 INFO: Initializing module graph hook caches...
+2976 INFO: Analyzing modules for base_library.zip ...
+131 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+145 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+145 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+4802 INFO: Processing standard module hook 'hook-encodings.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+140 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+5450 INFO: Processing standard module hook 'hook-math.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+6347 INFO: Processing standard module hook 'hook-pickle.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+7208 INFO: Processing standard module hook 'hook-heapq.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+7627 INFO: Caching module dependency graph...
+7664 INFO: Analyzing D:\monitor\monitor\app\launcher.py
+7688 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+7850 INFO: Processing standard module hook 'hook-xml.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+8061 INFO: Processing standard module hook 'hook-_ctypes.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+8088 INFO: Processing standard module hook 'hook-webbrowser.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+8106 INFO: Processing standard module hook 'hook-uvicorn.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+224 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+9288 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+9296 INFO: SetuptoolsInfo: initializing cached setuptools info...
+465 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+10525 INFO: Processing standard module hook 'hook-platform.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+10756 INFO: Processing standard module hook 'hook-difflib.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+11247 INFO: Processing standard module hook 'hook-anyio.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+154 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+12183 INFO: Processing standard module hook 'hook-pydantic.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+152 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+13157 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+13179 INFO: Processing standard module hook 'hook-sysconfig.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+14334 INFO: Processing standard module hook 'hook-opentelemetry.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+14776 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+14916 INFO: Processing standard module hook 'hook-certifi.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+14960 INFO: Processing standard module hook 'hook-docx.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+15104 INFO: Processing standard module hook 'hook-lxml.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+144 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+15612 INFO: Processing standard module hook 'hook-lxml.etree.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+16007 INFO: Analyzing hidden import 'uvicorn.__main__'
+16007 INFO: Analyzing hidden import 'uvicorn.lifespan'
+16007 INFO: Analyzing hidden import 'uvicorn.lifespan.off'
+16013 INFO: Analyzing hidden import 'uvicorn.lifespan.on'
+16013 INFO: Analyzing hidden import 'uvicorn.loops'
+16013 INFO: Analyzing hidden import 'uvicorn.loops.asyncio'
+16020 INFO: Analyzing hidden import 'uvicorn.loops.auto'
+16020 INFO: Analyzing hidden import 'uvicorn.loops.zuvloop'
+16020 INFO: Analyzing hidden import 'uvicorn.protocols.http.auto'
+16025 INFO: Analyzing hidden import 'uvicorn.protocols.websockets.auto'
+16025 INFO: Analyzing hidden import 'uvicorn.workers'
+16025 INFO: Analyzing hidden import 'anyio._backends'
+16025 INFO: Analyzing hidden import 'anyio._backends._asyncio'
+16116 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16164 INFO: Analyzing hidden import 'anyio._backends._trio'
+16218 INFO: Analyzing hidden import 'anyio.pytest_plugin'
+16231 INFO: Processing standard module hook 'hook-pytest.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+16576 INFO: Processing standard module hook 'hook-pygments.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+175 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+142 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+184 WARNING: Assuming this is not an Anaconda environment or an additional venv/pipenv/... environment manager is being used on top, because the conda-meta folder D:\monitor\monitor\.venv\conda-meta does not exist.
+18671 INFO: Processing standard module hook 'hook-py.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+19287 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+19287 INFO: Setuptools: 'tomli' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.tomli'!
+19293 INFO: Processing standard module hook 'hook-setuptools.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+19305 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+19328 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+19328 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+19341 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+19341 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+19463 INFO: Processing standard module hook 'hook-_osx_support.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+19699 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks'
+19711 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+19867 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+19867 INFO: Setuptools: 'backports' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.backports'!
+20846 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+20846 INFO: Setuptools: 'wheel' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.wheel'!
+22149 INFO: Analyzing hidden import 'anyio.streams.file'
+22149 INFO: Analyzing hidden import 'anyio.streams.text'
+22161 INFO: Processing module hooks (post-graph stage)...
+22427 INFO: Processing standard module hook 'hook-lxml.isoschematron.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+22689 WARNING: Hidden import "tzdata" not found!
+24745 INFO: Processing standard module hook 'hook-lxml.objectify.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+24763 INFO: Performing binary vs. data reclassification (736 entries)
+24934 INFO: Looking for ctypes DLLs
+25004 INFO: Analyzing run-time hooks ...
+25010 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+25010 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+25010 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+25010 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'D:\\monitor\\monitor\\.venv\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+25043 INFO: Creating base_library.zip...
+25058 INFO: Looking for dynamic libraries
+26884 INFO: Extra DLL search directories (AddDllDirectory): []
+26884 INFO: Extra DLL search directories (PATH): []
+27732 INFO: Warnings written to D:\monitor\monitor\build\win64\onedir\policy_guard\warn-policy_guard.txt
+27860 INFO: Graph cross-reference written to D:\monitor\monitor\build\win64\onedir\policy_guard\xref-policy_guard.html
+27934 INFO: checking PYZ
+27934 INFO: Building PYZ because PYZ-00.toc is non existent
+27934 INFO: Building PYZ (ZlibArchive) D:\monitor\monitor\build\win64\onedir\policy_guard\PYZ-00.pyz
+28770 INFO: Building PYZ (ZlibArchive) D:\monitor\monitor\build\win64\onedir\policy_guard\PYZ-00.pyz completed successfully.
+28790 INFO: checking PKG
+28790 INFO: Building PKG because PKG-00.toc is non existent
+28790 INFO: Building PKG (CArchive) policy-guard.pkg
+28826 INFO: Building PKG (CArchive) policy-guard.pkg completed successfully.
+28826 INFO: Bootloader D:\monitor\monitor\.venv\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+28826 INFO: checking EXE
+28826 INFO: Building EXE because EXE-00.toc is non existent
+28826 INFO: Building EXE from EXE-00.toc
+28830 INFO: Copying bootloader EXE to D:\monitor\monitor\build\win64\onedir\policy_guard\policy-guard.exe
+28868 INFO: Copying icon to EXE
+28952 INFO: Copying 0 resources to EXE
+28952 INFO: Embedding manifest in EXE
+29042 INFO: Appending PKG archive to EXE
+29109 INFO: Fixing EXE headers
+29618 INFO: Building EXE from EXE-00.toc completed successfully.
+29625 INFO: checking COLLECT
+29625 INFO: Building COLLECT because COLLECT-00.toc is non existent
+29625 INFO: Building COLLECT COLLECT-00.toc
+30961 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+30970 INFO: Build complete! The results are available in: D:\monitor\monitor\dist\win64
+Traceback (most recent call last):
+  File "D:\monitor\monitor\packaging\build.py", line 67, in <module>
+    main()
+  File "D:\monitor\monitor\packaging\build.py", line 62, in main
+    print(f"交付包: {package(dist / 'policy-guard', tag)}")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\monitor\monitor\packaging\make_zip.py", line 42, in package
+    zf.write(ROOT / "packaging" / "使用说明.txt", "policy-guard/使用说明.txt")
+  File "D:\Anaconda\Lib\zipfile\__init__.py", line 1841, in write
+    zinfo = ZipInfo.from_file(filename, arcname,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Anaconda\Lib\zipfile\__init__.py", line 557, in from_file
+    st = os.stat(filename)
+         ^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] 系统找不到指定的文件。: 'D:\\monitor\\monitor\\packaging\\使用说明.txt'

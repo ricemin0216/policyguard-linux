@@ -1,0 +1,11 @@
+{
+  "version": "0.3.0",
+  "description_revision": "v2",
+  "cases": 30,
+  "changed_positive_descriptions": 15,
+  "unchanged_negative_descriptions": 15,
+  "reason": "The existing parser requires file, line and vulnerability alias on the same line. Positive hints were reformatted without changing source or labels.",
+  "original_frozen_hash_manifest": "reports/scanning-method-improvement-labels-0.3.0.sha256",
+  "source_or_expected_label_changes": false,
+  "docx_verified_with_production_parser": true
+}

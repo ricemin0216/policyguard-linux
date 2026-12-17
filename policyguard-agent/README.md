@@ -1,0 +1,280 @@
+# PolicyGuard Agent
+
+把现有 **PolicyGuard 0.5.7**（临时防护策略生成工具）包装成一个可被本地 harness 调用的 Agent：
+一条命令完成「上传源码 → 逐缺陷建任务 → 轮询 → 取包 → 校验 → 汇总报告」，并同时提供 **stdio MCP 工具服务**。
+
+> 本项目**不修改** `D:\monitor\monitor` 下的 PolicyGuard 本体，只通过其既有的五个对接接口
+> （契约 2.1.2）工作：`/project/upload`、`/task/{id}/create`、`/task/{id}/status`、
+> `/task/{id}/package`、`/task/{id}/cancel`。
+
+## 为什么是“一致或更好”
+
+| 能力 | 现有系统 | 本 Agent |
+| --- | --- | --- |
+| 上传 / 建单 / 查状态 / 取包 / 取消 | 手工逐个调用五接口 | 一条命令自动串联 |
+| 批量缺陷 | 单缺陷接口，调用方自己循环 | 并发 fan-out（1–16，默认 4） |
+| 失败处理 | 调用方自己判断 | 按服务端错误码分类：可恢复才重试 |
+| 重复运行 | 无幂等 | SQLite 账本，按「项目 + 缺陷 + 源码哈希」复用成功结果 |
+| 结果交付 | 分散的任务 ZIP | 统一 `run_summary.json` + `run_summary.md` + 逐条包目录 |
+| 上线安全 | 人工判断 | `strict` 模式：可部署包进入 `AWAITING_APPROVAL`，agent 永不自动下发 |
+| harness 接入 | 无 | 9 个 MCP 工具（stdio，含可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
+| 可追溯 | taskId 分散 | 每条结果保留 taskId、失败原因、建议、包路径 |
+
+说明：检测与生成质量仍由 PolicyGuard 本体决定，Agent 不修改扫描/生成逻辑；这里的“更好”指批量编排、恢复能力、幂等与交付安全。
+
+## 架构
+
+```
+本地 harness / 命令行
+    │  MCP stdio（9 个工具，含可选 pg_advise）或 pg-agent run
+    ▼
+policyguard-agent（本项目，独立进程）
+    │  httpx，Bearer Token 可选
+    ▼
+PolicyGuard 0.5.7（内网 Linux/ARM，反向代理加 TLS/Token/IP 白名单）
+    五个对接接口 + worker 队列
+```
+
+产物全部落在 Agent 侧运行目录：任务 ZIP、解压后的包、`ledger.sqlite`、汇总报告。服务端源码目录不被修改。
+
+## 快速开始
+
+```bash
+cd D:\monitor\policyguard-agent
+python -m pip install -e .
+
+# 1) 离线自检：本地 stub + 完整流程，不需要真实 PolicyGuard
+pg-agent demo
+
+# 2) 对真实 PolicyGuard 跑一批缺陷
+pg-agent run ^
+  --base-url http://<policyguard-host>:27080 ^
+  --project-id my-project ^
+  --source examples\demo_project\source.zip ^
+  --defects examples\demo_project\defects_real.json ^
+  --out runs --workers 4
+```
+
+`run` 的退出码：全部成功/待审批/模板为 0；存在 `FAILED/TIMEOUT/ERROR/CANCELED` 为 2，便于流水线判断。
+
+### Linux 快速开始
+
+```sh
+cd policyguard-agent
+python3 -m venv .venv && .venv/bin/python -m pip install -e .
+.venv/bin/pg-agent demo                                  # 离线自检（本地 stub）
+.venv/bin/pg-agent run \
+  --base-url http://127.0.0.1:27080 \
+  --project-id my-project \
+  --source examples/demo_project/source.zip \
+  --defects examples/demo_project/defects_real.json \
+  --out runs --workers 4
+```
+
+Linux 无 Docker 的完整部署（PolicyGuard + 参考网关 + systemd）见
+[deploy/linux/README.md](deploy/linux/README.md)：
+`bash deploy/linux/init.sh && bash deploy/linux/start.sh && bash deploy/linux/status.sh`；
+systemd 方式 `sudo bash deploy/linux/install-service.sh`。MCP 配置片段见
+[examples/mcp.linux.json](examples/mcp.linux.json)。本地起系统可用
+`sh scripts/start-local-policyguard.sh`（对应 Windows 的 `start-local-policyguard.cmd`）。
+
+### 本地引擎模式（脱离 PolicyGuard 服务，`--engine local`）
+
+Agent 已内置 PolicyGuard 0.5.7 引擎（`policyguard_engine/`，从系统 `app/` vendor），不部署服务 / 网关 / Token 也能完成「源码 ZIP + 缺陷清单 → 配置包」：
+
+```sh
+.venv/bin/pg-agent health --engine local
+.venv/bin/pg-agent run --engine local --project-id my-project \
+  --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json \
+  --out runs --workers 2
+.venv/bin/pg-agent serve --port 27100          # 本地 HTTP API（127.0.0.1）
+PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp   # MCP stdio，本地引擎
+```
+
+引擎数据（源码快照、任务、`bindings.json`）默认在当前目录 `pg_agent_engine/`，`--engine-data` / `PG_AGENT_ENGINE_DATA` 可改。
+`remote`（默认）仍通过五个对接接口调用 PolicyGuard 服务。接口、环境变量、离线包与验证记录见
+[docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+
+### 离线独立部署（其他离线计算机）
+
+在**同 OS/架构的在线构建机**运行：
+
+```sh
+sh scripts/build_offline_bundle.sh        # → dist/policyguard-agent-offline-<ver>-<os>-<arch>/
+```
+
+把生成的目录拷贝到离线目标机（或用 `tar` 打包传输）：
+
+```sh
+cd policyguard-agent-offline-*
+sh install.sh                             # 仅用 wheels/ 本地 wheel 安装到 .venv（--no-index）
+./run.sh health --engine local
+./run.sh run --engine local --project-id demo \
+  --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out runs
+./run.sh serve --port 27100
+```
+
+离线包含 `wheels/`、`semgrep-core`(+`libs/`)、`install.sh`/`run.sh`、示例与 `README_离线使用.md`；
+目标机无 Python 3.11+ 时用 `--python-runtime DIR` 打入便携运行时。详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+
+### 服务端准备
+
+- 生产侧使用 Linux 容器（PolicyGuard 自带 Docker 部署），不要用 Windows 本机 `127.0.0.1` 方案做远程接入。
+- 五个接口按契约是“受信内网免登录”，必须在反向代理层加 TLS、Bearer Token、IP 白名单与限速。
+- Agent 通过 `--token` 或 `PG_AGENT_TOKEN` 携带 `Authorization: Bearer ...`。
+- 并发上限受服务端 `POLICY_GUARD_TASK_WORKERS`（默认 1，最大 16）约束，先压测再调大。
+
+## 命令行
+
+| 命令 | 作用 |
+| --- | --- |
+| `pg-agent health` | 探活（探测既有状态路由，404 也视为存活） |
+| `pg-agent run ...` | 完整批量流程 |
+| `pg-agent resume --run-dir ... --project-id ... --source ... --defects ...` | 复用账本继续未完成/失败条目 |
+| `pg-agent inspect <package_dir>` | 只读检查已解压交付包 |
+| `pg-agent mcp` | 启动 stdio MCP 服务 |
+| `pg-agent serve` | 启动本地 HTTP API（默认 `127.0.0.1:27100`，默认本地引擎；`--engine remote` 可转发远程服务） |
+| `pg-agent demo` | 离线自检 |
+
+常用参数：`--engine local|remote`、`--engine-data DIR`、`--workers`、`--task-timeout`、`--poll-initial/--poll-max`、`--retries`、
+`--approval strict|report`、`--no-reuse`、`--json`。全部可用 `PG_AGENT_*` 环境变量配置，见 `policyguard_agent/config.py`。
+
+## MCP 接入
+
+本机已接入 Qoder Desktop 与 Codex CLI，具体条目、serverId、启动脚本与排错见
+[docs/mcp-setup.md](docs/mcp-setup.md)。Qoder 自定义 Agent 角色指令文件：[docs/qoder_policyguard_agent.md](docs/qoder_policyguard_agent.md)；Codex 版本：[docs/codex_policyguard_agent.md](docs/codex_policyguard_agent.md)。`examples/mcp.json` 是通用片段；若 harness 不在 PATH 中，可用绝对路径：
+
+```json
+{
+  "mcpServers": {
+    "policyguard": {
+      "command": "C:\\Python312\\python.exe",
+      "args": ["-m", "policyguard_agent.cli", "mcp"],
+      "env": {
+        "PG_AGENT_BASE_URL": "http://policyguard.internal:27080",
+        "PG_AGENT_TOKEN": "proxy-token",
+        "PG_AGENT_MCP_DIR": "C:\\pg_agent_mcp"
+      }
+    }
+  }
+}
+```
+
+工具清单：
+
+| 工具 | 说明 |
+| --- | --- |
+| `pg_health` | 探活 |
+| `pg_upload_project` | 上传源码 ZIP（重复上传原子切换） |
+| `pg_create_task` | 单缺陷建任务，返回 taskId |
+| `pg_task_status` | 查询 PENDING/RUNNING/SUCCESS/FAILED/CANCELED |
+| `pg_download_package` | 成功后下载、安全解压、返回清单/报告摘要/产品/模板 |
+| `pg_cancel_task` | 取消 |
+| `pg_inspect_package` | 本地包只读检查 |
+| `pg_plan_binding` | 生成 `bindings.json` 片段，交运维人工合并；不修改服务端 |
+| `pg_advise` | 可选调用 OpenAI 兼容 LLM 审核 `summary`/`run_dir`/`package_dir`（需 `PG_AGENT_LLM_*`；仅返回提示，不改变任务/审批/部署） |
+
+工具返回统一结构：`{"ok": true, "data": ...}` 或 `{"ok": false, "error": {"status","message","retryable"}}`。
+大文件不进入模型上下文，只返回路径、文件清单和报告摘要。
+
+## 失败处理矩阵
+
+| 服务端信号 | Agent 动作 |
+| --- | --- |
+| `EXECUTION_TIMEOUT` / `EXECUTION_INTERRUPTED` | 退避后重建任务，最多 `--retries` 次（默认 2） |
+| `UNSUPPORTED_LANGUAGE` / `UNSUPPORTED_DEFECT_TYPE` | 永久失败，跳过并记录，不重试 |
+| `INVALID_SOURCE_PATH` / 行号越界 / 文件缺失 | 输入类失败，记录后交人工；路径在入参阶段已自动规范化 |
+| 400 / 413 / 404 / 409 | 不盲目重试；保留服务端 `message` 与状态 |
+| `SUCCESS` + `generationStatus=TEMPLATE` | 记为 `TEMPLATE`，列出缺失绑定字段，不猜地址 |
+| `SUCCESS` + `deployable=true`（strict） | 记为 `AWAITING_APPROVAL`，包已就绪但不下发 |
+| 客户端轮询超时 | 尝试取消任务，记为 `TIMEOUT`，可 `resume` |
+
+## 修复执行与生产加固
+
+- 495 条静态审查的修复计划、工单分组、逐 CWE 配方：[remediation/README.md](remediation/README.md)
+- 已填 owner 路由/SLA 的修复计划：[remediation_plan_495_owners.xlsx](remediation/remediation_plan_495_owners.xlsx)
+- 第一批 20 条严重样本工作包：[wave1_plan.xlsx](remediation/wave1/wave1_plan.xlsx) · [修复说明](remediation/wave1/wave1_fix_notes.md)
+- 上游合入跟踪（453 组）：[upstream_merge_tracker.xlsx](remediation/upstream_merge_tracker.xlsx) · [合入手册](remediation/upstream_merge_playbook.md)
+- 90 组 SBOM 采集模板与 CI 门禁：[sbom_collection/README.md](remediation/asset_inventory/sbom_collection/README.md) · [dry-run 结果](remediation/asset_inventory/sbom_collection/dry_run/SUMMARY.md)
+- 28 个内部补丁 fork 发布包：[fork_release/README.md](remediation/internal_patches/fork_release/README.md)
+- 消费方依赖清单采集与校验（132 包模板/自动采集器/SOP/本机自扫）：[consumer_collection/README.md](remediation/upgrade_packages/consumer_collection/README.md) · [采集 SOP](remediation/upgrade_packages/consumer_collection/消费方依赖清单采集SOP_2026-12-14.md)
+- 132 升级分批计划（5 批 + 应用自身，执行门禁/跟踪）：[UPGRADE_PLAN_2026-12-14.md](remediation/upgrade_packages/UPGRADE_PLAN_2026-12-14.md) · [upgrade_plan_waves.xlsx](remediation/upgrade_packages/upgrade_plan_waves.xlsx)
+- Wave 1 制品级试点（12/12 通过，含 SBOM 校验与 markdown-pdf npm 冒烟）：[WAVE1_PILOT_REPORT.md](remediation/upgrade_packages/wave1/pilot/WAVE1_PILOT_REPORT.md)
+- Wave 2 npm 制品级试点（43/43 通过，1 条映射警告）：[WAVE2_NPM_PILOT_REPORT.md](remediation/upgrade_packages/wave2/pilot/WAVE2_NPM_PILOT_REPORT.md)
+- 生产加固（nginx TLS + Token + IP 白名单 + 限流 + 体积上限、Compose、systemd、Caddy 备用）：[deploy/prod/README.md](deploy/prod/README.md)
+- Windows 生产化部署（TLS 网关、Token、任务计划、防火墙）：[deploy/windows/README.md](deploy/windows/README.md)
+- Linux 参考网关部署（无 Docker；PID 脚本 + systemd 单元，对应 deploy/windows 的 Linux 版）：[deploy/linux/README.md](deploy/linux/README.md)
+- 执行总状态：[remediation/EXECUTION_STATUS.md](remediation/EXECUTION_STATUS.md)
+- 全量交付物状态与时间线：[docs/PolicyGuard_全量交付物状态与时间线_2026-12-14.md](docs/PolicyGuard_全量交付物状态与时间线_2026-12-14.md)
+- PolicyGuard Agent 使用说明（Qoder/Codex/CLI/Ollama）：[Markdown](docs/PolicyGuard_Agent_使用说明_2026-12-15.md) · [Word](docs/PolicyGuard_Agent_使用说明_2026-12-15.docx)
+- Agent 验收记录：[docs/agent_acceptance_2026-12-13.md](docs/agent_acceptance_2026-12-13.md) · 完整 E2E（2026-12-15）：[docs/agent_full_e2e_2026-12-15.md](docs/agent_full_e2e_2026-12-15.md) · pg_advise 真实本地 Ollama 验证：[docs/agent_pg_advise_ollama_2026-12-15.md](docs/agent_pg_advise_ollama_2026-12-15.md)
+- Agent 并发压测：[docs/agent_loadtest_2026-12-13.md](docs/agent_loadtest_2026-12-13.md) · 高并发多客户端压测（128 总并发，0 异常）：[docs/agent_loadtest_highconcurrency_2026-12-15.md](docs/agent_loadtest_highconcurrency_2026-12-15.md) · 扩大样本集测试（50 样本：8 AWAITING_APPROVAL + 42 TEMPLATE，0 异常）：[docs/agent_expanded_sample_test_2026-12-15.md](docs/agent_expanded_sample_test_2026-12-15.md) · 10 分钟 soak：[docs/agent_soak_2026-12-13.md](docs/agent_soak_2026-12-13.md) · 30 分钟失败注入 soak：[docs/agent_soak_2026-12-14.md](docs/agent_soak_2026-12-14.md)
+- Windows 8 条测试路由端到端：[deploy/windows/gateway_e2e_8.md](deploy/windows/gateway_e2e_8.md)
+- 加固静态检查：`PG_PROXY_TOKEN=... python deploy/prod/harden_check.py`
+- TLS 网关验证记录：[tls_gateway_evidence.md](deploy/prod/tls_gateway_evidence.md)
+
+## 安全边界
+
+- **不自动部署**：只生成配置包和报告；`AWAITING_APPROVAL` 明确等待人工。
+- **不伪造数据**：`TEMPLATE` 不补目标地址，失败原因原样保留；不宣称漏洞可利用性。
+- **源码按不可信输入处理**：路径归一化、拒绝绝对路径与 `..`；解压防 Zip Slip 与体积炸弹。
+- **最小权限**：不需要 PolicyGuard 账号；只依赖五个对接接口，可选 Token 由反代校验。
+- **审计**：每条结果保留 taskId、尝试次数、错误码、包路径；运行报告落盘。
+
+## 已验证
+
+- 2026-12-17 本地引擎/离线包：`pytest` **231 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+- `pytest`：80 项全部通过（2026-12-14；Linux CI 跳过 2 个 Windows-only 用例），覆盖客户端/重试、编排、审批门、MCP、网关、CLI、SBOM/生产门禁、Windows 脚本和 soak 故障注入。
+- 本机验收（真实 PolicyGuard 0.5.7 + Windows TLS 网关 8443）：MCP 8 工具（2026-12-15 新增可选 `pg_advise` 后为 9 工具）、批量 TEMPLATE、审批门 `AWAITING_APPROVAL`、48 条并发压测 0 失败；记录见 [docs/agent_acceptance_2026-12-13.md](docs/agent_acceptance_2026-12-13.md)。
+- 并发压测：48 条固定缺陷，Agent 并发 4/8/16 吞吐 5.45/6.81/6.97 任务/s，0 失败、48/48 包完整；记录见 [docs/agent_loadtest_2026-12-13.md](docs/agent_loadtest_2026-12-13.md)。
+- 10 分钟 soak：78 轮 / 936 任务 / 0 异常 / 936 包完整；记录见 [docs/agent_soak_2026-12-13.md](docs/agent_soak_2026-12-13.md)。
+- 30 分钟失败注入 soak：339 轮 / 4101 任务 / 0 非预期异常；注入 503×251、reset×83 全部被重试吸收，33/33 UNSUPPORTED 按预期永久失败；记录见 [docs/agent_soak_2026-12-14.md](docs/agent_soak_2026-12-14.md)。
+- Windows 任务计划：2026-12-14 通过 UAC 提权注册 `PolicyGuardAgent`（Interactive/Limited，登录延迟 30s）；停止服务后冷启动 RunNow Last result=0、探针 401/404。
+- 消费方依赖采集器：本机 dev 自扫 2 资产 / 441 组件 / 3 命中（cookiecutter、GitPython、numexpr，均可能已修复）；生产消费方提交仍为 0。
+- Wave 1 试点（制品级）：12/12 通过（7 组 verify_upgrade 正/负向 + 5 组通用版本校验；markdown-pdf npm install 8.1.1→9.0.0）；真实应用升级仍为 0。
+- Wave 2 npm 试点（制品级）：43/43 通过（86 个制品 SBOM，integrity/package.json/SHA256 校验）；发现 1 条工单映射警告（knex/knex ↔ @curveball/a12n-server），真实应用升级仍为 0。
+- GitHub fork：28/28 已创建（ricemin0216）；Wave 1–4 全部 28/28 backport 分支+tag 已推送、verify 28/28、fork 内 PR 28/28 已创建（Vul4J base=VUL4J-24）。
+- Release gate CI：首轮 28/28（4 成功 / 24 失败）→ 逐仓固定旧工具链/测试命令重跑 24 成功 / 4 失败 → 3 个补丁回归（node-df、access-policy、ipycache）修正 backport 后重跑通过 → `wso2/carbon-analytics-common` 因 maven.wso2.org Cloudflare 403 改用 javac 编译门禁（Maven Central 依赖 + 标准 Axis2/Axiom 等替身）后通过，最终 **28/28 通过**；其中语法级/编译级/定向/本机冒烟门禁的受限范围与 wso2 非完整 Maven 构建的说明见 [GATE_CI_REPORT.md](remediation/internal_patches/fork_release/release_gate/GATE_CI_REPORT.md)。
+- 离线 demo：5 条缺陷 → `AWAITING_APPROVAL=3`、`TEMPLATE=1`、`FAILED=1`；瞬时超时条目重试 1 次后成功。
+- 真实 PolicyGuard 0.5.7（临时数据目录、28123 端口）：
+  - 已绑定项目 2 条 → 均为 `AWAITING_APPROVAL`，包内含 `waf/modsecurity.conf`、`gateway/apisix.json`、`rasp/*.js` 与报告；
+  - 未绑定项目 1 条 → `TEMPLATE`，缺失 `targetBaseUrl`；
+  - 不支持类型 1 条 → `FAILED`，归类为永久失败；
+  - 对同一运行目录执行 `resume` → `reused=2`，跳过重复上传，服务不可用时也能从账本恢复结果。
+- MCP stdio 实测：`initialize` / `tools/list` / `tools/call pg_health` 正常。
+
+详见 [docs/acceptance.md](docs/acceptance.md)。
+
+## 目录
+
+```
+policyguard-agent/
+  policyguard_agent/
+    client.py        五个对接接口客户端 + build_client 工厂（remote/local）
+    local_engine.py  进程内本地引擎后端（engine=local，与 client 同 6 方法）
+    local_api.py     本地 HTTP API（pg-agent serve：5 契约接口 + /api/v1/run + tools）
+    models.py        缺陷校验/归一化、结果模型
+    ledger.py        SQLite 幂等账本
+    package.py       安全解压与包检查
+    tools.py         9 个工具与输入 schema
+    mcp_server.py    stdio MCP（JSON-RPC 2.0）
+    brain.py         失败策略、审批门、可选 LLM 审核
+    orchestrator.py  批量编排
+    report.py        JSON/Markdown 报告
+    cli.py           pg-agent 命令（含 --engine local|remote、serve）
+    stub.py          契约兼容的本地测试服务
+    demo.py          离线自检
+  policyguard_engine/ vendored PolicyGuard 0.5.7 引擎（scanning/generator/validator/renderers/patch_reports + assets）
+  tests/             231 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
+  scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh
+  examples/          示例源码、缺陷集、MCP 配置
+  docs/              验收记录、本地引擎与离线部署说明
+```
+
+## 已知限制
+
+- 每个任务只接受单缺陷（服务端契约），批量由 Agent fan-out；任务超时默认 60 秒，可用 `--task-timeout` 放宽。
+- 服务端 worker 默认 1，压测前不要把 Agent 并发开大。
+- MCP 目前是 stdio；需要 HTTP/SSE 传输可在 `mcp_server.py` 外加一层，不影响工具层。
+- 可选的 LLM 审核（CLI `--advise` 或 MCP `pg_advise`，`PG_AGENT_LLM_*`）只输出提示，不参与执行，不改变确定性与审批/部署行为。
+- 交付包会保留在运行目录，源码 ZIP 由服务端持久化；上线前需约定保留期与访问控制。

@@ -1,0 +1,6 @@
+﻿仓库,CWE,样本号,目标版本,包名,生态,采集方式,采集命令
+jenkinsci/jenkins,CWE-502,10-006,jenkins-2.526,org.jenkins-ci.main:pom,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.jenkins-ci.main:pom
+jenkinsci/m2release-plugin,CWE-611,10-139,m2release-0.16.4,org.jenkins-ci.plugins.m2release:m2release,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=org.jenkins-ci.plugins.m2release:m2release
+jenkinsci/nuget-plugin,CWE-611,10-147,nuget-1.1,nuget,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=nuget
+jenkinsci/perfecto-plugin,CWE-78,03-068,perfecto-1.20,io.jenkins.plugins:perfecto,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=io.jenkins.plugins:perfecto
+jenkinsci/script-security-plugin,CWE-78,03-075,1229.v4880b_b_e905a_6,script-security,Maven,Maven/Gradle 依赖树或 SBOM,mvn dependency:tree -Dincludes=script-security

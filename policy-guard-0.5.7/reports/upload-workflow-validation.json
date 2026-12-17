@@ -1,0 +1,32 @@
+{
+  "checked_at_utc": "2026-10-26T12:01:27.302309+00:00",
+  "url": "http://127.0.0.1:18100/",
+  "fixture": "Flask route /tools/run with os.system(request.args[cmd])",
+  "observed_candidate_findings": 1,
+  "inferred_route": "/tools/run",
+  "inferred_method": "GET",
+  "candidate_status_visible": true,
+  "revision_generation": [
+    "r0001-92c0a3b4",
+    "r0002-ead9a771",
+    "r0003-58a279fd"
+  ],
+  "history_preserved": true,
+  "downloaded_zip": "/Users/rice/Downloads/policy-guard-r0001-92c0a3b4.zip",
+  "download_contains": [
+    "manifest.json",
+    "policies.json",
+    "waf/modsecurity.conf",
+    "gateway/apisix.json",
+    "rasp/policy-guard-55a1003790b7.js",
+    "README.txt"
+  ],
+  "invalid_zip_error_visible": true,
+  "failed_scan_hides_stale_findings_and_patch": true,
+  "browser_error_logs": [],
+  "screenshot": "reports/upload-workflow.png",
+  "backend_regression_tests": {
+    "file": "tests/test_code_workflow.py",
+    "passed": 18
+  }
+}

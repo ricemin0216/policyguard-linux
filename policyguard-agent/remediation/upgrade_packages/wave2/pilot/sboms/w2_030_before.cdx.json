@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-14T12:20:38+00:00",
+    "tools": [
+      {
+        "vendor": "PolicyGuard",
+        "name": "wave2-npm-pilot",
+        "version": "1.0"
+      }
+    ],
+    "properties": [
+      {
+        "name": "policyguard:scope",
+        "value": "wave2-npm-artifact-pilot"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "safer-eval",
+      "version": "1.3.3",
+      "purl": "pkg:npm/safer-eval@1.3.3",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3260b0eb9fc4006ed252a9aae94cfe69dbfbd0f8723adc856c6d6dc7a6215fce"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/safer-eval/-/safer-eval-1.3.3.tgz"
+        }
+      ]
+    }
+  ]
+}

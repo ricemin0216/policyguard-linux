@@ -1,0 +1,34 @@
+{
+  "repo": "wso2/carbon-analytics-common",
+  "cve": "CVE-2020-12719",
+  "cwe": "CWE-611",
+  "sample": "10-024",
+  "fix": "a519819c9a3a",
+  "patch_source": "a519819c9a3a9beed3721b043711bb1eb5c07897",
+  "parent": "5618b8751f2ee9ca9a13d22ead9ee11a015d245d",
+  "committed": "2019-11-26T11:21:46.000+05:30",
+  "subject": "\\u003cdiv\\u003eFix issue occurs when updating EventPublishers\\u003c/div\\u003e",
+  "branch": "policyguard/CVE-2020-12719-a519819c",
+  "tag": "policyguard-CVE-2020-12719-a519819c",
+  "patch_name": "a519819c.patch",
+  "sha256": "fa2d912f558b10ac5ad41f47a65641bd443bcca5e768bd1c24807618e5108a3a",
+  "files": [
+    [
+      "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/CarbonEventPublisherService.java",
+      "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/CarbonEventPublisherService.java"
+    ],
+    [
+      "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/util/EventPublisherUtil.java",
+      "components/event-publisher/org.wso2.carbon.event.publisher.core/src/main/java/org/wso2/carbon/event/publisher/core/internal/util/EventPublisherUtil.java"
+    ]
+  ],
+  "verification": {
+    "apply_ok": true,
+    "files": 2,
+    "missing": [],
+    "syntax_checked": 0,
+    "syntax_warnings": [],
+    "error": ""
+  },
+  "status": "待发布"
+}

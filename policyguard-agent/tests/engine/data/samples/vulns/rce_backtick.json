@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0044",
+  "vuln_type": "rce",
+  "cwe": "CWE-78",
+  "title": "运维命令接口反引号命令执行",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "ops.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://ops.example.com/api/cmd?cmd=%60id%60",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://ops.example.com/"
+    },
+    "query": {"cmd": "`id`"},
+    "client_ip": "198.51.100.191"
+  },
+  "description": "边界样本：反引号载荷不匹配内置 RCE 特征，仅生成结构性防护规则"
+}
