@@ -1,0 +1,162 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install agent deps and semgrep engine
+        working-directory: policyguard-agent
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -q --upgrade pip
+          .venv/bin/python -m pip install -q -e '.[dev]' semgrep==1.182.1
+      - name: Agent tests (includes vendored engine and local scan)
+        working-directory: policyguard-agent
+        run: .venv/bin/python -m pytest -q
+      - name: Linux deploy selftests
+        run: |
+          sh policyguard-agent/deploy/linux/selftest.sh | tail -1
+          sh policy-guard-0.5.7/deploy/linux/selftest.sh | tail -1
+      - name: System tests (PolicyGuard 0.5.7 source)
+        working-directory: policy-guard-0.5.7
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -q -e '.[dev]'
+          CORE=$(ls ../policyguard-agent/.venv/lib/python*/site-packages/semgrep/bin/semgrep-core | head -1)
+          POLICY_GUARD_SEMGREP_CORE="$CORE" .venv/bin/python -m pytest -q
+      - name: Build offline bundle
+        working-directory: policyguard-agent
+        run: sh scripts/build_offline_bundle.sh --out "$RUNNER_TEMP/dist"
+      - name: Offline install and run (dead proxy env)
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/dist"/policyguard-agent-offline-*
+          PYTHON="$(command -v python)" sh install.sh
+          export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
+          export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
+          sh run.sh health --engine local
+          sh run.sh run --engine local --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
+          .venv/bin/python - <<'PY'
+          import json, os
+          data = json.load(open(os.environ["RUNNER_TEMP"] + "/scan.json", encoding="utf-8"))
+          hits = {(f["vuln_type"], f["file"], f["line"]) for f in data["findings"]}
+          print(data["engine"], data["status"], sorted(hits))
+          assert any(f["vuln_type"] == "sql_injection" for f in data["findings"]), hits
+          PY
+          .venv/bin/python - <<'PY'
+          from policyguard_engine.scanning import scan_directory
+          result = scan_directory("examples/demo_project")
+          hits = {(f["vuln_type"], f["file"], f["line"]) for f in result["findings"]}
+          print(result["engine"], result["status"], sorted(hits))
+          assert any(f["vuln_type"] == "sql_injection" for f in result["findings"]), hits
+          PY
+      - name: Upload Linux offline bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: policyguard-agent-offline-linux-${{ runner.arch }}
+          path: ${{ runner.temp }}/dist/policyguard-agent-offline-*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install agent deps
+        working-directory: policyguard-agent
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python.exe -m pip install -q --upgrade pip
+          .venv\Scripts\python.exe -m pip install -q -e ".[dev]"
+      - name: Agent tests (Windows)
+        working-directory: policyguard-agent
+        run: .venv\Scripts\python.exe -m pytest -q
+      - name: Build offline bundle (Windows)
+        working-directory: policyguard-agent
+        run: pwsh -NoProfile -File scripts/build_offline_bundle.ps1 -OutDir "$env:RUNNER_TEMP\dist" -WithSemgrep
+      - name: Offline install and run (Windows, dead proxy env)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bundle = Get-ChildItem (Join-Path $env:RUNNER_TEMP "dist") -Directory | Select-Object -First 1
+          Write-Host "bundle: $($bundle.FullName)"
+          & pwsh -NoProfile -File (Join-Path $bundle.FullName "install.ps1")
+          if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed" }
+          $env:HTTP_PROXY = "http://127.0.0.1:9"; $env:HTTPS_PROXY = "http://127.0.0.1:9"; $env:ALL_PROXY = "http://127.0.0.1:9"
+          $env:http_proxy = $env:HTTP_PROXY; $env:https_proxy = $env:HTTP_PROXY; $env:all_proxy = $env:HTTP_PROXY
+          Set-Location $bundle.FullName
+          & .\run.cmd health --engine local
+          if ($LASTEXITCODE -ne 0) { throw "health failed" }
+          & .\run.cmd run --engine local --project-id ci-demo --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out "$env:RUNNER_TEMP\runs" --workers 2
+          if ($LASTEXITCODE -ne 0) { throw "run failed" }
+          $scan = @'
+          from policyguard_engine.scanning import scan_directory
+          result = scan_directory("examples/demo_project")
+          hits = {(f["vuln_type"], f["file"], f["line"]) for f in result["findings"]}
+          print(result["engine"], result["status"], sorted(hits))
+          assert any(f["vuln_type"] == "sql_injection" for f in result["findings"]), hits
+          '@
+          $scan | & .\.venv\Scripts\python.exe -
+          if ($LASTEXITCODE -ne 0) { throw "scan failed" }
+      - name: Upload Windows offline bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: policyguard-agent-offline-windows-${{ runner.arch }}
+          path: ${{ runner.temp }}\dist\policyguard-agent-offline-*
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install agent deps and semgrep engine
+        working-directory: policyguard-agent
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -q --upgrade pip
+          .venv/bin/python -m pip install -q -e '.[dev]' semgrep==1.182.1
+      - name: Agent tests (macOS)
+        working-directory: policyguard-agent
+        run: .venv/bin/python -m pytest -q
+      - name: Build offline bundle
+        working-directory: policyguard-agent
+        run: sh scripts/build_offline_bundle.sh --out "$RUNNER_TEMP/dist"
+      - name: Offline install and run (dead proxy env)
+        run: |
+          set -e
+          cd "$RUNNER_TEMP/dist"/policyguard-agent-offline-*
+          PYTHON="$(command -v python)" sh install.sh
+          export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
+          export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
+          sh run.sh health --engine local
+          sh run.sh run --engine local --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
+          .venv/bin/python - <<'PY'
+          import json, os
+          data = json.load(open(os.environ["RUNNER_TEMP"] + "/scan.json", encoding="utf-8"))
+          hits = {(f["vuln_type"], f["file"], f["line"]) for f in data["findings"]}
+          print(data["engine"], data["status"], sorted(hits))
+          assert any(f["vuln_type"] == "sql_injection" for f in data["findings"]), hits
+          PY
+      - name: Upload macOS offline bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: policyguard-agent-offline-macos-${{ runner.arch }}
+          path: ${{ runner.temp }}/dist/policyguard-agent-offline-*
+          if-no-files-found: error
