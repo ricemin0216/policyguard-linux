@@ -18,7 +18,8 @@ PolicyGuard 0.5.7（临时防护策略生成工具）及其 Agent 的 Linux 化�
 
 GitHub Releases 与 Actions artifacts 提供三平台自包含离线包（内置引擎 + 离线 wheels + semgrep-core）：
 
-- 下载 Release 附件或 `gh run download -R ricemin0216/policyguard-linux -n policyguard-agent-offline-linux-X64`（Windows 为 `-windows-X64`，macOS 为 `-macos-ARM64`）
+- 下载 Release 附件（https://github.com/ricemin0216/policyguard-linux/releases ）或 `gh run download -R ricemin0216/policyguard-linux -n policyguard-agent-offline-linux-X64`（Windows 为 `-windows-X64`，macOS 为 `-macos-ARM64`）
+- 推 `v*` tag 会自动触发 [Release 工作流](.github/workflows/release.yml)：三平台构建离线包 → 离线安装/死代理 `run/scan` 验证 → 上传资产并发布 Release
 - 解压后安装运行：
   - Linux / macOS：`sh install.sh`，`./run.sh health --engine local`，
     `./run.sh run --engine local --project-id demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out runs`
@@ -32,9 +33,10 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/pg-agent health --engine local
 .venv/bin/pg-agent run --engine local --project-id demo \
   --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out runs --workers 2
-.venv/bin/pg-agent scan --source examples/demo_project/source.zip   # 本地静态扫描，需 semgrep-core
+.venv/bin/pg-agent scan --source examples/demo_project/source.zip --defects-out defects.json   # 本地静态扫描，需 semgrep-core
+.venv/bin/pg-agent run --engine local --project-id scanned --source examples/demo_project/source.zip --defects defects.json --out runs
 .venv/bin/pg-agent serve --port 27100                              # 本地 HTTP API（127.0.0.1）
-PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio
+PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（10 个工具）
 ```
 
 - 引擎数据目录：`--engine-data` / `PG_AGENT_ENGINE_DATA`（默认 `pg_agent_engine/`，含 `bindings.json`）
@@ -51,10 +53,12 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
-- Agent 全量 pytest（236 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描测试）
+- Agent 全量 pytest（238 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描测试）
 - 系统 0.5.7 测试（Linux，205 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
 - 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/run/scan` → 上传三平台离线包 artifact
+
+推 `v*` tag 会触发 [.github/workflows/release.yml](.github/workflows/release.yml)：三平台构建离线包 → 离线安装 / 死代理 `run/scan` 验证 → 上传到对应 GitHub Release 并发布。
 
 ## 边界
 

@@ -112,6 +112,21 @@ TOOL_SPECS = [
         ),
     },
     {
+        "name": "pg_scan_source",
+        "description": (
+            "本地静态扫描源码 ZIP 或目录（内置引擎 + semgrep-core，结果为候选发现）；"
+            "可导出 defects JSON 供 pg-agent run --defects 使用。不依赖 PolicyGuard 服务。"
+        ),
+        "inputSchema": _schema(
+            {
+                "source_path": {"type": "string", "description": "本地源码 ZIP 或目录路径"},
+                "description_path": {"type": "string", "description": "可选，代码说明文件（TXT/MD/DOCX）"},
+                "defects_out": {"type": "string", "description": "可选，将候选发现导出为缺陷清单 JSON 的路径"},
+            },
+            ["source_path"],
+        ),
+    },
+    {
         "name": "pg_advise",
         "description": (
             "调用可选 OpenAI 兼容 LLM 审核运行摘要或交付包检查结果（需 PG_AGENT_LLM_BASE_URL、"
@@ -238,6 +253,30 @@ class ToolRegistry:
             "outPath": str(out),
             "fragment": fragment,
             "note": note,
+        }
+
+    def _tool_pg_scan_source(self, args: dict) -> dict:
+        from policyguard_engine.scanning import ScannerError
+
+        from .scan import findings_to_defects, scan_source
+
+        try:
+            result = scan_source(
+                args["source_path"],
+                description=args.get("description_path") or None,
+                defects_out=args.get("defects_out") or None,
+            )
+        except ScannerError as exc:
+            raise ValueError(f"{exc.code}: {exc.message}") from exc
+        return {
+            "source": result["source"],
+            "engine": result["engine"],
+            "status": result["status"],
+            "filesScanned": result["files_scanned"],
+            "findings": result["findings"],
+            "warnings": result.get("warnings", []),
+            "defects": findings_to_defects(result),
+            "defectsOut": args.get("defects_out"),
         }
 
     def _tool_pg_advise(self, args: dict) -> dict:

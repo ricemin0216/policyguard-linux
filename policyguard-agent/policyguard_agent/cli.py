@@ -111,7 +111,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan = sub.add_parser("scan", help="本地静态扫描源码 ZIP/目录（内置引擎 + semgrep-core），输出候选发现")
     scan.add_argument("--source", required=True, help="源码 ZIP 或目录")
     scan.add_argument("--description", help="可选：代码说明文件（TXT/MD/DOCX）")
-    scan.add_argument("--out", dest="output", help="可选：结果 JSON 输出路径")
+    scan.add_argument("--out", dest="output", help="可选：扫描结果 JSON 输出路径")
+    scan.add_argument("--defects-out", dest="defects_out",
+                      help="可选：导出缺陷清单 JSON（可直接作为 pg-agent run --defects 输入）")
     scan.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
     demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
@@ -204,7 +206,8 @@ def main(argv: list[str] | None = None) -> int:
         from .scan import scan_source
 
         try:
-            result = scan_source(args.source, description=args.description, output=args.output)
+            result = scan_source(args.source, description=args.description, output=args.output,
+                                 defects_out=args.defects_out)
         except (ScannerError, FileNotFoundError, ValueError) as exc:
             print(f"扫描失败：{getattr(exc, 'message', None) or exc}", file=sys.stderr)
             return 1
@@ -216,6 +219,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{finding['file']}:{finding['line']} {finding['vuln_type']} "
                       f"(rule={finding['rule_id']}, language={finding['language']})")
             print(f"发现 {len(result['findings'])} 条候选；未发现问题不代表代码安全")
+            if args.defects_out:
+                print(f"缺陷清单：{args.defects_out}（可传给 pg-agent run --defects）")
             for warning in result.get("warnings", [])[:5]:
                 print("警告：" + str(warning))
         return 0

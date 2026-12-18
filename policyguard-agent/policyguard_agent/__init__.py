@@ -1,3 +1,3 @@
-"""PolicyGuard Agent: autonomous client and MCP tool server for PolicyGuard."""
+"""PolicyGuard Agent: standalone local engine, local API and MCP tool server for PolicyGuard."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

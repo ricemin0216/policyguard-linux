@@ -58,12 +58,64 @@ def test_scan_rejects_missing_and_non_zip(tmp_path):
 def test_cli_scan_zip(tmp_path, capsys):
     zip_path, _ = build_demo_assets(tmp_path / "assets")
     out = tmp_path / "scan.json"
-    assert main(["scan", "--source", str(zip_path), "--out", str(out)]) == 0
+    defects_out = tmp_path / "defects.json"
+    assert main(["scan", "--source", str(zip_path), "--out", str(out),
+                 "--defects-out", str(defects_out)]) == 0
     printed = capsys.readouterr().out
     assert "sql_injection" in printed
+    assert "缺陷清单" in printed
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["files_scanned"] >= 1
+    defects = json.loads(defects_out.read_text(encoding="utf-8"))
+    assert defects[0]["ruleName"] == "sql_injection"
     assert main(["scan", "--source", str(tmp_path / "nope.zip")]) == 1
+
+
+def test_scan_defects_out_then_local_run_closed_loop(tmp_path):
+    from policyguard_agent.models import load_defects
+    from policyguard_agent.orchestrator import Orchestrator
+
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    defects_path = tmp_path / "defects.json"
+    result = scan_source(zip_path, defects_out=defects_path)
+    defects = json.loads(defects_path.read_text(encoding="utf-8"))
+    assert defects
+    assert defects[0]["filePath"] == "app.py"
+    assert defects[0]["ruleName"] == "sql_injection"
+    assert defects[0]["filePath"] in {f["file"] for f in result["findings"]}
+
+    config = AgentConfig(
+        engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "runs",
+        workers=1, poll_initial=0.05, poll_max=0.1, task_timeout=20, retries=0,
+    )
+    orchestrator = Orchestrator(config)
+    try:
+        summary = orchestrator.run("P-SCAN", zip_path, load_defects(defects_path), run_dir=tmp_path / "run")
+    finally:
+        orchestrator.close()
+    assert summary.counts["TEMPLATE"] == len(defects)
+    assert all(outcome.status == "TEMPLATE" for outcome in summary.outcomes)
+
+
+def test_mcp_scan_tool_works_without_service(tmp_path):
+    from policyguard_agent.tools import ToolRegistry
+
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    registry = ToolRegistry(AgentConfig(), work_dir=tmp_path / "mcp")
+    try:
+        names = {spec["name"] for spec in registry.specs()}
+        assert "pg_scan_source" in names
+        out = tmp_path / "defects.json"
+        result = registry.call("pg_scan_source", {"source_path": str(zip_path), "defects_out": str(out)})
+        assert result["ok"] is True
+        data = result["data"]
+        assert data["engine"] == "semgrep-ce"
+        assert any(f["vuln_type"] == "sql_injection" for f in data["findings"])
+        assert data["defects"] and out.is_file()
+        bad = registry.call("pg_scan_source", {"source_path": str(tmp_path / "missing.zip")})
+        assert bad["ok"] is False
+    finally:
+        registry.close()
 
 
 @pytest.fixture

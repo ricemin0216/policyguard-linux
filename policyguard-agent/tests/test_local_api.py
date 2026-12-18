@@ -130,7 +130,7 @@ def test_tools_routes_expose_registry(api):
     listing = client.get("/api/v1/tools")
     assert listing.status_code == 200
     names = {tool["name"] for tool in listing.json()["tools"]}
-    assert {"pg_health", "pg_upload_project", "pg_inspect_package", "pg_advise"} <= names
+    assert {"pg_health", "pg_upload_project", "pg_inspect_package", "pg_advise", "pg_scan_source"} <= names
 
     health = client.post("/api/v1/tools/pg_health", json={})
     assert health.status_code == 200

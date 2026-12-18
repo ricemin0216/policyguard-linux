@@ -258,3 +258,5 @@ bash deploy/linux/stop.sh
 - 新增本地静态扫描入口：`policyguard_agent/scan.py` + `pg-agent scan` + `POST /api/v1/scan`（候选发现，需要 semgrep-core；测试 5 项）；`POST /api/v1/scan` 与未迁移的 0.5.7 网页修订工作流区别见本地引擎文档。
 - 新增 Windows 离线包脚本 `policyguard-agent/scripts/build_offline_bundle.ps1`（含 `install.ps1` / `run.cmd` 模板；未在 Windows 实机验证，待 CI 验证）。
 - Agent 全量 pytest 更新为 **236 passed, 3 skipped**。
+
+补充（同日三轮）：`pg-agent scan --defects-out` 导出缺陷清单（scan → defects → `run --engine local` 闭环）；新增 MCP 工具 `pg_scan_source`（共 10 个工具）；版本号升至 0.2.0；新增标签触发的 Release 工作流 `.github/workflows/release.yml`（三平台构建离线包 → 离线验证 → 自动上传/发布）；Agent 全量 pytest 更新为 **238 passed, 3 skipped**。
