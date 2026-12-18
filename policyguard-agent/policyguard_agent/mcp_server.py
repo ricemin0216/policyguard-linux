@@ -110,9 +110,9 @@ class McpServer:
                     self.error(request_id, -32603, f"internal error: {exc}")
 
 
-def run_stdio() -> None:
-    config = AgentConfig.from_env()
-    work_dir = os.environ.get("PG_AGENT_MCP_DIR", "pg_agent_mcp")
+def run_stdio(config: AgentConfig | None = None, work_dir: str | Path | None = None) -> None:
+    config = config or AgentConfig.from_env()
+    work_dir = work_dir or os.environ.get("PG_AGENT_MCP_DIR", "pg_agent_mcp")
     registry = ToolRegistry(config, work_dir=work_dir)
     try:
         McpServer(registry).serve()

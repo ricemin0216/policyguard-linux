@@ -188,6 +188,34 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 工具返回统一结构：`{"ok": true, "data": ...}` 或 `{"ok": false, "error": {"status","message","retryable"}}`。
 大文件不进入模型上下文，只返回路径、文件清单和报告摘要。
 
+## MCP 工具权限与限速
+
+工具层（`ToolRegistry`，同时覆盖 stdio MCP 与本地 API `/api/v1/tools/{name}`）支持 scope 权限、工具白/黑名单与滑动窗口限速，可用环境变量或 `pg-agent mcp` / `pg-agent serve` 参数配置：
+
+| 配置 | 环境变量 | CLI | 默认 |
+| --- | --- | --- | --- |
+| 允许的 scope（`read,scan,task,llm` 或 profile `readonly`/`standard`/`full`） | `PG_AGENT_TOOL_SCOPES` | `--scopes` | 全部（`full`） |
+| 工具白名单（逗号分隔） | `PG_AGENT_TOOL_ALLOW` | `--allow-tools` | 不限 |
+| 工具黑名单（逗号分隔，优先于白名单/scope） | `PG_AGENT_TOOL_DENY` | `--deny-tools` | 无 |
+| 全局限速：每窗口最大调用次数（0 关闭） | `PG_AGENT_TOOL_RATE_LIMIT` | `--rate-limit` | 120 |
+| 限速窗口秒数 | `PG_AGENT_TOOL_RATE_WINDOW` | `--rate-window` | 60 |
+| 按工具限速（`tool=n,...`） | `PG_AGENT_TOOL_RATE_LIMITS` | `--tool-rate-limits` | 无 |
+
+工具 scope 分类：`read`（只读/纯计算：health/status/download/inspect/monitor/runs/report/generate/validate/render）、`scan`（`pg_scan_source`，启动 semgrep-core）、`task`（`pg_upload_project`/`pg_create_task`/`pg_cancel_task`/`pg_run`/`pg_plan_binding`）、`llm`（`pg_advise` 外呼 LLM）。
+
+拒绝与限速返回统一错误结构（MCP 侧 `isError=true`，被拒绝的调用不占用限速额度）：
+
+- `{"type":"PermissionDenied", "reason":"denied|not_allowlisted|scope", "requiredScope":..., "allowedScopes":[...], "message":...}`
+- `{"type":"RateLimited", "scope":"global|tool", "limit":N, "windowSeconds":W, "retryAfterSeconds":R, "message":...}`
+
+```sh
+pg-agent mcp --scopes readonly                                        # 只读 MCP
+pg-agent mcp --deny-tools pg_advise,pg_scan_source --rate-limit 60 --tool-rate-limits pg_run=4
+pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
+```
+
+`pg_monitor` 的 `toolPolicy` 字段返回当前生效的 scopes / 白黑名单 / 限速配置。
+
 ## 失败处理矩阵
 
 | 服务端信号 | Agent 动作 |
@@ -234,7 +262,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 
 ## 已验证
 
-- 2026-12-17 本地引擎/离线包：`pytest` **250 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+- 2026-12-17 本地引擎/离线包：`pytest` **260 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具、10 项工具权限与限速）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 - CI（Linux/Windows/macOS）全绿：含 `deploy/linux` 网关端到端、MCP 冒烟、离线包构建/安装/`run`/`scan`；推 `v*` tag 由 Release 工作流自动发布三平台离线包。
 - `pytest`：80 项全部通过（2026-12-14；Linux CI 跳过 2 个 Windows-only 用例），覆盖客户端/重试、编排、审批门、MCP、网关、CLI、SBOM/生产门禁、Windows 脚本和 soak 故障注入。
 - 本机验收（真实 PolicyGuard 0.5.7 + Windows TLS 网关 8443）：MCP 8 工具（2026-12-15 新增可选 `pg_advise` 后为 9 工具）、批量 TEMPLATE、审批门 `AWAITING_APPROVAL`、48 条并发压测 0 失败；记录见 [docs/agent_acceptance_2026-12-13.md](docs/agent_acceptance_2026-12-13.md)。

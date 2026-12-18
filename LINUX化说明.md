@@ -264,3 +264,5 @@ bash deploy/linux/stop.sh
 补充（同日四轮）：新增 4 个 MCP 工具——`pg_run`（批量编排一步完成，remote/local 均可）、`pg_generate_policy`（VulnRecord → 策略 IR + 校验 + 三产品渲染）、`pg_validate_policy`、`pg_render_policy`（共 14 个工具）；版本 0.3.0；新增 `tests/test_mcp_policy_tools.py`（6 项），Agent 全量 pytest **244 passed, 3 skipped**。
 
 补充（同日五轮）：新增 3 个监控/报告类 MCP 工具——`pg_monitor`（引擎/服务/引擎数据/bindings/最近运行只读快照）、`pg_runs`（运行历史列表与过滤）、`pg_run_report`（单次运行报告：计数、失败/模板/待审批/需人工处理分组 + run_summary.md 全文）；新增 `policyguard_agent/monitor.py` 与 `tests/test_mcp_monitor_tools.py`（6 项，含 local 与 remote stub 两种模式）；MCP 工具共 17 个；版本 0.4.0；Agent 全量 pytest **250 passed, 3 skipped**。
+
+补充（同日六轮）：为 MCP 工具层（`ToolRegistry`，stdio MCP 与本地 API `/api/v1/tools/{name}` 共用）新增**权限控制与限速**——4 类 scope（read/scan/task/llm）+ profile（readonly/standard/full）、工具白名单/黑名单（拒绝优先）、全局与按工具滑动窗口限速（默认 120 次/60s，`PG_AGENT_TOOL_*` 或 `pg-agent mcp|serve --scopes/--allow-tools/--deny-tools/--rate-limit/--rate-window/--tool-rate-limits`）；拒绝/限速返回 `PermissionDenied`/`RateLimited` 统一错误结构；`pg_monitor.toolPolicy` 暴露生效配置；新增 `policyguard_agent/tool_policy.py` 与 `tests/test_tool_policy.py`（10 项）；版本 0.5.0；Agent 全量 pytest **260 passed, 3 skipped**。

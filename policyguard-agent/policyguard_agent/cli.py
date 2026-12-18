@@ -27,7 +27,8 @@ def _configure_stdio() -> None:
 
 def _config(args: argparse.Namespace) -> AgentConfig:
     overrides = {}
-    for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir"):
+    for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir",
+                 "tool_scopes", "allowed_tools", "denied_tools", "tool_rate_limit", "tool_rate_window", "tool_rate_limits"):
         value = getattr(args, name, None)
         if value is not None:
             overrides[name] = value
@@ -54,6 +55,18 @@ def _common(parser: argparse.ArgumentParser) -> None:
                         help="引擎模式：remote=调用 PolicyGuard 服务（默认）；local=进程内本地引擎，无需服务/网关/Token")
     parser.add_argument("--engine-data", dest="engine_data_dir",
                         help="local 引擎数据目录（sources/tasks/bindings.json），默认 pg_agent_engine 或 PG_AGENT_ENGINE_DATA")
+
+
+def _tool_policy(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--scopes", dest="tool_scopes",
+                        help="工具权限 scope：逗号分隔 read,scan,task,llm，或 profile readonly|standard|full（默认全部）")
+    parser.add_argument("--allow-tools", dest="allowed_tools", help="工具白名单（逗号分隔；空表示不限）")
+    parser.add_argument("--deny-tools", dest="denied_tools", help="工具黑名单（逗号分隔；优先于白名单与 scope）")
+    parser.add_argument("--rate-limit", dest="tool_rate_limit", type=int,
+                        help="全局速率限制：每窗口最大工具调用次数，0 关闭（默认 120）")
+    parser.add_argument("--rate-window", dest="tool_rate_window", type=float, help="速率限制窗口秒数（默认 60）")
+    parser.add_argument("--tool-rate-limits", dest="tool_rate_limits",
+                        help="按工具限速，如 pg_run=4,pg_scan_source=6,pg_advise=10")
 
 
 def _batch(parser: argparse.ArgumentParser) -> None:
@@ -96,9 +109,13 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("package_dir")
 
     mcp = sub.add_parser("mcp", help="启动 stdio MCP 服务（供本地 harness 调用）")
+    _common(mcp)
+    _tool_policy(mcp)
+    mcp.add_argument("--mcp-dir", dest="work_dir", help="工具工作目录，默认 PG_AGENT_MCP_DIR 或 pg_agent_mcp")
 
     serve = sub.add_parser("serve", help="启动本地 HTTP API（默认 127.0.0.1:27100，默认本地引擎）")
     _common(serve)
+    _tool_policy(serve)
     serve.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1（仅回环）")
     serve.add_argument("--port", type=int, default=27100, help="监听端口，默认 27100")
     serve.add_argument("--out", dest="output_dir", help="运行输出目录，默认 pg_agent_runs")
@@ -188,7 +205,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "mcp":
         from .mcp_server import run_stdio
 
-        run_stdio()
+        config = _config(args)
+        run_stdio(config=config, work_dir=args.work_dir)
         return 0
 
     if args.command == "serve":

@@ -6,6 +6,8 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .tool_policy import parse_scopes, parse_tool_names, parse_tool_rate_limits
+
 
 DEFAULT_BASE_URL = "http://127.0.0.1:27080"
 
@@ -49,6 +51,12 @@ class AgentConfig:
     reuse: bool = True
     engine: str = "remote"
     engine_data_dir: Path = field(default_factory=lambda: Path("pg_agent_engine"))
+    tool_scopes: str = ""
+    allowed_tools: str = ""
+    denied_tools: str = ""
+    tool_rate_limit: int = 120
+    tool_rate_window: float = 60.0
+    tool_rate_limits: str = ""
 
     def __post_init__(self) -> None:
         self.base_url = (self.base_url or DEFAULT_BASE_URL).rstrip("/")
@@ -63,6 +71,14 @@ class AgentConfig:
             raise ValueError("engine must be 'remote' or 'local'")
         self.output_dir = Path(self.output_dir)
         self.engine_data_dir = Path(self.engine_data_dir)
+        parse_scopes(self.tool_scopes)
+        parse_tool_names(self.allowed_tools)
+        parse_tool_names(self.denied_tools)
+        parse_tool_rate_limits(self.tool_rate_limits)
+        self.tool_rate_limit = max(0, int(self.tool_rate_limit))
+        self.tool_rate_window = float(self.tool_rate_window)
+        if self.tool_rate_window <= 0:
+            raise ValueError("tool_rate_window must be > 0")
 
     @property
     def api_base(self) -> str:
@@ -93,6 +109,12 @@ class AgentConfig:
             "reuse": _env_bool("PG_AGENT_REUSE", True),
             "engine": os.environ.get("PG_AGENT_ENGINE", "remote"),
             "engine_data_dir": Path(os.environ.get("PG_AGENT_ENGINE_DATA", "pg_agent_engine")),
+            "tool_scopes": os.environ.get("PG_AGENT_TOOL_SCOPES", ""),
+            "allowed_tools": os.environ.get("PG_AGENT_TOOL_ALLOW", ""),
+            "denied_tools": os.environ.get("PG_AGENT_TOOL_DENY", ""),
+            "tool_rate_limit": _env_int("PG_AGENT_TOOL_RATE_LIMIT", 120),
+            "tool_rate_window": _env_float("PG_AGENT_TOOL_RATE_WINDOW", 60.0),
+            "tool_rate_limits": os.environ.get("PG_AGENT_TOOL_RATE_LIMITS", ""),
         }
         values.update(overrides)
         return cls(**values)

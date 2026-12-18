@@ -11,6 +11,7 @@ from policyguard_engine.paths import engine_root
 from policyguard_engine.scanning import discover_core
 
 from . import __version__
+from .tool_policy import ToolPolicy
 
 _ATTENTION_STATUSES = ("AWAITING_APPROVAL", "TEMPLATE", "FAILED", "TIMEOUT", "ERROR", "CANCELED")
 _FAILURE_STATUSES = ("FAILED", "ERROR", "TIMEOUT")
@@ -221,4 +222,5 @@ def monitor_snapshot(config, client, output_dir: str | Path | None = None,
             "latest": runs["runs"][0] if runs["runs"] else None,
         },
         "approvalMode": getattr(config, "approval", "strict"),
+        "toolPolicy": ToolPolicy.from_config(config).summary(),
     }

@@ -12,6 +12,7 @@ from .config import AgentConfig
 from .errors import PolicyGuardError
 from .models import Defect
 from .package import inspect_package, safe_extract, summary_text
+from .tool_policy import ToolPolicy
 
 
 DEFECT_SCHEMA = {
@@ -240,11 +241,13 @@ TOOL_SPECS = [
 
 
 class ToolRegistry:
-    def __init__(self, config: AgentConfig, work_dir: str | Path | None = None):
+    def __init__(self, config: AgentConfig, work_dir: str | Path | None = None,
+                 policy: ToolPolicy | None = None):
         self.config = config
         self.work_dir = Path(work_dir or "pg_agent_mcp")
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.client = build_client(config)
+        self.policy = policy or ToolPolicy.from_config(config)
 
     def close(self) -> None:
         self.client.close()
@@ -252,11 +255,31 @@ class ToolRegistry:
     def specs(self) -> list[dict]:
         return TOOL_SPECS
 
+    def policy_summary(self) -> dict:
+        return self.policy.summary()
+
     def call(self, name: str, arguments: dict | None) -> dict:
         arguments = arguments or {}
         handler = getattr(self, f"_tool_{name}", None)
         if handler is None:
             return {"ok": False, "error": {"type": "UnknownTool", "message": f"unknown tool: {name}"}}
+        denied = self.policy.authorize(name)
+        if denied is not None:
+            return {"ok": False, "tool": name, "error": denied}
+        limited = self.policy.check_rate_limit(name)
+        if limited is not None:
+            return {
+                "ok": False,
+                "tool": name,
+                "error": {
+                    "type": "RateLimited",
+                    "message": (
+                        f"工具 {name} 触发速率限制（{limited['limit']} 次 / {limited['windowSeconds']}s），"
+                        f"请 {limited['retryAfterSeconds']}s 后重试"
+                    ),
+                    **limited,
+                },
+            }
         try:
             data = handler(arguments)
             return {"ok": True, "tool": name, "data": data}
