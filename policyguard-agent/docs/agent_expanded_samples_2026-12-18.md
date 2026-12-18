@@ -33,8 +33,9 @@ POLICY_GUARD_SEMGREP_CORE=<semgrep-core> python eval/run_scan_eval.py \
 | 50 份代码说明辅助指标 | 识别 25、佐证 25、新增候选 0、源码发现全部保留（单独统计） |
 | 确认记录生成率 | **131/131 = 100%** |
 | 策略案例精确校验 | **113/113 = 100%**；策略类型覆盖 8/8 |
+| 上传/版本工作流（`run_workflow_eval.py`，0.5.7 契约适配） | **16/16 通过**（含新增 `expansion_python_ssrf_update`） |
 
-报告：`policy-guard-0.5.7/reports/scanning-acceptance-0.5.7-expansion-2026-12-18.json`、`policy-guard-0.5.7/reports/evaluation-0.5.7-expansion-2026-12-18.json`。
+报告：`policy-guard-0.5.7/reports/scanning-acceptance-0.5.7-expansion-2026-12-18.json`、`policy-guard-0.5.7/reports/evaluation-0.5.7-expansion-2026-12-18.json`、`policy-guard-0.5.7/reports/workflow-acceptance-0.5.7-expansion-2026-12-18.json`。
 
 说明：当前 0.5.7 引擎对旧 278 例也达到 278/278 精确一致（`python_gap_crossfile_sql` 报告入口 `app.py:5`，`related_locations` 指向 `helper.py:2`；`java_gap_reflected_xss` 可检出）；0.3.0 历史报告中的 170 TP、1 FP、2 FN 原样保留，历史标签未修改。29 个历史缺口标签仍保留在 `all_cases` 分母中。
 
@@ -49,5 +50,5 @@ POLICY_GUARD_SEMGREP_CORE=<semgrep-core> python eval/run_scan_eval.py \
 
 ## 4. 边界
 
-- 旧 `eval/run_workflow_eval.py`（0.3.0 15 场景）依赖旧上传契约（无代码说明文件、无自动生成修订、英文包文件名），与 0.5.7 `/api/v1/code/scan` 契约不一致，本次未修改该脚本也未将其计入通过项；0.5.7 的 `/api/v1/code/*` 工作流由 Agent 侧 `tests/test_local_code_workflow.py` 与本地 API 覆盖。
-- 新增样本为内部合成回归用例，只覆盖已写明的规则/sanitizer/校验语义，不代表 15 类完备检测、真实产品加载拦截或生产准确率。
+- 上传/版本工作流评估（`eval/run_workflow_eval.py`）已从 0.3.0 契约适配到 0.5.7：源码上传附代码说明文件（说明位置线索产生 1 条 description 来源候选）、显式 `auto_generate=false` 修订流程、缺路由先生成带 pending 路由的 TEMPLATE 修订再覆盖、非法目标回退占位目标、同路由同方法多候选在组合校验标记 `REDUNDANT` 且不提供合并包下载、包内文件名使用 0.5.7 中文清单；新增第 16 个场景 `expansion_python_ssrf_update` 后 **16/16 通过**。该评估使用 FastAPI TestClient 与真实本地扫描引擎，不含实际防护产品部署、加载或漏洞重放；历史 `reports/workflow-acceptance-0.3.0.json` 保留原值。
+- 新增样本为内部合成回归用例，只覆盖已写明的规则/sanitizer/校验/上传语义，不代表 15 类完备检测、真实产品加载拦截或生产准确率。

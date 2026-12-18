@@ -1,6 +1,6 @@
 {
-  "dataset_version": "0.3.0-acceptance-2",
-  "provenance": "Internally authored fixed workflow scenarios. Labels describe observable API and bundle behavior, not exploitability.",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "provenance": "Internally authored fixed workflow scenarios, adapted on 2026-12-18 to the 0.5.7 upload contract (description document, explicit auto_generate=false revisions, template missing-route, placeholder targets, combined conflict reporting). Labels describe observable API and bundle behavior, not exploitability.",
   "cases": [
     {
       "id": "python_rce_update",
@@ -13,7 +13,8 @@
         "rce"
       ],
       "expected_route": "/run",
-      "expected_method": "GET"
+      "expected_method": "GET",
+      "description": "app.py:6 rce"
     },
     {
       "id": "javascript_rce_update",
@@ -26,7 +27,8 @@
         "rce"
       ],
       "expected_route": "/run",
-      "expected_method": "POST"
+      "expected_method": "POST",
+      "description": "app.js:3 rce"
     },
     {
       "id": "typescript_ssrf_update",
@@ -39,7 +41,8 @@
         "ssrf"
       ],
       "expected_route": "/fetch",
-      "expected_method": "GET"
+      "expected_method": "GET",
+      "description": "app.ts:3 ssrf"
     },
     {
       "id": "java_sql_update",
@@ -52,7 +55,8 @@
         "sql_injection"
       ],
       "expected_route": "/user",
-      "expected_method": "POST"
+      "expected_method": "POST",
+      "description": "App.java:5 SQL注入"
     },
     {
       "id": "php_missing_route_then_override",
@@ -65,7 +69,10 @@
         "sql_injection"
       ],
       "override_route": "/legacy/user",
-      "override_method": "GET"
+      "override_method": "GET",
+      "description": "index.php:3 SQL注入",
+      "expected_revisions": 3,
+      "acceptance_notes": "0.5.7 缺少路由先生成带 pending 路由的 TEMPLATE 修订，补充 override 后生成下一版本；故共 3 个修订。"
     },
     {
       "id": "safe_query_no_patch",
@@ -74,7 +81,11 @@
         "filename": "safe.py",
         "content": "from flask import request\n@app.get('/user')\ndef user():\n    value = request.args['id']\n    cursor.execute('SELECT * FROM users WHERE id = ?', (value,))\n"
       },
-      "expected_types": []
+      "expected_types": [
+        "sql_injection"
+      ],
+      "description": "safe.py:5 SQL注入",
+      "acceptance_notes": "0.5.7 源码上传须提供代码说明；说明线索本身产生 1 条 description 来源候选，参数化 SQL 源码不产生静态发现。"
     },
     {
       "id": "nested_flask_path_scope",
@@ -89,27 +100,42 @@
       "expected_route": "/files/<path:name>",
       "expected_method": "GET",
       "probe_path": "/files/a/b.txt",
-      "outside_path": "/other/a/b.txt"
+      "outside_path": "/other/a/b.txt",
+      "description": "app.py:5 rce"
     },
     {
       "id": "target_credentials_rejected",
-      "scenario": "bad_target",
+      "scenario": "placeholder_target",
       "target": "https://user:pass@app.example.com",
       "upload": {
         "filename": "safe.py",
         "content": "answer = 42\n"
       },
-      "expected_scan_http": 422
+      "expected_scan_http": 200,
+      "description": "safe.py:1 rce",
+      "expected_types": [
+        "rce"
+      ],
+      "expected_target_status": "placeholder",
+      "expected_target_base_url": "https://unbound.invalid",
+      "acceptance_notes": "0.5.7 resolve_target 将含凭据/路径的非法目标回退为占位目标，不返回 422；验证不会绑定该非法目标。"
     },
     {
       "id": "target_path_rejected",
-      "scenario": "bad_target",
+      "scenario": "placeholder_target",
       "target": "https://app.example.com/base",
       "upload": {
         "filename": "safe.py",
         "content": "answer = 42\n"
       },
-      "expected_scan_http": 422
+      "expected_scan_http": 200,
+      "description": "safe.py:1 rce",
+      "expected_types": [
+        "rce"
+      ],
+      "expected_target_status": "placeholder",
+      "expected_target_base_url": "https://unbound.invalid",
+      "acceptance_notes": "0.5.7 resolve_target 将含凭据/路径的非法目标回退为占位目标，不返回 422；验证不会绑定该非法目标。"
     },
     {
       "id": "zip_traversal_rejected",
@@ -117,7 +143,8 @@
       "zip_entries": {
         "../escape.py": "answer = 42\n"
       },
-      "expected_scan_http": 422
+      "expected_scan_http": 422,
+      "description": "escape.py:1 rce"
     },
     {
       "id": "corrupt_zip_rejected",
@@ -126,7 +153,8 @@
         "filename": "bad.zip",
         "content": "not a zip archive"
       },
-      "expected_scan_http": 422
+      "expected_scan_http": 422,
+      "description": "bad.py:1 rce"
     },
     {
       "id": "parse_error_is_partial",
@@ -135,7 +163,11 @@
         "filename": "bad.py",
         "content": "def broken(:\n"
       },
-      "expected_types": []
+      "expected_types": [
+        "rce"
+      ],
+      "description": "bad.py:1 rce",
+      "acceptance_notes": "0.5.7 说明线索在解析失败时仍作为 description 来源候选保留，扫描状态保持 partial 并带 warnings。"
     },
     {
       "id": "unknown_finding_rejected",
@@ -148,7 +180,8 @@
         "rce"
       ],
       "expected_route": "/run",
-      "expected_method": "GET"
+      "expected_method": "GET",
+      "description": "app.py:5 rce"
     },
     {
       "id": "stale_revision_rejected",
@@ -161,7 +194,8 @@
         "rce"
       ],
       "expected_route": "/run",
-      "expected_method": "GET"
+      "expected_method": "GET",
+      "description": "app.py:5 rce"
     },
     {
       "id": "python_multi_candidate_update",
@@ -175,7 +209,26 @@
         "sql_injection"
       ],
       "expected_route": "/multi",
-      "expected_method": "POST"
+      "expected_method": "POST",
+      "description": "app.py:7 sql_injection\napp.py:8 rce",
+      "expected_combined_conflict_codes": [
+        "REDUNDANT"
+      ],
+      "acceptance_notes": "同路由同方法的隔离规则在组合校验中标记 REDUNDANT，合并包不提供下载，但单条缺陷产物可下载。"
+    },
+    {
+      "id": "expansion_python_ssrf_update",
+      "scenario": "update",
+      "upload": {
+        "filename": "app.py",
+        "content": "from flask import request\nimport requests\n@app.get(\"/avatar\")\ndef avatar():\n    url = request.args[\"url\"]\n    return requests.get(url).text\n"
+      },
+      "description": "app.py:6 ssrf",
+      "expected_types": [
+        "ssrf"
+      ],
+      "expected_route": "/avatar",
+      "expected_method": "GET"
     }
   ]
 }

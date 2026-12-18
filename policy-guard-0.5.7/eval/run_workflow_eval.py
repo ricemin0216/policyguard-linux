@@ -47,9 +47,13 @@ def _case(case: dict, folder: Path) -> dict:
     else:
         filename = case["upload"]["filename"]
         content = case["upload"]["content"].replace("__EXECUTION_MARKER__", marker.as_posix()).encode()
+    files = {"file": (filename, content, "application/octet-stream")}
+    if case.get("description"):
+        files["description_file"] = ("notes.md", case["description"].encode("utf-8"), "text/markdown")
     response = client.post("/api/v1/code/scan", data={"project_name": case["id"],
-                           "target_base_url": case.get("target", "https://acceptance.example.com")},
-                           files={"file": (filename, content, "application/octet-stream")})
+                           "target_base_url": case.get("target", "https://acceptance.example.com"),
+                           "auto_generate": "false"},
+                           files=files)
     expected_http = case.get("expected_scan_http", 200)
     check("scan_http", response.status_code == expected_http, response.status_code)
     check("source_not_executed", not marker.exists())
@@ -64,7 +68,12 @@ def _case(case: dict, folder: Path) -> dict:
     if "expected_route" in case:
         check("route_mapping", all(f.get("route") == case["expected_route"] for f in findings))
         check("method_mapping", all(f.get("method") == case["expected_method"] for f in findings))
-    if case["scenario"] == "parse_error":
+    if "expected_target_status" in case:
+        check("target_status", scan.get("target_status") == case["expected_target_status"], scan.get("target_status"))
+        check("target_base_url", scan.get("target_base_url") == case["expected_target_base_url"], scan.get("target_base_url"))
+    if case["scenario"] == "placeholder_target":
+        pass
+    elif case["scenario"] == "parse_error":
         check("parse_failure_visible", scan["status"] == "partial" and bool(scan["warnings"]), scan["status"])
     elif case["scenario"] == "safe":
         patch = client.post("/api/v1/code/patches", json={"scan_id": scan["scan_id"], "selected_finding_ids": []})
@@ -76,8 +85,13 @@ def _case(case: dict, folder: Path) -> dict:
             check("unknown_finding_rejected", invalid.status_code == 422, invalid.status_code)
         else:
             if case["scenario"] == "missing_route":
-                blocked = client.post("/api/v1/code/patches", json=body)
-                check("missing_route_rejected", blocked.status_code == 422, blocked.status_code)
+                pending = client.post("/api/v1/code/patches", json=body)
+                pending_ok = pending.status_code == 200
+                if pending_ok:
+                    pending_policy = pending.json()["policies"][0]
+                    pending_ok = (pending_policy.get("generation_status") == "template"
+                                  and "target_path" in (pending_policy.get("missing_fields") or []))
+                check("missing_route_template", pending_ok)
                 body["route_overrides"] = {f["finding_id"]: {"path": case["override_route"],
                                            "method": case["override_method"]} for f in findings}
             first = client.post("/api/v1/code/patches", json=body)
@@ -88,6 +102,10 @@ def _case(case: dict, folder: Path) -> dict:
                     p["validation_scope"] == "structure_and_conflicts_only_no_poc" for p in draft["policies"]))
                 check("policy_checks", all(p["validation"]["integrity_passed"] and p["validation"]["conflict_free"]
                                            for p in draft["policies"]))
+                check("per_finding_download_urls", all(p.get("download_url") for p in draft["policies"]))
+                combined = draft.get("combined_validation") or {}
+                codes = sorted({item["code"] for item in combined.get("conflict_issues", [])})
+                check("combined_conflict_codes", codes == sorted(case.get("expected_combined_conflict_codes", [])), codes)
                 if "probe_path" in case:
                     pattern = draft["policies"][0]["policy"]["target_path_pattern"]
                     check("nested_route_covered", re.fullmatch(pattern, case["probe_path"]) is not None)
@@ -98,13 +116,19 @@ def _case(case: dict, folder: Path) -> dict:
                     latest = second.json()
                     check("revision_changes", latest["revision"] != draft["revision"] and latest["replaces_revision"] == draft["revision"])
                     history = client.get(f"/api/v1/code/projects/{scan['project_id']}/revisions")
-                    check("two_revisions", history.status_code == 200 and len(history.json()["revisions"]) == 2)
+                    expected_revisions = case.get("expected_revisions", 2)
+                    check("revision_count", history.status_code == 200 and len(history.json()["revisions"]) == expected_revisions)
+                    expect_conflict = bool(case.get("expected_combined_conflict_codes"))
                     for label, record in (("old", draft), ("new", latest)):
-                        download = client.get(record["download_url"])
+                        url = record.get("download_url")
+                        if not url:
+                            check(label + "_bundle_download", expect_conflict, url)
+                            continue
+                        download = client.get(url)
                         check(label + "_bundle_download", download.status_code == 200, download.status_code)
                         if download.status_code == 200:
                             with zipfile.ZipFile(io.BytesIO(download.content)) as archive:
-                                required = {"manifest.json", "policies.json", "waf/modsecurity.conf", "gateway/apisix.json"}
+                                required = {"配置包清单.json", "防护策略.json", "waf/modsecurity.conf", "gateway/apisix.json"}
                                 check(label + "_bundle_contents", required <= set(archive.namelist()))
                     if case["scenario"] == "stale_revision":
                         stale = client.post("/api/v1/code/patches", json={**body, "existing_revision": draft["revision"]})

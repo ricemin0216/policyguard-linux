@@ -37,6 +37,10 @@ def test_expansion_manifest_counts_and_split_balance():
     assert metadata["labels_authored_before_engine_observation"] is True
     assert len(list((SAMPLES / "vulns").glob("expansion_2026_12_18_*.json"))) == 12
     assert len(list((SAMPLES / "policy_cases").glob("expansion_case_*.json"))) == 12
+    workflow = json.loads((SAMPLES / "workflow_cases" / "manifest.json").read_text(encoding="utf-8"))
+    assert len(workflow["cases"]) == 16
+    assert all(case.get("description") for case in workflow["cases"])
+    assert any(case["id"] == "expansion_python_ssrf_update" for case in workflow["cases"])
 
 
 @requires_engine
