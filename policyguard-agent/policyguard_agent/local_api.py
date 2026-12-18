@@ -97,6 +97,25 @@ class _Handler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------- helpers
     def _send(self, status: int, body: bytes, content_type: str, filename: str | None = None,
               headers: dict[str, str] | None = None) -> None:
+        close_after = False
+        if self.command == "POST" and not getattr(self, "_body_consumed", False):
+            pending = (self.headers.get("Content-Length") or "").strip()
+            if pending and pending != "0":
+                # The request body was rejected without being read: close instead of
+                # letting unread bytes corrupt the next keep-alive request.
+                close_after = True
+                self.close_connection = True
+                try:
+                    remaining = int(pending)
+                except ValueError:
+                    remaining = -1
+                if 0 < remaining <= 1024 * 1024:
+                    # Drain small unread bodies before replying so the peer reads the
+                    # response instead of a connection reset (seen on Windows).
+                    try:
+                        self.rfile.read(remaining)
+                    except OSError:
+                        pass
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -110,13 +129,8 @@ class _Handler(BaseHTTPRequestHandler):
         if headers:
             for key, value in headers.items():
                 self.send_header(key, value)
-        if self.command == "POST" and not getattr(self, "_body_consumed", False):
-            pending = (self.headers.get("Content-Length") or "").strip()
-            if pending and pending != "0":
-                # The request body was rejected without being read: close instead of
-                # letting unread bytes corrupt the next keep-alive request.
-                self.close_connection = True
-                self.send_header("Connection", "close")
+        if close_after:
+            self.send_header("Connection", "close")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
