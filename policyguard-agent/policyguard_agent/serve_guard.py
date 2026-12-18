@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import hmac
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from .tool_policy import RateLimiter
+from .type_aliases import JsonDict
+
+if TYPE_CHECKING:
+    from .config import AgentConfig
 
 HTTP_BUCKETS = ("run", "scan", "generate", "task", "tools", "read")
 
@@ -49,7 +55,8 @@ class ServeGuard:
     """Optional Bearer auth + sliding-window HTTP rate limiting for the local API."""
 
     def __init__(self, token: str | None = None, rate_limit: int = 600, rate_window: float = 60.0,
-                 route_limits: dict[str, int] | None = None, clock=None):
+                 route_limits: dict[str, int] | None = None,
+                 clock: Callable[[], float] | None = None) -> None:
         self.token = (token or "").strip() or None
         self.limiter = RateLimiter(
             limit=rate_limit, window=rate_window, per_tool=route_limits or {},
@@ -57,7 +64,7 @@ class ServeGuard:
         )
 
     @classmethod
-    def from_config(cls, config) -> "ServeGuard":
+    def from_config(cls, config: "AgentConfig") -> "ServeGuard":
         return cls(
             token=getattr(config, "serve_token", None),
             rate_limit=int(getattr(config, "http_rate_limit", 600)),
@@ -80,7 +87,7 @@ class ServeGuard:
         supplied = header[len("Bearer "):].strip()
         return hmac.compare_digest(supplied, self.token)
 
-    def check_rate(self, method: str, path: str) -> dict | None:
+    def check_rate(self, method: str, path: str) -> JsonDict | None:
         bucket = route_bucket(method, path)
         result = self.limiter.check(bucket)
         if result is None:
@@ -93,7 +100,7 @@ class ServeGuard:
             "retryAfterSeconds": result["retryAfterSeconds"],
         }
 
-    def summary(self) -> dict:
+    def summary(self) -> JsonDict:
         return {
             "authEnabled": self.auth_enabled,
             "rateLimit": {

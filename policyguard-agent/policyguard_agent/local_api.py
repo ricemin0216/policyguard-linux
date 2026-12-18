@@ -19,15 +19,18 @@ import sys
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any, TextIO, cast
 from urllib.parse import quote, unquote, urlparse
 
 from policyguard_engine.core import code_workflow
 from policyguard_engine.core.patch_reports import REPORT_FILENAME
 from policyguard_engine.scanning import ScannerError
 
+from .config import AgentConfig
 from .errors import PolicyGuardError
 from .logging_setup import configure_logging
 from .local_workflow import (
@@ -58,13 +61,13 @@ class ApiError(Exception):
 
 
 class ApiState:
-    def __init__(self, config, work_dir: Path, stream=None):
+    def __init__(self, config: AgentConfig, work_dir: Path, stream: TextIO | None = None) -> None:
         from .tools import ToolRegistry
 
         self.config = config
         self.work_dir = Path(work_dir)
         self.work_dir.mkdir(parents=True, exist_ok=True)
-        self.stream = stream
+        self.stream: TextIO | None = stream
         self.guard = ServeGuard.from_config(config)
         code_workflow.set_data_dir(Path(config.engine_data_dir).expanduser().resolve())
         self.tools = ToolRegistry(config, work_dir=self.work_dir / "mcp")
@@ -85,9 +88,9 @@ class _Handler(BaseHTTPRequestHandler):
 
     @property
     def state(self) -> ApiState:
-        return self.server.state  # type: ignore[attr-defined]
+        return cast("LocalApiServer", self.server).state
 
-    def log_message(self, fmt, *args):
+    def log_message(self, fmt: str, *args: object) -> None:
         if getattr(self.server, "verbose", False):
             logger.info("http %s - %s", self.address_string(), fmt % args)
 
@@ -118,7 +121,7 @@ class _Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
-    def _json(self, status: int, payload) -> None:
+    def _json(self, status: int, payload: object) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self._send(status, body, "application/json; charset=utf-8")
 
@@ -138,14 +141,14 @@ class _Handler(BaseHTTPRequestHandler):
         self._body_consumed = True
         return self.rfile.read(length) if length else b""
 
-    def _read_json(self):
+    def _read_json(self) -> Any:
         raw = self._read_body()
         try:
             return json.loads(raw.decode("utf-8")) if raw else {}
         except (ValueError, UnicodeError) as exc:
             raise ApiError(400, "a valid JSON body is required") from exc
 
-    def _dispatch(self, handler) -> None:
+    def _dispatch(self, handler: Callable[[], None]) -> None:
         try:
             handler()
         except ApiError as exc:
@@ -203,13 +206,13 @@ class _Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         self._body_consumed = False
         if not self._preflight("GET"):
             return
         self._dispatch(self._get)
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         self._body_consumed = False
         if not self._preflight("POST"):
             return
@@ -424,7 +427,7 @@ class _Handler(BaseHTTPRequestHandler):
         defects_path.write_text(defects_text, encoding="utf-8")
 
         project_id = (fields.get("project_id") or fields.get("projectId") or f"api-{stamp[:8]}").strip()
-        overrides = {}
+        overrides: dict[str, Any] = {}
         if fields.get("workers"):
             overrides["workers"] = int(fields["workers"])
         if fields.get("approval"):
@@ -454,8 +457,8 @@ class _Handler(BaseHTTPRequestHandler):
 class LocalApiServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, state: ApiState, verbose: bool = False,
-                 certfile: str | None = None, keyfile: str | None = None):
+    def __init__(self, address: tuple[str, int], state: ApiState, verbose: bool = False,
+                 certfile: str | None = None, keyfile: str | None = None) -> None:
         super().__init__(address, _Handler)
         self.state = state
         self.verbose = verbose
@@ -465,9 +468,10 @@ class LocalApiServer(ThreadingHTTPServer):
             self.socket = context.wrap_socket(self.socket, server_side=True)
 
 
-def start_local_api(config, host: str = "127.0.0.1", port: int = 0, work_dir: str | Path | None = None,
-                    stream=None, verbose: bool = False, certfile: str | Path | None = None,
-                    keyfile: str | Path | None = None):
+def start_local_api(config: AgentConfig, host: str = "127.0.0.1", port: int = 0,
+                    work_dir: str | Path | None = None, stream: TextIO | None = None,
+                    verbose: bool = False, certfile: str | Path | None = None,
+                    keyfile: str | Path | None = None) -> tuple[LocalApiServer, str, threading.Thread]:
     if bool(certfile) != bool(keyfile):
         raise ValueError("certfile and keyfile must be provided together")
     work = Path(work_dir) if work_dir else Path(config.output_dir) / "api"
@@ -479,9 +483,10 @@ def start_local_api(config, host: str = "127.0.0.1", port: int = 0, work_dir: st
     )
     thread = threading.Thread(target=server.serve_forever, name="pg-local-api", daemon=True)
     thread.start()
-    actual_host, actual_port = server.server_address[:2]
+    bound_host, actual_port = server.server_address[:2]
+    host_text = bound_host.decode() if isinstance(bound_host, (bytes, bytearray)) else str(bound_host)
     scheme = "https" if certfile and keyfile else "http"
-    return server, f"{scheme}://{actual_host}:{actual_port}", thread
+    return server, f"{scheme}://{host_text}:{actual_port}", thread
 
 
 def stop_local_api(server: LocalApiServer) -> None:
@@ -490,7 +495,7 @@ def stop_local_api(server: LocalApiServer) -> None:
     server.state.close()
 
 
-def run_server(config, host: str = "127.0.0.1", port: int = 27100, work_dir: str | Path | None = None,
+def run_server(config: AgentConfig, host: str = "127.0.0.1", port: int = 27100, work_dir: str | Path | None = None,
                verbose: bool = False, certfile: str | Path | None = None,
                keyfile: str | Path | None = None) -> int:
     configure_logging()

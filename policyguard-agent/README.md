@@ -284,6 +284,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
+- 2026-12-18 类型检查：`policyguard_agent/` 开启 **mypy strict**（`[tool.mypy]` 在 `pyproject.toml`，`mypy>=1.10` 加入 `dev` 依赖），26 个源文件 **0 错误**；补齐全部函数/方法参数与返回值注解（共享 `type_aliases.JsonDict`），vendored `policyguard_engine.*` 通过 `[[tool.mypy.overrides]] follow_imports = "skip"` 跳过；CI Linux 任务新增 `python -m mypy` 步骤；全量 `pytest` 仍 **283 passed, 3 skipped**。
 - 2026-12-17 本地引擎/离线包：`pytest` **283 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具、10 项工具权限与限速、4 项本地 code workflow、9 项 serve 鉴权/限速/TLS、10 项日志与错误处理）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 - CI（Linux/Windows/macOS）全绿：含 `deploy/linux` 网关端到端、MCP 冒烟、离线包构建/安装/`run`/`scan`；推 `v*` tag 由 Release 工作流自动发布三平台离线包。
 - `pytest`：80 项全部通过（2026-12-14；Linux CI 跳过 2 个 Windows-only 用例），覆盖客户端/重试、编排、审批门、MCP、网关、CLI、SBOM/生产门禁、Windows 脚本和 soak 故障注入。

@@ -27,6 +27,8 @@ from policyguard_engine.core.target_binding import bind_vulnerability, resolve_t
 from policyguard_engine.core.upload_contract import unpack_batch, validate_description
 from policyguard_engine.models.vuln import VulnRecord
 
+from .type_aliases import JsonDict
+
 
 class WorkflowError(Exception):
     def __init__(self, status: int, message: str, code: str | None = None):
@@ -37,7 +39,7 @@ class WorkflowError(Exception):
 
 
 def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] | None = None,
-              project_name: str = "", target_base_url: str = "", auto_generate: bool = True) -> dict:
+              project_name: str = "", target_base_url: str = "", auto_generate: bool = True) -> JsonDict:
     """Port of ``POST /api/v1/code/scan`` (source/ZIP files + vuln JSON, optional description)."""
     from policyguard_engine.scanning import ScannerError, scan_directory
 
@@ -103,7 +105,7 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
         result["uploaded_files"] = [name for name, _ in files]
         if not project_name or len(project_name) > 100:
             raise WorkflowError(422, "项目名称须为 1 到 100 个字符")
-        saved = save_scan(project_name, target, result)
+        saved: JsonDict = save_scan(project_name, target, result)
         if saved["findings"] and auto_generate:
             try:
                 saved["generation"] = create_revision(
@@ -125,7 +127,7 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
         raise WorkflowError(503, "无法保存生成结果，请检查磁盘空间和数据目录权限后重试") from exc
 
 
-def generate_patch(payload: dict) -> dict:
+def generate_patch(payload: JsonDict) -> JsonDict:
     """Port of ``POST /api/v1/code/patches`` (selected findings → new revision)."""
     if not isinstance(payload, dict):
         raise WorkflowError(422, "请求体必须是 JSON 对象")
@@ -138,7 +140,7 @@ def generate_patch(payload: dict) -> dict:
     raw_overrides = payload.get("route_overrides") or {}
     if not isinstance(raw_overrides, dict):
         raise WorkflowError(422, "route_overrides 必须是对象")
-    overrides: dict[str, dict] = {}
+    overrides: dict[str, JsonDict] = {}
     for key, value in raw_overrides.items():
         if not isinstance(value, dict):
             raise WorkflowError(422, f"route_overrides[{key!r}] 必须是对象")
@@ -171,7 +173,8 @@ def generate_patch(payload: dict) -> dict:
                         VulnRecord.model_validate(finding["vuln"]), scan["target_base_url"]
                     ).model_dump(mode="json")
                     finding["target_status"] = scan["target_status"]
-        return create_revision(scan, selected, overrides, ttl, existing_revision)
+        created: JsonDict = create_revision(scan, selected, overrides, ttl, existing_revision)
+        return created
     except FileExistsError as exc:
         raise WorkflowError(409, str(exc)) from exc
     except ValueError as exc:
@@ -180,7 +183,7 @@ def generate_patch(payload: dict) -> dict:
         raise WorkflowError(503, "无法保存生成结果，请检查磁盘空间和数据目录权限后重试") from exc
 
 
-def list_revisions(project_id: str) -> dict:
+def list_revisions(project_id: str) -> JsonDict:
     """Port of ``GET /api/v1/code/projects/{project_id}/revisions``."""
     try:
         return {"revisions": revisions(project_id), "records": protection_history(project_id)}
@@ -191,7 +194,7 @@ def list_revisions(project_id: str) -> dict:
 def revision_download(project_id: str, revision: str) -> Path:
     """Port of ``GET /api/v1/code/projects/{project_id}/revisions/{revision}/download``."""
     try:
-        path = revision_archive(project_id, revision)
+        path: Path = revision_archive(project_id, revision)
     except ValueError as exc:
         raise WorkflowError(422, str(exc)) from exc
     marker = path.with_suffix(".json")
@@ -204,11 +207,12 @@ def revision_download(project_id: str, revision: str) -> Path:
 
 def _asset(project_id: str, revision: str, finding_id: str | None, suffix: str) -> Path:
     try:
-        archive = revision_archive(project_id, revision)
+        archive: Path = revision_archive(project_id, revision)
     except ValueError as exc:
         raise WorkflowError(422, str(exc)) from exc
     if not archive.with_suffix(".json").is_file():
         raise WorkflowError(404, "版本尚未完成")
+    path: Path
     if finding_id is None:
         path = archive.with_suffix(suffix)
     else:

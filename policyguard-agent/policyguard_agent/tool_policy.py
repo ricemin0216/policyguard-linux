@@ -5,6 +5,13 @@ from __future__ import annotations
 import threading
 import time
 from collections import deque
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING
+
+from .type_aliases import JsonDict
+
+if TYPE_CHECKING:
+    from .config import AgentConfig
 
 ALL_SCOPES = ("read", "scan", "task", "llm")
 
@@ -88,7 +95,8 @@ class RateLimiter:
     """Thread-safe sliding-window limiter: global limit plus optional per-tool limits."""
 
     def __init__(self, limit: int = 120, window: float = 60.0,
-                 per_tool: dict[str, int] | None = None, clock=time.monotonic):
+                 per_tool: dict[str, int] | None = None,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         self.limit = max(0, int(limit))
         self.window = float(window)
         if self.window <= 0:
@@ -108,7 +116,7 @@ class RateLimiter:
         while events and events[0] <= cutoff:
             events.popleft()
 
-    def check(self, tool: str) -> dict | None:
+    def check(self, tool: str) -> JsonDict | None:
         """Record one allowed call; return retry details when the call is rate-limited."""
         if not self.enabled:
             return None
@@ -116,7 +124,7 @@ class RateLimiter:
         with self._lock:
             self._prune(self._events, now)
             tool_limit = self.per_tool.get(tool)
-            tool_events = None
+            tool_events: deque[float] | None = None
             if tool_limit is not None:
                 tool_events = self._tool_events.setdefault(tool, deque())
                 self._prune(tool_events, now)
@@ -128,7 +136,7 @@ class RateLimiter:
                     "windowSeconds": self.window,
                     "retryAfterSeconds": round(max(0.0, retry), 2),
                 }
-            if tool_limit is not None and len(tool_events) >= tool_limit:
+            if tool_limit is not None and tool_events is not None and len(tool_events) >= tool_limit:
                 retry = self.window - (now - tool_events[0])
                 return {
                     "scope": "tool",
@@ -146,14 +154,15 @@ class RateLimiter:
 class ToolPolicy:
     """Scope allow-list, per-tool allow/deny lists and rate limiting for tool calls."""
 
-    def __init__(self, scopes=None, allowed_tools=None, denied_tools=None, limiter: RateLimiter | None = None):
+    def __init__(self, scopes: Iterable[str] | None = None, allowed_tools: Iterable[str] | None = None,
+                 denied_tools: Iterable[str] | None = None, limiter: RateLimiter | None = None) -> None:
         self.scopes = tuple(dict.fromkeys(scopes if scopes is not None else ALL_SCOPES))
         self.allowed_tools = set(allowed_tools or ())
         self.denied_tools = set(denied_tools or ())
         self.limiter = limiter or RateLimiter()
 
     @classmethod
-    def from_config(cls, config) -> "ToolPolicy":
+    def from_config(cls, config: "AgentConfig") -> "ToolPolicy":
         limiter = RateLimiter(
             limit=int(getattr(config, "tool_rate_limit", 120)),
             window=float(getattr(config, "tool_rate_window", 60.0)),
@@ -166,7 +175,7 @@ class ToolPolicy:
             limiter=limiter,
         )
 
-    def authorize(self, tool: str) -> dict | None:
+    def authorize(self, tool: str) -> JsonDict | None:
         """Return a PermissionDenied error payload when the tool call is not permitted."""
         if tool in self.denied_tools:
             return {
@@ -198,10 +207,10 @@ class ToolPolicy:
             }
         return None
 
-    def check_rate_limit(self, tool: str) -> dict | None:
+    def check_rate_limit(self, tool: str) -> JsonDict | None:
         return self.limiter.check(tool)
 
-    def summary(self) -> dict:
+    def summary(self) -> JsonDict:
         return {
             "scopes": list(self.scopes),
             "allowedTools": sorted(self.allowed_tools),

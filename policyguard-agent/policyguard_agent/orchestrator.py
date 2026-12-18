@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TextIO
 
 from .brain import ApprovalPolicy, FailurePolicy, LLMAdvisor
 from .client import PolicyGuardClient, build_client
@@ -20,6 +21,7 @@ from .ledger import Ledger, run_key
 from .models import Defect, RunSummary, TaskOutcome
 from .package import inspect_package, safe_extract
 from .report import write_report
+from .type_aliases import JsonDict
 
 _REUSABLE = {"SUCCESS", "AWAITING_APPROVAL", "TEMPLATE"}
 
@@ -43,7 +45,7 @@ def validate_project_id(project_id: str) -> str:
 
 
 class Progress:
-    def __init__(self, stream=None, total: int = 0):
+    def __init__(self, stream: TextIO | None = None, total: int = 0) -> None:
         import sys
 
         self.stream = stream or sys.stderr
@@ -70,8 +72,8 @@ class Orchestrator:
         client: PolicyGuardClient | None = None,
         ledger: Ledger | None = None,
         advisor: LLMAdvisor | None = None,
-        stream=None,
-    ):
+        stream: TextIO | None = None,
+    ) -> None:
         self.config = config
         self.client = client or build_client(config)
         self._owns_client = client is None
@@ -225,6 +227,9 @@ class Orchestrator:
 
     # ------------------------------------------------------------ one defect
     def _run_one(self, key: str, defect: Defect, project_id: str, root: Path, source_sha: str) -> TaskOutcome:
+        ledger = self._ledger
+        if ledger is None:
+            raise RuntimeError("ledger is not initialized")
         attempts = 0
         last_error = ""
         while True:
@@ -250,7 +255,7 @@ class Orchestrator:
             with self._running_lock:
                 self._running[task_id] = defect
             try:
-                self._ledger.upsert(
+                ledger.upsert(
                     key, project_id, defect, task_id=task_id, status="RUNNING", attempts=attempts
                 )
                 deadline = time.monotonic() + self.config.task_timeout
@@ -273,7 +278,7 @@ class Orchestrator:
                         )
                     state = status.get("status")
                     if state == "SUCCESS":
-                        return self._collect(key, defect, project_id, status, root, task_id, attempts)
+                        return self._collect(key, defect, project_id, status, root, task_id, attempts, ledger)
                     if state == "FAILED":
                         message = status.get("message", "") or ""
                         kind, retryable, suggestion = classify_failure(message)
@@ -283,7 +288,7 @@ class Orchestrator:
                                 f"  {defect.defect_id} 第 {attempts} 次失败：{message}；{decision.reason}"
                             )
                             logger.info("%s attempt %d failed: %s; %s", defect.defect_id, attempts, message, decision.reason)
-                            self._ledger.upsert(
+                            ledger.upsert(
                                 key, project_id, defect, task_id=task_id,
                                 status="FAILED", attempts=attempts,
                             )
@@ -293,7 +298,7 @@ class Orchestrator:
                             defect=defect, task_id=task_id, status="FAILED", attempts=attempts,
                             error_kind=kind, error_message=message, suggestion=suggestion,
                         )
-                        self._ledger.upsert(
+                        ledger.upsert(
                             key, project_id, defect, task_id=task_id, status="FAILED", attempts=attempts,
                             result_json=json.dumps(outcome.to_dict(), ensure_ascii=False),
                         )
@@ -302,7 +307,7 @@ class Orchestrator:
                         return TaskOutcome(defect=defect, task_id=task_id, status="CANCELED", attempts=attempts)
                     if time.monotonic() >= deadline:
                         self._safe_cancel(task_id)
-                        self._ledger.upsert(
+                        ledger.upsert(
                             key, project_id, defect, task_id=task_id, status="TIMEOUT", attempts=attempts
                         )
                         return TaskOutcome(
@@ -317,7 +322,8 @@ class Orchestrator:
                     self._running.pop(task_id, None)
 
     # --------------------------------------------------------------- collect
-    def _collect(self, key, defect, project_id, status, root, task_id, attempts) -> TaskOutcome:
+    def _collect(self, key: str, defect: Defect, project_id: str, status: JsonDict, root: Path,
+                 task_id: str, attempts: int, ledger: Ledger) -> TaskOutcome:
         data = status.get("data") or {}
         generation = data.get("generationStatus")
         deployable = data.get("deployable")
@@ -342,7 +348,7 @@ class Orchestrator:
                 error_kind="package", error_message=f"任务成功但取包/解压失败：{type(exc).__name__}: {exc}",
                 suggestion="检查磁盘空间与包完整性，可恢复运行重取。",
             )
-            self._ledger.upsert(
+            ledger.upsert(
                 key, project_id, defect, task_id=task_id, status="ERROR", attempts=attempts,
                 result_json=json.dumps(outcome.to_dict(), ensure_ascii=False),
             )
@@ -366,7 +372,7 @@ class Orchestrator:
             attempts=attempts,
             approval_required=approval,
         )
-        self._ledger.upsert(
+        ledger.upsert(
             key, project_id, defect, task_id=task_id, status=status_name,
             package_dir=str(package_dir), attempts=attempts,
             result_json=json.dumps(outcome.to_dict(), ensure_ascii=False),

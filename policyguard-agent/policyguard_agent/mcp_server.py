@@ -11,11 +11,13 @@ import logging
 import os
 import sys
 from pathlib import Path
+from typing import TextIO
 
 from . import __version__
 from .config import AgentConfig
 from .logging_setup import configure_logging
 from .tools import ToolRegistry
+from .type_aliases import JsonDict
 
 logger = logging.getLogger(__name__)
 
@@ -23,24 +25,24 @@ PROTOCOL_VERSION = "2024-11-05"
 
 
 class McpServer:
-    def __init__(self, registry: ToolRegistry, stdin=None, stdout=None):
+    def __init__(self, registry: ToolRegistry, stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
         self.registry = registry
-        self.stdin = stdin or sys.stdin
-        self.stdout = stdout or sys.stdout
+        self.stdin: TextIO = stdin or sys.stdin
+        self.stdout: TextIO = stdout or sys.stdout
 
     # ---------------------------------------------------------------- io
-    def send(self, payload: dict) -> None:
+    def send(self, payload: JsonDict) -> None:
         self.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
         self.stdout.flush()
 
-    def respond(self, request_id, result: dict) -> None:
+    def respond(self, request_id: object, result: JsonDict) -> None:
         self.send({"jsonrpc": "2.0", "id": request_id, "result": result})
 
-    def error(self, request_id, code: int, message: str) -> None:
+    def error(self, request_id: object, code: int, message: str) -> None:
         self.send({"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}})
 
     # ------------------------------------------------------------ dispatch
-    def handle(self, message: dict) -> None:
+    def handle(self, message: object) -> None:
         if not isinstance(message, dict):
             self.error(None, -32600, "invalid request")
             return

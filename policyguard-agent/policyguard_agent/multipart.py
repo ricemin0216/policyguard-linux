@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 
 
-def iter_parts(content_type: str, body: bytes):
+def iter_parts(content_type: str, body: bytes) -> Iterator[tuple[str, str | None, bytes]]:
     """Yield (field_name, filename_or_None, data) per part; repeated names are preserved."""
     match = re.search(r'boundary=(?:"([^"]+)"|([^;]+))', content_type or "")
     if not match:
@@ -49,7 +50,7 @@ def parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], dic
     return fields, files
 
 
-def parse_multipart_lists(content_type: str, body: bytes):
+def parse_multipart_lists(content_type: str, body: bytes) -> tuple[dict[str, str], dict[str, list[tuple[str, bytes]]]]:
     """Like ``parse_multipart`` but keeps repeated file fields as lists."""
     fields: dict[str, str] = {}
     files: dict[str, list[tuple[str, bytes]]] = {}

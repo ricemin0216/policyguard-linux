@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from .brain import LLMAdvisor
@@ -13,6 +14,7 @@ from .errors import PolicyGuardError
 from .models import Defect
 from .package import inspect_package, safe_extract, summary_text
 from .tool_policy import ToolPolicy
+from .type_aliases import JsonDict
 
 
 DEFECT_SCHEMA = {
@@ -30,14 +32,14 @@ DEFECT_SCHEMA = {
 }
 
 
-def _schema(properties: dict, required: list[str] | None = None) -> dict:
-    schema = {"type": "object", "properties": properties}
+def _schema(properties: dict[str, Any], required: list[str] | None = None) -> JsonDict:
+    schema: JsonDict = {"type": "object", "properties": properties}
     if required:
         schema["required"] = required
     return schema
 
 
-TOOL_SPECS = [
+TOOL_SPECS: list[JsonDict] = [
     {
         "name": "pg_health",
         "description": "探活 PolicyGuard 服务（只读，不创建任务）。",
@@ -252,13 +254,13 @@ class ToolRegistry:
     def close(self) -> None:
         self.client.close()
 
-    def specs(self) -> list[dict]:
+    def specs(self) -> list[JsonDict]:
         return TOOL_SPECS
 
-    def policy_summary(self) -> dict:
+    def policy_summary(self) -> JsonDict:
         return self.policy.summary()
 
-    def call(self, name: str, arguments: dict | None) -> dict:
+    def call(self, name: str, arguments: JsonDict | None) -> JsonDict:
         arguments = arguments or {}
         handler = getattr(self, f"_tool_{name}", None)
         if handler is None:
@@ -298,22 +300,22 @@ class ToolRegistry:
             return {"ok": False, "tool": name, "error": {"type": type(exc).__name__, "message": str(exc)}}
 
     # --------------------------------------------------------------- handlers
-    def _tool_pg_health(self, args: dict) -> dict:
+    def _tool_pg_health(self, args: JsonDict) -> JsonDict:
         return self.client.health()
 
-    def _tool_pg_upload_project(self, args: dict) -> dict:
+    def _tool_pg_upload_project(self, args: JsonDict) -> JsonDict:
         return self.client.upload_project(args["project_id"], args["zip_path"])
 
-    def _tool_pg_create_task(self, args: dict) -> dict:
+    def _tool_pg_create_task(self, args: JsonDict) -> JsonDict:
         defect = Defect.from_mapping(args["defect"])
         response = self.client.create_task(args["project_id"], defect.to_payload())
         response["defect"] = defect.to_payload()
         return response
 
-    def _tool_pg_task_status(self, args: dict) -> dict:
+    def _tool_pg_task_status(self, args: JsonDict) -> JsonDict:
         return self.client.task_status(args["task_id"])
 
-    def _tool_pg_download_package(self, args: dict) -> dict:
+    def _tool_pg_download_package(self, args: JsonDict) -> JsonDict:
         task_id = args["task_id"]
         status = self.client.task_status(task_id)
         if status.get("status") != "SUCCESS":
@@ -334,20 +336,20 @@ class ToolRegistry:
             "summary": summary_text(info),
         }
 
-    def _tool_pg_cancel_task(self, args: dict) -> dict:
+    def _tool_pg_cancel_task(self, args: JsonDict) -> JsonDict:
         return self.client.cancel_task(args["task_id"])
 
-    def _tool_pg_inspect_package(self, args: dict) -> dict:
+    def _tool_pg_inspect_package(self, args: JsonDict) -> JsonDict:
         info = inspect_package(args["package_dir"])
         return {"package": info, "summary": summary_text(info)}
 
-    def _tool_pg_plan_binding(self, args: dict) -> dict:
+    def _tool_pg_plan_binding(self, args: JsonDict) -> JsonDict:
         project_id = args["project_id"]
         target = args["target_base_url"].strip()
         parsed = urlparse(target)
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
             raise ValueError("target_base_url 必须是 http(s):// 开头的真实地址")
-        routes = {}
+        routes: dict[str, Any] = {}
         for key, value in (args.get("routes") or {}).items():
             if not isinstance(value, dict) or not _valid_route_path(value.get("path")):
                 raise ValueError(f"routes[{key!r}] 缺少合法 path")
@@ -373,7 +375,7 @@ class ToolRegistry:
             "note": note,
         }
 
-    def _tool_pg_run(self, args: dict) -> dict:
+    def _tool_pg_run(self, args: JsonDict) -> JsonDict:
         from dataclasses import replace
 
         from .models import Defect, load_defects
@@ -394,7 +396,7 @@ class ToolRegistry:
                 defects.append(defect)
         else:
             raise ValueError("必须提供非空的 defects 数组或 defects_path")
-        overrides = {}
+        overrides: dict[str, Any] = {}
         if args.get("workers") is not None:
             overrides["workers"] = int(args["workers"])
         if args.get("approval") is not None:
@@ -417,7 +419,7 @@ class ToolRegistry:
         payload["summaryPath"] = str(Path(summary.run_dir) / "run_summary.json")
         return payload
 
-    def _load_vuln(self, args: dict):
+    def _load_vuln(self, args: JsonDict) -> Any:
         from policyguard_engine.models.vuln import VulnRecord
 
         raw = args.get("vuln")
@@ -427,7 +429,7 @@ class ToolRegistry:
             raise ValueError("必须提供 vuln 对象或 vuln_path（VulnRecord JSON）")
         return VulnRecord.model_validate(raw)
 
-    def _tool_pg_generate_policy(self, args: dict) -> dict:
+    def _tool_pg_generate_policy(self, args: JsonDict) -> JsonDict:
         from policyguard_engine.core.generator import generate_policy
         from policyguard_engine.core.validator import validate_policy
         from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
@@ -451,7 +453,7 @@ class ToolRegistry:
             "rendered": rendered,
         }
 
-    def _tool_pg_validate_policy(self, args: dict) -> dict:
+    def _tool_pg_validate_policy(self, args: JsonDict) -> JsonDict:
         from policyguard_engine.core.validator import validate_policy
         from policyguard_engine.models.policy import Policy
         from policyguard_engine.models.vuln import VulnRecord
@@ -461,9 +463,9 @@ class ToolRegistry:
             raise ValueError("policy 必须是 JSON 对象")
         policy = Policy.model_validate(raw)
         vuln = VulnRecord.model_validate(args["vuln"]) if args.get("vuln") is not None else None
-        return validate_policy(policy, vuln).model_dump(mode="json")
+        return cast(JsonDict, validate_policy(policy, vuln).model_dump(mode="json"))
 
-    def _tool_pg_render_policy(self, args: dict) -> dict:
+    def _tool_pg_render_policy(self, args: JsonDict) -> JsonDict:
         from policyguard_engine.models.policy import Policy
         from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
 
@@ -476,7 +478,7 @@ class ToolRegistry:
         policy = Policy.model_validate(raw)
         return {"target": target, "rendered": render_policy(policy, target)}
 
-    def _tool_pg_monitor(self, args: dict) -> dict:
+    def _tool_pg_monitor(self, args: JsonDict) -> JsonDict:
         from .monitor import monitor_snapshot
 
         return monitor_snapshot(
@@ -486,7 +488,7 @@ class ToolRegistry:
             include_service=bool(args.get("include_service", True)),
         )
 
-    def _tool_pg_runs(self, args: dict) -> dict:
+    def _tool_pg_runs(self, args: JsonDict) -> JsonDict:
         from .monitor import list_runs
 
         output_dir = args.get("output_dir") or self.config.output_dir
@@ -496,7 +498,7 @@ class ToolRegistry:
             project_id=args.get("project_id") or None,
         )
 
-    def _tool_pg_run_report(self, args: dict) -> dict:
+    def _tool_pg_run_report(self, args: JsonDict) -> JsonDict:
         from .monitor import run_report
 
         return run_report(
@@ -506,7 +508,7 @@ class ToolRegistry:
             include_markdown=bool(args.get("include_markdown", True)),
         )
 
-    def _tool_pg_scan_source(self, args: dict) -> dict:
+    def _tool_pg_scan_source(self, args: JsonDict) -> JsonDict:
         from policyguard_engine.scanning import ScannerError
 
         from .scan import findings_to_defects, scan_source
@@ -530,7 +532,7 @@ class ToolRegistry:
             "defectsOut": args.get("defects_out"),
         }
 
-    def _tool_pg_advise(self, args: dict) -> dict:
+    def _tool_pg_advise(self, args: JsonDict) -> JsonDict:
         advisor = LLMAdvisor.from_env(args.get("model") or None)
         if not advisor.enabled:
             raise ValueError(

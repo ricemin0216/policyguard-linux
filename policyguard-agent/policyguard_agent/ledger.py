@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .models import Defect
+from .type_aliases import JsonDict
 
 
 def run_key(project_id: str, defect: Defect, source_sha256: str) -> str:
@@ -51,7 +52,7 @@ class Ledger:
         with self._lock:
             self._conn.close()
 
-    def get(self, key: str) -> dict | None:
+    def get(self, key: str) -> JsonDict | None:
         with self._lock:
             row = self._conn.execute("SELECT * FROM tasks WHERE run_key = ?", (key,)).fetchone()
         return dict(row) if row else None
@@ -85,7 +86,7 @@ class Ledger:
             )
             self._conn.commit()
 
-    def entries(self) -> list[dict]:
+    def entries(self) -> list[JsonDict]:
         with self._lock:
             rows = self._conn.execute("SELECT * FROM tasks ORDER BY defect_id").fetchall()
         return [dict(row) for row in rows]

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .models import RunSummary
+from .models import RunSummary, TaskOutcome
 
 
 def _cell(value: object) -> str:
@@ -13,7 +13,7 @@ def _cell(value: object) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
-def _status_note(outcome) -> str:
+def _status_note(outcome: TaskOutcome) -> str:
     if outcome.status == "AWAITING_APPROVAL":
         return "可部署包已生成，等待人工审批；agent 不会自动下发。"
     if outcome.status == "TEMPLATE":

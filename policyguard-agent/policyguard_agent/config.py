@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from .serve_guard import parse_http_route_limits
 from .tool_policy import parse_scopes, parse_tool_names, parse_tool_rate_limits
@@ -104,8 +105,8 @@ class AgentConfig:
         return {}
 
     @classmethod
-    def from_env(cls, **overrides) -> "AgentConfig":
-        values = {
+    def from_env(cls, **overrides: Any) -> "AgentConfig":
+        values: dict[str, Any] = {
             "base_url": os.environ.get("PG_AGENT_BASE_URL", DEFAULT_BASE_URL),
             "token": os.environ.get("PG_AGENT_TOKEN") or None,
             "timeout": _env_float("PG_AGENT_TIMEOUT", 30.0),

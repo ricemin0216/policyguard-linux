@@ -13,23 +13,25 @@ import time
 import uuid
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import cast
 from urllib.parse import urlparse
 
 from .multipart import parse_multipart
+from .type_aliases import JsonDict
 
 
-def _json_bytes(payload: dict) -> bytes:
+def _json_bytes(payload: JsonDict) -> bytes:
     return json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
 
 class StubState:
-    def __init__(self):
+    def __init__(self) -> None:
         self.lock = threading.RLock()
-        self.projects: dict[str, dict] = {}
-        self.tasks: dict[str, dict] = {}
+        self.projects: dict[str, JsonDict] = {}
+        self.tasks: dict[str, JsonDict] = {}
         self.attempts: dict[tuple[str, str], int] = {}
 
-    def create_task(self, project_id: str, defect: dict) -> dict:
+    def create_task(self, project_id: str, defect: JsonDict) -> JsonDict:
         with self.lock:
             task_id = "T" + uuid.uuid4().hex[:12]
             key = (project_id, defect["defectId"])
@@ -47,9 +49,9 @@ class StubState:
             }
             return self.tasks[task_id]
 
-    def _finalize(self, task: dict) -> dict:
+    def _finalize(self, task: JsonDict) -> JsonDict | None:
         if task["final"]:
-            return task["final"]
+            return cast(JsonDict, task["final"])
         defect = task["defect"]
         rule = (defect.get("ruleName") or "").upper()
         cwe = (defect.get("cweId") or "").upper()
@@ -107,9 +109,9 @@ class StubState:
                     ],
                 },
             }
-        return task["final"]
+        return cast(JsonDict | None, task["final"])
 
-    def status(self, task_id: str) -> dict | None:
+    def status(self, task_id: str) -> JsonDict | None:
         with self.lock:
             task = self.tasks.get(task_id)
             if not task:
@@ -132,6 +134,8 @@ class StubState:
             if not task:
                 return None
             status = self.status(task_id)
+            if status is None:
+                return None
             if status["status"] != "SUCCESS":
                 return None
             defect = task["defect"]
@@ -139,7 +143,7 @@ class StubState:
             return _build_package(defect, template)
 
 
-def _build_package(defect: dict, template: bool) -> bytes:
+def _build_package(defect: JsonDict, template: bool) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         report = [
@@ -192,7 +196,11 @@ def _build_package(defect: dict, template: bool) -> bytes:
 class _Handler(BaseHTTPRequestHandler):
     server_version = "PolicyGuardStub/1.0"
 
-    def log_message(self, fmt, *args):  # silence
+    @property
+    def state(self) -> StubState:
+        return cast("StubServer", self.server).state
+
+    def log_message(self, fmt: str, *args: object) -> None:  # silence
         pass
 
     # ------------------------------------------------------------- helpers
@@ -203,7 +211,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _json(self, status: int, payload: dict) -> None:
+    def _json(self, status: int, payload: JsonDict) -> None:
         self._send(status, _json_bytes(payload), "application/json; charset=utf-8")
 
     def _read_body(self) -> bytes:
@@ -211,7 +219,7 @@ class _Handler(BaseHTTPRequestHandler):
         return self.rfile.read(length)
 
     # --------------------------------------------------------------- routes
-    def do_GET(self):
+    def do_GET(self) -> None:
         path = urlparse(self.path).path
         parts = path.strip("/").split("/")
         # /api/v1/task/{id}/status|package
@@ -221,16 +229,16 @@ class _Handler(BaseHTTPRequestHandler):
                 self._json(404, {"message": "probe"})
                 return
             if action == "status":
-                status = self.server.state.status(task_id)
+                status = self.state.status(task_id)
                 if status is None:
                     self._json(404, {"message": "task not found"})
                 else:
                     self._json(200, status)
                 return
             if action == "package":
-                data = self.server.state.package(task_id)
+                data = self.state.package(task_id)
                 if data is None:
-                    status = self.server.state.status(task_id)
+                    status = self.state.status(task_id)
                     if status is None:
                         self._json(404, {"message": "task not found"})
                     else:
@@ -240,7 +248,7 @@ class _Handler(BaseHTTPRequestHandler):
                 return
         self._json(404, {"message": "not found"})
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         path = urlparse(self.path).path
         parts = path.strip("/").split("/")
         if path == "/api/v1/project/upload":
@@ -252,8 +260,8 @@ class _Handler(BaseHTTPRequestHandler):
                 self._create(project_id)
                 return
             if action == "cancel":
-                with self.server.state.lock:
-                    task = self.server.state.tasks.get(project_id)
+                with self.state.lock:
+                    task = self.state.tasks.get(project_id)
                     if task is None:
                         self._json(404, {"message": "task not found"})
                         return
@@ -265,7 +273,7 @@ class _Handler(BaseHTTPRequestHandler):
                 return
         self._json(404, {"message": "not found"})
 
-    def _upload(self):
+    def _upload(self) -> None:
         try:
             fields, files = parse_multipart(self.headers.get("Content-Type", ""), self._read_body())
         except ValueError as exc:
@@ -276,11 +284,11 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(400, {"message": "file and externalProjectId are required"})
             return
         name, payload = files["file"]
-        with self.server.state.lock:
-            self.server.state.projects[project_id] = {"name": name, "size": len(payload)}
+        with self.state.lock:
+            self.state.projects[project_id] = {"name": name, "size": len(payload)}
         self._json(200, {"projectId": project_id})
 
-    def _create(self, project_id):
+    def _create(self, project_id: str) -> None:
         try:
             defect = json.loads(self._read_body().decode("utf-8"))
         except (ValueError, UnicodeError):
@@ -296,18 +304,18 @@ class _Handler(BaseHTTPRequestHandler):
         if not isinstance(defect["lineNum"], int) or defect["lineNum"] < 1:
             self._json(400, {"message": "lineNum must be a positive integer"})
             return
-        with self.server.state.lock:
-            if project_id not in self.server.state.projects:
+        with self.state.lock:
+            if project_id not in self.state.projects:
                 self._json(404, {"message": "project not found"})
                 return
-        task = self.server.state.create_task(project_id, defect)
+        task = self.state.create_task(project_id, defect)
         self._json(200, {"taskId": task["id"], "status": "PENDING"})
 
 
 class StubServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address):
+    def __init__(self, address: tuple[str, int]) -> None:
         super().__init__(address, _Handler)
         self.state = StubState()
 
@@ -316,8 +324,9 @@ def start_stub(port: int = 0) -> tuple[StubServer, str, threading.Thread]:
     server = StubServer(("127.0.0.1", port))
     thread = threading.Thread(target=server.serve_forever, name="pg-agent-stub", daemon=True)
     thread.start()
-    host, actual_port = server.server_address[:2]
-    return server, f"http://{host}:{actual_port}", thread
+    bound_host, actual_port = server.server_address[:2]
+    host_text = bound_host.decode() if isinstance(bound_host, (bytes, bytearray)) else str(bound_host)
+    return server, f"http://{host_text}:{actual_port}", thread
 
 
 def stop_stub(server: StubServer) -> None:

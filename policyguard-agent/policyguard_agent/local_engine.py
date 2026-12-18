@@ -13,6 +13,7 @@ import shutil
 import threading
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.core.integration_projects import commit_project
@@ -22,6 +23,10 @@ from policyguard_engine.models.integration import IntegrationError
 from policyguard_engine.scanning import discover_core
 
 from .errors import PolicyGuardError
+from .type_aliases import JsonDict
+
+if TYPE_CHECKING:
+    from .config import AgentConfig
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +39,7 @@ def _translate(exc: IntegrationError) -> PolicyGuardError:
 class LocalEngineClient:
     """Run PolicyGuard 0.5.7 generation locally; drop-in replacement for PolicyGuardClient."""
 
-    def __init__(self, config):
+    def __init__(self, config: "AgentConfig") -> None:
         self.config = config
         self.root = Path(config.engine_data_dir).expanduser().resolve()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -48,11 +53,11 @@ class LocalEngineClient:
     def __enter__(self) -> "LocalEngineClient":
         return self
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, *exc: object) -> None:
         self.close()
 
     # ------------------------------------------------------------------ API
-    def health(self) -> dict:
+    def health(self) -> JsonDict:
         core = discover_core()
         return {
             "alive": True,
@@ -63,7 +68,7 @@ class LocalEngineClient:
             "semgrepCore": str(core) if core else None,
         }
 
-    def upload_project(self, project_id: str, zip_path: str | Path) -> dict:
+    def upload_project(self, project_id: str, zip_path: str | Path) -> JsonDict:
         if not isinstance(project_id, str) or not project_id.strip():
             raise PolicyGuardError(400, "externalProjectId is required")
         source = Path(zip_path)
@@ -87,7 +92,7 @@ class LocalEngineClient:
             temporary.unlink(missing_ok=True)
         return {"projectId": project_id}
 
-    def create_task(self, project_id: str, defect_payload: dict) -> dict:
+    def create_task(self, project_id: str, defect_payload: JsonDict) -> JsonDict:
         try:
             with self._lock:
                 task_id = self.store.create_task(project_id, defect_payload)
@@ -96,9 +101,10 @@ class LocalEngineClient:
         threading.Thread(target=self._drain, name="pg-local-worker", daemon=True).start()
         return {"taskId": task_id, "status": "PENDING"}
 
-    def task_status(self, task_id: str) -> dict:
+    def task_status(self, task_id: str) -> JsonDict:
         try:
-            return self.store.status(task_id)
+            result: JsonDict = self.store.status(task_id)
+            return result
         except IntegrationError as exc:
             raise _translate(exc) from exc
 
@@ -114,7 +120,7 @@ class LocalEngineClient:
         tmp.replace(dest)
         return dest
 
-    def cancel_task(self, task_id: str) -> dict:
+    def cancel_task(self, task_id: str) -> JsonDict:
         try:
             self.store.cancel(task_id)
         except IntegrationError as exc:

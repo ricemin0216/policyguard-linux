@@ -13,6 +13,8 @@ import logging
 import os
 from dataclasses import dataclass
 
+from .type_aliases import JsonDict
+
 
 logger = logging.getLogger(__name__)
 
@@ -69,10 +71,12 @@ class LLMAdvisor:
     def enabled(self) -> bool:
         return bool(self.base_url and self.model)
 
-    def review(self, summary: dict) -> str | None:
+    def review(self, summary: JsonDict) -> str | None:
         """Return an operator-facing note, or None when disabled/unavailable."""
         if not self.enabled:
             return None
+        base_url = self.base_url or ""
+        model = self.model or ""
         try:
             import httpx
 
@@ -85,14 +89,14 @@ class LLMAdvisor:
                 "是否存在不应自动部署的条目。不要编造结果中没有的信息。\n\n"
                 + str(summary)[:12000]
             )
-            url = self.base_url.rstrip("/")
+            url = base_url.rstrip("/")
             if not url.endswith("/chat/completions"):
                 url += "/chat/completions"
             response = httpx.post(
                 url,
                 headers=headers,
                 json={
-                    "model": self.model,
+                    "model": model,
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0,
                 },
@@ -100,7 +104,10 @@ class LLMAdvisor:
             )
             response.raise_for_status()
             data = response.json()
-            return data["choices"][0]["message"]["content"]
+            content = data["choices"][0]["message"]["content"]
+            if not isinstance(content, str):
+                return None
+            return content
         except Exception as exc:
             logger.warning("LLM advisor request failed: %s", exc)
             return None

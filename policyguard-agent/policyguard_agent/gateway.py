@@ -17,11 +17,13 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import cast
 from urllib.parse import urlsplit
 
 import httpx
 
 from .logging_setup import configure_logging
+from .type_aliases import JsonDict
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +55,7 @@ class GatewayConfig:
         supplied = header[len("Bearer "):].strip()
         return hmac.compare_digest(supplied, self.token)
 
-    def audit(self, record: dict) -> None:
+    def audit(self, record: JsonDict) -> None:
         if not self.audit_path:
             return
         line = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
@@ -67,12 +69,12 @@ class _Handler(BaseHTTPRequestHandler):
 
     @property
     def gate(self) -> GatewayConfig:
-        return self.server.gate  # type: ignore[attr-defined]
+        return cast("GatewayServer", self.server).gate
 
-    def log_message(self, fmt, *args):
+    def log_message(self, fmt: str, *args: object) -> None:
         pass
 
-    def _json(self, status: int, payload: dict) -> None:
+    def _json(self, status: int, payload: JsonDict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -93,11 +95,11 @@ class _Handler(BaseHTTPRequestHandler):
             self.send_response(401)
             self.send_header("WWW-Authenticate", 'Bearer realm="policyguard"')
             self.send_header("Content-Type", "application/json; charset=utf-8")
-            body = b'{"message":"unauthorized"}'
-            self.send_header("Content-Length", str(len(body)))
+            unauthorized_body = b'{"message":"unauthorized"}'
+            self.send_header("Content-Length", str(len(unauthorized_body)))
             self.end_headers()
             if self.command != "HEAD":
-                self.wfile.write(body)
+                self.wfile.write(unauthorized_body)
             self.gate.audit({"ts": time.time(), "ip": ip, "method": self.command, "path": self.path,
                              "status": 401, "ms": round((time.monotonic() - started) * 1000)})
             return
@@ -110,9 +112,9 @@ class _Handler(BaseHTTPRequestHandler):
         if length > self.gate.max_body:
             self._json(413, {"message": "request body too large"})
             return
-        body = self.rfile.read(length) if length else None
+        body: bytes | None = self.rfile.read(length) if length else None
 
-        headers = {}
+        headers: dict[str, str] = {}
         for name in ("Content-Type", "Accept", "User-Agent"):
             value = self.headers.get(name)
             if value:
@@ -121,7 +123,7 @@ class _Handler(BaseHTTPRequestHandler):
         data = b""
         resp_headers: list[tuple[str, str]] = []
         try:
-            response = self.server.http.request(
+            response = cast("GatewayServer", self.server).http.request(
                 self.command, self.path, content=body, headers=headers,
                 timeout=httpx.Timeout(120.0, connect=10.0),
             )
@@ -155,7 +157,7 @@ class _Handler(BaseHTTPRequestHandler):
 class GatewayServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, gate: GatewayConfig):
+    def __init__(self, address: tuple[str, int], gate: GatewayConfig) -> None:
         super().__init__(address, _Handler)
         self.gate = gate
         upstream = gate.upstream
@@ -179,9 +181,10 @@ def start_gateway(upstream: str, token: str, allow: list[str] | None = None, por
         server.socket = context.wrap_socket(server.socket, server_side=True)
     thread = threading.Thread(target=server.serve_forever, name="pg-gateway", daemon=True)
     thread.start()
-    host, actual = server.server_address[:2]
+    bound_host, actual = server.server_address[:2]
+    host_text = bound_host.decode() if isinstance(bound_host, (bytes, bytearray)) else str(bound_host)
     scheme = "https" if certfile else "http"
-    return server, f"{scheme}://{host}:{actual}", thread
+    return server, f"{scheme}://{host_text}:{actual}", thread
 
 
 def stop_gateway(server: GatewayServer) -> None:
@@ -192,7 +195,7 @@ def stop_gateway(server: GatewayServer) -> None:
         http.close()
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="PolicyGuard reference hardening gateway")
     parser.add_argument("--upstream", default=os.environ.get("PG_UPSTREAM", "http://127.0.0.1:27080"))
     parser.add_argument("--listen-host", default=os.environ.get("PG_GATEWAY_HOST", "127.0.0.1"))

@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
+from .type_aliases import JsonDict
+
 _FIELD_ALIASES = {
     "defectId": ("defectId", "defect_id", "id"),
     "filePath": ("filePath", "file_path", "file", "path"),
@@ -51,7 +53,7 @@ class Defect:
     severity: str | None = None
 
     @classmethod
-    def from_mapping(cls, raw: dict) -> "Defect":
+    def from_mapping(cls, raw: JsonDict) -> "Defect":
         if not isinstance(raw, dict):
             raise ValueError("defect entry must be an object")
         values: dict[str, object] = {}
@@ -92,8 +94,8 @@ class Defect:
             severity=severity_text,
         )
 
-    def to_payload(self) -> dict:
-        payload = {
+    def to_payload(self) -> JsonDict:
+        payload: JsonDict = {
             "defectId": self.defect_id,
             "filePath": self.file_path,
             "lineNum": self.line_num,
@@ -111,7 +113,7 @@ class Defect:
         )
 
 
-def _entries_from_json(data: object) -> list[dict]:
+def _entries_from_json(data: object) -> list[JsonDict]:
     if isinstance(data, list):
         return data
     if isinstance(data, dict):
@@ -128,7 +130,7 @@ def load_defects(path: str | Path) -> list[Defect]:
     root = Path(path)
     if not root.exists():
         raise FileNotFoundError(f"defect source not found: {root}")
-    raws: list[dict] = []
+    raws: list[JsonDict] = []
     files: Iterable[Path]
     if root.is_dir():
         files = sorted(p for p in root.iterdir() if p.suffix.lower() in (".json", ".jsonl", ".ndjson"))
@@ -172,8 +174,8 @@ class TaskOutcome:
     generation_status: str | None = None
     deployable: bool | None = None
     missing_fields: list[str] = field(default_factory=list)
-    validation: dict = field(default_factory=dict)
-    products: list[dict] = field(default_factory=list)
+    validation: JsonDict = field(default_factory=dict)
+    products: list[JsonDict] = field(default_factory=list)
     package_dir: str | None = None
     report_path: str | None = None
     attempts: int = 0
@@ -183,8 +185,8 @@ class TaskOutcome:
     reused: bool = False
     approval_required: bool = False
 
-    def to_dict(self) -> dict:
-        return {
+    def to_dict(self) -> JsonDict:
+        result: JsonDict = {
             "defectId": self.defect.defect_id,
             "filePath": self.defect.file_path,
             "lineNum": self.defect.line_num,
@@ -206,9 +208,10 @@ class TaskOutcome:
             "reused": self.reused,
             "approvalRequired": self.approval_required,
         }
+        return result
 
     @classmethod
-    def from_dict(cls, defect: "Defect", data: dict) -> "TaskOutcome":
+    def from_dict(cls, defect: "Defect", data: JsonDict) -> "TaskOutcome":
         return cls(
             defect=defect,
             task_id=data.get("taskId"),
@@ -239,21 +242,21 @@ class RunSummary:
     run_dir: str
     started_at: str
     finished_at: str = ""
-    upload: dict = field(default_factory=dict)
+    upload: JsonDict = field(default_factory=dict)
     outcomes: list[TaskOutcome] = field(default_factory=list)
-    counts: dict = field(default_factory=dict)
-    config: dict = field(default_factory=dict)
+    counts: JsonDict = field(default_factory=dict)
+    config: JsonDict = field(default_factory=dict)
 
     def finalize(self) -> None:
-        counts: dict[str, int] = {}
+        counts: JsonDict = {}
         for outcome in self.outcomes:
             counts[outcome.status] = counts.get(outcome.status, 0) + 1
         counts["total"] = len(self.outcomes)
         counts["reused"] = sum(1 for item in self.outcomes if item.reused)
         self.counts = counts
 
-    def to_dict(self) -> dict:
-        return {
+    def to_dict(self) -> JsonDict:
+        result: JsonDict = {
             "runId": self.run_id,
             "projectId": self.project_id,
             "sourceZip": self.source_zip,
@@ -267,3 +270,4 @@ class RunSummary:
             "config": self.config,
             "outcomes": [outcome.to_dict() for outcome in self.outcomes],
         }
+        return result

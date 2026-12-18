@@ -25,6 +25,9 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install -q --upgrade pip
           .venv/bin/python -m pip install -q -e '.[dev]' semgrep==1.182.1
+      - name: Type check (mypy strict)
+        working-directory: policyguard-agent
+        run: .venv/bin/python -m mypy
       - name: Agent tests (includes vendored engine and local scan)
         working-directory: policyguard-agent
         run: .venv/bin/python -m pytest -q

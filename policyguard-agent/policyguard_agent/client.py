@@ -6,11 +6,16 @@ import json
 import os
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import httpx
 
 from .config import AgentConfig
 from .errors import PolicyGuardError, TransportError
+from .type_aliases import JsonDict
+
+if TYPE_CHECKING:
+    from .local_engine import LocalEngineClient
 
 
 class PolicyGuardClient:
@@ -32,7 +37,7 @@ class PolicyGuardClient:
     def __enter__(self) -> "PolicyGuardClient":
         return self
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, *exc: object) -> None:
         self.close()
 
     # ------------------------------------------------------------------ utils
@@ -55,7 +60,7 @@ class PolicyGuardClient:
         raise PolicyGuardError(response.status_code, self._message(response), self._safe_json(response))
 
     @staticmethod
-    def _safe_json(response: httpx.Response):
+    def _safe_json(response: httpx.Response) -> Any:
         try:
             return response.json()
         except (ValueError, json.JSONDecodeError):
@@ -78,7 +83,7 @@ class PolicyGuardClient:
         raise last if last else TransportError("request failed")
 
     # ------------------------------------------------------------------- API
-    def health(self) -> dict:
+    def health(self) -> JsonDict:
         """Probe an existing route; a 404 still proves the service is up."""
         try:
             response = self._http.get("/task/__pg_agent_probe__/status", timeout=5.0)
@@ -92,7 +97,7 @@ class PolicyGuardClient:
             "probeStatus": response.status_code,
         }
 
-    def upload_project(self, project_id: str, zip_path: str | Path) -> dict:
+    def upload_project(self, project_id: str, zip_path: str | Path) -> JsonDict:
         path = Path(zip_path)
         if not path.is_file():
             raise FileNotFoundError(f"source ZIP not found: {path}")
@@ -105,7 +110,7 @@ class PolicyGuardClient:
                 raise TransportError(f"upload failed: {exc}") from exc
         if response.status_code != 200:
             self._raise(response)
-        body = self._safe_json(response) or {}
+        body: JsonDict = self._safe_json(response) or {}
         if body.get("projectId") != project_id:
             raise PolicyGuardError(
                 response.status_code,
@@ -114,19 +119,19 @@ class PolicyGuardClient:
             )
         return body
 
-    def create_task(self, project_id: str, defect_payload: dict) -> dict:
+    def create_task(self, project_id: str, defect_payload: JsonDict) -> JsonDict:
         try:
             response = self._http.post(f"/task/{project_id}/create", json=defect_payload)
         except httpx.HTTPError as exc:
             raise TransportError(f"create task failed: {exc}") from exc
         if response.status_code != 200:
             self._raise(response)
-        body = self._safe_json(response) or {}
+        body: JsonDict = self._safe_json(response) or {}
         if not body.get("taskId"):
             raise PolicyGuardError(response.status_code, "服务端未返回 taskId", body)
         return body
 
-    def task_status(self, task_id: str) -> dict:
+    def task_status(self, task_id: str) -> JsonDict:
         response = self._get(f"/task/{task_id}/status")
         if response.status_code != 200:
             self._raise(response)
@@ -153,17 +158,18 @@ class PolicyGuardClient:
         os.replace(tmp, dest)
         return dest
 
-    def cancel_task(self, task_id: str) -> dict:
+    def cancel_task(self, task_id: str) -> JsonDict:
         try:
             response = self._http.post(f"/task/{task_id}/cancel")
         except httpx.HTTPError as exc:
             raise TransportError(f"cancel failed: {exc}") from exc
         if response.status_code != 200:
             self._raise(response)
-        return self._safe_json(response) or {}
+        body: JsonDict = self._safe_json(response) or {}
+        return body
 
 
-def build_client(config: AgentConfig):
+def build_client(config: AgentConfig) -> "PolicyGuardClient | LocalEngineClient":
     """Return the in-process engine client (engine=local) or the remote HTTP client."""
     if getattr(config, "engine", "remote") == "local":
         from .local_engine import LocalEngineClient

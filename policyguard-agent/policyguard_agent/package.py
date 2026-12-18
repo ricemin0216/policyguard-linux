@@ -7,6 +7,8 @@ import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from .type_aliases import JsonDict
+
 MAX_TOTAL_BYTES = 256 * 1024 * 1024
 MAX_MEMBERS = 5000
 REPORT_EXCERPT_CHARS = 4000
@@ -105,7 +107,7 @@ def _detect_products(root: Path, manifest: object) -> list[str]:
     return sorted(products)
 
 
-def inspect_package(package_dir: str | Path) -> dict:
+def inspect_package(package_dir: str | Path) -> JsonDict:
     root = Path(package_dir)
     if not root.is_dir():
         raise PackageError(f"package directory not found: {root}")
@@ -144,7 +146,7 @@ def inspect_package(package_dir: str | Path) -> dict:
     }
 
 
-def summary_text(info: dict) -> str:
+def summary_text(info: JsonDict) -> str:
     lines = [
         f"包目录: {info['packageDir']}",
         f"文件数: {info['fileCount']}，总大小: {info['totalBytes']} 字节",

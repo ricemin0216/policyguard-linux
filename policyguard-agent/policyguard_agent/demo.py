@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import zipfile
 from pathlib import Path
+from typing import TextIO
 
 from .config import AgentConfig
-from .models import load_defects
+from .models import RunSummary, load_defects
 from .orchestrator import Orchestrator
 from .stub import start_stub, stop_stub
 
@@ -78,7 +79,7 @@ def build_demo_assets(root: str | Path) -> tuple[Path, Path]:
     return zip_path, defects_path
 
 
-def run_demo(out_dir: str | Path = "demo_run", stream=None):
+def run_demo(out_dir: str | Path = "demo_run", stream: TextIO | None = None) -> RunSummary:
     out = Path(out_dir)
     assets = out / "assets"
     zip_path, defects_path = build_demo_assets(assets)

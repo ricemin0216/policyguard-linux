@@ -6,7 +6,7 @@ from __future__ import annotations
 class PolicyGuardError(Exception):
     """An HTTP-level rejection from PolicyGuard (or a transport failure)."""
 
-    def __init__(self, status: int | None, message: str, body=None):
+    def __init__(self, status: int | None, message: str, body: object = None):
         self.status = status
         self.message = message
         self.body = body

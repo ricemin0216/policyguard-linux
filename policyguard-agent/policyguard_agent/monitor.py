@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.paths import engine_root
@@ -13,12 +14,16 @@ from policyguard_engine.scanning import discover_core
 from . import __version__
 from .serve_guard import ServeGuard
 from .tool_policy import ToolPolicy
+from .type_aliases import JsonDict
+
+if TYPE_CHECKING:
+    from .config import AgentConfig
 
 _ATTENTION_STATUSES = ("AWAITING_APPROVAL", "TEMPLATE", "FAILED", "TIMEOUT", "ERROR", "CANCELED")
 _FAILURE_STATUSES = ("FAILED", "ERROR", "TIMEOUT")
 
 
-def _load_summary(run_dir: Path) -> dict | None:
+def _load_summary(run_dir: Path) -> JsonDict | None:
     summary_path = run_dir / "run_summary.json"
     if not summary_path.is_file():
         return None
@@ -29,7 +34,7 @@ def _load_summary(run_dir: Path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-def _run_entry(run_dir: Path, data: dict) -> dict:
+def _run_entry(run_dir: Path, data: JsonDict) -> JsonDict:
     return {
         "runId": data.get("runId") or run_dir.name,
         "runDir": str(run_dir),
@@ -44,10 +49,10 @@ def _run_entry(run_dir: Path, data: dict) -> dict:
     }
 
 
-def list_runs(output_dir: str | Path, limit: int = 20, project_id: str | None = None) -> dict:
+def list_runs(output_dir: str | Path, limit: int = 20, project_id: str | None = None) -> JsonDict:
     """List completed run directories under ``output_dir`` (newest first)."""
     root = Path(output_dir).expanduser()
-    runs: list[dict] = []
+    runs: list[JsonDict] = []
     if root.is_dir():
         dirs = [p for p in root.iterdir() if p.is_dir()]
         dirs.sort(key=lambda p: (p.stat().st_mtime, p.name), reverse=True)
@@ -86,7 +91,7 @@ def _resolve_run_dir(run_dir: str | Path | None, run_id: str | None, output_dir:
 
 
 def run_report(run_dir: str | Path | None = None, run_id: str | None = None,
-               output_dir: str | Path | None = None, include_markdown: bool = True) -> dict:
+               output_dir: str | Path | None = None, include_markdown: bool = True) -> JsonDict:
     """Build an operator report for one run: counts, per-status groups and summary paths."""
     root = _resolve_run_dir(run_dir, run_id, output_dir)
     data = _load_summary(root)
@@ -96,7 +101,7 @@ def run_report(run_dir: str | Path | None = None, run_id: str | None = None,
     if not isinstance(outcomes, list):
         outcomes = []
 
-    report = {
+    report: JsonDict = {
         **_run_entry(root, data),
         "sourceZip": data.get("sourceZip"),
         "sourceSha256": data.get("sourceSha256"),
@@ -152,9 +157,9 @@ def run_report(run_dir: str | Path | None = None, run_id: str | None = None,
     return report
 
 
-def _engine_data_summary(engine_data_dir: str | Path) -> dict:
+def _engine_data_summary(engine_data_dir: str | Path) -> JsonDict:
     root = Path(engine_data_dir).expanduser()
-    summary: dict = {
+    summary: JsonDict = {
         "path": str(root),
         "exists": root.is_dir(),
         "projects": 0,
@@ -191,13 +196,13 @@ def _engine_data_summary(engine_data_dir: str | Path) -> dict:
     return summary
 
 
-def monitor_snapshot(config, client, output_dir: str | Path | None = None,
-                     include_service: bool = True) -> dict:
+def monitor_snapshot(config: "AgentConfig", client: Any, output_dir: str | Path | None = None,
+                     include_service: bool = True) -> JsonDict:
     """Read-only monitoring snapshot: engine, service probe, engine data and recent runs."""
     engine = getattr(config, "engine", "remote")
     core = discover_core()
     rules = engine_root() / "assets" / "rules" / "scanning.yml"
-    service: dict = {"available": True}
+    service: JsonDict = {"available": True}
     if include_service:
         try:
             service = {"available": True, **client.health()}

@@ -19,6 +19,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Literal, TextIO
 
 LOGGER_NAME = "policyguard_agent"
 TEXT_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -45,7 +46,7 @@ def redact(text: object) -> str:
     return _BEARER_RE.sub(lambda match: match.group(1) + "***", result)
 
 
-def _redact_value(value):
+def _redact_value(value: object) -> object:
     return redact(value) if isinstance(value, str) else value
 
 
@@ -75,7 +76,8 @@ class _JsonFormatter(logging.Formatter):
 
 
 def configure_logging(level: str | None = None, log_file: str | Path | None = None,
-                      fmt: str | None = None, stream=None) -> logging.Logger:
+                      fmt: str | None = None,
+                      stream: TextIO | Literal[False] | None = None) -> logging.Logger:
     """Configure the ``policyguard_agent`` logger hierarchy (idempotent)."""
     level_name = (level or os.environ.get("PG_AGENT_LOG_LEVEL") or "WARNING").strip().upper()
     numeric = getattr(logging, level_name, None)
@@ -96,7 +98,7 @@ def configure_logging(level: str | None = None, log_file: str | Path | None = No
             handler.close()
 
     formatter = _JsonFormatter() if fmt_name == "json" else logging.Formatter(TEXT_FORMAT)
-    targets: list[tuple] = []
+    targets: list[tuple[TextIO | None, Path | None]] = []
     if stream is not False:
         targets.append((stream or sys.stderr, None))
     configured_file = log_file if log_file is not None else os.environ.get("PG_AGENT_LOG_FILE")

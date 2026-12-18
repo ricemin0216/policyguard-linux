@@ -1,6 +1,6 @@
 [project]
 name = "policyguard-agent"
-version = "0.8.0"
+version = "0.9.0"
 description = "Standalone PolicyGuard agent runtime: MCP tools, local engine, and PolicyGuard integration API client"
 requires-python = ">=3.11"
 dependencies = [
@@ -11,6 +11,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "mypy>=1.10",
     "pytest>=8.0",
     "python-docx>=1.1",
     "psutil>=5.9",
@@ -37,3 +38,13 @@ policyguard_engine = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["policyguard_agent"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["policyguard_engine.*"]
+follow_imports = "skip"
