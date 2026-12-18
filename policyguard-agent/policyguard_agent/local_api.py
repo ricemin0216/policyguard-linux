@@ -312,6 +312,12 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/api/v1/policies/export":
             self._policies_export()
             return
+        if path == "/api/v1/policies/generate":
+            self._policies_generate()
+            return
+        if path == "/api/v1/policies/validate":
+            self._policies_validate()
+            return
         if path.startswith("/api/v1/tools/"):
             self._tool(path[len("/api/v1/tools/"):])
             return
@@ -413,6 +419,30 @@ class _Handler(BaseHTTPRequestHandler):
             f"filename*=UTF-8''{quote(filename)}"
         )
         self._send(200, content, DOCX_MEDIA_TYPE, headers={"Content-Disposition": disposition})
+
+    def _policies_generate(self) -> None:
+        from .policies import generate_policy_document
+
+        payload = self._read_json()
+        if not isinstance(payload, dict):
+            raise ApiError(422, "a JSON object is required")
+        try:
+            result = generate_policy_document(payload)
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        self._json(200, result)
+
+    def _policies_validate(self) -> None:
+        from .policies import validate_policy_document
+
+        payload = self._read_json()
+        if not isinstance(payload, dict):
+            raise ApiError(422, "a JSON object is required")
+        try:
+            result = validate_policy_document(payload)
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        self._json(200, result)
 
     def _scan(self) -> None:
         from .scan import scan_source

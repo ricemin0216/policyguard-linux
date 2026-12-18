@@ -44,7 +44,7 @@ POLICY_GUARD_SEMGREP_CORE=<semgrep-core> python eval/run_scan_eval.py \
 | 检查 | 结果 |
 | --- | --- |
 | 系统 0.5.7 完整 pytest | **210 passed, 1 warning** |
-| Agent 完整 pytest（含 107 项迁移引擎测试、扩样与 Go 回归、预算与诊断、评估与策略类型接口、策略 Word 导出） | **327 passed, 3 skipped** |
+| Agent 完整 pytest（含 107 项迁移引擎测试、扩样与 Go 回归、预算与诊断、评估与策略类型接口、策略 Word 导出、策略生成/校验端点） | **331 passed, 3 skipped** |
 | Agent mypy strict（Agent 30 + engine 42） | **Success: no issues found in 72 source files** |
 | Agent `tests/engine/test_expansion_samples.py` | **4 passed**（无 semgrep-core 时扫描用例自动 skip） |
 

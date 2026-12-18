@@ -46,6 +46,8 @@ def route_bucket(method: str, path: str) -> str:
         "/api/v1/code/patches",
         "/api/v1/evaluate",
         "/api/v1/policies/export",
+        "/api/v1/policies/generate",
+        "/api/v1/policies/validate",
     ):
         return "generate"
     if method == "POST" and (path == "/api/v1/project/upload" or path.startswith("/api/v1/task/")):

@@ -10,7 +10,7 @@ from pathlib import Path
 from policyguard_engine.core.generator import generate_policy
 from policyguard_engine.core.validator import validate_policy
 from policyguard_engine.exporters.docx import build_docx_report
-from policyguard_engine.models.policy import PolicyRule
+from policyguard_engine.models.policy import Policy, PolicyRule
 from policyguard_engine.models.vuln import VulnRecord
 from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
 
@@ -26,6 +26,13 @@ def safe_export_filename(filename: str) -> str:
     return cleaned or "policy-report.docx"
 
 
+def _parse_vuln(payload: JsonDict) -> VulnRecord:
+    raw_vuln = payload.get("vuln")
+    if not isinstance(raw_vuln, dict):
+        raise ValueError("缺少 vuln 对象（VulnRecord JSON）")
+    return VulnRecord.model_validate(raw_vuln)
+
+
 def _parse_targets(payload: JsonDict) -> list[str]:
     raw = payload.get("targets")
     if raw is None:
@@ -35,7 +42,7 @@ def _parse_targets(payload: JsonDict) -> list[str]:
     targets: list[str] = []
     for item in raw:
         if not isinstance(item, str) or item not in EXPORT_TARGETS:
-            raise ValueError(f"不支持的导出目标: {item!r}，可选: {', '.join(EXPORT_TARGETS)}")
+            raise ValueError(f"不支持的渲染目标: {item!r}，可选: {', '.join(EXPORT_TARGETS)}")
         targets.append(item)
     if "all" in targets:
         return list(SUPPORTED_RENDERERS)
@@ -59,12 +66,42 @@ def _parse_existing_rules(payload: JsonDict) -> list[PolicyRule]:
     return rules
 
 
+def generate_policy_document(payload: JsonDict) -> JsonDict:
+    """Port of ``POST /api/v1/policies/generate`` (GenerateRequest → GenerateResponse)."""
+    vuln = _parse_vuln(payload)
+    targets = _parse_targets(payload)
+    existing = _parse_existing_rules(payload)
+    policy = generate_policy(vuln)
+    validation = validate_policy(policy, vuln, existing)
+    rendered: dict[str, object] = {
+        target: render_policy(policy, target) for target in targets
+    }
+    return {
+        "policy": policy.model_dump(mode="json"),
+        "validation": validation.model_dump(mode="json"),
+        "rendered": rendered,
+    }
+
+
+def validate_policy_document(payload: JsonDict) -> JsonDict:
+    """Port of ``POST /api/v1/policies/validate`` (ValidateRequest → ValidationReport)."""
+    raw_policy = payload.get("policy")
+    if not isinstance(raw_policy, dict):
+        raise ValueError("缺少 policy 对象（Policy JSON）")
+    policy = Policy.model_validate(raw_policy)
+    raw_vuln = payload.get("vuln")
+    vuln: VulnRecord | None = None
+    if raw_vuln is not None:
+        if not isinstance(raw_vuln, dict):
+            raise ValueError("vuln 必须是 JSON 对象")
+        vuln = VulnRecord.model_validate(raw_vuln)
+    existing = _parse_existing_rules(payload)
+    return validate_policy(policy, vuln, existing).model_dump(mode="json")
+
+
 def build_policy_docx(payload: JsonDict) -> tuple[bytes, str, JsonDict]:
     """Validate a `/api/v1/policies/export` request body and build the docx bytes."""
-    raw_vuln = payload.get("vuln")
-    if not isinstance(raw_vuln, dict):
-        raise ValueError("缺少 vuln 对象（VulnRecord JSON）")
-    vuln = VulnRecord.model_validate(raw_vuln)
+    vuln = _parse_vuln(payload)
     targets = _parse_targets(payload)
     existing = _parse_existing_rules(payload)
     policy = generate_policy(vuln)
