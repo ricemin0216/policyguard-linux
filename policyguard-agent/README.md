@@ -262,7 +262,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
-- 2026-12-17 本地引擎/离线包：`pytest` **260 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具、10 项工具权限与限速）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+- 2026-12-17 本地引擎/离线包：`pytest` **264 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具、10 项工具权限与限速、4 项本地 code workflow）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 - CI（Linux/Windows/macOS）全绿：含 `deploy/linux` 网关端到端、MCP 冒烟、离线包构建/安装/`run`/`scan`；推 `v*` tag 由 Release 工作流自动发布三平台离线包。
 - `pytest`：80 项全部通过（2026-12-14；Linux CI 跳过 2 个 Windows-only 用例），覆盖客户端/重试、编排、审批门、MCP、网关、CLI、SBOM/生产门禁、Windows 脚本和 soak 故障注入。
 - 本机验收（真实 PolicyGuard 0.5.7 + Windows TLS 网关 8443）：MCP 8 工具（2026-12-15 新增可选 `pg_advise` 后为 9 工具）、批量 TEMPLATE、审批门 `AWAITING_APPROVAL`、48 条并发压测 0 失败；记录见 [docs/agent_acceptance_2026-12-13.md](docs/agent_acceptance_2026-12-13.md)。
@@ -318,6 +318,6 @@ policyguard-agent/
 - MCP 目前是 stdio；需要 HTTP/SSE 传输可在 `mcp_server.py` 外加一层，不影响工具层。
 - 可选的 LLM 审核（CLI `--advise` 或 MCP `pg_advise`，`PG_AGENT_LLM_*`）只输出提示，不参与执行，不改变确定性与审批/部署行为。
 - 交付包会保留在运行目录，源码 ZIP 由服务端持久化；上线前需约定保留期与访问控制。
-- 本地引擎（`--engine local`）是 PolicyGuard 0.5.7 的 vendor 副本；`pg-agent scan` / `POST /api/v1/scan` 需要 `semgrep-core`；
-  0.5.7 网页批量上传与修订工作流（`/api/v1/code/scan` 的 patches/revision 版本化接口）未迁移为本地 HTTP 路由。
+- 本地引擎（`--engine local`）是 PolicyGuard 0.5.7 的 vendor 副本；`pg-agent scan` / `POST /api/v1/scan` / `POST /api/v1/code/scan` 需要 `semgrep-core`；
+  0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、`/api/v1/code/projects/{id}/revisions[/download|/report|/findings/...]`）；网页 UI、登录与管理后台未迁移。
 - Windows 离线包脚本 `scripts/build_offline_bundle.ps1` 已提供但尚未在 Windows 实机验证。

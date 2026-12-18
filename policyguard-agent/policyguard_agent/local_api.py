@@ -2,7 +2,8 @@
 
 Exposes the same five integration routes the PolicyGuard service offers, backed by the
 configured engine (engine=local runs the vendored engine in-process), plus convenience
-routes: ``GET /healthz``, ``POST /api/v1/run`` (one-shot batch), ``GET /api/v1/tools`` and
+routes: ``GET /healthz``, ``POST /api/v1/run`` (one-shot batch), ``POST /api/v1/scan``,
+the 0.5.7 ``/api/v1/code/*`` scan → patches/revisions workflow, ``GET /api/v1/tools`` and
 ``POST /api/v1/tools/{name}``.
 
 No third-party web framework is required: a threaded ``http.server`` from the standard
@@ -20,12 +21,24 @@ import uuid
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import quote, unquote, urlparse
+
+from policyguard_engine.core import code_workflow
+from policyguard_engine.scanning import ScannerError
 
 from .errors import PolicyGuardError
+from .local_workflow import (
+    REPORT_FILENAME,
+    WorkflowError,
+    finding_artifact,
+    generate_patch,
+    list_revisions,
+    revision_download,
+    revision_report,
+    scan_code,
+)
 from .models import load_defects
 from .orchestrator import Orchestrator
-from policyguard_engine.scanning import ScannerError
 
 MAX_BODY = 120 * 1024 * 1024
 
@@ -37,14 +50,13 @@ class ApiError(Exception):
         self.message = message
 
 
-def _parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], dict[str, tuple[str, bytes]]]:
+def _iter_multipart(content_type: str, body: bytes):
+    """Yield (field_name, filename_or_None, data) for each multipart part (duplicates kept)."""
     match = re.search(r'boundary=(?:"([^"]+)"|([^;]+))', content_type or "")
     if not match:
         raise ApiError(400, "missing multipart boundary")
     boundary = (match.group(1) or match.group(2)).strip().encode("utf-8")
     delimiter = b"--" + boundary
-    fields: dict[str, str] = {}
-    files: dict[str, tuple[str, bytes]] = {}
     for part in body.split(delimiter):
         if not part or part.strip() in (b"", b"--"):
             continue
@@ -67,10 +79,29 @@ def _parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], di
         filename = re.search(r'filename="([^"]*)"', disposition)
         if not name:
             continue
-        if filename:
-            files[name.group(1)] = (filename.group(1), data)
+        yield name.group(1), (filename.group(1) if filename else None), data
+
+
+def _parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], dict[str, tuple[str, bytes]]]:
+    fields: dict[str, str] = {}
+    files: dict[str, tuple[str, bytes]] = {}
+    for name, filename, data in _iter_multipart(content_type, body):
+        if filename is not None:
+            files[name] = (filename, data)
         else:
-            fields[name.group(1)] = data.decode("utf-8", "replace")
+            fields[name] = data.decode("utf-8", "replace")
+    return fields, files
+
+
+def _parse_multipart_all(content_type: str, body: bytes):
+    """Like ``_parse_multipart`` but preserves repeated file fields as lists."""
+    fields: dict[str, str] = {}
+    files: dict[str, list[tuple[str, bytes]]] = {}
+    for name, filename, data in _iter_multipart(content_type, body):
+        if filename is not None:
+            files.setdefault(name, []).append((filename, data))
+        else:
+            fields[name] = data.decode("utf-8", "replace")
     return fields, files
 
 
@@ -82,6 +113,7 @@ class ApiState:
         self.work_dir = Path(work_dir)
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.stream = stream
+        code_workflow.set_data_dir(Path(config.engine_data_dir).expanduser().resolve())
         self.tools = ToolRegistry(config, work_dir=self.work_dir / "mcp")
         self.client = self.tools.client
 
@@ -91,6 +123,7 @@ class ApiState:
 
     def close(self) -> None:
         self.tools.close()
+        code_workflow.set_data_dir(None)
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -106,10 +139,17 @@ class _Handler(BaseHTTPRequestHandler):
             super().log_message(fmt, *args)
 
     # ------------------------------------------------------------- helpers
-    def _send(self, status: int, body: bytes, content_type: str) -> None:
+    def _send(self, status: int, body: bytes, content_type: str, filename: str | None = None) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        if filename:
+            try:
+                filename.encode("ascii")
+                disposition = f'attachment; filename="{filename}"'
+            except UnicodeEncodeError:
+                disposition = f"attachment; filename*=UTF-8''{quote(filename)}"
+            self.send_header("Content-Disposition", disposition)
         if self.command == "POST" and not getattr(self, "_body_consumed", False):
             pending = (self.headers.get("Content-Length") or "").strip()
             if pending and pending != "0":
@@ -157,6 +197,11 @@ class _Handler(BaseHTTPRequestHandler):
             self._error(exc.status or 500, exc.message)
         except ScannerError as exc:
             self._json(422, {"message": exc.message, "code": exc.code})
+        except WorkflowError as exc:
+            body = {"message": exc.message}
+            if exc.code:
+                body["code"] = exc.code
+            self._json(exc.status, body)
         except FileNotFoundError as exc:
             self._error(404, str(exc))
         except ValueError as exc:
@@ -192,7 +237,38 @@ class _Handler(BaseHTTPRequestHandler):
                 self.state.client.download_package(task_id, dest)
                 self._send(200, dest.read_bytes(), "application/zip")
                 return
+        if self._get_code(parts):
+            return
         self._error(404, "not found")
+
+    def _get_code(self, parts: list[str]) -> bool:
+        if len(parts) < 6 or parts[:4] != ["api", "v1", "code", "projects"] or parts[5] != "revisions":
+            return False
+        project_id = unquote(parts[4])
+        if len(parts) == 6:
+            self._json(200, list_revisions(project_id))
+            return True
+        if parts[6] == "":
+            return False
+        revision = unquote(parts[6])
+        if len(parts) == 8 and parts[7] == "download":
+            path = revision_download(project_id, revision)
+            self._send(200, path.read_bytes(), "application/zip", filename=f"policy-guard-{revision}.zip")
+            return True
+        if len(parts) == 8 and parts[7] == "report":
+            path = revision_report(project_id, revision)
+            self._send(200, path.read_bytes(), "text/markdown; charset=utf-8", filename=REPORT_FILENAME)
+            return True
+        if len(parts) == 10 and parts[7] == "findings" and parts[9] in ("report", "download"):
+            finding_id = unquote(parts[8])
+            artifact = parts[9]
+            path = finding_artifact(project_id, revision, finding_id, artifact)
+            if artifact == "report":
+                self._send(200, path.read_bytes(), "text/markdown; charset=utf-8", filename=REPORT_FILENAME)
+            else:
+                self._send(200, path.read_bytes(), "application/zip", filename=path.name)
+            return True
+        return False
 
     def _post(self) -> None:
         path = urlparse(self.path).path.rstrip("/") or "/"
@@ -204,6 +280,12 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/scan":
             self._scan()
+            return
+        if path == "/api/v1/code/scan":
+            self._code_scan()
+            return
+        if path == "/api/v1/code/patches":
+            self._code_patches()
             return
         if path.startswith("/api/v1/tools/"):
             self._tool(path[len("/api/v1/tools/"):])
@@ -264,6 +346,32 @@ class _Handler(BaseHTTPRequestHandler):
         if not isinstance(arguments, dict):
             raise ApiError(400, "tool arguments must be a JSON object")
         self._json(200, self.state.tools.call(name, arguments))
+
+    # ------------------------------------------------- 0.5.7 /api/v1/code/*
+    def _code_scan(self) -> None:
+        content_type = self.headers.get("Content-Type", "")
+        if content_type.split(";")[0].strip().lower() != "multipart/form-data":
+            raise ApiError(400, "multipart/form-data is required")
+        fields, file_lists = _parse_multipart_all(content_type, self._read_body())
+        uploaded = list(file_lists.get("files", [])) + list(file_lists.get("file", []))
+        if not uploaded:
+            raise ApiError(422, "请选择源码、ZIP 或漏洞 JSON 文件")
+        documents = file_lists.get("description_file", [])
+        if len(documents) > 1:
+            raise ApiError(422, "每批代码只关联一份说明文件")
+        description = (documents[0][0], documents[0][1]) if documents and documents[0][0] else None
+        result = scan_code(
+            files=[(name or "source.zip", data) for name, data in uploaded],
+            description=description,
+            project_name=str(fields.get("project_name", "")).strip(),
+            target_base_url=str(fields.get("target_base_url", "")).strip(),
+            auto_generate=str(fields.get("auto_generate", "true")).strip().lower() != "false",
+        )
+        self._json(200, result)
+
+    def _code_patches(self) -> None:
+        payload = self._read_json()
+        self._json(200, generate_patch(payload))
 
     def _scan(self) -> None:
         from .scan import scan_source

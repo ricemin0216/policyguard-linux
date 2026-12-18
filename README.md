@@ -55,7 +55,7 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
-- Agent 全量 pytest（260 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/MCP 编排/策略/监控/报告/权限限速工具测试）
+- Agent 全量 pytest（264 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/本地 code workflow/MCP 编排/策略/监控/报告/权限限速工具测试）
 - 系统 0.5.7 测试（Linux，205 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
 - 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/run/scan` → 上传三平台离线包 artifact
@@ -67,4 +67,4 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 - 只生成临时防护配置建议（ModSecurity / OpenRASP / APISIX），**不自动部署**；`AWAITING_APPROVAL` 需人工审批、加载与业务回归。
 - 未配置目标地址/路由的缺陷输出 `TEMPLATE`（待绑定模板），不伪造地址；静态扫描结果为候选发现，不代表漏洞已确认或代码安全。
 - 本地引擎为 0.5.7 vendor 副本（`ENGINE_VERSION = "0.5.7"`）；`pg-agent serve` 默认仅监听回环且无鉴权，跨机暴露需置于 TLS 反代之后。
-- 0.5.7 网页批量上传与修订工作流（`/api/v1/code/scan` 的 patches/revision 接口）未迁移为本地 HTTP 路由。
+- 0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、修订列表/下载/报告/单条产物）；网页 UI、登录与管理后台未迁移。

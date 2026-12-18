@@ -46,16 +46,28 @@ def _write_json(path: Path, value: dict) -> None:
         temporary.unlink(missing_ok=True)
 
 
+_DATA_DIR_OVERRIDE: Path | None = None
+
+
+def set_data_dir(path: str | Path | None) -> None:
+    """Pin the workflow data dir in-process (used by the local API); None restores env defaults."""
+    global _DATA_DIR_OVERRIDE
+    _DATA_DIR_OVERRIDE = Path(path).expanduser() if path is not None else None
+
+
 def data_dir() -> Path:
-    override = os.environ.get("PG_AGENT_ENGINE_DATA") or os.environ.get("POLICY_GUARD_DATA_DIR")
-    if override:
-        result = Path(override).expanduser()
-    elif sys.platform == "win32":
-        result = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "PolicyGuard"
-    elif sys.platform == "darwin":
-        result = Path.home() / "Library" / "Application Support" / "PolicyGuard"
+    if _DATA_DIR_OVERRIDE is not None:
+        result = _DATA_DIR_OVERRIDE
     else:
-        result = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "policy-guard"
+        override = os.environ.get("PG_AGENT_ENGINE_DATA") or os.environ.get("POLICY_GUARD_DATA_DIR")
+        if override:
+            result = Path(override).expanduser()
+        elif sys.platform == "win32":
+            result = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "PolicyGuard"
+        elif sys.platform == "darwin":
+            result = Path.home() / "Library" / "Application Support" / "PolicyGuard"
+        else:
+            result = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "policy-guard"
     result.mkdir(parents=True, exist_ok=True)
     return result
 
