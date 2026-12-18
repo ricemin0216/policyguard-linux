@@ -43,7 +43,6 @@ jobs:
         working-directory: policyguard-agent
         env:
           NO_PROXY: "127.0.0.1,localhost"
-          no_proxy: "127.0.0.1,localhost"
         run: |
           set -e
           bash deploy/linux/init.sh
