@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+import ssl
 import sys
 import threading
 import time
@@ -39,6 +40,7 @@ from .local_workflow import (
 )
 from .models import load_defects
 from .orchestrator import Orchestrator
+from .serve_guard import ServeGuard
 
 MAX_BODY = 120 * 1024 * 1024
 
@@ -113,6 +115,7 @@ class ApiState:
         self.work_dir = Path(work_dir)
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.stream = stream
+        self.guard = ServeGuard.from_config(config)
         code_workflow.set_data_dir(Path(config.engine_data_dir).expanduser().resolve())
         self.tools = ToolRegistry(config, work_dir=self.work_dir / "mcp")
         self.client = self.tools.client
@@ -139,7 +142,8 @@ class _Handler(BaseHTTPRequestHandler):
             super().log_message(fmt, *args)
 
     # ------------------------------------------------------------- helpers
-    def _send(self, status: int, body: bytes, content_type: str, filename: str | None = None) -> None:
+    def _send(self, status: int, body: bytes, content_type: str, filename: str | None = None,
+              headers: dict[str, str] | None = None) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -150,6 +154,9 @@ class _Handler(BaseHTTPRequestHandler):
             except UnicodeEncodeError:
                 disposition = f"attachment; filename*=UTF-8''{quote(filename)}"
             self.send_header("Content-Disposition", disposition)
+        if headers:
+            for key, value in headers.items():
+                self.send_header(key, value)
         if self.command == "POST" and not getattr(self, "_body_consumed", False):
             pending = (self.headers.get("Content-Length") or "").strip()
             if pending and pending != "0":
@@ -210,12 +217,49 @@ class _Handler(BaseHTTPRequestHandler):
             self._error(500, f"{type(exc).__name__}: {exc}")
 
     # -------------------------------------------------------------- routes
+    def _preflight(self, method: str) -> bool:
+        """Apply HTTP bearer auth and route-bucket rate limiting before dispatch."""
+        path = urlparse(self.path).path.rstrip("/") or "/"
+        guard = self.state.guard
+        if not guard.authorized(self.headers.get("Authorization"), path):
+            self._send(
+                401,
+                json.dumps({"message": "unauthorized"}).encode("utf-8"),
+                "application/json; charset=utf-8",
+                headers={"WWW-Authenticate": 'Bearer realm="policyguard-agent"'},
+            )
+            return False
+        if path == "/healthz":
+            return True
+        limited = guard.check_rate(method, path)
+        if limited is not None:
+            payload = {
+                "type": "RateLimited",
+                "message": (
+                    f"HTTP 请求触发速率限制（{limited['limit']} 次 / {limited['windowSeconds']}s），"
+                    f"请 {limited['retryAfterSeconds']}s 后重试"
+                ),
+                **limited,
+            }
+            self._send(
+                429,
+                json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                "application/json; charset=utf-8",
+                headers={"Retry-After": str(max(1, int(limited["retryAfterSeconds"] + 0.999)))},
+            )
+            return False
+        return True
+
     def do_GET(self):
         self._body_consumed = False
+        if not self._preflight("GET"):
+            return
         self._dispatch(self._get)
 
     def do_POST(self):
         self._body_consumed = False
+        if not self._preflight("POST"):
+            return
         self._dispatch(self._post)
 
     def _get(self) -> None:
@@ -459,21 +503,34 @@ class _Handler(BaseHTTPRequestHandler):
 class LocalApiServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, state: ApiState, verbose: bool = False):
+    def __init__(self, address, state: ApiState, verbose: bool = False,
+                 certfile: str | None = None, keyfile: str | None = None):
         super().__init__(address, _Handler)
         self.state = state
         self.verbose = verbose
+        if certfile and keyfile:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.load_cert_chain(certfile, keyfile)
+            self.socket = context.wrap_socket(self.socket, server_side=True)
 
 
 def start_local_api(config, host: str = "127.0.0.1", port: int = 0, work_dir: str | Path | None = None,
-                    stream=None, verbose: bool = False):
+                    stream=None, verbose: bool = False, certfile: str | Path | None = None,
+                    keyfile: str | Path | None = None):
+    if bool(certfile) != bool(keyfile):
+        raise ValueError("certfile and keyfile must be provided together")
     work = Path(work_dir) if work_dir else Path(config.output_dir) / "api"
     state = ApiState(config, work, stream=stream)
-    server = LocalApiServer((host, port), state, verbose=verbose)
+    server = LocalApiServer(
+        (host, port), state, verbose=verbose,
+        certfile=str(certfile) if certfile else None,
+        keyfile=str(keyfile) if keyfile else None,
+    )
     thread = threading.Thread(target=server.serve_forever, name="pg-local-api", daemon=True)
     thread.start()
     actual_host, actual_port = server.server_address[:2]
-    return server, f"http://{actual_host}:{actual_port}", thread
+    scheme = "https" if certfile and keyfile else "http"
+    return server, f"{scheme}://{actual_host}:{actual_port}", thread
 
 
 def stop_local_api(server: LocalApiServer) -> None:
@@ -483,11 +540,18 @@ def stop_local_api(server: LocalApiServer) -> None:
 
 
 def run_server(config, host: str = "127.0.0.1", port: int = 27100, work_dir: str | Path | None = None,
-               verbose: bool = False) -> int:
+               verbose: bool = False, certfile: str | Path | None = None,
+               keyfile: str | Path | None = None) -> int:
     server, url, _thread = start_local_api(
-        config, host=host, port=port, work_dir=work_dir, stream=sys.stderr, verbose=verbose
+        config, host=host, port=port, work_dir=work_dir, stream=sys.stderr, verbose=verbose,
+        certfile=certfile, keyfile=keyfile,
     )
-    print(f"PolicyGuard agent local API: {url}  (engine={getattr(config, 'engine', 'remote')})", flush=True)
+    scheme_note = "https" if certfile else "http"
+    auth_note = "auth=bearer" if getattr(config, "serve_token", None) else "auth=off"
+    print(
+        f"PolicyGuard agent local API: {url}  (engine={getattr(config, 'engine', 'remote')}, {scheme_note}, {auth_note})",
+        flush=True,
+    )
     print("按 Ctrl+C 停止服务", flush=True)
     try:
         while True:

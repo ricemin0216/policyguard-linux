@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .serve_guard import parse_http_route_limits
 from .tool_policy import parse_scopes, parse_tool_names, parse_tool_rate_limits
 
 
@@ -57,6 +58,10 @@ class AgentConfig:
     tool_rate_limit: int = 120
     tool_rate_window: float = 60.0
     tool_rate_limits: str = ""
+    serve_token: str | None = None
+    http_rate_limit: int = 600
+    http_rate_window: float = 60.0
+    http_route_limits: str = ""
 
     def __post_init__(self) -> None:
         self.base_url = (self.base_url or DEFAULT_BASE_URL).rstrip("/")
@@ -79,6 +84,12 @@ class AgentConfig:
         self.tool_rate_window = float(self.tool_rate_window)
         if self.tool_rate_window <= 0:
             raise ValueError("tool_rate_window must be > 0")
+        self.serve_token = (self.serve_token or "").strip() or None
+        parse_http_route_limits(self.http_route_limits)
+        self.http_rate_limit = max(0, int(self.http_rate_limit))
+        self.http_rate_window = float(self.http_rate_window)
+        if self.http_rate_window <= 0:
+            raise ValueError("http_rate_window must be > 0")
 
     @property
     def api_base(self) -> str:
@@ -115,6 +126,10 @@ class AgentConfig:
             "tool_rate_limit": _env_int("PG_AGENT_TOOL_RATE_LIMIT", 120),
             "tool_rate_window": _env_float("PG_AGENT_TOOL_RATE_WINDOW", 60.0),
             "tool_rate_limits": os.environ.get("PG_AGENT_TOOL_RATE_LIMITS", ""),
+            "serve_token": os.environ.get("PG_AGENT_SERVE_TOKEN") or None,
+            "http_rate_limit": _env_int("PG_AGENT_HTTP_RATE_LIMIT", 600),
+            "http_rate_window": _env_float("PG_AGENT_HTTP_RATE_WINDOW", 60.0),
+            "http_route_limits": os.environ.get("PG_AGENT_HTTP_ROUTE_LIMITS", ""),
         }
         values.update(overrides)
         return cls(**values)

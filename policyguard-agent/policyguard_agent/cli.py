@@ -28,7 +28,8 @@ def _configure_stdio() -> None:
 def _config(args: argparse.Namespace) -> AgentConfig:
     overrides = {}
     for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir",
-                 "tool_scopes", "allowed_tools", "denied_tools", "tool_rate_limit", "tool_rate_window", "tool_rate_limits"):
+                 "tool_scopes", "allowed_tools", "denied_tools", "tool_rate_limit", "tool_rate_window", "tool_rate_limits",
+                 "serve_token", "http_rate_limit", "http_rate_window", "http_route_limits"):
         value = getattr(args, name, None)
         if value is not None:
             overrides[name] = value
@@ -124,6 +125,12 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--task-timeout", type=float, help="单任务超时秒数，默认 90")
     serve.add_argument("--mcp-dir", dest="work_dir", help="工具/临时文件工作目录，默认 <out>/api")
     serve.add_argument("--verbose", action="store_true", help="输出 HTTP 访问日志")
+    serve.add_argument("--api-token", dest="serve_token", help="启用 Bearer 鉴权（除 /healthz 外需 Authorization: Bearer <token>）")
+    serve.add_argument("--http-rate-limit", dest="http_rate_limit", type=int, help="HTTP 全局限速：每窗口最大请求数，0 关闭（默认 600）")
+    serve.add_argument("--http-rate-window", dest="http_rate_window", type=float, help="HTTP 限速窗口秒数（默认 60）")
+    serve.add_argument("--http-route-limits", dest="http_route_limits", help="按路由桶限速，如 scan=20,run=10,generate=40（桶：run,scan,generate,task,tools,read）")
+    serve.add_argument("--tls-cert", dest="tls_cert", help="TLS 证书文件（与 --tls-key 同时提供则启用 HTTPS）")
+    serve.add_argument("--tls-key", dest="tls_key", help="TLS 私钥文件")
 
     scan = sub.add_parser("scan", help="本地静态扫描源码 ZIP/目录（内置引擎 + semgrep-core），输出候选发现")
     scan.add_argument("--source", required=True, help="源码 ZIP 或目录")
@@ -212,11 +219,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         from .local_api import run_server
 
+        if bool(args.tls_cert) != bool(args.tls_key):
+            parser.error("--tls-cert 与 --tls-key 需同时提供")
         config = _config(args)
         if args.engine is None and "PG_AGENT_ENGINE" not in os.environ:
             config.engine = "local"
         return run_server(config, host=args.host, port=args.port, work_dir=args.work_dir,
-                          verbose=args.verbose)
+                          verbose=args.verbose, certfile=args.tls_cert, keyfile=args.tls_key)
 
     if args.command == "scan":
         from policyguard_engine.scanning import ScannerError
