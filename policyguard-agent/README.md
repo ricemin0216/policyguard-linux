@@ -17,7 +17,7 @@
 | 重复运行 | 无幂等 | SQLite 账本，按「项目 + 缺陷 + 源码哈希」复用成功结果 |
 | 结果交付 | 分散的任务 ZIP | 统一 `run_summary.json` + `run_summary.md` + 逐条包目录 |
 | 上线安全 | 人工判断 | `strict` 模式：可部署包进入 `AWAITING_APPROVAL`，agent 永不自动下发 |
-| harness 接入 | 无 | 14 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
+| harness 接入 | 无 | 17 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
 | 可追溯 | taskId 分散 | 每条结果保留 taskId、失败原因、建议、包路径 |
 
 说明：检测与生成质量仍由 PolicyGuard 本体决定，Agent 不修改扫描/生成逻辑；这里的“更好”指批量编排、恢复能力、幂等与交付安全。
@@ -26,7 +26,7 @@
 
 ```
 本地 harness / 命令行
-    │  MCP stdio（14 个工具，含 pg_run/pg_scan_source/策略生成校验渲染/可选 pg_advise）或 pg-agent run
+    │  MCP stdio（17 个工具，含 pg_run/pg_scan_source/策略生成校验渲染/监控报告/可选 pg_advise）或 pg-agent run
     ▼
 policyguard-agent（本项目，独立进程）
     │  httpx，Bearer Token 可选
@@ -180,6 +180,9 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg_generate_policy` | 由已确认漏洞（VulnRecord JSON/文件）生成策略 IR + 完整性/冲突校验 + 三产品渲染 |
 | `pg_validate_policy` | 对策略 IR 执行完整性/冲突校验，返回 ValidationReport |
 | `pg_render_policy` | 将策略 IR 渲染为 abstract / modsecurity / openrasp / apisix |
+| `pg_monitor` | 监控快照（只读）：引擎模式/版本、semgrep-core 与规则、服务探活、引擎数据（项目/修订/任务状态/bindings）、运行计数与最近一次运行 |
+| `pg_runs` | 列出历史运行（runId/项目/计数/起止时间/runDir），支持 `project_id` 过滤与 `limit` |
+| `pg_run_report` | 单次运行报告：计数、逐条结果、失败/模板/待审批/需人工处理分组 + `run_summary.md`（可选全文） |
 | `pg_advise` | 可选调用 OpenAI 兼容 LLM 审核 `summary`/`run_dir`/`package_dir`（需 `PG_AGENT_LLM_*`；仅返回提示，不改变任务/审批/部署） |
 
 工具返回统一结构：`{"ok": true, "data": ...}` 或 `{"ok": false, "error": {"status","message","retryable"}}`。
@@ -231,7 +234,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 
 ## 已验证
 
-- 2026-12-17 本地引擎/离线包：`pytest` **244 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+- 2026-12-17 本地引擎/离线包：`pytest` **250 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 - CI（Linux/Windows/macOS）全绿：含 `deploy/linux` 网关端到端、MCP 冒烟、离线包构建/安装/`run`/`scan`；推 `v*` tag 由 Release 工作流自动发布三平台离线包。
 - `pytest`：80 项全部通过（2026-12-14；Linux CI 跳过 2 个 Windows-only 用例），覆盖客户端/重试、编排、审批门、MCP、网关、CLI、SBOM/生产门禁、Windows 脚本和 soak 故障注入。
 - 本机验收（真实 PolicyGuard 0.5.7 + Windows TLS 网关 8443）：MCP 8 工具（2026-12-15 新增可选 `pg_advise` 后为 9 工具）、批量 TEMPLATE、审批门 `AWAITING_APPROVAL`、48 条并发压测 0 失败；记录见 [docs/agent_acceptance_2026-12-13.md](docs/agent_acceptance_2026-12-13.md)。
@@ -265,7 +268,7 @@ policyguard-agent/
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
-    tools.py         14 个工具与输入 schema
+    tools.py         17 个工具与输入 schema
     mcp_server.py    stdio MCP（JSON-RPC 2.0）
     brain.py         失败策略、审批门、可选 LLM 审核
     orchestrator.py  批量编排

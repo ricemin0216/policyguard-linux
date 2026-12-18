@@ -36,7 +36,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/pg-agent scan --source examples/demo_project/source.zip --defects-out defects.json   # 本地静态扫描，需 semgrep-core
 .venv/bin/pg-agent run --engine local --project-id scanned --source examples/demo_project/source.zip --defects defects.json --out runs
 .venv/bin/pg-agent serve --port 27100                              # 本地 HTTP API（127.0.0.1）
-PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（14 个工具）
+PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（17 个工具）
 ```
 
 - 引擎数据目录：`--engine-data` / `PG_AGENT_ENGINE_DATA`（默认 `pg_agent_engine/`，含 `bindings.json`）
@@ -53,7 +53,7 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
-- Agent 全量 pytest（244 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/MCP 编排与策略工具测试）
+- Agent 全量 pytest（250 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/MCP 编排/策略/监控/报告工具测试）
 - 系统 0.5.7 测试（Linux，205 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
 - 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/run/scan` → 上传三平台离线包 artifact

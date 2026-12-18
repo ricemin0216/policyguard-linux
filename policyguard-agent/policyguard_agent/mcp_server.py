@@ -52,7 +52,8 @@ class McpServer:
                     "serverInfo": {"name": "policyguard-agent", "version": __version__},
                     "instructions": (
                         "PolicyGuard 工具服务：上传源码 ZIP、批量编排(pg_run)、逐缺陷创建任务、轮询状态、下载并检查交付包、"
-                        "本地静态扫描(pg_scan_source)、策略生成/校验/渲染(pg_generate_policy/pg_validate_policy/pg_render_policy)，"
+                        "本地静态扫描(pg_scan_source)、策略生成/校验/渲染(pg_generate_policy/pg_validate_policy/pg_render_policy)、"
+                        "运行监控与报告(pg_monitor/pg_runs/pg_run_report)，"
                         "可用 pg_advise 调用可选 OpenAI 兼容 LLM 审核运行摘要/交付包。"
                         "只生成临时防护配置，不自动部署；TEMPLATE 表示缺少 targetBaseUrl/targetPath。"
                     ),

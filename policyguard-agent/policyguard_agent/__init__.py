@@ -1,3 +1,3 @@
 """PolicyGuard Agent: standalone local engine, local API and MCP tool server for PolicyGuard."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

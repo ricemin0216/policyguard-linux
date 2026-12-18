@@ -262,3 +262,5 @@ bash deploy/linux/stop.sh
 补充（同日三轮）：`pg-agent scan --defects-out` 导出缺陷清单（scan → defects → `run --engine local` 闭环）；新增 MCP 工具 `pg_scan_source`（共 10 个工具）；版本号升至 0.2.0；新增标签触发的 Release 工作流 `.github/workflows/release.yml`（三平台构建离线包 → 离线验证 → 自动上传/发布）；Agent 全量 pytest 更新为 **238 passed, 3 skipped**。
 
 补充（同日四轮）：新增 4 个 MCP 工具——`pg_run`（批量编排一步完成，remote/local 均可）、`pg_generate_policy`（VulnRecord → 策略 IR + 校验 + 三产品渲染）、`pg_validate_policy`、`pg_render_policy`（共 14 个工具）；版本 0.3.0；新增 `tests/test_mcp_policy_tools.py`（6 项），Agent 全量 pytest **244 passed, 3 skipped**。
+
+补充（同日五轮）：新增 3 个监控/报告类 MCP 工具——`pg_monitor`（引擎/服务/引擎数据/bindings/最近运行只读快照）、`pg_runs`（运行历史列表与过滤）、`pg_run_report`（单次运行报告：计数、失败/模板/待审批/需人工处理分组 + run_summary.md 全文）；新增 `policyguard_agent/monitor.py` 与 `tests/test_mcp_monitor_tools.py`（6 项，含 local 与 remote stub 两种模式）；MCP 工具共 17 个；版本 0.4.0；Agent 全量 pytest **250 passed, 3 skipped**。

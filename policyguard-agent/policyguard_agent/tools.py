@@ -168,6 +168,45 @@ TOOL_SPECS = [
         ),
     },
     {
+        "name": "pg_monitor",
+        "description": (
+            "监控快照（只读）：引擎模式/版本、semgrep-core 与规则可用性、服务探活、引擎数据目录"
+            "（项目/修订/任务状态/bindings）以及输出目录运行计数与最近一次运行摘要。"
+        ),
+        "inputSchema": _schema(
+            {
+                "output_dir": {"type": "string", "description": "可选，覆盖运行输出目录（默认配置的 output_dir）"},
+                "include_service": {"type": "boolean", "description": "可选，是否执行服务探活，默认 true"},
+            }
+        ),
+    },
+    {
+        "name": "pg_runs",
+        "description": "列出历史运行（只读，按时间倒序）：runId、项目、计数、起止时间、runDir/summaryPath；可按 project_id 过滤。",
+        "inputSchema": _schema(
+            {
+                "output_dir": {"type": "string", "description": "可选，覆盖运行输出目录"},
+                "project_id": {"type": "string", "description": "可选，按项目 ID 过滤"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "最多返回条数，默认 20"},
+            }
+        ),
+    },
+    {
+        "name": "pg_run_report",
+        "description": (
+            "读取一次运行的完整报告（只读）：计数、逐条结果，以及失败/模板/待审批/需人工处理分组；"
+            "返回 run_summary.md 路径，可选包含 Markdown 全文。"
+        ),
+        "inputSchema": _schema(
+            {
+                "run_dir": {"type": "string", "description": "运行目录（与 run_id 二选一）"},
+                "run_id": {"type": "string", "description": "运行 ID（在 output_dir 下查找；与 run_dir 二选一）"},
+                "output_dir": {"type": "string", "description": "可选，run_id 查找时的输出根目录"},
+                "include_markdown": {"type": "boolean", "description": "可选，是否包含 run_summary.md 全文，默认 true"},
+            }
+        ),
+    },
+    {
         "name": "pg_scan_source",
         "description": (
             "本地静态扫描源码 ZIP 或目录（内置引擎 + semgrep-core，结果为候选发现）；"
@@ -413,6 +452,36 @@ class ToolRegistry:
             raise ValueError("policy 必须是 JSON 对象")
         policy = Policy.model_validate(raw)
         return {"target": target, "rendered": render_policy(policy, target)}
+
+    def _tool_pg_monitor(self, args: dict) -> dict:
+        from .monitor import monitor_snapshot
+
+        return monitor_snapshot(
+            self.config,
+            self.client,
+            output_dir=args.get("output_dir") or None,
+            include_service=bool(args.get("include_service", True)),
+        )
+
+    def _tool_pg_runs(self, args: dict) -> dict:
+        from .monitor import list_runs
+
+        output_dir = args.get("output_dir") or self.config.output_dir
+        return list_runs(
+            output_dir,
+            limit=int(args.get("limit") or 20),
+            project_id=args.get("project_id") or None,
+        )
+
+    def _tool_pg_run_report(self, args: dict) -> dict:
+        from .monitor import run_report
+
+        return run_report(
+            run_dir=args.get("run_dir") or None,
+            run_id=args.get("run_id") or None,
+            output_dir=args.get("output_dir") or self.config.output_dir,
+            include_markdown=bool(args.get("include_markdown", True)),
+        )
 
     def _tool_pg_scan_source(self, args: dict) -> dict:
         from policyguard_engine.scanning import ScannerError
