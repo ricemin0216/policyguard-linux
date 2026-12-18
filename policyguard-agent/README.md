@@ -64,6 +64,9 @@ cd policyguard-agent
 python3 -m venv .venv && .venv/bin/python -m pip install -e .
 .venv/bin/pg-agent demo                                  # 离线自检（本地 stub）
 .venv/bin/pg-agent doctor --engine local --no-service     # 环境自检（Python/规则/semgrep-core/目录可写性）
+.venv/bin/pg-agent runs --out runs                        # 运行历史（--project-id 过滤；--json）
+.venv/bin/pg-agent report --run-id <runId> --out runs     # 单次运行报告（--markdown-out 导出；--json）
+.venv/bin/pg-agent prune --out runs --keep 10             # 清理预演（默认不删除；加 --apply 真正删除）
 .venv/bin/pg-agent run \
   --base-url http://127.0.0.1:27080 \
   --project-id my-project \
@@ -285,6 +288,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
+- 2026-12-18 运维 CLI：新增 `pg-agent runs`（运行历史、`--project-id` 过滤、`--json`）、`pg-agent report`（单次运行报告，`--run-dir`/`--run-id`、`--no-markdown`、`--markdown-out`、`--json`）、`pg-agent prune`（默认预演不删除；仅处理含 `run_summary.json` 且超出 `--keep` 的运行目录，支持 `--older-than`/`--apply`/`--json`，不触碰 API 工作目录等其他文件夹）；新增 `policyguard_agent/ops.py` 与 `tests/test_ops.py`（8 项）；CI 三平台离线包冒烟新增 `runs`；版本 0.11.0；Agent 全量 pytest **300 passed, 3 skipped**；mypy strict 28 个源文件 0 错误。
 - 2026-12-18 修复：`pg-agent serve` 拒绝未读取请求体的 POST（如错误 Content-Type 的 `/api/v1/project/upload`）时，若请求体 ≤1MB 先排空再返回并关闭连接，避免 Windows 客户端收到连接重置（httpx `WinError 10053`）；版本 0.10.1；全量 pytest **292 passed, 3 skipped**。
 - 2026-12-18 运维自检：新增 `pg-agent doctor`（只读环境自检：Python≥3.11、引擎规则文件、`semgrep-core`、引擎数据目录可写性与 SQLite 可读性、输出目录可写性、服务探活；含生效 `toolPolicy`/`servePolicy` 快照；支持 `--no-service`/`--json`，存在 fail 时退出码 1）；新增 `tests/test_doctor.py`（9 项）；CI 三平台离线包冒烟新增 `run.sh`/`run.cmd doctor`；版本 0.10.0；Agent 全量 pytest **292 passed, 3 skipped**。
 - 2026-12-18 类型检查：`policyguard_agent/` 开启 **mypy strict**（`[tool.mypy]` 在 `pyproject.toml`，`mypy>=1.10` 加入 `dev` 依赖），26 个源文件 **0 错误**；补齐全部函数/方法参数与返回值注解（共享 `type_aliases.JsonDict`），vendored `policyguard_engine.*` 通过 `[[tool.mypy.overrides]] follow_imports = "skip"` 跳过；CI Linux 任务新增 `python -m mypy` 步骤；全量 `pytest` 仍 **283 passed, 3 skipped**。

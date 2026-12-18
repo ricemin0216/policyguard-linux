@@ -115,6 +115,27 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--no-service", action="store_true", help="跳过服务探活（纯离线检查）")
     doctor.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
+    runs = sub.add_parser("runs", help="列出历史运行（只读，按时间倒序；可按项目过滤）")
+    runs.add_argument("--out", dest="output_dir", help="运行输出根目录，默认 pg_agent_runs")
+    runs.add_argument("--project-id", help="可选：按项目 ID 过滤")
+    runs.add_argument("--limit", type=int, default=20, help="最多显示条数，默认 20")
+    runs.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
+    report = sub.add_parser("report", help="查看一次运行的完整报告（计数、逐条结果与需人工处理分组）")
+    report.add_argument("--run-dir", dest="run_dir", help="运行目录（与 --run-id 二选一）")
+    report.add_argument("--run-id", dest="run_id", help="运行 ID（在输出目录下查找；与 --run-dir 二选一）")
+    report.add_argument("--out", dest="output_dir", help="run-id 查找时的输出根目录，默认 pg_agent_runs")
+    report.add_argument("--no-markdown", action="store_true", help="JSON 中不包含 run_summary.md 全文")
+    report.add_argument("--markdown-out", dest="markdown_out", help="可选：将 run_summary.md 另存到指定路径")
+    report.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
+    prune = sub.add_parser("prune", help="清理旧运行目录（默认预演；仅处理带 run_summary.json 且超出 --keep 的运行）")
+    prune.add_argument("--out", dest="output_dir", help="运行输出根目录，默认 pg_agent_runs")
+    prune.add_argument("--keep", type=int, default=10, help="保留最近 N 个运行，默认 10")
+    prune.add_argument("--older-than", dest="older_than_days", type=float, default=None, help="仅清理早于 N 天的运行")
+    prune.add_argument("--apply", action="store_true", help="真正删除候选目录；不加时仅预演")
+    prune.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     run = sub.add_parser("run", help="上传源码、批量创建任务、轮询、取包并生成报告")
     _common(run)
     _batch(run)
@@ -208,6 +229,59 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         else:
             print(render_text(report))
         return 0 if report["ok"] else 1
+
+    if args.command == "runs":
+        from .monitor import list_runs
+        from .ops import render_runs_text
+
+        config = _config(args)
+        payload = list_runs(config.output_dir, limit=args.limit, project_id=args.project_id or None)
+        if args.json:
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            print(render_runs_text(payload))
+        return 0
+
+    if args.command == "report":
+        from .monitor import run_report
+        from .ops import render_report_text
+
+        config = _config(args)
+        report = run_report(
+            run_dir=args.run_dir,
+            run_id=args.run_id,
+            output_dir=config.output_dir,
+            include_markdown=not args.no_markdown,
+        )
+        if args.markdown_out:
+            markdown = report.get("markdown")
+            if not isinstance(markdown, str):
+                path = report.get("markdownPath")
+                if not path:
+                    raise FileNotFoundError("本次运行没有 run_summary.md")
+                markdown = Path(str(path)).read_text(encoding="utf-8")
+            target = Path(args.markdown_out).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(markdown, encoding="utf-8")
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(render_report_text(report))
+            if args.markdown_out:
+                print(f"Markdown 已写入：{args.markdown_out}")
+        return 0
+
+    if args.command == "prune":
+        from .ops import prune_runs, render_prune_text
+
+        config = _config(args)
+        result = prune_runs(config.output_dir, keep=args.keep, older_than_days=args.older_than_days,
+                            apply=args.apply)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(render_prune_text(result))
+        return 1 if result["errors"] else 0
 
     if args.command == "run":
         return _run_batch(args)

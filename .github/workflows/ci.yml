@@ -83,6 +83,7 @@ jobs:
           sh run.sh health --engine local --engine-data "$RUNNER_TEMP/engine"
           sh run.sh doctor --engine local --engine-data "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/doctor-runs" --no-service
           sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh runs --out "$RUNNER_TEMP/runs" --json | grep -q '"runId"'
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
           import json, os
@@ -142,6 +143,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "doctor failed" }
           & .\run.cmd run --engine local --engine-data "$env:RUNNER_TEMP\engine" --project-id ci-demo --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out "$env:RUNNER_TEMP\runs" --workers 2
           if ($LASTEXITCODE -ne 0) { throw "run failed" }
+          $runsOut = & .\run.cmd runs --out "$env:RUNNER_TEMP\runs" --json
+          if ($LASTEXITCODE -ne 0) { throw "runs failed" }
+          if (-not (($runsOut -join "`n") -match '"runId"')) { throw "runs output missing runId" }
           $scan = @'
           from policyguard_engine.scanning import scan_directory
           result = scan_directory("examples/demo_project")
@@ -190,6 +194,7 @@ jobs:
           sh run.sh health --engine local --engine-data "$RUNNER_TEMP/engine"
           sh run.sh doctor --engine local --engine-data "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/doctor-runs" --no-service
           sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh runs --out "$RUNNER_TEMP/runs" --json | grep -q '"runId"'
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
           import json, os
