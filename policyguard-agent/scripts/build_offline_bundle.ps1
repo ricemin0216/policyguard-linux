@@ -69,19 +69,26 @@ if not wheels:
     raise SystemExit("semgrep wheel not found")
 with zipfile.ZipFile(wheels[0]) as archive:
     for name in archive.namelist():
-        if not name.startswith("semgrep/bin/") or name.endswith("/"):
+        if name.endswith("/"):
             continue
-        rel = name[len("semgrep/bin/"):]
+        if "/semgrep/bin/" in name:
+            rel = name.split("/semgrep/bin/", 1)[1]
+        elif name.startswith("semgrep/bin/"):
+            rel = name[len("semgrep/bin/"):]
+        else:
+            continue
         base = rel.rsplit("/", 1)[-1]
-        if base.lower().startswith("semgrep-core"):
+        if "/" not in rel and base.lower().startswith("semgrep-core"):
             target = dst / base
         elif rel.startswith("libs/"):
+            target = dst / rel
+        elif "/" not in rel and base.lower().endswith(".dll"):
             target = dst / rel
         else:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(archive.read(name))
-print("semgrep-core extracted:", [p.name for p in dst.glob("semgrep-core*")])
+print("semgrep-core extracted:", sorted(p.name for p in dst.glob("semgrep-core*")))
 '@
     $extract | & $py - $scratch $binDir
     if ($LASTEXITCODE -ne 0) { Remove-Item -Recurse -Force $scratch; throw "semgrep extraction failed" }

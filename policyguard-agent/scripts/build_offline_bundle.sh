@@ -78,21 +78,32 @@ wheels = sorted(src.glob("semgrep-*.whl"))
 if not wheels:
     raise SystemExit("semgrep wheel not found")
 with zipfile.ZipFile(wheels[0]) as archive:
-    names = [n for n in archive.namelist() if n.startswith("semgrep/bin/") and not n.endswith("/")]
-    for name in names:
-        base = name.rsplit("/", 1)[-1]
-        rel = name[len("semgrep/bin/"):]
-        if base.lower().startswith("semgrep-core"):
+    for name in archive.namelist():
+        if name.endswith("/"):
+            continue
+        if "/semgrep/bin/" in name:
+            rel = name.split("/semgrep/bin/", 1)[1]
+        elif name.startswith("semgrep/bin/"):
+            rel = name[len("semgrep/bin/"):]
+        else:
+            continue
+        base = rel.rsplit("/", 1)[-1]
+        if "/" not in rel and base.lower().startswith("semgrep-core"):
             target = dst / base
         elif rel.startswith("libs/"):
+            target = dst / rel
+        elif "/" not in rel and base.lower().endswith(".dll"):
             target = dst / rel
         else:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(archive.read(name))
-        if not rel.startswith("libs/"):
-            target.chmod(0o755)
-print("semgrep-core extracted:", [p.name for p in dst.glob("semgrep-core*")])
+        if base.lower().startswith("semgrep-core"):
+            try:
+                target.chmod(0o755)
+            except OSError:
+                pass
+print("semgrep-core extracted:", sorted(p.name for p in dst.glob("semgrep-core*")))
 PY
 else
   CORE=$("$PY" - <<'PY'
