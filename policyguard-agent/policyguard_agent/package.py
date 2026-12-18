@@ -12,7 +12,7 @@ MAX_MEMBERS = 5000
 REPORT_EXCERPT_CHARS = 4000
 
 
-class PackageError(Exception):
+class PackageError(ValueError):
     pass
 
 

@@ -13,6 +13,7 @@ library keeps offline deployments dependency-free.
 from __future__ import annotations
 
 import json
+import logging
 import ssl
 import sys
 import threading
@@ -28,6 +29,7 @@ from policyguard_engine.core.patch_reports import REPORT_FILENAME
 from policyguard_engine.scanning import ScannerError
 
 from .errors import PolicyGuardError
+from .logging_setup import configure_logging
 from .local_workflow import (
     WorkflowError,
     finding_artifact,
@@ -44,6 +46,8 @@ from .orchestrator import Orchestrator
 from .serve_guard import ServeGuard
 
 MAX_BODY = 120 * 1024 * 1024
+
+logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
@@ -83,9 +87,9 @@ class _Handler(BaseHTTPRequestHandler):
     def state(self) -> ApiState:
         return self.server.state  # type: ignore[attr-defined]
 
-    def log_message(self, fmt, *args):  # keep stdout/stderr quiet; pass --verbose to see access logs
+    def log_message(self, fmt, *args):
         if getattr(self.server, "verbose", False):
-            super().log_message(fmt, *args)
+            logger.info("http %s - %s", self.address_string(), fmt % args)
 
     # ------------------------------------------------------------- helpers
     def _send(self, status: int, body: bytes, content_type: str, filename: str | None = None,
@@ -160,6 +164,7 @@ class _Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self._error(400, str(exc))
         except Exception as exc:  # keep the server alive
+            logger.exception("local API request failed: %s %s", self.command, getattr(self, "path", ""))
             self._error(500, f"{type(exc).__name__}: {exc}")
 
     # -------------------------------------------------------------- routes
@@ -168,6 +173,7 @@ class _Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path.rstrip("/") or "/"
         guard = self.state.guard
         if not guard.authorized(self.headers.get("Authorization"), path):
+            logger.warning("unauthorized request: %s %s from %s", method, path, self.client_address[0])
             self._send(
                 401,
                 json.dumps({"message": "unauthorized"}).encode("utf-8"),
@@ -179,6 +185,7 @@ class _Handler(BaseHTTPRequestHandler):
             return True
         limited = guard.check_rate(method, path)
         if limited is not None:
+            logger.warning("rate limited: %s %s bucket=%s", method, path, limited["bucket"])
             payload = {
                 "type": "RateLimited",
                 "message": (
@@ -486,6 +493,7 @@ def stop_local_api(server: LocalApiServer) -> None:
 def run_server(config, host: str = "127.0.0.1", port: int = 27100, work_dir: str | Path | None = None,
                verbose: bool = False, certfile: str | Path | None = None,
                keyfile: str | Path | None = None) -> int:
+    configure_logging()
     server, url, _thread = start_local_api(
         config, host=host, port=port, work_dir=work_dir, stream=sys.stderr, verbose=verbose,
         certfile=certfile, keyfile=keyfile,
@@ -497,6 +505,8 @@ def run_server(config, host: str = "127.0.0.1", port: int = 27100, work_dir: str
         flush=True,
     )
     print("按 Ctrl+C 停止服务", flush=True)
+    logger.info("local API listening on %s (engine=%s, tls=%s, auth=%s)",
+                url, getattr(config, "engine", "remote"), scheme_note, auth_note)
     try:
         while True:
             time.sleep(3600)

@@ -10,6 +10,7 @@ import argparse
 import hmac
 import ipaddress
 import json
+import logging
 import os
 import ssl
 import threading
@@ -19,6 +20,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
+
+from .logging_setup import configure_logging
+
+logger = logging.getLogger(__name__)
 
 
 class GatewayConfig:
@@ -124,6 +129,7 @@ class _Handler(BaseHTTPRequestHandler):
             data = response.content
             resp_headers = list(response.headers.multi_items())
         except Exception as exc:  # keep the gateway responsive
+            logger.warning("gateway upstream error: %s %s: %s", self.command, self.path, exc)
             data = json.dumps({"message": f"upstream error: {exc}"}, ensure_ascii=False).encode("utf-8")
             resp_headers = [("Content-Type", "application/json; charset=utf-8")]
 
@@ -199,11 +205,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if not args.token:
         parser.error("--token or PG_PROXY_TOKEN is required")
+    configure_logging()
     server, _url, _thread = start_gateway(args.upstream, args.token, allow=args.allow,
                                           port=args.listen_port, audit_path=args.audit,
                                           certfile=args.certfile, keyfile=args.keyfile,
                                           host=args.listen_host)
     print(f"gateway listening on {args.listen_host}:{server.server_address[1]} -> {args.upstream}", flush=True)
+    logger.info("gateway listening on %s:%s -> %s", args.listen_host, server.server_address[1], args.upstream)
     try:
         while True:
             time.sleep(3600)

@@ -7,13 +7,17 @@ stdio, or use the built-in `pg-agent run` orchestrator.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 from pathlib import Path
 
 from . import __version__
 from .config import AgentConfig
+from .logging_setup import configure_logging
 from .tools import ToolRegistry
+
+logger = logging.getLogger(__name__)
 
 PROTOCOL_VERSION = "2024-11-05"
 
@@ -104,13 +108,14 @@ class McpServer:
             try:
                 self.handle(message)
             except Exception as exc:  # keep the server alive
-                print(f"policyguard-agent mcp error: {exc}", file=sys.stderr)
+                logger.exception("policyguard-agent mcp request failed")
                 request_id = message.get("id") if isinstance(message, dict) else None
                 if request_id is not None:
                     self.error(request_id, -32603, f"internal error: {exc}")
 
 
 def run_stdio(config: AgentConfig | None = None, work_dir: str | Path | None = None) -> None:
+    configure_logging()
     config = config or AgentConfig.from_env()
     work_dir = work_dir or os.environ.get("PG_AGENT_MCP_DIR", "pg_agent_mcp")
     registry = ToolRegistry(config, work_dir=work_dir)

@@ -4,16 +4,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
+import traceback
 from pathlib import Path
+
+from policyguard_engine.scanning import ScannerError
 
 from . import __version__
 from .brain import LLMAdvisor
 from .client import build_client
 from .config import AgentConfig
+from .errors import PolicyGuardError
+from .logging_setup import configure_logging
 from .models import load_defects
 from .orchestrator import Orchestrator
+
+logger = logging.getLogger(__name__)
 
 
 def _configure_stdio() -> None:
@@ -176,19 +184,11 @@ def _run_batch(args: argparse.Namespace, resume: bool = False) -> int:
     return 2 if any(item.status in bad for item in summary.outcomes) else 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    _configure_stdio()
-    parser = build_parser()
-    args = parser.parse_args(argv)
-
+def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if args.command == "health":
         config = _config(args)
         with build_client(config) as client:
-            try:
-                result = client.health()
-            except Exception as exc:
-                print(f"探活失败：{exc}", file=sys.stderr)
-                return 1
+            result = client.health()
         print(json.dumps(result, ensure_ascii=False))
         return 0
 
@@ -201,11 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "inspect":
         from .package import inspect_package, summary_text
 
-        try:
-            info = inspect_package(args.package_dir)
-        except Exception as exc:
-            print(f"检查失败：{exc}", file=sys.stderr)
-            return 1
+        info = inspect_package(args.package_dir)
         print(summary_text(info))
         print(json.dumps(info, ensure_ascii=False, indent=2))
         return 0
@@ -229,16 +225,10 @@ def main(argv: list[str] | None = None) -> int:
                           verbose=args.verbose, certfile=args.tls_cert, keyfile=args.tls_key)
 
     if args.command == "scan":
-        from policyguard_engine.scanning import ScannerError
-
         from .scan import scan_source
 
-        try:
-            result = scan_source(args.source, description=args.description, output=args.output,
-                                 defects_out=args.defects_out)
-        except (ScannerError, FileNotFoundError, ValueError) as exc:
-            print(f"扫描失败：{getattr(exc, 'message', None) or exc}", file=sys.stderr)
-            return 1
+        result = scan_source(args.source, description=args.description, output=args.output,
+                             defects_out=args.defects_out)
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
@@ -261,6 +251,44 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.error("unknown command")
     return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    _configure_stdio()
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        configure_logging()
+    except ValueError as exc:
+        print(f"日志配置错误：{exc}", file=sys.stderr)
+        return 2
+    try:
+        return _dispatch(parser, args)
+    except KeyboardInterrupt:
+        print("已中断。", file=sys.stderr)
+        return 130
+    except PolicyGuardError as exc:
+        detail = f"（HTTP {exc.status}）" if exc.status else ""
+        print(f"错误：请求 PolicyGuard 失败{detail}：{exc.message}", file=sys.stderr)
+        return 1
+    except ScannerError as exc:
+        print(f"错误：扫描失败：{exc.message}（{exc.code}）", file=sys.stderr)
+        return 1
+    except FileNotFoundError as exc:
+        print(f"错误：文件不存在：{exc}", file=sys.stderr)
+        return 1
+    except (ValueError, OSError) as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:  # unexpected bug: concise by default, full traceback at DEBUG
+        command = getattr(args, "command", "?")
+        logger.error("command %s failed unexpectedly: %s: %s", command, type(exc).__name__, exc)
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug("command %s traceback:\n%s", command, traceback.format_exc())
+        print(f"错误：未预期异常 {type(exc).__name__}: {exc}", file=sys.stderr)
+        if os.environ.get("PG_AGENT_DEBUG", "").strip().lower() in ("1", "true", "yes", "on"):
+            raise
+        return 1
 
 
 if __name__ == "__main__":

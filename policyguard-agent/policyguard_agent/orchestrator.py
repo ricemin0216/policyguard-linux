@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 import threading
 import time
@@ -21,6 +22,8 @@ from .package import inspect_package, safe_extract
 from .report import write_report
 
 _REUSABLE = {"SUCCESS", "AWAITING_APPROVAL", "TEMPLATE"}
+
+logger = logging.getLogger(__name__)
 
 
 def sha256_file(path: Path) -> str:
@@ -143,6 +146,8 @@ class Orchestrator:
         )
         self.progress.total = len(defects)
         self.progress.log(f"PolicyGuard agent: {target}  项目={project_id}  缺陷={len(defects)}")
+        logger.info("run start project=%s defects=%d engine=%s target=%s run_dir=%s",
+                    project_id, len(defects), engine, target, root)
 
         results: list[TaskOutcome | None] = [None] * len(defects)
         pending: list[tuple[int, str, Defect]] = []
@@ -215,6 +220,7 @@ class Orchestrator:
         self.progress.log(f"完成：{summary.counts}")
         self.progress.log(f"报告：{md_path}")
         self.progress.log(f"JSON：{json_path}")
+        logger.info("run finished project=%s counts=%s", project_id, summary.counts)
         return summary
 
     # ------------------------------------------------------------ one defect
@@ -230,6 +236,7 @@ class Orchestrator:
             except PolicyGuardError as exc:
                 last_error = exc.message
                 if exc.retryable and attempts <= self.config.retries:
+                    logger.info("%s create retry %d after retryable error: %s", defect.defect_id, attempts, exc.message)
                     time.sleep(min(self.config.poll_max, self.config.poll_initial * (2 ** attempts)))
                     continue
                 kind = "transport" if isinstance(exc, TransportError) else "rejected"
@@ -256,6 +263,7 @@ class Orchestrator:
                         status = self.client.task_status(task_id)
                     except PolicyGuardError as exc:
                         if exc.retryable and time.monotonic() < deadline:
+                            logger.info("%s status retry after retryable error: %s", defect.defect_id, exc.message)
                             time.sleep(delay)
                             delay = min(self.config.poll_max, delay * 2)
                             continue
@@ -274,6 +282,7 @@ class Orchestrator:
                             self.progress.log(
                                 f"  {defect.defect_id} 第 {attempts} 次失败：{message}；{decision.reason}"
                             )
+                            logger.info("%s attempt %d failed: %s; %s", defect.defect_id, attempts, message, decision.reason)
                             self._ledger.upsert(
                                 key, project_id, defect, task_id=task_id,
                                 status="FAILED", attempts=attempts,
@@ -325,6 +334,7 @@ class Orchestrator:
             info = inspect_package(package_dir)
             report_path = info.get("reportPath")
         except Exception as exc:
+            logger.warning("package collection failed for %s: %s", defect.defect_id, exc)
             outcome = TaskOutcome(
                 defect=defect, task_id=task_id, status="ERROR", attempts=attempts,
                 generation_status=generation, deployable=deployable, missing_fields=missing,
@@ -373,5 +383,6 @@ class Orchestrator:
     def cancel_all(self) -> None:
         with self._running_lock:
             task_ids = list(self._running)
+        logger.info("cancelling %d running task(s)", len(task_ids))
         for task_id in task_ids:
             self._safe_cancel(task_id)

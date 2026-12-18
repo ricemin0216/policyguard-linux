@@ -227,6 +227,17 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 - `pg_monitor` 的 `servePolicy` 返回生效的鉴权与 HTTP 限速配置
 - 示例：`pg-agent serve --api-token "$TOKEN" --tls-cert certs/tls.crt --tls-key certs/tls.key --http-rate-limit 300 --http-route-limits scan=10,run=10`
 
+## 日志与错误处理
+
+- **日志配置**（环境变量）：`PG_AGENT_LOG_LEVEL`（`DEBUG/INFO/WARNING/ERROR/CRITICAL`，默认 `WARNING`）、`PG_AGENT_LOG_FILE`（追加 UTF-8 文件日志，父目录自动创建）、`PG_AGENT_LOG_FORMAT`（`text` 默认 / `json` 单行 JSON：`ts/level/logger/message` 及 `exc_info`）
+- **日志命名空间**：`policyguard_agent.*`（orchestrator 记录 run start/finished、重试与取包失败；local_engine 记录任务异常；local_api 记录 401/429/未预期异常与 verbose 访问日志；gateway 记录上游错误；mcp_server 记录内部错误；brain 记录 LLM 审核失败）
+- **脱敏**：所有日志经过过滤器，屏蔽 `PG_AGENT_TOKEN`/`PG_PROXY_TOKEN`/`PG_AGENT_LLM_API_KEY`/`PG_AGENT_SERVE_TOKEN` 的值及 `Bearer <token>` 片段（替换为 `***`），非字符串参数保持原类型
+- **CLI 错误与退出码**：统一捕获并以 `错误：...` 输出到 stderr（无 Python traceback）：
+  - `0` 成功（`run`：全部成功/待审批/模板）；`2` `run/resume` 存在 `FAILED/TIMEOUT/ERROR/CANCELED`（以及参数/日志配置错误）
+  - `1` 传输错误（`PolicyGuardError`/`TransportError`）、文件不存在、输入/校验错误（`ValueError`/`PackageError`/`ScannerError`/`OSError`）
+  - `130` 中断；未预期异常记录 `ERROR` 日志并输出简洁消息，`PG_AGENT_DEBUG=1` 时重新抛出，`PG_AGENT_LOG_LEVEL=DEBUG` 时日志包含完整 traceback
+- **API/MCP 错误结构**：本地 API 统一 `{"message": "..."}`（400/401/404/409/413/422/429/500/503，扫描引擎错误附 `code`）；MCP 统一 `{"ok": false, "error": {"type", "message", ...}}`；HTTP 500 与 MCP 内部错误会写 `ERROR` 日志（logger.exception）
+
 ## 失败处理矩阵
 
 | 服务端信号 | Agent 动作 |
@@ -273,7 +284,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
-- 2026-12-17 本地引擎/离线包：`pytest` **273 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具、10 项工具权限与限速、4 项本地 code workflow、9 项 serve 鉴权/限速/TLS）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
+- 2026-12-17 本地引擎/离线包：`pytest` **283 passed, 3 skipped**（含 107 项从系统迁移的引擎测试、7 项 local engine、6 项本地 API、7 项本地扫描、6 项 MCP 编排与策略工具、6 项 MCP 监控与报告工具、10 项工具权限与限速、4 项本地 code workflow、9 项 serve 鉴权/限速/TLS、10 项日志与错误处理）；真实 0.5.7 服务端 vs `--engine local` golden parity 一致（未绑定与已绑定两种场景，差异仅任务 ID/时间戳）；离线包（仅本地 wheel，死代理环境）`run`/`inspect`/`serve`/内置 semgrep-core 扫描全部通过；详见 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 - CI（Linux/Windows/macOS）全绿：含 `deploy/linux` 网关端到端、MCP 冒烟、离线包构建/安装/`run`/`scan`；推 `v*` tag 由 Release 工作流自动发布三平台离线包。
 - `pytest`：80 项全部通过（2026-12-14；Linux CI 跳过 2 个 Windows-only 用例），覆盖客户端/重试、编排、审批门、MCP、网关、CLI、SBOM/生产门禁、Windows 脚本和 soak 故障注入。
 - 本机验收（真实 PolicyGuard 0.5.7 + Windows TLS 网关 8443）：MCP 8 工具（2026-12-15 新增可选 `pg_advise` 后为 9 工具）、批量 TEMPLATE、审批门 `AWAITING_APPROVAL`、48 条并发压测 0 失败；记录见 [docs/agent_acceptance_2026-12-13.md](docs/agent_acceptance_2026-12-13.md)。

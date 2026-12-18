@@ -8,6 +8,7 @@ process. Remote mode (``engine=remote``) keeps using the PolicyGuard integration
 from __future__ import annotations
 
 import hashlib
+import logging
 import shutil
 import threading
 import uuid
@@ -21,6 +22,8 @@ from policyguard_engine.models.integration import IntegrationError
 from policyguard_engine.scanning import discover_core
 
 from .errors import PolicyGuardError
+
+logger = logging.getLogger(__name__)
 
 
 def _translate(exc: IntegrationError) -> PolicyGuardError:
@@ -130,6 +133,7 @@ class LocalEngineClient:
             try:
                 execute_task(self.store, task_id, token)
             except Exception as exc:  # execute_task records TaskFailure itself
+                logger.exception("local engine task %s failed unexpectedly", task_id)
                 try:
                     self.store.fail(task_id, f"EXECUTION_ERROR: {type(exc).__name__}: {exc}", token)
                 except Exception:

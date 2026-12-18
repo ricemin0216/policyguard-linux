@@ -9,8 +9,12 @@ required for correctness.
 
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -97,5 +101,6 @@ class LLMAdvisor:
             response.raise_for_status()
             data = response.json()
             return data["choices"][0]["message"]["content"]
-        except Exception:
+        except Exception as exc:
+            logger.warning("LLM advisor request failed: %s", exc)
             return None

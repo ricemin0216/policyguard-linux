@@ -39,6 +39,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
 PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（17 个工具）
 ```
 
+- 日志与错误：`PG_AGENT_LOG_LEVEL`（默认 WARNING）/`PG_AGENT_LOG_FILE`/`PG_AGENT_LOG_FORMAT=text|json`（`Bearer`/token 自动脱敏）；CLI 错误统一 `错误：...` 输出到 stderr，退出码 0 成功 / 1 错误 / 2 run 含失败项 / 130 中断，`PG_AGENT_DEBUG=1` 保留完整堆栈
 - MCP 工具权限与限速：`PG_AGENT_TOOL_SCOPES`（`read/scan/task/llm` 或 profile `readonly|standard|full`）、`PG_AGENT_TOOL_ALLOW` / `PG_AGENT_TOOL_DENY`、`PG_AGENT_TOOL_RATE_LIMIT`（默认 120 次/60s，0 关闭）/`PG_AGENT_TOOL_RATE_WINDOW`/`PG_AGENT_TOOL_RATE_LIMITS`（如 `pg_run=4,pg_scan_source=6`）；CLI：`pg-agent mcp --scopes readonly --rate-limit 60 --tool-rate-limits pg_run=4`；拒绝/限速返回 `PermissionDenied`/`RateLimited`
 
 - 引擎数据目录：`--engine-data` / `PG_AGENT_ENGINE_DATA`（默认 `pg_agent_engine/`，含 `bindings.json`）
@@ -55,7 +56,7 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
-- Agent 全量 pytest（273 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/MCP 编排/策略/监控/报告/权限限速工具测试）
+- Agent 全量 pytest（283 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
 - 系统 0.5.7 测试（Linux，205 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
 - 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/run/scan` → 上传三平台离线包 artifact
