@@ -402,6 +402,22 @@ class _Handler(BaseHTTPRequestHandler):
         if source_path.suffix.lower() != ".zip":
             source_path = source_path.with_suffix(".zip")
         description_path = None
+        budget: dict[str, Any] = {}
+        field_budget = {
+            "scan_timeout": ("timeout_seconds", float),
+            "scan_rule_timeout": ("rule_timeout_seconds", float),
+            "scan_max_file_bytes": ("max_file_bytes", int),
+            "scan_jobs": ("jobs", int),
+            "scan_max_findings": ("max_findings", int),
+            "scan_memory_mb": ("memory_mb", int),
+        }
+        for field, (key, cast_value) in field_budget.items():
+            raw = str(fields.get(field, "")).strip()
+            if raw:
+                try:
+                    budget[key] = cast_value(raw)
+                except ValueError as exc:
+                    raise ApiError(400, f"invalid {field}") from exc
         try:
             source_path.write_bytes(files["source"][1])
             if "description" in files:
@@ -411,7 +427,7 @@ class _Handler(BaseHTTPRequestHandler):
             elif fields.get("description"):
                 description_path = scratch / f"{stamp}-description.txt"
                 description_path.write_text(fields["description"], encoding="utf-8")
-            result = scan_source(source_path, description=description_path)
+            result = scan_source(source_path, description=description_path, budget=budget or None)
         finally:
             source_path.unlink(missing_ok=True)
             if description_path is not None:

@@ -220,6 +220,12 @@ TOOL_SPECS: list[JsonDict] = [
                 "source_path": {"type": "string", "description": "本地源码 ZIP 或目录路径"},
                 "description_path": {"type": "string", "description": "可选，代码说明文件（TXT/MD/DOCX）"},
                 "defects_out": {"type": "string", "description": "可选，将候选发现导出为缺陷清单 JSON 的路径"},
+                "timeout_seconds": {"type": "number", "minimum": 0.1, "description": "可选，扫描总预算秒数（默认 60 或环境变量）"},
+                "rule_timeout_seconds": {"type": "number", "minimum": 0.1, "description": "可选，单规则单文件 Semgrep 超时秒数（默认 3）"},
+                "max_file_bytes": {"type": "integer", "minimum": 1, "description": "可选，单文件大小上限字节（默认 2097152）"},
+                "jobs": {"type": "integer", "minimum": 1, "maximum": 16, "description": "可选，Semgrep 并发核数（默认 min(4, CPU)）"},
+                "max_findings": {"type": "integer", "minimum": 0, "description": "可选，最大发现数（0 不限，默认 0）"},
+                "memory_mb": {"type": "integer", "minimum": 16, "description": "可选，Semgrep 内存上限 MiB（默认 512）"},
             },
             ["source_path"],
         ),
@@ -513,11 +519,16 @@ class ToolRegistry:
 
         from .scan import findings_to_defects, scan_source
 
+        budget: JsonDict = {}
+        for key in ("timeout_seconds", "rule_timeout_seconds", "max_file_bytes", "jobs", "max_findings", "memory_mb"):
+            if args.get(key) is not None:
+                budget[key] = args[key]
         try:
             result = scan_source(
                 args["source_path"],
                 description=args.get("description_path") or None,
                 defects_out=args.get("defects_out") or None,
+                budget=budget or None,
             )
         except ScannerError as exc:
             raise ValueError(f"{exc.code}: {exc.message}") from exc
@@ -528,6 +539,7 @@ class ToolRegistry:
             "filesScanned": result["files_scanned"],
             "findings": result["findings"],
             "warnings": result.get("warnings", []),
+            "diagnostics": result.get("diagnostics", {}),
             "defects": findings_to_defects(result),
             "defectsOut": args.get("defects_out"),
         }

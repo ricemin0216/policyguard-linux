@@ -34,9 +34,14 @@ EXTENSIONS = {".py": "python", ".java": "java", ".js": "javascript",
               ".php": "php", ".phtml": "php", ".c": "c", ".go": "go"}
 EXCLUDED_PARTS = {".git", ".svn", "node_modules", "vendor", "build", "dist",
                   "__pycache__", ".venv", ".venv-macos", ".venv-scanner"}
-MAX_FILE_BYTES = 2 * 1024 * 1024
-SCAN_TIMEOUT_SECONDS = 60
-MAX_FINDINGS = int(os.environ.get("POLICY_GUARD_MAX_FINDINGS", "0"))
+DEFAULT_SCAN_TIMEOUT_SECONDS = 60.0
+DEFAULT_RULE_TIMEOUT_SECONDS = 3.0
+DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
+DEFAULT_MAX_MEMORY_MB = 512
+DEFAULT_MAX_MATCH_PER_FILE = 100
+MAX_FILE_BYTES = DEFAULT_MAX_FILE_BYTES
+SCAN_TIMEOUT_SECONDS = DEFAULT_SCAN_TIMEOUT_SECONDS
+MAX_FINDINGS = 0
 DESCRIPTION_LOCATION = re.compile(
     r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c|go))\s*"
     r"(?:[:：|,#，]|\s)\s*(?:第\s*)?(?:line|行号)?\s*[:：]?\s*(?P<line>\d+)", re.IGNORECASE)
@@ -48,6 +53,83 @@ class ScannerError(RuntimeError):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+def _budget_number(overrides: JsonDict, key: str, envs: tuple[str, ...], default: float) -> float:
+    raw: object = overrides.get(key)
+    if raw is None:
+        for name in envs:
+            value = os.environ.get(name)
+            if value not in (None, ""):
+                raw = value
+                break
+    if raw in (None, ""):
+        return default
+    try:
+        return float(str(raw))
+    except (TypeError, ValueError):
+        return default
+
+
+def scan_budget(overrides: JsonDict | None = None) -> JsonDict:
+    """Effective scan budget from overrides, environment variables and defaults."""
+    values = overrides or {}
+    timeout = max(0.1, _budget_number(values, "timeout_seconds",
+                                      ("POLICY_GUARD_SCAN_TIMEOUT", "PG_AGENT_SCAN_TIMEOUT"),
+                                      DEFAULT_SCAN_TIMEOUT_SECONDS))
+    rule_timeout = max(0.1, _budget_number(values, "rule_timeout_seconds",
+                                           ("POLICY_GUARD_SCAN_RULE_TIMEOUT", "PG_AGENT_SCAN_RULE_TIMEOUT"),
+                                           DEFAULT_RULE_TIMEOUT_SECONDS))
+    max_file = max(1, int(_budget_number(values, "max_file_bytes",
+                                         ("POLICY_GUARD_SCAN_MAX_FILE_BYTES", "PG_AGENT_SCAN_MAX_FILE_BYTES"),
+                                         float(DEFAULT_MAX_FILE_BYTES))))
+    max_findings = max(0, int(_budget_number(values, "max_findings",
+                                             ("POLICY_GUARD_MAX_FINDINGS", "PG_AGENT_SCAN_MAX_FINDINGS"), 0.0)))
+    requested_jobs = max(0, int(_budget_number(values, "jobs",
+                                               ("POLICY_GUARD_SCAN_JOBS", "PG_AGENT_SCAN_JOBS"), 0.0)))
+    jobs = min(16, requested_jobs) if requested_jobs > 0 else min(4, os.cpu_count() or 1)
+    memory = max(16, int(_budget_number(values, "memory_mb",
+                                        ("POLICY_GUARD_SCAN_MEMORY_MB", "PG_AGENT_SCAN_MEMORY_MB"),
+                                        float(DEFAULT_MAX_MEMORY_MB))))
+    max_match = max(1, int(_budget_number(values, "max_match_per_file",
+                                          ("POLICY_GUARD_SCAN_MAX_MATCH_PER_FILE", "PG_AGENT_SCAN_MAX_MATCH_PER_FILE"),
+                                          float(DEFAULT_MAX_MATCH_PER_FILE))))
+    return {
+        "timeout_seconds": timeout,
+        "rule_timeout_seconds": rule_timeout,
+        "max_file_bytes": max_file,
+        "max_findings": max_findings,
+        "jobs": jobs,
+        "memory_mb": memory,
+        "max_match_per_file": max_match,
+    }
+
+
+def _new_diagnostics(budget: JsonDict) -> JsonDict:
+    return {"partial": False, "issue_counts": {}, "issues": [], "issues_truncated": False, "budget": budget}
+
+
+def _add_issue(diagnostics: JsonDict, code: str, file: str | None = None, detail: str = "") -> None:
+    counts = diagnostics["issue_counts"]
+    counts[code] = int(counts.get(code, 0)) + 1
+    issues = diagnostics["issues"]
+    if len(issues) < 100:
+        issues.append({"code": code, "file": file, "detail": detail[:300]})
+    else:
+        diagnostics["issues_truncated"] = True
+
+
+def _semgrep_error_code(error_type: str) -> str:
+    lowered = error_type.strip().lower()
+    if "timeout" in lowered:
+        return "semgrep_timeout"
+    if "too many matches" in lowered:
+        return "semgrep_too_many_matches"
+    if "out of memory" in lowered:
+        return "semgrep_out_of_memory"
+    if "syntax" in lowered or "parse" in lowered or "lexical" in lowered:
+        return "semgrep_parse_error"
+    return "semgrep_error"
 
 
 def discover_core() -> Path | None:
@@ -167,7 +249,8 @@ def _description_source_file(value: str, sources: dict[str, str]) -> str | None:
 
 
 def _apply_description_hints(description: JsonDict | None, findings: list[JsonDict],
-                             sources: dict[str, str], warnings: list[str]) -> JsonDict | None:
+                             sources: dict[str, str], warnings: list[str],
+                             max_findings: int = 0, diagnostics: JsonDict | None = None) -> JsonDict | None:
     if not description:
         return None
     hints: list[JsonDict] = []
@@ -206,8 +289,10 @@ def _apply_description_hints(description: JsonDict | None, findings: list[JsonDi
         key = (str(hint["file"]), int(hint["line"]), str(hint["vuln_type"]))
         if key in existing:
             continue
-        if MAX_FINDINGS and len(findings) >= MAX_FINDINGS:
+        if max_findings and len(findings) >= max_findings:
             warnings.append("代码说明补充发现超过结果上限，部分线索未加入")
+            if diagnostics is not None:
+                _add_issue(diagnostics, "description_hints_truncated", None, f"max_findings={max_findings}")
             break
         source = sources[hint["file"]]
         language = EXTENSIONS[Path(hint["file"]).suffix.lower()]
@@ -227,7 +312,17 @@ def _apply_description_hints(description: JsonDict | None, findings: list[JsonDi
     return {"recognized": len(hints), "matched": matched, "added": added}
 
 
-def scan_directory(root: Path, description: JsonDict | None = None, rule_path: Path | None = None) -> JsonDict:
+def scan_directory(root: Path, description: JsonDict | None = None, rule_path: Path | None = None,
+                   budget: JsonDict | None = None) -> JsonDict:
+    effective_budget = scan_budget(budget)
+    diagnostics = _new_diagnostics(effective_budget)
+    timeout_seconds = float(effective_budget["timeout_seconds"])
+    rule_timeout = float(effective_budget["rule_timeout_seconds"])
+    max_file_bytes = int(effective_budget["max_file_bytes"])
+    max_findings = int(effective_budget["max_findings"])
+    jobs = int(effective_budget["jobs"])
+    memory_mb = int(effective_budget["memory_mb"])
+    max_match = int(effective_budget["max_match_per_file"])
     root = Path(root).resolve()
     if not root.is_dir():
         raise ScannerError("invalid_scan_root", "待扫描目录不存在")
@@ -263,32 +358,39 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
             continue
         if not path.resolve().is_relative_to(root):
             continue
-        if path.stat().st_size > MAX_FILE_BYTES:
-            warnings.append(f"{relative.as_posix()}：超过 2 MiB，未扫描")
+        if path.stat().st_size > max_file_bytes:
+            limit_mb = max_file_bytes / (1024 * 1024)
+            warnings.append(f"{relative.as_posix()}：超过 {limit_mb:g} MiB，未扫描")
+            _add_issue(diagnostics, "skipped_large_file", relative.as_posix(),
+                       f"size={path.stat().st_size} > max_file_bytes={max_file_bytes}")
             continue
         try:
             sources[relative.as_posix()] = path.read_text(encoding="utf-8-sig")
-        except (UnicodeError, OSError):
+        except (UnicodeError, OSError) as exc:
             warnings.append(f"{relative.as_posix()}：无法按 UTF-8 读取，未扫描")
+            _add_issue(diagnostics, "skipped_unreadable", relative.as_posix(), f"{type(exc).__name__}: {exc}")
             continue
         if language == "python":
             try:
                 ast.parse(sources[relative.as_posix()])
-            except (SyntaxError, ValueError):
+            except (SyntaxError, ValueError) as exc:
                 # Semgrep's recovery parser may still scan a broken Python
                 # file without emitting a parser error. Surface that case.
                 warnings.append(f"{relative.as_posix()}：扫描不完整，Python 语法解析失败")
+                _add_issue(diagnostics, "python_parse_error", relative.as_posix(), str(exc)[:200])
         grouped.setdefault(language, []).append(relative)
     if not grouped:
+        diagnostics["partial"] = bool(diagnostics["issue_counts"])
         return {"engine": "semgrep-ce", "version": None, "status": "no_supported_files",
                 "findings": [], "warnings": warnings + ["没有可扫描的受支持源代码文件"],
-                "files_scanned": 0, "languages": []}
+                "files_scanned": 0, "languages": [], "diagnostics": diagnostics}
     findings: list[JsonDict] = []
+    analysis_truncated = False
     seen: set[tuple[str, str, int]] = set()
     scanned: set[str] = set()
     version: str | None = None
     environment = _core_environment()
-    deadline = time.monotonic() + SCAN_TIMEOUT_SECONDS
+    deadline = time.monotonic() + timeout_seconds
     limit_reached = False
     file_languages = {path.as_posix(): language for language, paths in grouped.items() for path in paths}
     targets = ["Targets", [
@@ -305,10 +407,9 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
     with tempfile.TemporaryDirectory(prefix="policy-guard-targets-") as targets_dir:
         targets_path = Path(targets_dir) / "targets.json"
         targets_path.write_text(json.dumps(targets, ensure_ascii=False), encoding="utf-8")
-        jobs = max(1, min(4, os.cpu_count() or 1))
         args = [str(core), "-json_nodots", "-rules", str(engine_rule_path), "-targets", str(targets_path),
-                "-j", str(jobs), "-timeout", "3", "-timeout_threshold", "3", "-max_memory", "512",
-                "-max_match_per_file", "100"]
+                "-j", str(jobs), "-timeout", str(rule_timeout), "-timeout_threshold", "3",
+                "-max_memory", str(memory_mb), "-max_match_per_file", str(max_match)]
         try:
             result = subprocess.run(args, cwd=root, env=environment, text=True,
                                     encoding="utf-8", errors="replace", capture_output=True,
@@ -330,6 +431,20 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
         raise ScannerError("scan_failed", "扫描引擎执行失败，请检查本地规则或扫描环境")
     for error in errors[:20]:
         warnings.append("扫描不完整：" + str(error.get("error_type", "解析错误")))
+    for error in errors:
+        error_type = str(error.get("error_type", "解析错误"))
+        location = error.get("location")
+        raw_error_path = location.get("path") if isinstance(location, dict) else None
+        error_file: str | None = None
+        if isinstance(raw_error_path, str):
+            try:
+                error_file = Path(raw_error_path).relative_to(root).as_posix() if Path(raw_error_path).is_absolute() else Path(raw_error_path).as_posix().removeprefix("./")
+            except ValueError:
+                error_file = raw_error_path.removeprefix("./")
+        rule_value = str(error.get("rule_id") or "")
+        message = str(error.get("message", ""))[:160]
+        detail = error_type + (f" [{rule_value}]" if rule_value else "") + (f": {message}" if message else "")
+        _add_issue(diagnostics, _semgrep_error_code(error_type), error_file, detail)
     for path in payload.get("paths", {}).get("scanned", []):
         item = Path(path)
         if item.is_absolute():
@@ -361,6 +476,8 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
                 captured = capture_match(meta, match, file, line, language)
                 if captured:
                     analysis_matches.append(captured)
+            else:
+                analysis_truncated = True
             continue
         if meta.get('java_response_xss') and not valid_html_response(sources[file], match):
             continue
@@ -377,11 +494,15 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
                    "excerpt": (source.splitlines()[line - 1] if 0 < line <= len(source.splitlines()) else "")[:300]}
         finding.update(_route_hint(source, language, line))
         findings.append(finding)
-        if MAX_FINDINGS and len(findings) >= MAX_FINDINGS:
+        if max_findings and len(findings) >= max_findings:
             limit_reached = True
+            _add_issue(diagnostics, "findings_truncated", None, f"max_findings={max_findings}")
             break
     if limit_reached:
         warnings.append("发现数量超过上限，结果已截断")
+    if analysis_truncated:
+        warnings.append("辅助分析匹配数量超过上限，部分摘要未收集")
+        _add_issue(diagnostics, "analysis_matches_truncated", None, "analysis_matches limit 4000")
     if temporary_rules:
         temporary_rules.cleanup()
     try:
@@ -399,19 +520,22 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
         if existing:
             existing["summary_confirmed"] = True
             continue
-        if MAX_FINDINGS and len(findings) >= MAX_FINDINGS:
+        if max_findings and len(findings) >= max_findings:
             warnings.append("函数摘要补充发现超过结果上限，部分候选未加入")
+            _add_issue(diagnostics, "findings_truncated", None, f"max_findings={max_findings} (summary)")
             break
         findings.append(finding)
         by_location[key] = finding
-    description_assistance = _apply_description_hints(description, findings, sources, warnings)
+    description_assistance = _apply_description_hints(
+        description, findings, sources, warnings, max_findings, diagnostics)
     warnings.append("静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全")
     if any(f.get("route") for f in findings):
         warnings.append("路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径")
-    incomplete = any(not w.startswith(("静态扫描结果", "路由为静态注解提示", "代码说明", "说明文件")) for w in warnings)
+    diagnostics["partial"] = bool(diagnostics["issue_counts"])
+    incomplete = bool(diagnostics["partial"])
     return {"engine": "semgrep-ce", "version": version,
             "status": "partial" if incomplete else "completed",
             "ruleset_sha256": hashlib.sha256(rule_path.read_bytes()).hexdigest(),
             "findings": sorted(findings, key=lambda f: (f["file"], f["line"], f["rule_id"])),
             "warnings": warnings, "files_scanned": len(scanned), "languages": sorted(grouped),
-            "description_assistance": description_assistance}
+            "description_assistance": description_assistance, "diagnostics": diagnostics}

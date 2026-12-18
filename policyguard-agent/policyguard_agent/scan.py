@@ -29,7 +29,8 @@ def findings_to_defects(result: JsonDict) -> list[JsonDict]:
 
 
 def scan_source(source: str | Path, description: str | Path | None = None,
-                output: str | Path | None = None, defects_out: str | Path | None = None) -> JsonDict:
+                output: str | Path | None = None, defects_out: str | Path | None = None,
+                budget: JsonDict | None = None) -> JsonDict:
     """Scan a source ZIP or directory with bundled rules; returns findings + warnings.
 
     ``defects_out`` writes a defect list (``findings_to_defects``) usable as
@@ -46,13 +47,13 @@ def scan_source(source: str | Path, description: str | Path | None = None,
         description_obj = code_workflow.parse_description(desc.read_bytes(), desc.name)
     result: JsonDict
     if src.is_dir():
-        result = scan_directory(src, description=description_obj)
+        result = scan_directory(src, description=description_obj, budget=budget)
     else:
         if src.suffix.lower() != ".zip":
             raise ValueError("source must be a ZIP archive or a directory")
         with tempfile.TemporaryDirectory(prefix="pg-scan-") as tmp:
             code_workflow.unpack_sources(src.read_bytes(), src.name, Path(tmp))
-            result = scan_directory(Path(tmp), description=description_obj)
+            result = scan_directory(Path(tmp), description=description_obj, budget=budget)
     result["source"] = str(src)
     if output:
         target = Path(output)

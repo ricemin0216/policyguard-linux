@@ -20,6 +20,7 @@ from .errors import PolicyGuardError
 from .logging_setup import configure_logging
 from .models import load_defects
 from .orchestrator import Orchestrator
+from .type_aliases import JsonDict
 
 logger = logging.getLogger(__name__)
 
@@ -174,12 +175,41 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--out", dest="output", help="可选：扫描结果 JSON 输出路径")
     scan.add_argument("--defects-out", dest="defects_out",
                       help="可选：导出缺陷清单 JSON（可直接作为 pg-agent run --defects 输入）")
+    scan.add_argument("--scan-timeout", dest="scan_timeout", type=float,
+                      help="扫描总预算秒数，默认 60 或 POLICY_GUARD_SCAN_TIMEOUT/PG_AGENT_SCAN_TIMEOUT")
+    scan.add_argument("--scan-rule-timeout", dest="scan_rule_timeout", type=float,
+                      help="单规则单文件 Semgrep 超时秒数，默认 3")
+    scan.add_argument("--scan-max-file-mb", dest="scan_max_file_mb", type=float,
+                      help="单文件大小上限 MiB，默认 2")
+    scan.add_argument("--scan-jobs", dest="scan_jobs", type=int,
+                      help="Semgrep 并发核数，默认 min(4, CPU)，最大 16")
+    scan.add_argument("--scan-max-findings", dest="scan_max_findings", type=int,
+                      help="最大发现数，0 表示不限，默认 0")
+    scan.add_argument("--scan-memory-mb", dest="scan_memory_mb", type=int,
+                      help="Semgrep 内存上限 MiB，默认 512")
     scan.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
     demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
     demo.add_argument("--out", dest="output_dir", default="demo_run")
 
     return parser
+
+
+def _scan_budget(args: argparse.Namespace) -> JsonDict | None:
+    budget: JsonDict = {}
+    if getattr(args, "scan_timeout", None) is not None:
+        budget["timeout_seconds"] = args.scan_timeout
+    if getattr(args, "scan_rule_timeout", None) is not None:
+        budget["rule_timeout_seconds"] = args.scan_rule_timeout
+    if getattr(args, "scan_max_file_mb", None) is not None:
+        budget["max_file_bytes"] = max(1, int(float(args.scan_max_file_mb) * 1024 * 1024))
+    if getattr(args, "scan_jobs", None) is not None:
+        budget["jobs"] = args.scan_jobs
+    if getattr(args, "scan_max_findings", None) is not None:
+        budget["max_findings"] = args.scan_max_findings
+    if getattr(args, "scan_memory_mb", None) is not None:
+        budget["memory_mb"] = args.scan_memory_mb
+    return budget or None
 
 
 def _run_batch(args: argparse.Namespace, resume: bool = False) -> int:
@@ -319,7 +349,7 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         from .scan import scan_source
 
         result = scan_source(args.source, description=args.description, output=args.output,
-                             defects_out=args.defects_out)
+                             defects_out=args.defects_out, budget=_scan_budget(args))
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
@@ -332,6 +362,13 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 print(f"缺陷清单：{args.defects_out}（可传给 pg-agent run --defects）")
             for warning in result.get("warnings", [])[:5]:
                 print("警告：" + str(warning))
+            diagnostics = result.get("diagnostics") or {}
+            if diagnostics.get("partial"):
+                counts = diagnostics.get("issue_counts") or {}
+                print("部分完成诊断：" + "，".join(f"{key}={value}" for key, value in sorted(counts.items())))
+                for issue in (diagnostics.get("issues") or [])[:3]:
+                    location = f" {issue.get('file')}" if issue.get("file") else ""
+                    print(f"  - {issue.get('code')}{location}: {issue.get('detail')}")
         return 0
 
     if args.command == "demo":

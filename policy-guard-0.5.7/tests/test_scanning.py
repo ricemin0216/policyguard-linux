@@ -364,3 +364,72 @@ def test_mixed_language_project_uses_single_targets_invocation(tmp_path, monkeyp
     assert {f["file"]: f["vuln_type"] for f in result["findings"]} == {
         "a.py": "sql_injection", "b.js": "sql_injection", "c.php": "sql_injection", "d.go": "sql_injection"}
     assert result["languages"] == ["go", "javascript", "php", "python"]
+
+
+def test_scan_budget_env_and_overrides(monkeypatch):
+    from app.scanning import scan_budget
+    monkeypatch.setenv("POLICY_GUARD_SCAN_TIMEOUT", "12.5")
+    monkeypatch.setenv("POLICY_GUARD_SCAN_RULE_TIMEOUT", "1.5")
+    monkeypatch.setenv("POLICY_GUARD_SCAN_MAX_FILE_BYTES", "12345")
+    monkeypatch.setenv("POLICY_GUARD_SCAN_JOBS", "2")
+    monkeypatch.setenv("POLICY_GUARD_SCAN_MEMORY_MB", "256")
+    monkeypatch.setenv("POLICY_GUARD_SCAN_MAX_MATCH_PER_FILE", "7")
+    monkeypatch.setenv("POLICY_GUARD_MAX_FINDINGS", "9")
+    budget = scan_budget()
+    assert budget == {
+        "timeout_seconds": 12.5, "rule_timeout_seconds": 1.5, "max_file_bytes": 12345,
+        "max_findings": 9, "jobs": 2, "memory_mb": 256, "max_match_per_file": 7,
+    }
+    override = scan_budget({"timeout_seconds": 3, "jobs": 99, "max_findings": 0})
+    assert override["timeout_seconds"] == 3
+    assert override["jobs"] == 16
+    assert override["max_findings"] == 0
+    clamped = scan_budget({"timeout_seconds": -5, "max_file_bytes": 0})
+    assert clamped["timeout_seconds"] == 0.1
+    assert clamped["max_file_bytes"] == 1
+
+
+@requires_engine
+def test_scan_diagnostics_report_skipped_files_and_budget(tmp_path):
+    (tmp_path / "big.py").write_text("print('x')\n" * 50, encoding="utf-8")
+    result = scan_directory(tmp_path, budget={"max_file_bytes": 10, "timeout_seconds": 5})
+    assert result["status"] == "no_supported_files"
+    diagnostics = result["diagnostics"]
+    assert diagnostics["partial"] is True
+    assert diagnostics["issue_counts"] == {"skipped_large_file": 1}
+    assert diagnostics["issues"][0]["code"] == "skipped_large_file"
+    assert diagnostics["issues"][0]["file"] == "big.py"
+    assert diagnostics["budget"]["max_file_bytes"] == 10
+    assert diagnostics["budget"]["timeout_seconds"] == 5
+
+
+@requires_engine
+def test_scan_diagnostics_report_truncated_findings(tmp_path):
+    (tmp_path / "a.py").write_text(
+        "from flask import request\n@app.get('/users')\ndef users():\n"
+        "    cursor.execute('SELECT * FROM t WHERE id=' + request.args['id'])\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "b.go").write_text(
+        "package main\nimport (\n\t\"database/sql\"\n\t\"net/http\"\n)\n\n"
+        "func f(db *sql.DB, r *http.Request) {\n\tq := \"SELECT \" + r.FormValue(\"id\")\n\tdb.Query(q)\n}\n",
+        encoding="utf-8",
+    )
+    result = scan_directory(tmp_path, budget={"max_findings": 1})
+    assert result["status"] == "partial"
+    assert len(result["findings"]) == 1
+    diagnostics = result["diagnostics"]
+    assert diagnostics["partial"] is True
+    assert diagnostics["issue_counts"]["findings_truncated"] >= 1
+    assert diagnostics["budget"]["max_findings"] == 1
+    assert any("发现数量超过上限" in warning for warning in result["warnings"])
+
+
+def test_semgrep_error_code_classification():
+    from app.scanning.scanner import _semgrep_error_code
+    assert _semgrep_error_code("Timeout") == "semgrep_timeout"
+    assert _semgrep_error_code("Too many matches") == "semgrep_too_many_matches"
+    assert _semgrep_error_code("Out of memory") == "semgrep_out_of_memory"
+    assert _semgrep_error_code("Syntax error") == "semgrep_parse_error"
+    assert _semgrep_error_code("Lexical error") == "semgrep_parse_error"
+    assert _semgrep_error_code("Something else") == "semgrep_error"

@@ -140,3 +140,78 @@ def test_api_scan_route(api):
     assert ("sql_injection", "app.py", 12) in hits
     bad = client.post("/api/v1/scan", json={})
     assert bad.status_code == 400
+
+
+def test_scan_cli_budget_flags_and_partial_diagnostics(tmp_path, capsys):
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "app.py").write_text("print('x')\n" * 20, encoding="utf-8")
+    code = main(["scan", "--source", str(source), "--scan-max-file-mb", "0.000001",
+                 "--scan-timeout", "5", "--json"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "no_supported_files"
+    diagnostics = payload["diagnostics"]
+    assert diagnostics["partial"] is True
+    assert diagnostics["budget"]["max_file_bytes"] == 1
+    assert diagnostics["budget"]["timeout_seconds"] == 5
+    assert diagnostics["issue_counts"] == {"skipped_large_file": 1}
+
+    code = main(["scan", "--source", str(source), "--scan-max-file-mb", "0.000001", "--scan-timeout", "5"])
+    text = capsys.readouterr().out
+    assert code == 0
+    assert "状态：no_supported_files" in text
+    assert "部分完成诊断：skipped_large_file=1" in text
+
+
+def test_scan_source_budget_limits_findings_and_reports_partial(tmp_path):
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "a.py").write_text(
+        "from flask import request\n@app.get('/users')\ndef users():\n"
+        "    cursor.execute('SELECT * FROM t WHERE id=' + request.args['id'])\n",
+        encoding="utf-8",
+    )
+    (source / "b.go").write_text(
+        "package main\nimport (\n\t\"database/sql\"\n\t\"net/http\"\n)\n\n"
+        "func f(db *sql.DB, r *http.Request) {\n\tq := \"SELECT \" + r.FormValue(\"id\")\n\tdb.Query(q)\n}\n",
+        encoding="utf-8",
+    )
+    result = scan_source(source, budget={"max_findings": 1})
+    assert result["status"] == "partial"
+    assert len(result["findings"]) == 1
+    assert result["diagnostics"]["issue_counts"]["findings_truncated"] >= 1
+
+
+def test_mcp_scan_tool_budget_and_diagnostics(tmp_path):
+    from policyguard_agent.tools import ToolRegistry
+
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    registry = ToolRegistry(AgentConfig(), work_dir=tmp_path / "mcp")
+    try:
+        result = registry.call("pg_scan_source", {
+            "source_path": str(zip_path), "max_findings": 1, "timeout_seconds": 5,
+        })
+        assert result["ok"] is True
+        data = result["data"]
+        assert data["status"] == "partial"
+        assert len(data["findings"]) == 1
+        assert data["diagnostics"]["budget"]["max_findings"] == 1
+        assert data["diagnostics"]["budget"]["timeout_seconds"] == 5
+        assert data["diagnostics"]["issue_counts"]["findings_truncated"] >= 1
+    finally:
+        registry.close()
+
+
+def test_api_scan_route_budget_form_fields(api):
+    client, tmp_path = api
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    with open(zip_path, "rb") as handle:
+        response = client.post("/api/v1/scan", data={"scan_max_file_bytes": "1", "scan_timeout": "5"},
+                               files={"source": ("source.zip", handle, "application/zip")})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["status"] == "no_supported_files"
+    assert data["diagnostics"]["partial"] is True
+    assert data["diagnostics"]["budget"]["max_file_bytes"] == 1
+    assert data["diagnostics"]["issue_counts"]["skipped_large_file"] >= 1
