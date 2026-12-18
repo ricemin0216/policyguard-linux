@@ -1,0 +1,39 @@
+{
+ "policy": {
+  "policy_id": "POL-EXP-08",
+  "vuln_id": "VULN-EXP-08",
+  "vuln_type": "rce",
+  "rules": [
+   {
+    "rule_id": "r1",
+    "type": "block_uri",
+    "conditions": [
+     {
+      "field": "uri",
+      "op": "eq",
+      "value": null
+     }
+    ],
+    "action": "deny",
+    "priority": 20,
+    "ttl_hours": 72,
+    "products": [
+     "waf"
+    ]
+   }
+  ],
+  "ttl_hours": 72
+ },
+ "expected_integrity_codes": [
+  "MISSING_FIELD"
+ ],
+ "expected_conflicts": [],
+ "expected_integrity_issues": [
+  {
+   "rule_id": "r1",
+   "code": "MISSING_FIELD",
+   "severity": "error"
+  }
+ ],
+ "gold_review_version": "expansion-2026-12-18"
+}

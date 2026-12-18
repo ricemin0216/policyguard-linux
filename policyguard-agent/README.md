@@ -288,6 +288,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
+- 2026-12-18 扩样回归：新增 20 个多语言扫描案例（`expansion_2026_12_18`：Python/Java/JavaScript/TypeScript/PHP 各 2 正例 + 2 安全对照）、12 条合成确认记录（`VULN-2026-0120`~`0131`）与 12 个精确策略案例，样本同步到 `tests/engine/data/samples/`；新增 `tests/engine/test_expansion_samples.py`（4 项）；`run_scan_eval.py` **298/298 精确一致**（支持面 269/269，全部 182 TP/0 FP/0 FN），`run_eval.py` 生成 **131/131**、校验 **113/113**；系统 pytest **205 passed**，Agent pytest **304 passed, 3 skipped**；详见 [docs/agent_expanded_samples_2026-12-18.md](docs/agent_expanded_samples_2026-12-18.md)。
 - 2026-12-18 运维 CLI：新增 `pg-agent runs`（运行历史、`--project-id` 过滤、`--json`）、`pg-agent report`（单次运行报告，`--run-dir`/`--run-id`、`--no-markdown`、`--markdown-out`、`--json`）、`pg-agent prune`（默认预演不删除；仅处理含 `run_summary.json` 且超出 `--keep` 的运行目录，支持 `--older-than`/`--apply`/`--json`，不触碰 API 工作目录等其他文件夹）；新增 `policyguard_agent/ops.py` 与 `tests/test_ops.py`（8 项）；CI 三平台离线包冒烟新增 `runs`；版本 0.11.0；Agent 全量 pytest **300 passed, 3 skipped**；mypy strict 28 个源文件 0 错误。
 - 2026-12-18 修复：`pg-agent serve` 拒绝未读取请求体的 POST（如错误 Content-Type 的 `/api/v1/project/upload`）时，若请求体 ≤1MB 先排空再返回并关闭连接，避免 Windows 客户端收到连接重置（httpx `WinError 10053`）；版本 0.10.1；全量 pytest **292 passed, 3 skipped**。
 - 2026-12-18 运维自检：新增 `pg-agent doctor`（只读环境自检：Python≥3.11、引擎规则文件、`semgrep-core`、引擎数据目录可写性与 SQLite 可读性、输出目录可写性、服务探活；含生效 `toolPolicy`/`servePolicy` 快照；支持 `--no-service`/`--json`，存在 fail 时退出码 1）；新增 `tests/test_doctor.py`（9 项）；CI 三平台离线包冒烟新增 `run.sh`/`run.cmd doctor`；版本 0.10.0；Agent 全量 pytest **292 passed, 3 skipped**。

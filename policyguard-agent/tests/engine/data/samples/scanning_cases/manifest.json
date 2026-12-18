@@ -1,7 +1,7 @@
 {
   "dataset_id": "policy-guard-internal-scanning-0.3.0",
   "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
-  "supported_surface_cases": 249,
+  "supported_surface_cases": 269,
   "declared_gap_cases": 29,
   "holdout_evaluation": {
     "split": "holdout_precision_2026_10_29",
@@ -3888,6 +3888,266 @@
       "evaluation_split": "security_category_semantics_validation_2026_11_02",
       "rationale": "Attacker-controlled patterns reach regex compilation and matching; controls use fixed linear expressions.",
       "expected_findings": []
+    },
+    {
+      "case_id": "expansion_python_sql_post_form_concat",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "POST form value is concatenated into an executable SQL statement.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_python_ssrf_urllib_urlopen",
+      "language": "python",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request query selects the destination passed to urllib.request.urlopen.",
+      "expected_findings": [
+        {
+          "file": "app.py",
+          "line": 6,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_python_sql_parameterized_tuple",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Query keeps request data in a bound parameter tuple rather than SQL text.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_python_sql_int_sanitizer",
+      "language": "python",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "int() conversion removes SQL syntax from the interpolated order identifier.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_java_sql_header_concat",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request header value is concatenated into an executeQuery statement.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 5,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_java_rce_runtime_exec",
+      "language": "java",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request parameter reaches Runtime.exec through a shell command string.",
+      "expected_findings": [
+        {
+          "file": "App.java",
+          "line": 6,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_java_sql_prepared_parameter",
+      "language": "java",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "PreparedStatement binds request data with a placeholder instead of concatenation.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_java_path_contains_allowlist",
+      "language": "java",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "File name is rejected unless present in a fixed allowlist before opening.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_javascript_sql_execute_concat",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request query value is concatenated into an execute statement.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_javascript_rce_eval_body",
+      "language": "javascript",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request body expression is passed directly to eval.",
+      "expected_findings": [
+        {
+          "file": "app.js",
+          "line": 3,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_javascript_sql_parseint",
+      "language": "javascript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "parseInt converts the request limit to a number before SQL concatenation.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_javascript_path_exact_guard",
+      "language": "javascript",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "File name must equal a fixed constant before being read.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_typescript_ssrf_axios_post",
+      "language": "typescript",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request body endpoint is used as the axios.post destination.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_typescript_path_params_readfile",
+      "language": "typescript",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Route parameter is concatenated into a path passed to fs.readFileSync.",
+      "expected_findings": [
+        {
+          "file": "app.ts",
+          "line": 4,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_typescript_xss_escape_html",
+      "language": "typescript",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request text is HTML-escaped with escapeHtml before being sent in a response.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_typescript_sql_number_sanitizer",
+      "language": "typescript",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Number() conversion plus a finite check prevents SQL syntax in the identifier.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_php_sql_post_concat",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "POST value is concatenated into a PDO query string.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 4,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_php_ssrf_curl_init",
+      "language": "php",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Request query value is used as the curl_init destination.",
+      "expected_findings": [
+        {
+          "file": "index.php",
+          "line": 3,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "expansion_php_sql_is_numeric_exit_safe",
+      "language": "php",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "Non-numeric input exits before the value is concatenated into SQL.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "expansion_php_path_in_array_allowlist_safe",
+      "language": "php",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "expansion_2026_12_18",
+      "rationale": "File name is checked against a strict allowlist before readfile is called.",
+      "expected_findings": []
     }
   ],
   "method_improvement_evaluation": {
@@ -3947,5 +4207,20 @@
     "labels_frozen_before_improved_engine_observation": true,
     "rule_or_analyzer_changes_after_freeze": "not_permitted_for_primary_acceptance",
     "scope_note": "New bounded semantics acceptance cases; no dynamic exploit confirmation."
+  },
+  "expansion_2026_12_18": {
+    "split": "expansion_2026_12_18",
+    "cases": 20,
+    "expected_positive_cases": 10,
+    "expected_negative_cases": 10,
+    "languages": {
+      "python": 4,
+      "java": 4,
+      "javascript": 4,
+      "typescript": 4,
+      "php": 4
+    },
+    "labels_authored_before_engine_observation": true,
+    "scope_note": "Internal expansion authored from declared rule/sanitizer surface before running the current engine; positive and negative controls are not a third-party benchmark."
   }
 }

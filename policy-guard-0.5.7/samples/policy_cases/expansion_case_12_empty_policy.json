@@ -1,0 +1,20 @@
+{
+ "policy": {
+  "policy_id": "P-EXP-12",
+  "vuln_id": "V-EXP-12",
+  "vuln_type": "test",
+  "rules": []
+ },
+ "expected_integrity_codes": [
+  "MISSING_FIELD"
+ ],
+ "expected_conflicts": [],
+ "expected_integrity_issues": [
+  {
+   "rule_id": "<policy>",
+   "code": "MISSING_FIELD",
+   "severity": "error"
+  }
+ ],
+ "gold_review_version": "expansion-2026-12-18"
+}

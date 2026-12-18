@@ -1,0 +1,41 @@
+{
+ "vuln_id": "VULN-2026-0124",
+ "vuln_type": "ssrf",
+ "cwe": "CWE-918",
+ "title": "图片代理访问云元数据",
+ "severity": "high",
+ "target": {
+  "scheme": "https",
+  "host": "media.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "GET",
+  "uri": "https://media.expansion.test/media/proxy?src=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F",
+  "headers": {
+   "User-Agent": "Mozilla/5.0",
+   "Referer": "https://media.expansion.test/"
+  },
+  "query": {
+   "src": "http://169.254.169.254/latest/meta-data/"
+  }
+ },
+ "description": "src 参数控制服务端抓取地址，可读取云实例元数据。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "media.expansion.test",
+ "expected_target_path": "/media/proxy",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "src 参数控制服务端抓取地址，可读取云实例元数据。"
+}

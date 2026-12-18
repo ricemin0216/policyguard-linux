@@ -1,0 +1,41 @@
+{
+ "vuln_id": "VULN-2026-0130",
+ "vuln_type": "csrf",
+ "cwe": "CWE-352",
+ "title": "邮箱修改跨站请求伪造",
+ "severity": "high",
+ "target": {
+  "scheme": "https",
+  "host": "account.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://account.expansion.test/account/email",
+  "headers": {
+   "Content-Type": "text/plain",
+   "origin": "https://evil.example.net",
+   "Cookie": "synthetic-session=owner"
+  },
+  "query": {},
+  "body": "{\"email\":\"attacker@example.net\"}"
+ },
+ "description": "状态修改接口接受跨站简单请求且不校验 CSRF 令牌或来源。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "header_validate",
+  "rate_limit"
+ ],
+ "expected_target_host": "account.expansion.test",
+ "expected_target_path": "/account/email",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "状态修改接口接受跨站简单请求且不校验 CSRF 令牌或来源。"
+}

@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0127",
+ "vuln_type": "ssti",
+ "cwe": "CWE-1336",
+ "title": "发票模板预览注入",
+ "severity": "critical",
+ "target": {
+  "scheme": "https",
+  "host": "billing.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://billing.expansion.test/invoices/preview",
+  "headers": {
+   "Content-Type": "text/plain",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "query": {},
+  "body": "{{config.__class__.__init__.__globals__['os'].popen('id').read()}}"
+ },
+ "description": "请求体模板表达式被服务端引擎求值，可执行系统命令。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "billing.expansion.test",
+ "expected_target_path": "/invoices/preview",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "请求体模板表达式被服务端引擎求值，可执行系统命令。"
+}

@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0129",
+ "vuln_type": "file_upload",
+ "cwe": "CWE-434",
+ "title": "头像上传可传 PHP 文件",
+ "severity": "high",
+ "target": {
+  "scheme": "https",
+  "host": "profiles.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://profiles.expansion.test/profile/avatar",
+  "headers": {
+   "Content-Type": "multipart/form-data; boundary=----ExpandBoundary",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "query": {},
+  "body": "filename=avatar.php&content=<?php echo 1;?>"
+ },
+ "description": "上传接口仅检查 Content-Type，未限制扩展名与内容，可上传可执行脚本。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "profiles.expansion.test",
+ "expected_target_path": "/profile/avatar",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "上传接口仅检查 Content-Type，未限制扩展名与内容，可上传可执行脚本。"
+}

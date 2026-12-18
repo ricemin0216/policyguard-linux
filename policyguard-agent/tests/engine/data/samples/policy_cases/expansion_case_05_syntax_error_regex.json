@@ -1,0 +1,39 @@
+{
+ "policy": {
+  "policy_id": "POL-EXP-05",
+  "vuln_id": "VULN-EXP-05",
+  "vuln_type": "xss",
+  "rules": [
+   {
+    "rule_id": "r1",
+    "type": "param_validate",
+    "conditions": [
+     {
+      "field": "param:note",
+      "op": "regex",
+      "value": "(<svg"
+     }
+    ],
+    "action": "deny",
+    "priority": 30,
+    "ttl_hours": 72,
+    "products": [
+     "waf"
+    ]
+   }
+  ],
+  "ttl_hours": 72
+ },
+ "expected_integrity_codes": [
+  "SYNTAX_ERROR"
+ ],
+ "expected_conflicts": [],
+ "expected_integrity_issues": [
+  {
+   "rule_id": "r1",
+   "code": "SYNTAX_ERROR",
+   "severity": "error"
+  }
+ ],
+ "gold_review_version": "expansion-2026-12-18"
+}

@@ -1,0 +1,62 @@
+{
+ "policy": {
+  "policy_id": "POL-EXP-10",
+  "vuln_id": "VULN-EXP-10",
+  "vuln_type": "sql_injection",
+  "rules": [
+   {
+    "rule_id": "r1",
+    "type": "param_validate",
+    "conditions": [
+     {
+      "field": "param:q",
+      "op": "regex",
+      "value": "union.*select"
+     }
+    ],
+    "action": "deny",
+    "priority": 30,
+    "ttl_hours": 72,
+    "products": [
+     "waf"
+    ]
+   }
+  ],
+  "ttl_hours": 72
+ },
+ "expected_integrity_codes": [
+  "COVERAGE_MISS"
+ ],
+ "expected_conflicts": [],
+ "expected_integrity_issues": [
+  {
+   "rule_id": "r1",
+   "code": "COVERAGE_MISS",
+   "severity": "error"
+  }
+ ],
+ "gold_review_version": "expansion-2026-12-18",
+ "vuln": {
+  "vuln_id": "VULN-EXP-10",
+  "vuln_type": "sql_injection",
+  "cwe": "CWE-89",
+  "title": "覆盖度校验扩样输入",
+  "severity": "high",
+  "target": {
+   "scheme": "https",
+   "host": "inventory.expansion.test",
+   "port": 443
+  },
+  "poc": {
+   "method": "GET",
+   "uri": "https://inventory.expansion.test/api/items/search?q=1%27%20OR%201%3D1%20--",
+   "headers": {
+    "User-Agent": "Mozilla/5.0"
+   },
+   "query": {
+    "q": "1' OR 1=1 --"
+   },
+   "client_ip": "203.0.113.21"
+  }
+ }
+}

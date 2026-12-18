@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0121",
+ "vuln_type": "sql_injection",
+ "cwe": "CWE-89",
+ "title": "报表状态筛选注入",
+ "severity": "medium",
+ "target": {
+  "scheme": "https",
+  "host": "reports.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "GET",
+  "uri": "https://reports.expansion.test/reports/filter?status=open%27%20OR%20%271%27%3D%271",
+  "headers": {
+   "User-Agent": "Mozilla/5.0",
+   "Referer": "https://reports.expansion.test/"
+  },
+  "query": {
+   "status": "open' OR '1'='1"
+  }
+ },
+ "description": "status 查询参数未参数化，永真条件返回全部报表。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate"
+ ],
+ "expected_target_host": "reports.expansion.test",
+ "expected_target_path": "/reports/filter",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "status 查询参数未参数化，永真条件返回全部报表。"
+}

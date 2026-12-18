@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0128",
+ "vuln_type": "xxe",
+ "cwe": "CWE-611",
+ "title": "运单导入 XML 外部实体",
+ "severity": "high",
+ "target": {
+  "scheme": "https",
+  "host": "shipping.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://shipping.expansion.test/shipments/import",
+  "headers": {
+   "Content-Type": "application/xml",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "query": {},
+  "body": "<!DOCTYPE foo [<!ENTITY xxe SYSTEM \"file:///etc/passwd\">]><shipment><note>&xxe;</note></shipment>"
+ },
+ "description": "XML 解析未禁用外部实体，可读取本地文件。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "shipping.expansion.test",
+ "expected_target_path": "/shipments/import",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "XML 解析未禁用外部实体，可读取本地文件。"
+}

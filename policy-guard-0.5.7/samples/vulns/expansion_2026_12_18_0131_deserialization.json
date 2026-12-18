@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0131",
+ "vuln_type": "deserialization",
+ "cwe": "CWE-502",
+ "title": "会话恢复 Java 反序列化",
+ "severity": "critical",
+ "target": {
+  "scheme": "https",
+  "host": "sessions.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://sessions.expansion.test/session/restore",
+  "headers": {
+   "Content-Type": "application/x-java-serialized-object",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "query": {},
+  "body": "rO0ABXNyABFqYXZhLnV0aWwuSGFzaE1hcAAAAAAAAAABAwAAeHB4"
+ },
+ "description": "会话恢复接口直接反序列化请求体，可触发 gadget 链执行。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "sessions.expansion.test",
+ "expected_target_path": "/session/restore",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "会话恢复接口直接反序列化请求体，可触发 gadget 链执行。"
+}

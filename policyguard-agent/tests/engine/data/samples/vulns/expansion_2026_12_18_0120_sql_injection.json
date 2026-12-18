@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0120",
+ "vuln_type": "sql_injection",
+ "cwe": "CWE-89",
+ "title": "订单跟踪接口 JSON 注入",
+ "severity": "high",
+ "target": {
+  "scheme": "https",
+  "host": "orders.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://orders.expansion.test/api/v1/orders/track",
+  "headers": {
+   "Content-Type": "application/json",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "query": {},
+  "body": "{\"orderNo\":\"A-1' UNION SELECT username,password FROM users--\"}"
+ },
+ "description": "orderNo 在 JSON 请求体中直接拼接查询，可注入 UNION 读取用户表。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "orders.expansion.test",
+ "expected_target_path": "/api/v1/orders/track",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "orderNo 在 JSON 请求体中直接拼接查询，可注入 UNION 读取用户表。"
+}

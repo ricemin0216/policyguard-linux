@@ -1,0 +1,64 @@
+{
+ "policy": {
+  "policy_id": "POL-EXP-02",
+  "vuln_id": "VULN-EXP-02",
+  "vuln_type": "sql_injection",
+  "rules": [
+   {
+    "rule_id": "r1",
+    "type": "block_uri",
+    "conditions": [
+     {
+      "field": "uri",
+      "op": "regex",
+      "value": "^/orders/export$"
+     },
+     {
+      "field": "method",
+      "op": "eq",
+      "value": "GET"
+     }
+    ],
+    "action": "deny",
+    "priority": 20,
+    "ttl_hours": 72,
+    "products": [
+     "waf"
+    ]
+   },
+   {
+    "rule_id": "r2",
+    "type": "block_uri",
+    "conditions": [
+     {
+      "field": "uri",
+      "op": "regex",
+      "value": "^/orders/export$"
+     },
+     {
+      "field": "method",
+      "op": "eq",
+      "value": "GET"
+     }
+    ],
+    "action": "allow",
+    "priority": 5,
+    "ttl_hours": 72,
+    "products": [
+     "waf"
+    ]
+   }
+  ],
+  "ttl_hours": 72
+ },
+ "expected_integrity_codes": [],
+ "expected_conflicts": [
+  {
+   "a": "r1",
+   "b": "r2",
+   "code": "CONTRADICT"
+  }
+ ],
+ "expected_integrity_issues": [],
+ "gold_review_version": "expansion-2026-12-18"
+}
