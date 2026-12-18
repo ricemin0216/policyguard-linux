@@ -70,14 +70,18 @@ def _tool_policy(parser: argparse.ArgumentParser) -> None:
                         help="按工具限速，如 pg_run=4,pg_scan_source=6,pg_advise=10")
 
 
+def _task_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--out", dest="output_dir", help="运行输出目录，默认 pg_agent_runs")
+    parser.add_argument("--workers", type=int, help="并发任务数，1-16，默认 4")
+    parser.add_argument("--approval", choices=["strict", "report"], help="strict=可部署包进入待审批；report=仅标记")
+    parser.add_argument("--task-timeout", type=float, help="单任务超时秒数，默认 90")
+
+
 def _batch(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--project-id", required=True)
     parser.add_argument("--source", required=True, help="源码 ZIP 路径")
     parser.add_argument("--defects", required=True, help="缺陷 JSON / JSONL / 目录")
-    parser.add_argument("--out", dest="output_dir", help="运行根目录，默认 pg_agent_runs")
-    parser.add_argument("--workers", type=int, help="并发任务数，1-16，默认 4")
-    parser.add_argument("--approval", choices=["strict", "report"], help="strict=可部署包进入待审批；report=仅标记")
-    parser.add_argument("--task-timeout", type=float, help="单任务客户端超时秒数，默认 90")
+    _task_options(parser)
     parser.add_argument("--poll-initial", type=float, help="首次轮询间隔秒，默认 0.5")
     parser.add_argument("--poll-max", type=float, help="最大轮询间隔秒，默认 5")
     parser.add_argument("--retries", type=int, help="可恢复失败重试次数，默认 2")
@@ -119,10 +123,7 @@ def build_parser() -> argparse.ArgumentParser:
     _tool_policy(serve)
     serve.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1（仅回环）")
     serve.add_argument("--port", type=int, default=27100, help="监听端口，默认 27100")
-    serve.add_argument("--out", dest="output_dir", help="运行输出目录，默认 pg_agent_runs")
-    serve.add_argument("--workers", type=int, help="并发任务数，1-16，默认 4")
-    serve.add_argument("--approval", choices=["strict", "report"], help="strict=可部署包进入待审批；report=仅标记")
-    serve.add_argument("--task-timeout", type=float, help="单任务超时秒数，默认 90")
+    _task_options(serve)
     serve.add_argument("--mcp-dir", dest="work_dir", help="工具/临时文件工作目录，默认 <out>/api")
     serve.add_argument("--verbose", action="store_true", help="输出 HTTP 访问日志")
     serve.add_argument("--api-token", dest="serve_token", help="启用 Bearer 鉴权（除 /healthz 外需 Authorization: Bearer <token>）")

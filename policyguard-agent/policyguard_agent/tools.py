@@ -349,7 +349,7 @@ class ToolRegistry:
             raise ValueError("target_base_url 必须是 http(s):// 开头的真实地址")
         routes = {}
         for key, value in (args.get("routes") or {}).items():
-            if not isinstance(value, dict) or not validator_path(value.get("path")):
+            if not isinstance(value, dict) or not _valid_route_path(value.get("path")):
                 raise ValueError(f"routes[{key!r}] 缺少合法 path")
             routes[key] = {
                 "path": value["path"],
@@ -576,5 +576,5 @@ class ToolRegistry:
         }
 
 
-def validator_path(value: object) -> bool:
+def _valid_route_path(value: object) -> bool:
     return isinstance(value, str) and value.startswith("/") and " " not in value

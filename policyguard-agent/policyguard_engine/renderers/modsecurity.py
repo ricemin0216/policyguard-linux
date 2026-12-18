@@ -1,6 +1,5 @@
 """ModSecurity SecRule 建议渲染器。"""
 
-import re
 from hashlib import sha256
 from datetime import timedelta
 

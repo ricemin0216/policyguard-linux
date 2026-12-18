@@ -23,7 +23,6 @@ from policyguard_engine.core.code_workflow import (
     save_scan,
     vulnerability_json_scan,
 )
-from policyguard_engine.core.patch_reports import REPORT_FILENAME
 from policyguard_engine.core.target_binding import bind_vulnerability, resolve_target
 from policyguard_engine.core.upload_contract import unpack_batch, validate_description
 from policyguard_engine.models.vuln import VulnRecord
@@ -234,7 +233,6 @@ def finding_artifact(project_id: str, revision: str, finding_id: str, artifact: 
 
 
 __all__ = [
-    "REPORT_FILENAME",
     "WorkflowError",
     "finding_artifact",
     "generate_patch",

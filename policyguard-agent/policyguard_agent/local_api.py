@@ -13,7 +13,6 @@ library keeps offline deployments dependency-free.
 from __future__ import annotations
 
 import json
-import re
 import ssl
 import sys
 import threading
@@ -25,11 +24,11 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
 
 from policyguard_engine.core import code_workflow
+from policyguard_engine.core.patch_reports import REPORT_FILENAME
 from policyguard_engine.scanning import ScannerError
 
 from .errors import PolicyGuardError
 from .local_workflow import (
-    REPORT_FILENAME,
     WorkflowError,
     finding_artifact,
     generate_patch,
@@ -39,6 +38,8 @@ from .local_workflow import (
     scan_code,
 )
 from .models import load_defects
+from .multipart import parse_multipart as _parse_multipart
+from .multipart import parse_multipart_lists as _parse_multipart_all
 from .orchestrator import Orchestrator
 from .serve_guard import ServeGuard
 
@@ -50,61 +51,6 @@ class ApiError(Exception):
         super().__init__(message)
         self.status = status
         self.message = message
-
-
-def _iter_multipart(content_type: str, body: bytes):
-    """Yield (field_name, filename_or_None, data) for each multipart part (duplicates kept)."""
-    match = re.search(r'boundary=(?:"([^"]+)"|([^;]+))', content_type or "")
-    if not match:
-        raise ApiError(400, "missing multipart boundary")
-    boundary = (match.group(1) or match.group(2)).strip().encode("utf-8")
-    delimiter = b"--" + boundary
-    for part in body.split(delimiter):
-        if not part or part.strip() in (b"", b"--"):
-            continue
-        if part.startswith(b"\r\n"):
-            part = part[2:]
-        if part.endswith(b"\r\n"):
-            part = part[:-2]
-        if part.endswith(b"--"):
-            part = part[:-2]
-        if b"\r\n\r\n" not in part:
-            continue
-        head, data = part.split(b"\r\n\r\n", 1)
-        headers: dict[str, str] = {}
-        for line in head.split(b"\r\n"):
-            if b":" in line:
-                key, value = line.split(b":", 1)
-                headers[key.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
-        disposition = headers.get("content-disposition", "")
-        name = re.search(r'name="([^"]*)"', disposition)
-        filename = re.search(r'filename="([^"]*)"', disposition)
-        if not name:
-            continue
-        yield name.group(1), (filename.group(1) if filename else None), data
-
-
-def _parse_multipart(content_type: str, body: bytes) -> tuple[dict[str, str], dict[str, tuple[str, bytes]]]:
-    fields: dict[str, str] = {}
-    files: dict[str, tuple[str, bytes]] = {}
-    for name, filename, data in _iter_multipart(content_type, body):
-        if filename is not None:
-            files[name] = (filename, data)
-        else:
-            fields[name] = data.decode("utf-8", "replace")
-    return fields, files
-
-
-def _parse_multipart_all(content_type: str, body: bytes):
-    """Like ``_parse_multipart`` but preserves repeated file fields as lists."""
-    fields: dict[str, str] = {}
-    files: dict[str, list[tuple[str, bytes]]] = {}
-    for name, filename, data in _iter_multipart(content_type, body):
-        if filename is not None:
-            files.setdefault(name, []).append((filename, data))
-        else:
-            fields[name] = data.decode("utf-8", "replace")
-    return fields, files
 
 
 class ApiState:
@@ -292,8 +238,6 @@ class _Handler(BaseHTTPRequestHandler):
         if len(parts) == 6:
             self._json(200, list_revisions(project_id))
             return True
-        if parts[6] == "":
-            return False
         revision = unquote(parts[6])
         if len(parts) == 8 and parts[7] == "download":
             path = revision_download(project_id, revision)

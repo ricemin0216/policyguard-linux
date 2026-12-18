@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import io
 import json
-import re
 import threading
 import time
 import uuid
@@ -16,45 +15,11 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
+from .multipart import parse_multipart
+
 
 def _json_bytes(payload: dict) -> bytes:
     return json.dumps(payload, ensure_ascii=False).encode("utf-8")
-
-
-def _parse_multipart(content_type: str, body: bytes) -> tuple[dict, dict]:
-    match = re.search(r'boundary=(?:"([^"]+)"|([^;]+))', content_type or "")
-    if not match:
-        raise ValueError("missing multipart boundary")
-    boundary = (match.group(1) or match.group(2)).strip().encode("utf-8")
-    delimiter = b"--" + boundary
-    fields: dict[str, str] = {}
-    files: dict[str, tuple[str, bytes]] = {}
-    for part in body.split(delimiter):
-        if not part or part.strip() in (b"", b"--"):
-            continue
-        part = part.lstrip(b"\r\n")
-        if part.endswith(b"\r\n"):
-            part = part[:-2]
-        if part.endswith(b"--"):
-            part = part[:-2]
-        if b"\r\n\r\n" not in part:
-            continue
-        head, data = part.split(b"\r\n\r\n", 1)
-        headers: dict[str, str] = {}
-        for line in head.split(b"\r\n"):
-            if b":" in line:
-                key, value = line.split(b":", 1)
-                headers[key.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
-        disposition = headers.get("content-disposition", "")
-        name = re.search(r'name="([^"]*)"', disposition)
-        filename = re.search(r'filename="([^"]*)"', disposition)
-        if not name:
-            continue
-        if filename:
-            files[name.group(1)] = (filename.group(1), data)
-        else:
-            fields[name.group(1)] = data.decode("utf-8")
-    return fields, files
 
 
 class StubState:
@@ -302,7 +267,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _upload(self):
         try:
-            fields, files = _parse_multipart(self.headers.get("Content-Type", ""), self._read_body())
+            fields, files = parse_multipart(self.headers.get("Content-Type", ""), self._read_body())
         except ValueError as exc:
             self._json(400, {"message": str(exc)})
             return
