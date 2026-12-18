@@ -145,7 +145,7 @@ if ($LASTEXITCODE -ne 0) { throw "offline wheel install failed" }
 
 $binSrc = Join-Path $Dir "policyguard_engine\assets\bin"
 if ((Test-Path (Join-Path $binSrc "semgrep-core.exe")) -or (Test-Path (Join-Path $binSrc "semgrep-core"))) {
-    $copyCore = @'
+    $copyCore = @"
 import shutil, sys
 from pathlib import Path
 import policyguard_engine
@@ -158,7 +158,7 @@ for path in src.rglob("*"):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
 print("semgrep-core installed:", dst)
-'@
+"@
     $copyCore | & $venvPy - $binSrc
     if ($LASTEXITCODE -ne 0) { throw "semgrep-core copy failed" }
 }
