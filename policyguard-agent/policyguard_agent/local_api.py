@@ -309,6 +309,9 @@ class _Handler(BaseHTTPRequestHandler):
 
             self._json(200, evaluate_samples())
             return
+        if path == "/api/v1/policies/export":
+            self._policies_export()
+            return
         if path.startswith("/api/v1/tools/"):
             self._tool(path[len("/api/v1/tools/"):])
             return
@@ -394,6 +397,22 @@ class _Handler(BaseHTTPRequestHandler):
     def _code_patches(self) -> None:
         payload = self._read_json()
         self._json(200, generate_patch(payload))
+
+    def _policies_export(self) -> None:
+        from .policies import DOCX_MEDIA_TYPE, build_policy_docx
+
+        payload = self._read_json()
+        if not isinstance(payload, dict):
+            raise ApiError(422, "a JSON object is required")
+        try:
+            content, filename, _meta = build_policy_docx(payload)
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        disposition = (
+            'attachment; filename="report.docx"; '
+            f"filename*=UTF-8''{quote(filename)}"
+        )
+        self._send(200, content, DOCX_MEDIA_TYPE, headers={"Content-Disposition": disposition})
 
     def _scan(self) -> None:
         from .scan import scan_source

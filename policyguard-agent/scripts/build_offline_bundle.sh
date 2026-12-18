@@ -63,8 +63,8 @@ else
   "$PY" -m pip wheel --quiet --no-deps --wheel-dir "$BUNDLE/wheels" "$ROOT"
 fi
 
-echo "[2/4] downloading runtime dependency wheels (httpx, pydantic, pyyaml + transitives)"
-"$PY" -m pip download --quiet --only-binary=:all: --dest "$BUNDLE/wheels" "httpx>=0.27" "pydantic>=2.7" "pyyaml>=6.0"
+echo "[2/4] downloading runtime dependency wheels (httpx, pydantic, pyyaml, python-docx + transitives)"
+"$PY" -m pip download --quiet --only-binary=:all: --dest "$BUNDLE/wheels" "httpx>=0.27" "pydantic>=2.7" "pyyaml>=6.0" "python-docx>=1.1"
 
 echo "[3/4] bundling semgrep-core"
 CORE=
@@ -237,6 +237,9 @@ sh install.sh
 
 # 3b) 本地静态扫描（使用包内 semgrep-core 与规则，结果为候选发现）
 ./run.sh scan --source examples/demo_project/source.zip
+
+# 3c) 策略与校验 Word 报告（python-docx 已随离线包安装）
+./run.sh export-docx --vuln <VulnRecord.json> --out policy-report.docx --targets all
 
 # 4) 本地 HTTP API（127.0.0.1:27100，默认即本地引擎）
 ./run.sh serve --port 27100

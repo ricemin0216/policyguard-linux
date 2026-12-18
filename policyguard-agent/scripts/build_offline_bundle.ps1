@@ -50,8 +50,8 @@ Write-Host "[1/4] building policyguard-agent wheel ($version)"
 & $py -m pip wheel --quiet --no-deps --wheel-dir $wheels $Root
 if ($LASTEXITCODE -ne 0) { throw "pip wheel failed" }
 
-Write-Host "[2/4] downloading runtime dependency wheels (httpx, pydantic, pyyaml + transitives)"
-& $py -m pip download --quiet --only-binary=:all: --dest $wheels "httpx>=0.27" "pydantic>=2.7" "pyyaml>=6.0"
+Write-Host "[2/4] downloading runtime dependency wheels (httpx, pydantic, pyyaml, python-docx + transitives)"
+& $py -m pip download --quiet --only-binary=:all: --dest $wheels "httpx>=0.27" "pydantic>=2.7" "pyyaml>=6.0" "python-docx>=1.1"
 if ($LASTEXITCODE -ne 0) { throw "pip download failed" }
 
 Write-Host "[3/4] bundling semgrep-core"
@@ -208,6 +208,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
   --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out runs --workers 2
 .\run.cmd inspect runs\<run_dir>\packages\<defectId>
 .\run.cmd scan --source examples\demo_project\source.zip
+.\run.cmd export-docx --vuln <VulnRecord.json> --out policy-report.docx --targets all
 .\run.cmd serve --port 27100
 $env:PG_AGENT_ENGINE = "local"; .\run.cmd mcp
 ```

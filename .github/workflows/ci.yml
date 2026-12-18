@@ -87,6 +87,10 @@ jobs:
           sh run.sh evaluate --summary-only --json > "$RUNNER_TEMP/evaluate.json"
           grep -q '"strategy_type_coverage": "8/8"' "$RUNNER_TEMP/evaluate.json"
           sh run.sh strategy-types | grep -q '"count": 8'
+          VULN_SAMPLE=$(.venv/bin/python -c "from policyguard_engine.paths import engine_root; print(engine_root() / 'assets' / 'samples' / 'vulns' / 'sql_injection_query.json')")
+          sh run.sh export-docx --vuln "$VULN_SAMPLE" --out "$RUNNER_TEMP/policy-report.docx" --targets all --json > "$RUNNER_TEMP/export.json"
+          grep -q '"policyId": "POL-VULN-2026-0001"' "$RUNNER_TEMP/export.json"
+          test -s "$RUNNER_TEMP/policy-report.docx"
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
           import json, os
@@ -155,6 +159,11 @@ jobs:
           $typesOut = & .\run.cmd strategy-types
           if ($LASTEXITCODE -ne 0) { throw "strategy-types failed" }
           if (-not (($typesOut -join "`n") -match '"count": 8')) { throw "strategy-types output mismatch" }
+          $vulnSample = (& .\.venv\Scripts\python.exe -c "from policyguard_engine.paths import engine_root; print(engine_root() / 'assets' / 'samples' / 'vulns' / 'sql_injection_query.json')").Trim()
+          $exportOut = & .\run.cmd export-docx --vuln $vulnSample --out "$env:RUNNER_TEMP\policy-report.docx" --targets all --json
+          if ($LASTEXITCODE -ne 0) { throw "export-docx failed" }
+          if (-not (($exportOut -join "`n") -match '"policyId": "POL-VULN-2026-0001"')) { throw "export-docx output mismatch" }
+          if (-not (Test-Path "$env:RUNNER_TEMP\policy-report.docx")) { throw "export-docx file missing" }
           $scan = @'
           from policyguard_engine.scanning import scan_directory
           result = scan_directory("examples/demo_project")
@@ -207,6 +216,10 @@ jobs:
           sh run.sh evaluate --summary-only --json > "$RUNNER_TEMP/evaluate.json"
           grep -q '"strategy_type_coverage": "8/8"' "$RUNNER_TEMP/evaluate.json"
           sh run.sh strategy-types | grep -q '"count": 8'
+          VULN_SAMPLE=$(.venv/bin/python -c "from policyguard_engine.paths import engine_root; print(engine_root() / 'assets' / 'samples' / 'vulns' / 'sql_injection_query.json')")
+          sh run.sh export-docx --vuln "$VULN_SAMPLE" --out "$RUNNER_TEMP/policy-report.docx" --targets all --json > "$RUNNER_TEMP/export.json"
+          grep -q '"policyId": "POL-VULN-2026-0001"' "$RUNNER_TEMP/export.json"
+          test -s "$RUNNER_TEMP/policy-report.docx"
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
           import json, os

@@ -191,6 +191,18 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("strategy-types", help="列出内置策略类型与漏洞类型到策略类型的映射（JSON）")
 
+    export_docx = sub.add_parser(
+        "export-docx", help="由已确认漏洞生成策略与校验结果并导出 Word (docx) 报告（对应 /api/v1/policies/export）"
+    )
+    export_docx.add_argument("--vuln", required=True, help="已确认漏洞 VulnRecord JSON 文件路径")
+    export_docx.add_argument("--out", help="输出 docx 路径（默认当前目录 exports/ 下 POL-<vuln_id>-防护策略与校验报告.docx）")
+    export_docx.add_argument(
+        "--targets", default="abstract",
+        help="渲染目标：all 或逗号分隔 abstract,modsecurity,openrasp,apisix（默认 abstract）",
+    )
+    export_docx.add_argument("--existing-rules", dest="existing_rules", help="可选：已有策略规则 JSON 数组文件")
+    export_docx.add_argument("--json", action="store_true", help="stdout 输出完整 JSON 元数据")
+
     evaluate = sub.add_parser("evaluate", help="对内置固化样本集执行策略生成率与校验准确率评估（只读）")
     evaluate.add_argument("--summary-only", action="store_true", help="仅输出汇总指标，不含逐样本 details")
     evaluate.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
@@ -381,6 +393,25 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         from .evaluation import strategy_types
 
         print(json.dumps(strategy_types(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "export-docx":
+        from .policies import export_policy
+
+        request: JsonDict = {
+            "vuln": json.loads(Path(args.vuln).read_text(encoding="utf-8")),
+            "targets": [item.strip() for item in args.targets.split(",") if item.strip()],
+        }
+        if args.existing_rules:
+            request["existing_rules"] = json.loads(Path(args.existing_rules).read_text(encoding="utf-8"))
+        result = export_policy(request, out_path=args.out or None)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            print(f"Word 报告：{result['outputPath']}")
+            print(f"策略编号：{result['policyId']} 规则数：{result['ruleCount']} "
+                  f"完整性：{'通过' if result['integrityPassed'] else '未通过'} "
+                  f"冲突：{'无' if result['conflictFree'] else '存在'}")
         return 0
 
     if args.command == "evaluate":

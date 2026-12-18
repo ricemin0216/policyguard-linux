@@ -171,6 +171,35 @@ TOOL_SPECS: list[JsonDict] = [
         ),
     },
     {
+        "name": "pg_export_policy",
+        "description": (
+            "策略文档导出：由已确认漏洞（VulnRecord JSON 或文件）生成策略与校验结果并导出 Word (docx) 报告"
+            "（对应 0.5.7 /api/v1/policies/export）；本地生成，不修改服务端、不自动部署。"
+        ),
+        "inputSchema": _schema(
+            {
+                "vuln": {"type": "object", "description": "VulnRecord JSON 对象（与 vuln_path 二选一）"},
+                "vuln_path": {"type": "string", "description": "VulnRecord JSON 文件路径（与 vuln 二选一）"},
+                "targets": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": ["all", "abstract", "modsecurity", "openrasp", "apisix"]},
+                    "minItems": 1,
+                    "description": "可选，渲染目标，默认 [\"abstract\"]；[\"all\"] 渲染全部四类",
+                },
+                "existing_rules": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                    "description": "可选，已有策略规则数组",
+                },
+                "out_path": {"type": "string", "description": "可选，docx 输出路径；默认工作目录 exports/<文件名>"},
+                "include_base64": {
+                    "type": "boolean",
+                    "description": "可选，返回 docxBase64（默认 false，不把二进制放进上下文）",
+                },
+            }
+        ),
+    },
+    {
         "name": "pg_strategy_types",
         "description": "查询内置策略类型与漏洞类型到策略类型的映射（只读，不创建任务）。",
         "inputSchema": _schema({}),
@@ -500,6 +529,22 @@ class ToolRegistry:
             raise ValueError("policy 必须是 JSON 对象")
         policy = Policy.model_validate(raw)
         return {"target": target, "rendered": render_policy(policy, target)}
+
+    def _tool_pg_export_policy(self, args: JsonDict) -> JsonDict:
+        from .policies import export_policy
+
+        vuln = self._load_vuln(args)
+        payload: JsonDict = {
+            "vuln": vuln.model_dump(mode="json"),
+            "targets": args["targets"] if args.get("targets") is not None else ["abstract"],
+            "existing_rules": args.get("existing_rules") or [],
+        }
+        return export_policy(
+            payload,
+            out_path=args.get("out_path") or None,
+            base_dir=self.work_dir,
+            include_base64=bool(args.get("include_base64", False)),
+        )
 
     def _tool_pg_monitor(self, args: JsonDict) -> JsonDict:
         from .monitor import monitor_snapshot

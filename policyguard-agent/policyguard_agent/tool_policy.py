@@ -27,6 +27,7 @@ SCOPE_BY_TOOL = {
     "pg_generate_policy": "read",
     "pg_validate_policy": "read",
     "pg_render_policy": "read",
+    "pg_export_policy": "read",
     "pg_strategy_types": "read",
     "pg_evaluate": "read",
     # local static scan (spawns semgrep-core) / source access

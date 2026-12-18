@@ -36,9 +36,10 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/pg-agent scan --source examples/demo_project/source.zip --defects-out defects.json   # 本地静态扫描，需 semgrep-core
 .venv/bin/pg-agent run --engine local --project-id scanned --source examples/demo_project/source.zip --defects defects.json --out runs
 .venv/bin/pg-agent serve --port 27100                              # 本地 HTTP API（127.0.0.1）
-PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（19 个工具）
+PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（20 个工具）
 .venv/bin/pg-agent evaluate --summary-only                        # 内置固化样本评估（131/131 生成、113/113 校验、8/8 类型）
 .venv/bin/pg-agent strategy-types                                 # 内置策略类型与漏洞映射
+.venv/bin/pg-agent export-docx --vuln policyguard_engine/assets/samples/vulns/sql_injection_query.json --out report.docx --targets all   # 策略与校验 Word 报告导出
 ```
 
 - 日志与错误：`PG_AGENT_LOG_LEVEL`（默认 WARNING）/`PG_AGENT_LOG_FILE`/`PG_AGENT_LOG_FORMAT=text|json`（`Bearer`/token 自动脱敏）；CLI 错误统一 `错误：...` 输出到 stderr，退出码 0 成功 / 1 错误 / 2 run 含失败项 / 130 中断，`PG_AGENT_DEBUG=1` 保留完整堆栈
@@ -58,11 +59,11 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
-- Agent mypy strict 类型检查（`policyguard_agent/` 29 + vendored `policyguard_engine/` 40 = 69 个源文件 0 错误）
-- Agent 全量 pytest（321 项，含 107 项从系统迁移的引擎测试、扩样与 Go 回归测试（20 个 2026-12-18 新增扫描案例 + 12 个 Go 案例 / 12 条合成确认记录 / 12 个精确策略案例）、扫描预算与 partial 诊断测试、评估接口与策略类型测试（7 项）、17 项运维命令测试（`doctor`/`runs`/`report`/`prune`）、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
+- Agent mypy strict 类型检查（`policyguard_agent/` 30 + vendored `policyguard_engine/` 42 = 72 个源文件 0 错误）
+- Agent 全量 pytest（327 项，含 107 项从系统迁移的引擎测试、扩样与 Go 回归测试（20 个 2026-12-18 新增扫描案例 + 12 个 Go 案例 / 12 条合成确认记录 / 12 个精确策略案例）、扫描预算与 partial 诊断测试、评估接口与策略类型测试（7 项）、策略 Word 导出测试（6 项）、17 项运维命令测试（`doctor`/`runs`/`report`/`prune`）、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
 - 系统 0.5.7 测试（Linux，210 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
-- 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/doctor/run/runs/scan/evaluate/strategy-types` → 上传三平台离线包 artifact
+- 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/doctor/run/runs/scan/evaluate/strategy-types/export-docx` → 上传三平台离线包 artifact
 
 推 `v*` tag 会触发 [.github/workflows/release.yml](.github/workflows/release.yml)：三平台构建离线包 → 离线安装 / 死代理 `run/scan` 验证 → 上传到对应 GitHub Release 并发布。
 
@@ -71,4 +72,4 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 - 只生成临时防护配置建议（ModSecurity / OpenRASP / APISIX），**不自动部署**；`AWAITING_APPROVAL` 需人工审批、加载与业务回归。
 - 未配置目标地址/路由的缺陷输出 `TEMPLATE`（待绑定模板），不伪造地址；静态扫描结果为候选发现，不代表漏洞已确认或代码安全。
 - 本地引擎为 0.5.7 vendor 副本（`ENGINE_VERSION = "0.5.7"`）；`pg-agent serve` 默认只监听回环、未启用鉴权，支持 `--api-token` Bearer 鉴权、`--tls-cert/--tls-key` HTTPS 与 `--http-rate-limit/--http-route-limits` 路由桶限速。
-- 0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、修订列表/下载/报告/单条产物）；`/api/v1/evaluate` 与 `/api/v1/strategy-types` 已迁移（HTTP、CLI `pg-agent evaluate`/`strategy-types`、MCP `pg_evaluate`/`pg_strategy_types`，样本随包打包在 `policyguard_engine/assets/samples`）；网页 UI、登录与管理后台未迁移。
+- 0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、修订列表/下载/报告/单条产物）；`/api/v1/evaluate`、`/api/v1/strategy-types` 与 `/api/v1/policies/export`（docx，经 `python-docx`）已迁移（HTTP、CLI `pg-agent evaluate`/`strategy-types`/`export-docx`、MCP `pg_evaluate`/`pg_strategy_types`/`pg_export_policy`，评估样本随包打包在 `policyguard_engine/assets/samples`）；网页 UI、登录与管理后台未迁移。
