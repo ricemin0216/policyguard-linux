@@ -1,5 +1,7 @@
 """Chinese labels for package readers; machine-facing identifiers remain stable."""
 
+from policyguard_engine.type_aliases import JsonDict
+
 VULNERABILITY_NAMES = {
     'sql_injection': 'SQL注入', 'xss': '跨站脚本', 'rce': '远程代码执行',
     'ssrf': '服务端请求伪造', 'path_traversal': '路径遍历', 'file_upload': '任意文件上传',
@@ -20,20 +22,20 @@ SEVERITY_NAMES = {
 }
 
 
-def severity_name(value):
+def severity_name(value: object) -> str:
     return SEVERITY_NAMES.get(str(value or '').strip().lower(), '未评级')
 
 
-def finding_information(item):
+def finding_information(item: JsonDict) -> JsonDict:
     finding = item.get('finding') or {}
     policy = item.get('policy') or {}
     kind = policy.get('vuln_type') or finding.get('vuln_type')
     severity = finding.get('severity') or (finding.get('vuln') or {}).get('severity')
     return {'缺陷编号': item.get('finding_id', ''), '文件': finding.get('file', ''),
-            '行号': finding.get('line'), '漏洞类型': VULNERABILITY_NAMES.get(kind, '未分类'),
+            '行号': finding.get('line'), '漏洞类型': VULNERABILITY_NAMES.get(str(kind or ''), '未分类'),
             '漏洞严重等级': severity_name(severity)}
 
 
-def information_lines(result):
+def information_lines(result: JsonDict) -> list[str]:
     return [f"- 代码漏洞类型：{info['漏洞类型']}；漏洞严重等级：{info['漏洞严重等级']}；位置：{info['文件']}:{info['行号']}"
             for info in map(finding_information, result.get('policies', []))]

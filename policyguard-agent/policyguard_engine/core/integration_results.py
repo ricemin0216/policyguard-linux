@@ -6,13 +6,15 @@ import logging
 import shutil
 from tempfile import TemporaryDirectory
 import zipfile
+from typing import Any
 
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.core.defect_adapter import adapt_defect, TaskFailure
 from policyguard_engine.core.finding_generation import generate_finding
 from policyguard_engine.core.patch_reports import markdown_report, write_archive, REPORT_FILENAME
 
 
-def public_result(item):
+def public_result(item: JsonDict) -> JsonDict:
     # An explicit output whitelist: never return findings, identities or timestamps.
     return {'generationStatus': 'TEMPLATE' if item['generation_status'] == 'template' else 'CONFIGURATION',
             'deployable': item['deployable'],
@@ -26,7 +28,7 @@ def public_result(item):
                          for name, value in item['product_results'].items()]}
 
 
-def execute_task(store, task_id, token):
+def execute_task(store: Any, task_id: str, token: str) -> None:
     task = store.task(task_id)
     if task['status'] != 'RUNNING' or task['run_token'] != token:
         return

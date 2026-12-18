@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import copy
+from typing import Any
+
+from policyguard_engine.type_aliases import JsonDict
 
 MAX_PARAMETERS = 4
 SUPPORTED_RULES = {
@@ -33,8 +36,8 @@ def _call_pattern(index: int) -> str:
     return f"$FUNC({arguments})"
 
 
-def build_rules(base_rules: list[dict]) -> list[dict]:
-    generated = []
+def build_rules(base_rules: list[JsonDict]) -> list[JsonDict]:
+    generated: list[JsonDict] = []
     for base in base_rules:
         style = SUPPORTED_RULES.get(base["id"])
         if not style:
@@ -62,7 +65,7 @@ def build_rules(base_rules: list[dict]) -> list[dict]:
     return generated
 
 
-def capture_match(metadata: dict, match: dict, file: str, line: int, language: str) -> dict | None:
+def capture_match(metadata: JsonDict, match: JsonDict, file: str, line: int, language: str) -> JsonDict | None:
     function = match.get("extra", {}).get("metavars", {}).get("$FUNC", {}).get("abstract_content")
     if not function:
         return None
@@ -71,14 +74,14 @@ def capture_match(metadata: dict, match: dict, file: str, line: int, language: s
             "file": file, "line": line, "language": language}
 
 
-def connect_findings(matches: list[dict], sources: dict[str, str]) -> list[dict]:
-    summaries = {}
+def connect_findings(matches: list[JsonDict], sources: dict[str, str]) -> list[JsonDict]:
+    summaries: dict[Any, list[JsonDict]] = {}
     for item in matches:
         if item["role"] != "helper_summary":
             continue
         key = (item["file"], item["function"], item["parameter_index"], item["vuln_type"])
         summaries.setdefault(key, []).append(item)
-    findings = {}
+    findings: dict[Any, JsonDict] = {}
     for call in matches:
         if call["role"] != "helper_call":
             continue

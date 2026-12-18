@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, model_validator
 
+from policyguard_engine.type_aliases import JsonDict
+
 TaskStatus = Literal["PENDING", "RUNNING", "SUCCESS", "FAILED", "CANCELED"]
 NonEmpty = Annotated[StrictStr, Field(min_length=1)]
 
@@ -40,8 +42,8 @@ class Defect(BaseModel):
     cweId: StrictStr | None = None
     cvssScore: StrictFloat | StrictInt | None = None
     commitId: StrictStr | None = None
-    author: dict | None = None
-    principal: dict | None = None
+    author: JsonDict | None = None
+    principal: JsonDict | None = None
     createTime: StrictStr | None = None
     troubleCode: StrictStr | None = None
     troubleCodeExplanation: StrictStr | None = None
@@ -54,7 +56,7 @@ class Defect(BaseModel):
     defectSubCategory: StrictStr | None = None
 
     @model_validator(mode="after")
-    def validate_supplied_values(self):
+    def validate_supplied_values(self) -> "Defect":
         for name in ("defectId", "filePath", "ruleName"):
             if not getattr(self, name).strip():
                 raise ValueError(f"{name} must not be blank")
@@ -82,10 +84,10 @@ class CreateTaskResponse(ExactResponse):
 class TaskStatusResponse(ExactResponse):
     status: TaskStatus
     message: str
-    data: dict
+    data: JsonDict
 
     @model_validator(mode="after")
-    def validate_state(self):
+    def validate_state(self) -> "TaskStatusResponse":
         if self.status != 'SUCCESS' and self.data:
             raise ValueError('unfinished, failed and canceled tasks must have empty data')
         if self.status != 'FAILED' and self.message:

@@ -7,6 +7,8 @@ import re
 import time
 from pathlib import Path
 
+from policyguard_engine.type_aliases import JsonDict
+
 CWES = {
     "use_after_free": "CWE-416", "integer_overflow": "CWE-190",
     "unauthorized_access": "CWE-862", "idor": "CWE-639",
@@ -46,7 +48,7 @@ def _contains_request(node: ast.AST) -> bool:
                if isinstance(item, (ast.Name, ast.Attribute)))
 
 
-def _finding(file: str, line: int, language: str, kind: str, source: str) -> dict:
+def _finding(file: str, line: int, language: str, kind: str, source: str) -> JsonDict:
     return {
         "rule_id": f"policy-guard.{language}.category.{kind}", "file": file, "line": line,
         "language": language, "vuln_type": kind, "message": MESSAGES[kind],
@@ -58,16 +60,20 @@ def _finding(file: str, line: int, language: str, kind: str, source: str) -> dic
 
 
 def _request_names(function: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
-    names = set()
+    names: set[str] = set()
     for node in ast.walk(function):
-        if isinstance(node, (ast.Assign, ast.AnnAssign)) and _contains_request(node.value):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            names.update(target.id for target in targets if isinstance(target, ast.Name))
+        if isinstance(node, ast.Assign) and _contains_request(node.value):
+            targets: list[ast.expr] = list(node.targets)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None and _contains_request(node.value):
+            targets = [node.target]
+        else:
+            continue
+        names.update(target.id for target in targets if isinstance(target, ast.Name))
     return names
 
 
 def _validated_names(function: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
-    validated = set()
+    validated: set[str] = set()
     for node in ast.walk(function):
         if not isinstance(node, ast.If):
             continue
@@ -88,12 +94,12 @@ def _route_path(decorator: ast.AST) -> str:
     return decorator.args[0].value if isinstance(decorator.args[0], ast.Constant) and isinstance(decorator.args[0].value, str) else ""
 
 
-def _python_findings(file: str, source: str) -> list[dict]:
+def _python_findings(file: str, source: str) -> list[JsonDict]:
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
         return []
-    findings = []
+    findings: list[JsonDict] = []
     functions = [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
     for function in functions:
         request_names = _request_names(function)
@@ -198,8 +204,8 @@ def _line(source: str, index: int) -> int:
     return source.count("\n", 0, index) + 1
 
 
-def _javascript_findings(file: str, source: str) -> list[dict]:
-    findings = []
+def _javascript_findings(file: str, source: str) -> list[JsonDict]:
+    findings: list[JsonDict] = []
     routes = _blocks(source, r"\bapp\.(?:post|get|put|patch|delete)\s*\(\s*['\"]([^'\"]+)['\"]")
     for route, opening, _, block in routes:
         if not re.search(r"login|sso|callback|auth", route, re.I):
@@ -224,8 +230,8 @@ def _javascript_findings(file: str, source: str) -> list[dict]:
     return findings
 
 
-def _java_findings(file: str, source: str) -> list[dict]:
-    findings = []
+def _java_findings(file: str, source: str) -> list[JsonDict]:
+    findings: list[JsonDict] = []
     methods = _blocks(source, r"(?m)^\s*(?:public\s+|private\s+|protected\s+)?(?:static\s+)?[\w<>\[\]]+\s+(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w., ]+)?\{")
     for name, opening, _, block in methods:
         if re.search(r"size|count|capacity|length|total|buffer|packet", name, re.I) and "Integer.MAX_VALUE" not in block:
@@ -249,8 +255,8 @@ def _java_findings(file: str, source: str) -> list[dict]:
     return findings
 
 
-def _c_findings(file: str, source: str) -> list[dict]:
-    findings = []
+def _c_findings(file: str, source: str) -> list[JsonDict]:
+    findings: list[JsonDict] = []
     functions = _blocks(source, r"(?m)^\s*(?:static\s+)?[A-Za-z_]\w*\s*\*?\s*(\w+)\s*\([^;{}]*\)\s*\{")
     for _, opening, _, block in functions:
         freed: dict[str, int] = {}
@@ -272,8 +278,8 @@ def _c_findings(file: str, source: str) -> list[dict]:
     return findings
 
 
-def find_category_findings(sources: dict[str, str], deadline: float) -> list[dict]:
-    findings = {}
+def find_category_findings(sources: dict[str, str], deadline: float) -> list[JsonDict]:
+    findings: dict[tuple[str, str, int], JsonDict] = {}
     analyzers = {"python": _python_findings, "javascript": _javascript_findings,
                  "typescript": _javascript_findings, "java": _java_findings, "c": _c_findings}
     for file, source in sorted(sources.items()):
@@ -281,9 +287,11 @@ def find_category_findings(sources: dict[str, str], deadline: float) -> list[dic
             raise TimeoutError
         language = {".py": "python", ".js": "javascript", ".jsx": "javascript",
                     ".ts": "typescript", ".tsx": "typescript", ".java": "java", ".c": "c"}.get(Path(file).suffix.lower())
+        if language is None:
+            continue
         analyzer = analyzers.get(language)
         if not analyzer:
             continue
         for finding in analyzer(file, source):
-            findings.setdefault((finding["vuln_type"], file, finding["line"]), finding)
+            findings.setdefault((str(finding["vuln_type"]), file, int(finding["line"])), finding)
     return list(findings.values())

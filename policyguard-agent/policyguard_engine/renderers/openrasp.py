@@ -11,6 +11,7 @@ from hashlib import sha256
 
 from policyguard_engine.core.registry import RASP_HOOK_MAP
 from policyguard_engine.models.policy import Policy
+from policyguard_engine.type_aliases import JsonDict
 
 # Checkpoint and sink-parameter names documented in OpenRASP's plugin API.
 _CHECKPOINTS = {
@@ -88,14 +89,14 @@ def _js_pattern(pattern: str) -> tuple[str, str] | None:
     return value, flags
 
 
-def render(policy: Policy) -> dict:
+def render(policy: Policy) -> JsonDict:
     generated_at = policy.generated_at
     if generated_at.tzinfo is None:
         generated_at = generated_at.replace(tzinfo=timezone.utc)
     expires_at = generated_at + timedelta(hours=policy.ttl_hours)
     notes: list[str] = []
-    rules: list[dict] = []
-    algorithms: dict[str, dict] = {}
+    rules: list[JsonDict] = []
+    algorithms: dict[str, JsonDict] = {}
     checkpoints = _CHECKPOINTS.get(policy.vuln_type, [])
 
     for rule in policy.rules:
@@ -135,7 +136,7 @@ def render(policy: Policy) -> dict:
         digest = sha256(policy.policy_id.encode()).hexdigest()[:12]
         filename = f"policy-guard-{digest}.js"
         config = {"name": f"policy-guard-{digest}", "policy_id": policy.policy_id,
-                  "host": policy.target_host.lower().strip('[]'), "path": policy.target_path,
+                  "host": (policy.target_host or "").lower().strip('[]'), "path": policy.target_path,
                   "path_pattern": policy.target_path_pattern,
                   "method": policy.target_method,
                   "rules": rules}

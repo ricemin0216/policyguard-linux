@@ -83,7 +83,7 @@ def _rule_relation(a: PolicyRule, b: PolicyRule) -> str | None:
     if fields_a != fields_b:
         return None
     b_map = {_field_key(c.field): c for c in b_conditions}
-    relations = []
+    relations: list[str] = []
     for ca in a_conditions:
         rel = _condition_relation(ca, b_map[_field_key(ca.field)])
         if rel is None:
@@ -114,6 +114,8 @@ def _condition_relation(c1: Condition, c2: Condition) -> str | None:
             return "b_contains_a"
         return None
     if c1.op == "cidr":
+        if c1.value is None or c2.value is None:
+            return None
         try:
             n1 = ipaddress.ip_network(c1.value, strict=False)
             n2 = ipaddress.ip_network(c2.value, strict=False)
@@ -123,10 +125,18 @@ def _condition_relation(c1: Condition, c2: Condition) -> str | None:
             return None
         if n1 == n2:
             return "equal"
-        if n2.subnet_of(n1):
-            return "a_contains_b"
-        if n1.subnet_of(n2):
-            return "b_contains_a"
+        if isinstance(n1, ipaddress.IPv4Network) and isinstance(n2, ipaddress.IPv4Network):
+            if n2.subnet_of(n1):
+                return "a_contains_b"
+            if n1.subnet_of(n2):
+                return "b_contains_a"
+            return None
+        if isinstance(n1, ipaddress.IPv6Network) and isinstance(n2, ipaddress.IPv6Network):
+            if n2.subnet_of(n1):
+                return "a_contains_b"
+            if n1.subnet_of(n2):
+                return "b_contains_a"
+            return None
         return None
     return None
 

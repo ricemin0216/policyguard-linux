@@ -3,6 +3,7 @@
 import ipaddress
 import re
 
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.core.extractor import ATTACK_PATTERNS, ExtractedFeatures, extract
 from policyguard_engine.core.registry import (
     DEFAULT_RATE_LIMIT,
@@ -46,7 +47,7 @@ def _build_rules(
     builder = builders.get(strategy)
     if builder is None:
         return []
-    base = dict(
+    base: JsonDict = dict(
         rule_id=f"{vuln.vuln_id}-{strategy}",
         type=strategy,
         priority=STRATEGY_PRIORITY.get(strategy, 100),
@@ -58,7 +59,7 @@ def _build_rules(
     return result if isinstance(result, list) else [result]
 
 
-def _rule_block_ip(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule | None:
+def _rule_block_ip(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule | None:
     if not feats.client_ip:
         return None
     try:
@@ -74,7 +75,7 @@ def _rule_block_ip(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> Po
     )
 
 
-def _rule_block_uri(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule | None:
+def _rule_block_uri(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule | None:
     if feats.uri_path == "/" and feats.payload_params:
         return None
     return PolicyRule(
@@ -86,8 +87,8 @@ def _rule_block_uri(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> P
     )
 
 
-def _rule_param_validate(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> list[PolicyRule]:
-    rules = []
+def _rule_param_validate(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> list[PolicyRule]:
+    rules: list[PolicyRule] = []
     for seq, (param, pattern) in enumerate(feats.payload_params.items(), 1):
         rules.append(
             PolicyRule(
@@ -108,8 +109,8 @@ def _rule_param_validate(vuln: VulnRecord, feats: ExtractedFeatures, base: dict)
     return rules
 
 
-def _rule_header_validate(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule | list[PolicyRule] | None:
-    attack_headers = []
+def _rule_header_validate(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule | list[PolicyRule] | None:
+    attack_headers: list[PolicyRule] = []
     for name, value in vuln.poc.headers.items():
         pattern = next((p for p in ATTACK_PATTERNS.get(vuln.vuln_type, [])
                         if re.search(p, value)), None)
@@ -154,7 +155,7 @@ def _rule_header_validate(vuln: VulnRecord, feats: ExtractedFeatures, base: dict
     )
 
 
-def _rule_rate_limit(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule:
+def _rule_rate_limit(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule:
     return PolicyRule(
         **base,
         conditions=[Condition(field="rate", op="gt", value=DEFAULT_RATE_LIMIT)],
@@ -164,7 +165,7 @@ def _rule_rate_limit(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> 
     )
 
 
-def _rule_rasp_hook(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule | None:
+def _rule_rasp_hook(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule | None:
     if not feats.attack_pattern:
         return None
     if vuln.vuln_type == "rce" and "jndi" in feats.attack_pattern.lower():
@@ -180,7 +181,7 @@ def _rule_rasp_hook(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> P
     )
 
 
-def _rule_response_filter(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule:
+def _rule_response_filter(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule:
     note = ("在目标页面响应设置 Content-Security-Policy: frame-ancestors 'none'（或明确允许的来源）；"
             "可同时设置 X-Frame-Options: DENY") if vuln.vuln_type == "clickjacking" else \
            "临时将受影响资源的响应替换为纯文本维护页；会暂停该资源，修复时应在应用输出点进行上下文转义"
@@ -194,7 +195,7 @@ def _rule_response_filter(vuln: VulnRecord, feats: ExtractedFeatures, base: dict
     )
 
 
-def _rule_allowlist(vuln: VulnRecord, feats: ExtractedFeatures, base: dict) -> PolicyRule | None:
+def _rule_allowlist(vuln: VulnRecord, feats: ExtractedFeatures, base: JsonDict) -> PolicyRule | None:
     if "authorization" in feats.header_names:
         return None
     return PolicyRule(

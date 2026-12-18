@@ -2,6 +2,7 @@
 
 from urllib.parse import urlparse, urlunparse
 
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.core.generator import generate_policy
 from policyguard_engine.core.registry import VULN_STRATEGY_MAP
 from policyguard_engine.core.target_binding import resolve_target
@@ -18,11 +19,11 @@ class GenerationFailure(ValueError):
         self.code = code
 
 
-def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dict:
+def generate_finding(scan: JsonDict, finding: JsonDict, override: JsonDict, ttl: int) -> JsonDict:
     from policyguard_engine.core.code_workflow import make_draft_policy, route_pattern
 
     confirmed = bool(finding.get("vuln")) or scan.get("input_type") == "vulnerability_json"
-    item = {"finding_id": finding["finding_id"], "finding": finding,
+    item: JsonDict = {"finding_id": finding["finding_id"], "finding": finding,
             "vulnerability_status": "confirmed" if confirmed else "candidate",
             "generation_status": "failed", "download_url": None, "deployable": False,
             "validation_scope": ("structure_and_conflicts_only_dynamic_validation_required"
@@ -36,7 +37,7 @@ def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dic
         path = override.get("path") or finding.get("route")
         method = (override.get("method") or finding.get("method") or "*").upper()
         _, scope = resolve_target(scan.get("target_base_url", ""))
-        scope = finding.get("target_status", scan.get("target_status", scope))
+        scope = str(finding.get("target_status") or scan.get("target_status") or scope)
         missing = ["target_base_url"] if scope == "placeholder" else []
         if not path:
             missing.append("target_path")

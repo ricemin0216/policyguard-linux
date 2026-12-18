@@ -17,9 +17,11 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import Any
 
 import yaml
 
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.paths import engine_root
 from policyguard_engine.core.upload_contract import _description_vuln_type
 from policyguard_engine.scanning.category_analysis import find_category_findings
@@ -93,7 +95,7 @@ def _batches(paths: list[Path]) -> list[list[Path]]:
     return [[path] for path in paths]
 
 
-def _python_route(source: str, line: int) -> dict:
+def _python_route(source: str, line: int) -> JsonDict:
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):
@@ -124,7 +126,7 @@ def _python_route(source: str, line: int) -> dict:
     return {}
 
 
-def _route_hint(source: str, language: str, line: int) -> dict:
+def _route_hint(source: str, language: str, line: int) -> JsonDict:
     if language == "python":
         return _python_route(source, line)
     # Conservative hints only: frontend routing, mount points, class-level
@@ -172,12 +174,12 @@ def _description_source_file(value: str, sources: dict[str, str]) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
-def _apply_description_hints(description: dict | None, findings: list[dict],
-                             sources: dict[str, str], warnings: list[str]) -> dict | None:
+def _apply_description_hints(description: JsonDict | None, findings: list[JsonDict],
+                             sources: dict[str, str], warnings: list[str]) -> JsonDict | None:
     if not description:
         return None
-    hints = []
-    seen_hints = set()
+    hints: list[JsonDict] = []
+    seen_hints: set[tuple[str, int, str]] = set()
     for raw_line in description.get("text", "").splitlines():
         if re.search(r"已修复|不存在|未发现|没有漏洞|不是漏洞", raw_line):
             continue
@@ -193,12 +195,12 @@ def _apply_description_hints(description: dict | None, findings: list[dict],
         if key not in seen_hints:
             seen_hints.add(key)
             hints.append({"file": file, "line": line, "vuln_type": kind})
-    hint_keys = {(item["file"], item["line"], item["vuln_type"]) for item in hints}
-    existing = set()
+    hint_keys: set[tuple[str, int, str]] = {(str(item["file"]), int(item["line"]), str(item["vuln_type"])) for item in hints}
+    existing: set[tuple[str, int, str]] = set()
     matched = 0
     for finding in findings:
-        locations = {(finding["file"], finding["line"], finding["vuln_type"])}
-        locations.update((location["file"], location["line"], finding["vuln_type"])
+        locations: set[tuple[str, int, str]] = {(str(finding["file"]), int(finding["line"]), str(finding["vuln_type"]))}
+        locations.update((str(location["file"]), int(location["line"]), str(finding["vuln_type"]))
                          for location in finding.get("related_locations", [])
                          if location.get("role") == "sql_sink")
         existing.update(locations)
@@ -209,7 +211,7 @@ def _apply_description_hints(description: dict | None, findings: list[dict],
             matched += 1
     added = 0
     for hint in hints:
-        key = (hint["file"], hint["line"], hint["vuln_type"])
+        key = (str(hint["file"]), int(hint["line"]), str(hint["vuln_type"]))
         if key in existing:
             continue
         if MAX_FINDINGS and len(findings) >= MAX_FINDINGS:
@@ -217,15 +219,15 @@ def _apply_description_hints(description: dict | None, findings: list[dict],
             break
         source = sources[hint["file"]]
         language = EXTENSIONS[Path(hint["file"]).suffix.lower()]
-        finding = {
+        new_finding: JsonDict = {
             "rule_id": f"description.hint.{hint['vuln_type']}", **hint, "language": language,
             "message": "代码说明文件提示此处可能存在漏洞；请结合源码数据流和业务语义人工核对。",
             "severity": "medium", "confidence": "low", "status": "candidate", "cwe": None,
             "description_hint": True, "detection_source": "description",
             "excerpt": source.splitlines()[hint["line"] - 1][:300],
         }
-        finding.update(_route_hint(source, language, hint["line"]))
-        findings.append(finding)
+        new_finding.update(_route_hint(source, language, hint["line"]))
+        findings.append(new_finding)
         existing.add(key)
         added += 1
     warnings.append(f"代码说明识别出 {len(hints)} 条有效位置线索，补充 {added} 项候选发现")
@@ -233,7 +235,7 @@ def _apply_description_hints(description: dict | None, findings: list[dict],
     return {"recognized": len(hints), "matched": matched, "added": added}
 
 
-def scan_directory(root: Path, description: dict | None = None, rule_path: Path | None = None) -> dict:
+def scan_directory(root: Path, description: JsonDict | None = None, rule_path: Path | None = None) -> JsonDict:
     root = Path(root).resolve()
     if not root.is_dir():
         raise ScannerError("invalid_scan_root", "待扫描目录不存在")
@@ -256,7 +258,7 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
         temporary_rules = tempfile.TemporaryDirectory(prefix="policy-guard-scan-")
         engine_rule_path = Path(temporary_rules.name) / "rules.yml"
         engine_rule_path.write_text(yaml.safe_dump({"rules": rules}, allow_unicode=True), encoding="utf-8")
-    analysis_matches: list[dict] = []
+    analysis_matches: list[JsonDict] = []
     warnings: list[str] = []
     grouped: dict[str, list[Path]] = {}
     sources: dict[str, str] = {}
@@ -289,10 +291,10 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
         return {"engine": "semgrep-ce", "version": None, "status": "no_supported_files",
                 "findings": [], "warnings": warnings + ["没有可扫描的受支持源代码文件"],
                 "files_scanned": 0, "languages": []}
-    findings: list[dict] = []
-    seen: set[tuple] = set()
+    findings: list[JsonDict] = []
+    seen: set[tuple[str, str, int]] = set()
     scanned: set[str] = set()
-    version = None
+    version: str | None = None
     environment = _core_environment()
     deadline = time.monotonic() + SCAN_TIMEOUT_SECONDS
     limit_reached = False
@@ -367,7 +369,7 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
                     continue
                 seen.add(key)
                 source = sources[file]
-                finding = {"rule_id": rule_id, "file": file, "line": line,
+                finding: JsonDict = {"rule_id": rule_id, "file": file, "line": line,
                            "language": language, "vuln_type": meta["vuln_type"],
                            "message": messages[rule_id], "severity": "high",
                            "confidence": meta["confidence"], "status": "candidate",
@@ -387,7 +389,7 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
                             + find_category_findings(sources, deadline))
     except TimeoutError as exc:
         raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试") from exc
-    by_location = {(item["vuln_type"], item["file"], item["line"]): item for item in findings}
+    by_location: dict[tuple[Any, ...], JsonDict] = {(item["vuln_type"], item["file"], item["line"]): item for item in findings}
     for finding in summary_findings:
         key = (finding["vuln_type"], finding["file"], finding["line"])
         call_file = finding.pop("summary_call_file")

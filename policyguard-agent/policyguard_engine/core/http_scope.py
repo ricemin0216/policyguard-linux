@@ -1,7 +1,8 @@
 """Canonical request scope shared by generation and HTTP renderers."""
 import re
 
-from policyguard_engine.models.policy import Condition
+from policyguard_engine.models.policy import Condition, Policy
+from policyguard_engine.type_aliases import JsonDict
 
 
 def host_pattern(host: str) -> str:
@@ -10,7 +11,7 @@ def host_pattern(host: str) -> str:
     return '(?i)^' + literal + r'(?::[0-9]+)?$'
 
 
-def authority(host: str, port=None) -> str:
+def authority(host: str, port: int | None = None) -> str:
     host = '[' + host.strip('[]') + ']' if ':' in host else host
     return host + (':' + str(port) if port is not None else '')
 
@@ -24,7 +25,7 @@ def scoped_conditions(conditions: list[Condition], pattern: str | None, method: 
     return scoped + [condition for condition in conditions if condition.field not in {'uri', 'method'}]
 
 
-def separate_covered_alternatives(policy) -> list[dict]:
+def separate_covered_alternatives(policy: Policy) -> list[JsonDict]:
     """Keep validation strict; do not activate rules already covered on every product.
 
 An unconditional route deny subsumes attack-specific denies inside that route.
@@ -32,7 +33,7 @@ Preserve these suggestions for review rather than mixing them into the active
 configuration or suppressing the validator's redundancy diagnosis.
 """
     from policyguard_engine.core.validator.conflict import check_conflicts
-    alternatives = []
+    alternatives: list[JsonDict] = []
     while True:
         rules = {rule.rule_id: rule for rule in policy.rules}
         removable = next((issue for issue in check_conflicts(policy)

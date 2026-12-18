@@ -17,7 +17,7 @@ def resolve_target(value: str) -> tuple[str, str]:
         origin = normalize_target(value)
     except ValueError:
         return UNBOUND_TARGET, "placeholder"
-    host = urlparse(origin).hostname.lower()
+    host = (urlparse(origin).hostname or "").lower()
     reserved = host.endswith((".invalid", ".test", ".example")) or any(
         host == domain or host.endswith("." + domain)
         for domain in ("example.com", "example.net", "example.org")
@@ -28,7 +28,7 @@ def resolve_target(value: str) -> tuple[str, str]:
 def bind_vulnerability(vuln: VulnRecord, origin: str) -> VulnRecord:
     parsed = urlparse(origin)
     updated = vuln.model_copy(deep=True)
-    updated.target = Target(scheme=parsed.scheme, host=parsed.hostname, port=parsed.port)
+    updated.target = Target(scheme=parsed.scheme, host=parsed.hostname or "", port=parsed.port)
     request = urlparse(updated.poc.uri)
     updated.poc.uri = urlunparse(request._replace(scheme=parsed.scheme, netloc=parsed.netloc))
     for key in list(updated.poc.headers):

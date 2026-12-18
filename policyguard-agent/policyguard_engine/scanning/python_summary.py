@@ -7,6 +7,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from policyguard_engine.type_aliases import JsonDict
+
 REQUEST = -1
 
 
@@ -187,24 +189,26 @@ def _evaluate(info: FunctionInfo, node: ast.AST, env: dict[str, set[int]],
     elif isinstance(node, (ast.Tuple, ast.List, ast.Set)):
         children = list(node.elts)
     elif isinstance(node, ast.Dict):
-        children = [*node.keys, *node.values]
+        children = [*[key for key in node.keys if key is not None], *node.values]
     elif isinstance(node, ast.IfExp):
         children = [node.body, node.orelse]
     elif isinstance(node, ast.Await):
         children = [node.value]
     if not children:
         return set()
-    origins: set[int] = set()
+    result_origins: set[int] = set()
     for child in children:
         if child is not None:
-            origins |= _evaluate(info, child, env, summaries, events)
-    return origins
+            result_origins |= _evaluate(info, child, env, summaries, events)
+    return result_origins
 
 
 def _statements(info: FunctionInfo, statements: list[ast.stmt], env: dict[str, set[int]],
                 summaries: dict[tuple[str, str], list[Summary]], events: list[Event]) -> None:
     for statement in statements:
         if isinstance(statement, (ast.Assign, ast.AnnAssign)):
+            if statement.value is None:
+                continue
             value = _evaluate(info, statement.value, env, summaries, events)
             targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
             for target in targets:
@@ -249,7 +253,7 @@ def _events(info: FunctionInfo, summaries: dict[tuple[str, str], list[Summary]],
     return events
 
 
-def find_summary_findings(sources: dict[str, str], deadline: float) -> list[dict]:
+def find_summary_findings(sources: dict[str, str], deadline: float) -> list[JsonDict]:
     python_sources = {file: source for file, source in sources.items() if file.endswith(".py")}
     module_files = {_module_name(file): file for file in python_sources}
     functions = [info for file, source in python_sources.items() for info in _function_info(file, source, module_files)]
@@ -275,7 +279,7 @@ def find_summary_findings(sources: dict[str, str], deadline: float) -> list[dict
                     added += 1
         if not added:
             break
-    findings: dict[tuple[str, str, int], dict] = {}
+    findings: dict[tuple[str, str, int], JsonDict] = {}
     for info in functions:
         if time.monotonic() >= deadline:
             raise TimeoutError("Python summary analysis exceeded the shared scan deadline")

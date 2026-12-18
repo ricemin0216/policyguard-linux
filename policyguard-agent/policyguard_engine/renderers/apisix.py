@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from policyguard_engine.models.policy import Policy
+from policyguard_engine.type_aliases import JsonDict
 
 _NOTES = {
     "allowlist": "建议在该路由启用 key-auth/basic-auth 鉴权插件，仅放行携带有效凭据的请求",
@@ -13,8 +14,8 @@ _NOTES = {
 }
 
 
-def render(policy: Policy) -> dict:
-    plugins: dict[str, dict] = {}
+def render(policy: Policy) -> JsonDict:
+    plugins: dict[str, JsonDict] = {}
     notes: list[str] = []
     for rule in policy.rules:
         if "api_gateway" not in rule.products:

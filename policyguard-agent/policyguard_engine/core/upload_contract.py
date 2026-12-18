@@ -5,6 +5,8 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
+from policyguard_engine.type_aliases import JsonDict
+
 
 LOCATION = re.compile(
     r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c))\s*"
@@ -45,10 +47,10 @@ def _description_vuln_type(text: str) -> str | None:
     return None
 
 
-def validate_description(description: dict, folder: Path) -> list[dict]:
+def validate_description(description: JsonDict, folder: Path) -> list[JsonDict]:
     sources = {p.relative_to(folder).as_posix(): p for p in folder.rglob("*") if p.is_file()}
-    locations = []
-    errors = []
+    locations: list[JsonDict] = []
+    errors: list[str] = []
     for number, text in enumerate(description["text"].splitlines(), 1):
         match = LOCATION.search(text)
         if not match:

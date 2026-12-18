@@ -7,13 +7,15 @@ source is executed or imported.
 import json
 import re
 
+from policyguard_engine.type_aliases import JsonDict
+
 
 def _without_comments(source: str) -> str:
     return re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/',
                   lambda match: match[0] if match[0].startswith(('"', "'")) else re.sub(r'[^\n]', ' ', match[0]), source)
 
 
-def valid_html_response(source: str, match: dict) -> bool:
+def valid_html_response(source: str, match: JsonDict) -> bool:
     variables = match.get('extra', {}).get('metavars', {})
     response = variables.get('$RESP', {}).get('abstract_content')
     function = variables.get('$FUNC', {})

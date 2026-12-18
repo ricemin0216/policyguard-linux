@@ -2,8 +2,11 @@
 
 from pathlib import Path, PurePosixPath
 import stat
+from typing import Any
 import zipfile
 import zlib
+
+from policyguard_engine.type_aliases import JsonDict
 
 from policyguard_engine.core.code_workflow import MAX_UNPACKED
 from policyguard_engine.models.integration import IntegrationError
@@ -17,9 +20,9 @@ def safe_member(name: str) -> str:
     return path.as_posix()
 
 
-def validate_zip(path: Path):
-    index = {}
-    seen = set()
+def validate_zip(path: Path) -> JsonDict:
+    index: JsonDict = {}
+    seen: set[str] = set()
     total = 0
     try:
         with zipfile.ZipFile(path) as archive:
@@ -49,7 +52,7 @@ def validate_zip(path: Path):
     return index
 
 
-def commit_project(store, external_id, temporary, revision):
+def commit_project(store: Any, external_id: str, temporary: Path, revision: str) -> None:
     index = validate_zip(temporary)
     folder = store.root / 'sources' / revision
     folder.mkdir(parents=True, exist_ok=True)

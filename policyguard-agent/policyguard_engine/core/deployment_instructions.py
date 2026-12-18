@@ -3,6 +3,8 @@
 Commands are documentation only; generating a package never runs them.
 """
 
+from policyguard_engine.type_aliases import JsonDict
+
 DEPLOYMENT_STEPS = r"""### 一、部署位置与适用条件
 
 本包包含配置建议，不包含 ModSecurity、OpenRASP Agent 或 APISIX 的安装程序。按实际业务架构选择适用的防护方式，不要求同时安装三种产品。以下命令在对应业务入口、应用服务器或网关执行，不在临时防护策略生成工具的 27080 管理页面所在容器内执行。
@@ -232,7 +234,7 @@ APISIX Admin API：https://apisix.apache.org/docs/apisix/admin-api/
 """
 
 
-def package_inventory(result: dict) -> str:
+def package_inventory(result: JsonDict) -> str:
     policies = result.get('policies', [])
     bound = [item for item in policies if item.get('generation_status') not in {'template', 'failed'}]
     templates = sum(item.get('generation_status') == 'template' for item in policies)

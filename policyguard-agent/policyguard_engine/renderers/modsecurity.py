@@ -83,7 +83,7 @@ def render(policy: Policy) -> str:
             usable.insert(0, Condition(field="host", op="regex", value=host_pattern(policy.target_host)))
         total = len(usable)
         for i, cond in enumerate(usable):
-            var = _variable(cond)
+            var = _variable(cond) or ""
             if cond.op in {"exists", "not_exists"}:
                 head = f"&{var}"
                 op, value = ("@gt", "0") if cond.op == "exists" else ("@eq", "0")

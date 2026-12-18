@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 from urllib.parse import urlparse
 
 from .brain import LLMAdvisor
@@ -463,7 +463,7 @@ class ToolRegistry:
             raise ValueError("policy 必须是 JSON 对象")
         policy = Policy.model_validate(raw)
         vuln = VulnRecord.model_validate(args["vuln"]) if args.get("vuln") is not None else None
-        return cast(JsonDict, validate_policy(policy, vuln).model_dump(mode="json"))
+        return validate_policy(policy, vuln).model_dump(mode="json")
 
     def _tool_pg_render_policy(self, args: JsonDict) -> JsonDict:
         from policyguard_engine.models.policy import Policy

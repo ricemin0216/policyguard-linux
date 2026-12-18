@@ -145,6 +145,9 @@ def _check_coverage(rule: PolicyRule, vuln: VulnRecord, issues: list[IntegrityIs
 
 def _condition_holds(cond: Condition, vuln: VulnRecord) -> bool | None:
     field, op, value = cond.field, cond.op, cond.value
+    if op not in {"exists", "not_exists"} and not value:
+        return None
+    text = value or ""
     poc = vuln.poc
 
     if field == "ip":
@@ -153,25 +156,25 @@ def _condition_holds(cond: Condition, vuln: VulnRecord) -> bool | None:
             return None
         if op == "cidr":
             try:
-                return ipaddress.ip_address(ip) in ipaddress.ip_network(value, strict=False)
+                return ipaddress.ip_address(ip) in ipaddress.ip_network(text, strict=False)
             except ValueError:
                 return None
         if op == "eq":
-            return ip == value
+            return ip == text
         if op == "ne":
-            return ip != value
+            return ip != text
         return None
 
     if field == "uri":
         path = urlparse(poc.uri).path
         if op == "regex":
-            return bool(re.search(value, poc.uri)) or bool(re.search(value, path))
+            return bool(re.search(text, poc.uri)) or bool(re.search(text, path))
         if op == "eq":
-            return poc.uri == value or path == value
+            return poc.uri == text or path == text
         if op == "ne":
-            return value not in {poc.uri, path}
+            return text not in {poc.uri, path}
         if op == "contains":
-            return value in poc.uri
+            return text in poc.uri
         return None
 
     if field.startswith("param:"):

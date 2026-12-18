@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 import re
 import zipfile
+from typing import Any
 
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.core.code_workflow import MAX_FILE
 from policyguard_engine.core.integration_projects import safe_member
 from policyguard_engine.core.registry import VULN_STRATEGY_MAP
@@ -27,7 +29,7 @@ CWE_TYPES = {
 }
 
 
-def defect_type(defect):
+def defect_type(defect: JsonDict) -> str:
     cwe = defect.get('cweId')
     if cwe:
         match = re.fullmatch(r'(?:CWE-)?(\d+)', cwe.strip(), re.I)
@@ -39,7 +41,7 @@ def defect_type(defect):
     return kind
 
 
-def adapt_defect(store, task):
+def adapt_defect(store: Any, task: JsonDict) -> tuple[JsonDict, JsonDict]:
     defect = task['defect']
     try:
         path = safe_member(defect['filePath'])
@@ -70,7 +72,7 @@ def adapt_defect(store, task):
     kind = defect_type(defect)
     route = _route_hint(source, language, line)
     binding_file = store.root / 'bindings.json'
-    binding = {}
+    binding: JsonDict = {}
     if binding_file.exists():
         try:
             bindings = json.loads(binding_file.read_text(encoding='utf-8'))

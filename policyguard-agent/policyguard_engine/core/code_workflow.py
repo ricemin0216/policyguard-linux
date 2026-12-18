@@ -21,6 +21,7 @@ from xml.etree import ElementTree
 
 from pydantic import ValidationError
 
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.core.validator import validate_policy
 from policyguard_engine.models.policy import Condition, Policy, PolicyRule
 from policyguard_engine.models.vuln import VulnRecord
@@ -37,7 +38,7 @@ IGNORED = {"node_modules", "vendor", ".git", ".venv", "venv", "build", "dist", "
 _REVISION_LOCK = threading.Lock()
 
 
-def _write_json(path: Path, value: dict) -> None:
+def _write_json(path: Path, value: JsonDict) -> None:
     temporary = path.with_suffix(f".{uuid.uuid4().hex}.tmp")
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -119,7 +120,7 @@ def _docx_description_text(content: bytes) -> str:
     return "".join(parts)
 
 
-def parse_description(content: bytes, filename: str) -> dict:
+def parse_description(content: bytes, filename: str) -> JsonDict:
     name = Path(filename.replace("\\", "/")).name
     suffix = Path(name).suffix.lower()
     if suffix not in DESCRIPTION_EXTENSIONS or len(name) > 255:
@@ -175,12 +176,12 @@ def parse_vulnerability_json(content: bytes, filename: str) -> VulnRecord:
         raise ValueError("漏洞 JSON 字段不完整或类型不正确") from exc
 
 
-def vulnerability_json_scan(vuln: VulnRecord, filename: str) -> dict:
+def vulnerability_json_scan(vuln: VulnRecord, filename: str) -> JsonDict:
     host = f"[{vuln.target.host}]" if ":" in vuln.target.host else vuln.target.host
     port = f":{vuln.target.port}" if vuln.target.port is not None else ""
     target = f"{vuln.target.scheme}://{host}{port}"
     name = Path(filename.replace("\\", "/")).name
-    finding = {
+    finding: JsonDict = {
         "rule_id": vuln.vuln_id,
         "file": name,
         "line": 1,
@@ -255,10 +256,10 @@ def unpack_sources(content: bytes, filename: str, destination: Path) -> int:
     return count
 
 
-def save_scan(project_name: str, target: str, scan: dict) -> dict:
+def save_scan(project_name: str, target: str, scan: JsonDict) -> JsonDict:
     scan_id = uuid.uuid4().hex
     project_id = hashlib.sha256(f"{project_name}|{target}".encode()).hexdigest()[:20]
-    findings = []
+    findings: list[JsonDict] = []
     for finding in scan.get("findings", []):
         item = dict(finding)
         item.pop("excerpt", None)  # retain locations and metadata, not uploaded source text
@@ -268,12 +269,12 @@ def save_scan(project_name: str, target: str, scan: dict) -> dict:
         item["finding_id"] = hashlib.sha256(identity.encode()).hexdigest()[:20]
         item["status"] = "confirmed" if scan.get("input_type") == "vulnerability_json" or item.get("vuln") else "candidate"
         findings.append(item)
-    result = {**scan, "scan_id": scan_id, "project_id": project_id,
+    result: JsonDict = {**scan, "scan_id": scan_id, "project_id": project_id,
               "project_name": project_name, "target_base_url": target,
               "created_at": datetime.now(timezone.utc).isoformat(), "findings": findings}
     folder = data_dir() / "scans"
     folder.mkdir(exist_ok=True)
-    stored = dict(result)
+    stored: JsonDict = dict(result)
     if result.get("description_document"):
         stored["description_document"] = {key: value for key, value in result["description_document"].items()
                                           if key != "text"}
@@ -281,10 +282,11 @@ def save_scan(project_name: str, target: str, scan: dict) -> dict:
     return result
 
 
-def read_scan(scan_id: str) -> dict:
+def read_scan(scan_id: str) -> JsonDict:
     if not re.fullmatch(r"[0-9a-f]{32}", scan_id):
         raise ValueError("无效扫描标识")
-    return json.loads((data_dir() / "scans" / f"{scan_id}.json").read_text(encoding="utf-8"))
+    result: JsonDict = json.loads((data_dir() / "scans" / f"{scan_id}.json").read_text(encoding="utf-8"))
+    return result
 
 
 def route_pattern(path: str) -> str:
@@ -312,8 +314,8 @@ def route_pattern(path: str) -> str:
     return pattern + "$"
 
 
-def _combined_validation(policies: list[dict]) -> dict:
-    request_rules = []
+def _combined_validation(policies: list[JsonDict]) -> JsonDict:
+    request_rules: list[PolicyRule] = []
     runtime_groups: dict[str, list[PolicyRule]] = {}
     for item in policies:
         policy = item["policy"]
@@ -340,7 +342,7 @@ def _combined_validation(policies: list[dict]) -> dict:
     return report.model_dump(mode="json")
 
 
-def make_draft_policy(scan: dict, finding: dict, path: str, method: str, ttl: int) -> Policy:
+def make_draft_policy(scan: JsonDict, finding: JsonDict, path: str, method: str, ttl: int) -> Policy:
     pattern = route_pattern(path)
     parsed = urlparse(scan["target_base_url"])
     conditions = [Condition(field="uri", op="regex", value=pattern)]
@@ -363,20 +365,20 @@ def make_draft_policy(scan: dict, finding: dict, path: str, method: str, ttl: in
     )
 
 
-def revisions(project_id: str) -> list[dict]:
+def revisions(project_id: str) -> list[JsonDict]:
     if not re.fullmatch(r"[0-9a-f]{20}", project_id):
         raise ValueError("无效项目标识")
     folder = data_dir() / "projects" / project_id
     if not folder.exists():
         return []
-    result = []
+    result: list[JsonDict] = []
     for path in sorted(folder.glob("r*.json"), key=lambda p: int(p.stem.split("-", 1)[0][1:]), reverse=True):
         item = json.loads(path.read_text(encoding="utf-8"))
         result.append({key: item[key] for key in ("project_id", "revision", "created_at", "findings_count", "download_url")})
     return result
 
 
-def protection_history(project_id: str) -> list[dict]:
+def protection_history(project_id: str) -> list[JsonDict]:
     if not re.fullmatch(r"[0-9a-f]{20}", project_id):
         raise ValueError("无效项目标识")
     folder = data_dir() / "projects" / project_id
@@ -385,13 +387,14 @@ def protection_history(project_id: str) -> list[dict]:
     paths = sorted(folder.glob("r*.json"), key=lambda p: int(p.stem.split("-", 1)[0][1:]), reverse=True)
     latest = paths[0].stem if paths else None
     now = datetime.now(timezone.utc)
-    records = []
+    records: list[JsonDict] = []
     for path in paths:
-        item = json.loads(path.read_text(encoding="utf-8"))
+        item: JsonDict = json.loads(path.read_text(encoding="utf-8"))
         for entry in item.get("policies", []):
-            policy = entry.get("policy", {})
-            report = entry.get("validation", {})
-            generated = datetime.fromisoformat(policy.get("generated_at", item["created_at"]).replace("Z", "+00:00"))
+            policy: JsonDict = entry.get("policy", {})
+            report: JsonDict = entry.get("validation", {})
+            generated_at = policy.get("generated_at") or item["created_at"]
+            generated = datetime.fromisoformat(str(generated_at).replace("Z", "+00:00"))
             expires = generated + timedelta(hours=policy.get("ttl_hours", 72))
             combined = item.get("combined_validation", {})
             if entry.get("generation_status") == "failed":
@@ -421,12 +424,13 @@ def protection_history(project_id: str) -> list[dict]:
     return records
 
 
-def create_revision(scan: dict, selected: list[str], overrides: dict, ttl: int, existing_revision: str | None) -> dict:
+def create_revision(scan: JsonDict, selected: list[str], overrides: dict[str, JsonDict], ttl: int, existing_revision: str | None) -> JsonDict:
     available = {f["finding_id"]: f for f in scan["findings"]}
     if not selected or any(identifier not in available for identifier in selected):
         raise ValueError("请选择本次扫描中的有效发现")
-    policies = []
+    policies: list[JsonDict] = []
     confirmed_json = scan.get("input_type") == "vulnerability_json"
+    warnings: list[str]
     if confirmed_json:
         warnings = ["漏洞 JSON 按已确认漏洞处理；本包只完成结构与冲突校验，未替代目标环境中的动态复现和拦截验证。",
                     "配置更新在本地生成新版本，未自动下发到 WAF、RASP 或网关。",
@@ -451,7 +455,7 @@ def create_revision(scan: dict, selected: list[str], overrides: dict, ttl: int, 
         revision = f"r{len(previous) + 1:04d}-{uuid.uuid4().hex[:8]}"
         if latest:
             warnings.append(f"本包作为完整新版本替换 {latest}；未选择的发现不会自动保留在新包中。")
-        result = {"project_id": scan["project_id"], "project_name": scan["project_name"],
+        result: JsonDict = {"project_id": scan["project_id"], "project_name": scan["project_name"],
                   "revision": revision, "replaces_revision": latest,
                   "created_at": datetime.now(timezone.utc).isoformat(), "findings_count": len(policies),
                   "draft": True, "policies": policies, "warnings": warnings,

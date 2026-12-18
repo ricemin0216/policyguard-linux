@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import shutil
+from policyguard_engine.type_aliases import JsonDict
 from policyguard_engine.core.deployment_instructions import DEPLOYMENT_STEPS, package_inventory
 from policyguard_engine.core.finding_labels import finding_information, information_lines
 
@@ -20,17 +21,17 @@ README_STEPS = DEPLOYMENT_STEPS
 README = README_TITLE + "\n\n" + README_STEPS
 
 
-def instructions_body(result: dict) -> str:
+def instructions_body(result: JsonDict) -> str:
     return package_inventory(result) + '\n\n' + README_STEPS
 
 
-def instructions_text(result: dict) -> str:
+def instructions_text(result: JsonDict) -> str:
     return (README_TITLE + '\n\n代码漏洞信息\n' + '\n'.join(information_lines(result))
             + '\n\n' + instructions_body(result) + '\n\n验证说明\n'
             + '\n'.join(result.get('warnings', [])) + '\n')
 
 
-def markdown_report(result: dict) -> str:
+def markdown_report(result: JsonDict) -> str:
     lines = [f"# {REPORT_TITLE}", "", f"- 项目：{result.get('project_name', '')}",
              f"- 版本：{result.get('revision', '')}", f"- 生成时间：{result.get('created_at', '')}", ""]
     lines.extend(information_lines(result))
@@ -79,7 +80,7 @@ def markdown_report(result: dict) -> str:
     return "\n".join(lines)
 
 
-def write_archive(path: Path, result: dict) -> None:
+def write_archive(path: Path, result: JsonDict) -> None:
     policies = [p for p in result["policies"] if p.get("generation_status") != "failed"]
     bound = [p for p in policies if p.get("generation_status") != "template"]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -106,7 +107,7 @@ def write_archive(path: Path, result: dict) -> None:
         archive.writestr(REPORT_FILENAME, markdown_report(result))
 
 
-def write_revision_files(folder: Path, result: dict) -> None:
+def write_revision_files(folder: Path, result: JsonDict) -> None:
     from policyguard_engine.core.code_workflow import _write_json
 
     base = f"/api/v1/code/projects/{result['project_id']}/revisions/{result['revision']}"
@@ -118,7 +119,7 @@ def write_revision_files(folder: Path, result: dict) -> None:
     valid = [item for item in result["policies"] if item["generation_status"] != "failed"]
     if not valid or not result["combined_validation"]["conflict_free"]:
         result["download_url"] = None
-    committed = []
+    committed: list[Path] = []
     try:
         with TemporaryDirectory(prefix=".revision-", dir=folder) as temporary:
             staging = Path(temporary)
