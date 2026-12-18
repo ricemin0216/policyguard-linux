@@ -39,6 +39,35 @@ jobs:
           .venv/bin/python -m pip install -q -e '.[dev]'
           CORE=$(ls ../policyguard-agent/.venv/lib/python*/site-packages/semgrep/bin/semgrep-core | head -1)
           POLICY_GUARD_SEMGREP_CORE="$CORE" .venv/bin/python -m pytest -q
+      - name: Linux deploy/linux end-to-end (gateway + system + agent CLI)
+        working-directory: policyguard-agent
+        env:
+          NO_PROXY: "127.0.0.1,localhost"
+          no_proxy: "127.0.0.1,localhost"
+        run: |
+          set -e
+          bash deploy/linux/init.sh
+          bash deploy/linux/start.sh
+          bash deploy/linux/status.sh
+          TOKEN=$(grep '^PG_PROXY_TOKEN=' deploy/linux/.env | cut -d= -f2)
+          .venv/bin/pg-agent health --base-url https://127.0.0.1:8443 --no-verify-tls --token "$TOKEN"
+          .venv/bin/pg-agent run --base-url https://127.0.0.1:8443 --no-verify-tls --token "$TOKEN" \
+            --project-id ci-gateway --source examples/demo_project/source.zip \
+            --defects examples/demo_project/defects_real.json --out runs --workers 2
+          RUN_DIR=$(ls -dt runs/ci-gateway_* | head -1)
+          .venv/bin/pg-agent inspect "$RUN_DIR/packages/DEMO-SQL-001" >/dev/null
+          bash deploy/linux/stop.sh
+      - name: MCP stdio smoke (local engine)
+        working-directory: policyguard-agent
+        run: |
+          set -e
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"pg_health","arguments":{}}}' \
+            | PG_AGENT_ENGINE=local PG_AGENT_MCP_DIR="$RUNNER_TEMP/mcp" .venv/bin/pg-agent mcp > "$RUNNER_TEMP/mcp.out"
+          grep -q '"alive": true' "$RUNNER_TEMP/mcp.out"
+          grep -q '"name": "pg_health"' "$RUNNER_TEMP/mcp.out"
       - name: Build offline bundle
         working-directory: policyguard-agent
         run: sh scripts/build_offline_bundle.sh --out "$RUNNER_TEMP/dist"

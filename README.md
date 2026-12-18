@@ -1,0 +1,64 @@
+# PolicyGuard 0.5.7 + policyguard-agent（Linux 化 · 本地引擎 · 离线部署）
+
+[![CI](https://github.com/ricemin0216/policyguard-linux/actions/workflows/ci.yml/badge.svg)](https://github.com/ricemin0216/policyguard-linux/actions/workflows/ci.yml)
+
+PolicyGuard 0.5.7（临时防护策略生成工具）及其 Agent 的 Linux 化交付仓库：Agent 内置 0.5.7 引擎，
+可完全脱离原系统在本机 / 离线机器上运行（CLI、本地 HTTP API、MCP stdio），并提供 Linux / Windows / macOS 离线包。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `policy-guard-0.5.7/` | 系统源码（0.5.7，约 5,900 行）+ `deploy/linux/`（systemd 单元 + 启停脚本）；Docker 部署见其 README |
+| `policyguard-agent/` | Agent：`policyguard_engine/`（vendored 0.5.7 引擎）、`policyguard_agent/`（本地引擎/本地 API/CLI/MCP）、`deploy/{linux,prod,windows}/`、`scripts/build_offline_bundle.{sh,ps1}` |
+| `LINUX化说明.md` | 交付包解析、Windows 专有实现盘点与 Linux 化改动、验证记录 |
+| `agent脱离原系统迁移方法.md` | 把系统能力迁移进 Agent 的设计与落地记录 |
+
+## 离线包（推荐）
+
+GitHub Releases 与 Actions artifacts 提供三平台自包含离线包（内置引擎 + 离线 wheels + semgrep-core）：
+
+- 下载 Release 附件或 `gh run download -R ricemin0216/policyguard-linux -n policyguard-agent-offline-linux-X64`（Windows 为 `-windows-X64`，macOS 为 `-macos-ARM64`）
+- 解压后安装运行：
+  - Linux / macOS：`sh install.sh`，`./run.sh health --engine local`，
+    `./run.sh run --engine local --project-id demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out runs`
+  - Windows：`powershell -ExecutionPolicy Bypass -File .\install.ps1`，`.\run.cmd health --engine local`（`run` 参数同上）
+
+## 本地引擎快速开始（源码）
+
+```sh
+cd policyguard-agent
+python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/pg-agent health --engine local
+.venv/bin/pg-agent run --engine local --project-id demo \
+  --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out runs --workers 2
+.venv/bin/pg-agent scan --source examples/demo_project/source.zip   # 本地静态扫描，需 semgrep-core
+.venv/bin/pg-agent serve --port 27100                              # 本地 HTTP API（127.0.0.1）
+PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio
+```
+
+- 引擎数据目录：`--engine-data` / `PG_AGENT_ENGINE_DATA`（默认 `pg_agent_engine/`，含 `bindings.json`）
+- 详见 [policyguard-agent/docs/本地引擎与离线部署.md](policyguard-agent/docs/本地引擎与离线部署.md)、[policyguard-agent/README.md](policyguard-agent/README.md)
+
+## 部署方式
+
+- 单机离线 / 本地引擎：`pg-agent run --engine local` / `pg-agent serve`（无需服务、网关、Token）
+- 系统 + 参考网关（Linux 无 Docker）：[policyguard-agent/deploy/linux/README.md](policyguard-agent/deploy/linux/README.md)（init/start/status/stop + systemd）
+- 系统单跑（Linux 无 Docker）：[policy-guard-0.5.7/deploy/linux/README.md](policy-guard-0.5.7/deploy/linux/README.md)
+- 生产加固：[policyguard-agent/deploy/prod/README.md](policyguard-agent/deploy/prod/README.md)（nginx TLS + Token + IP 白名单）；Windows：[deploy/windows/README.md](policyguard-agent/deploy/windows/README.md)
+
+## CI 与验证
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
+
+- Agent 全量 pytest（236 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描测试）
+- 系统 0.5.7 测试（Linux，205 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
+- MCP stdio 本地模式冒烟
+- 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/run/scan` → 上传三平台离线包 artifact
+
+## 边界
+
+- 只生成临时防护配置建议（ModSecurity / OpenRASP / APISIX），**不自动部署**；`AWAITING_APPROVAL` 需人工审批、加载与业务回归。
+- 未配置目标地址/路由的缺陷输出 `TEMPLATE`（待绑定模板），不伪造地址；静态扫描结果为候选发现，不代表漏洞已确认或代码安全。
+- 本地引擎为 0.5.7 vendor 副本（`ENGINE_VERSION = "0.5.7"`）；`pg-agent serve` 默认仅监听回环且无鉴权，跨机暴露需置于 TLS 反代之后。
+- 0.5.7 网页批量上传与修订工作流（`/api/v1/code/scan` 的 patches/revision 接口）未迁移为本地 HTTP 路由。
