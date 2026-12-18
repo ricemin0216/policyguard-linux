@@ -260,3 +260,5 @@ bash deploy/linux/stop.sh
 - Agent 全量 pytest 更新为 **236 passed, 3 skipped**。
 
 补充（同日三轮）：`pg-agent scan --defects-out` 导出缺陷清单（scan → defects → `run --engine local` 闭环）；新增 MCP 工具 `pg_scan_source`（共 10 个工具）；版本号升至 0.2.0；新增标签触发的 Release 工作流 `.github/workflows/release.yml`（三平台构建离线包 → 离线验证 → 自动上传/发布）；Agent 全量 pytest 更新为 **238 passed, 3 skipped**。
+
+补充（同日四轮）：新增 4 个 MCP 工具——`pg_run`（批量编排一步完成，remote/local 均可）、`pg_generate_policy`（VulnRecord → 策略 IR + 校验 + 三产品渲染）、`pg_validate_policy`、`pg_render_policy`（共 14 个工具）；版本 0.3.0；新增 `tests/test_mcp_policy_tools.py`（6 项），Agent 全量 pytest **244 passed, 3 skipped**。

@@ -112,6 +112,62 @@ TOOL_SPECS = [
         ),
     },
     {
+        "name": "pg_run",
+        "description": (
+            "批量编排一步完成：上传源码 ZIP → 逐缺陷建任务 → 轮询 → 取包 → 校验 → 报告；"
+            "支持 remote 与 local 引擎，返回 counts/outcomes 与 run_summary.json 路径；不自动部署。"
+        ),
+        "inputSchema": _schema(
+            {
+                "project_id": {"type": "string", "minLength": 1},
+                "source_path": {"type": "string", "description": "本地源码 ZIP 绝对路径"},
+                "defects": {"type": "array", "items": DEFECT_SCHEMA, "description": "缺陷数组（与 defects_path 二选一）"},
+                "defects_path": {"type": "string", "description": "缺陷 JSON/JSONL 文件路径（与 defects 二选一）"},
+                "workers": {"type": "integer", "minimum": 1, "maximum": 16},
+                "approval": {"type": "string", "enum": ["strict", "report"]},
+                "output_dir": {"type": "string", "description": "运行输出根目录"},
+                "run_dir": {"type": "string", "description": "可选，指定已有运行目录"},
+            },
+            ["project_id", "source_path"],
+        ),
+    },
+    {
+        "name": "pg_generate_policy",
+        "description": (
+            "策略生成：由已确认漏洞（VulnRecord JSON 或文件）生成厂商无关策略 IR，执行完整性与冲突校验，"
+            "并渲染 ModSecurity / OpenRASP / APISIX 配置；本地引擎完成，不修改服务端、不自动部署。"
+        ),
+        "inputSchema": _schema(
+            {
+                "vuln": {"type": "object", "description": "VulnRecord JSON 对象（与 vuln_path 二选一）"},
+                "vuln_path": {"type": "string", "description": "VulnRecord JSON 文件路径（与 vuln 二选一）"},
+                "ttl_hours": {"type": "integer", "minimum": 1, "description": "可选，策略有效期（小时），默认 72"},
+            }
+        ),
+    },
+    {
+        "name": "pg_validate_policy",
+        "description": "策略校验：对策略 IR 执行完整性/冲突校验（可选传入漏洞做覆盖度校验），返回 ValidationReport。",
+        "inputSchema": _schema(
+            {
+                "policy": {"type": "object", "description": "Policy JSON 对象"},
+                "vuln": {"type": "object", "description": "可选，VulnRecord JSON 对象"},
+            },
+            ["policy"],
+        ),
+    },
+    {
+        "name": "pg_render_policy",
+        "description": "策略渲染：将策略 IR 渲染为指定产品配置（abstract / modsecurity / openrasp / apisix）。",
+        "inputSchema": _schema(
+            {
+                "policy": {"type": "object", "description": "Policy JSON 对象"},
+                "target": {"type": "string", "enum": ["abstract", "modsecurity", "openrasp", "apisix"]},
+            },
+            ["policy", "target"],
+        ),
+    },
+    {
         "name": "pg_scan_source",
         "description": (
             "本地静态扫描源码 ZIP 或目录（内置引擎 + semgrep-core，结果为候选发现）；"
@@ -254,6 +310,109 @@ class ToolRegistry:
             "fragment": fragment,
             "note": note,
         }
+
+    def _tool_pg_run(self, args: dict) -> dict:
+        from dataclasses import replace
+
+        from .models import Defect, load_defects
+        from .orchestrator import Orchestrator
+
+        defects_path = args.get("defects_path")
+        raw_defects = args.get("defects")
+        if defects_path:
+            defects = load_defects(defects_path)
+        elif isinstance(raw_defects, list) and raw_defects:
+            defects = []
+            seen: set[str] = set()
+            for item in raw_defects:
+                defect = Defect.from_mapping(item)
+                if defect.defect_id in seen:
+                    continue
+                seen.add(defect.defect_id)
+                defects.append(defect)
+        else:
+            raise ValueError("必须提供非空的 defects 数组或 defects_path")
+        overrides = {}
+        if args.get("workers") is not None:
+            overrides["workers"] = int(args["workers"])
+        if args.get("approval") is not None:
+            overrides["approval"] = args["approval"]
+        if args.get("output_dir") is not None:
+            overrides["output_dir"] = args["output_dir"]
+        config = replace(self.config, **overrides) if overrides else self.config
+        orchestrator = Orchestrator(config)
+        try:
+            summary = orchestrator.run(
+                project_id=args["project_id"],
+                zip_path=args["source_path"],
+                defects=defects,
+                run_dir=args.get("run_dir"),
+            )
+        finally:
+            orchestrator.close()
+        payload = summary.to_dict()
+        payload["ok"] = True
+        payload["summaryPath"] = str(Path(summary.run_dir) / "run_summary.json")
+        return payload
+
+    def _load_vuln(self, args: dict):
+        from policyguard_engine.models.vuln import VulnRecord
+
+        raw = args.get("vuln")
+        if raw is None and args.get("vuln_path"):
+            raw = json.loads(Path(args["vuln_path"]).read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("必须提供 vuln 对象或 vuln_path（VulnRecord JSON）")
+        return VulnRecord.model_validate(raw)
+
+    def _tool_pg_generate_policy(self, args: dict) -> dict:
+        from policyguard_engine.core.generator import generate_policy
+        from policyguard_engine.core.validator import validate_policy
+        from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
+
+        vuln = self._load_vuln(args)
+        policy = generate_policy(vuln)
+        if args.get("ttl_hours") is not None:
+            ttl = int(args["ttl_hours"])
+            if ttl < 1:
+                raise ValueError("ttl_hours 必须 >= 1")
+            policy.ttl_hours = ttl
+            for rule in policy.rules:
+                rule.ttl_hours = ttl
+        validation = validate_policy(policy, vuln)
+        rendered = {name: render_policy(policy, name) for name in SUPPORTED_RENDERERS}
+        return {
+            "policy": policy.model_dump(mode="json"),
+            "validation": validation.model_dump(mode="json"),
+            "integrityPassed": validation.integrity_passed,
+            "conflictFree": validation.conflict_free,
+            "rendered": rendered,
+        }
+
+    def _tool_pg_validate_policy(self, args: dict) -> dict:
+        from policyguard_engine.core.validator import validate_policy
+        from policyguard_engine.models.policy import Policy
+        from policyguard_engine.models.vuln import VulnRecord
+
+        raw = args.get("policy")
+        if not isinstance(raw, dict):
+            raise ValueError("policy 必须是 JSON 对象")
+        policy = Policy.model_validate(raw)
+        vuln = VulnRecord.model_validate(args["vuln"]) if args.get("vuln") is not None else None
+        return validate_policy(policy, vuln).model_dump(mode="json")
+
+    def _tool_pg_render_policy(self, args: dict) -> dict:
+        from policyguard_engine.models.policy import Policy
+        from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
+
+        target = args.get("target")
+        if target not in SUPPORTED_RENDERERS:
+            raise ValueError(f"target 必须是 {SUPPORTED_RENDERERS} 之一")
+        raw = args.get("policy")
+        if not isinstance(raw, dict):
+            raise ValueError("policy 必须是 JSON 对象")
+        policy = Policy.model_validate(raw)
+        return {"target": target, "rendered": render_policy(policy, target)}
 
     def _tool_pg_scan_source(self, args: dict) -> dict:
         from policyguard_engine.scanning import ScannerError
