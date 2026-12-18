@@ -1,6 +1,6 @@
 {
   "version": "0.5.7",
-  "evaluated_at_utc": "2026-12-18T09:59:46.272868+00:00",
+  "evaluated_at_utc": "2026-12-18T12:02:12.972345+00:00",
   "dataset_id": "policy-guard-internal-scanning-0.3.0",
   "manifest_sha256": "49fccd21233bd8f3ece0f270d55d97411a8c46e635920c39e878b64fd8a98f08",
   "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
@@ -8,11 +8,11 @@
   "engine_versions": [
     "1.182.1"
   ],
-  "scanner_adapter_sha256": "8c560c54c64dc7c20f10b63ab06d24649c6f322a79426b3b6824ba966148a261",
+  "scanner_adapter_sha256": "ad7c31dd143a7c294427375959debdede48bbf9cf0f52b81c954d0833dc93ed7",
   "analyzer_sha256": {
     "python_summary.py": "33d9cfcd26f939c62a03b7a25b00d7460500f3984aee75199df01527cd2dcaf8",
     "helper_summary.py": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2",
-    "category_analysis.py": "70dac7523cfc3e3f8bf6e5fbba1bc8ac7386ab0991dc0468d83af5cc33ba2015",
+    "category_analysis.py": "dda850b0a7661ede4426387613737620d6044fdb5114076d597794bd41e2c7e0",
     "java_response.py": "19aab0bd105b8cfb459ccfb245cfcecdfac325c468d1f75008eb212dcaa21cfb"
   },
   "analysis_methods": [
@@ -22,7 +22,7 @@
     "bounded category semantics"
   ],
   "rules_path": "/Users/rice/Downloads/monitor/agent/linux/policy-guard-0.5.7/rules/scanning.yml",
-  "rules_sha256": "73580d00d3ba7d36fda21b7d6fd8dac822aea971ad8c0a70904c8dee654614df",
+  "rules_sha256": "49021b711ec3ccec37c794b3dfe802e26d469dd27720fd2d5b70cd364400e513",
   "evaluation_script_sha256": "c64bdd6850afa40d52319194c6f96b6a99b797a473e6a1f84dc7fd8043e8fcd0",
   "declared_cases": 310,
   "evaluated_cases": 310,

@@ -41,11 +41,12 @@
 
 ## 扫描方法、样本与当前结果
 
-扫描器使用 28 条本地 Semgrep CE 规则（含 2026-12-18 新增的 5 条 Go taint 规则）、两种有界函数摘要和一组有界类别语义：
+扫描器使用 40 条本地 Semgrep CE 规则（2026-12-18 新增 5 条 Go 与 12 条 C++/Rust/C# taint 规则）、两种有界函数摘要和一组有界类别语义：
 
 - Python AST 参数到 SQL sink 摘要，支持同文件和直接绝对导入的跨文件调用，最多 8 轮不动点迭代。
 - Java、JavaScript/TypeScript、PHP 的同文件 Semgrep helper 摘要，支持声明式函数/方法并最多检查前 4 个参数。
-- `category_analysis.py` 用 Python AST 及限定 Java、JavaScript/TypeScript、C 函数或路由块识别 13 类特定语义，包括释放后访问、整数溢出、认证/租户边界、会话轮换、敏感日志、弱随机、反序列化、消息来源、TLS、资金状态、文件竞态和请求控制正则。
+- `category_analysis.py` 用 Python AST 及限定 Java、JavaScript/TypeScript、C、Go、PHP 函数或路由块识别类别语义，包括释放后访问、整数溢出、认证/租户边界、会话轮换、敏感日志、弱随机、反序列化、消息来源、TLS、资金状态、文件竞态和请求控制正则；2026-12-18 泛化增强新增 Go `InsecureSkipVerify`→`insecure_tls`、PHP `unserialize($_GET/...)`→`deserialization` / `CURLOPT_SSL_VERIFYPEER|VERIFYHOST` 关闭→`insecure_tls` / 敏感函数 `rand/mt_rand`→`weak_randomness`、JS/TS `rejectUnauthorized: false`/`NODE_TLS_REJECT_UNAUTHORIZED=0`→`insecure_tls`。
+- 扫描支持 10 类语言（Python/Java/JavaScript/TypeScript/PHP/C/C++/Go/Rust/C#），默认跳过测试目录/测试文件（`include_tests`/`--include-tests` 可包含），`max_match_per_file` 默认 1000。
 
 摘要与类别语义只补充或佐证 Semgrep 原发现，不替换或抑制原结果。它们只覆盖已写明的语法结构，不是完整程序分析。Python 跨文件摘要保留调用链并报告真实 sink 行；上传代码只被解析，不执行、不构建、不安装依赖。
 
@@ -61,7 +62,7 @@
 
 当前 0.5.7 引擎下 310 例全部精确一致：`python_gap_crossfile_sql` 报告入口 `app.py:5` 并在 `related_locations` 指向 `helper.py:2`，命中历史标签；`java_gap_reflected_xss` 现可检出。历史 0.3.0 报告中的 170 TP、1 FP、2 FN 原样保留（`reports/scanning-acceptance-0.3.0.json`），未为追求指标修改历史标签。最新结果见 `reports/scanning-acceptance-0.5.7-expansion-2026-12-18.json`；既有 252 例回归、新集 primary 与哈希见 `reports/security-category-semantics-improvement-2026-11-02.json`，历史报告继续单独保留。
 
-2026-12-18 扩样后确认记录为 131/131 生成成功，策略案例 113/113 与精确金标准一致（新增 12 条合成记录与 12 个精确策略案例），RASP 38/38 脚本加载与注册检查维持 0.3.0 历史记录；上传/版本工作流 16/16 通过（`samples/workflow_cases` 与 `eval/run_workflow_eval.py` 已适配 0.5.7 说明文件、显式修订、TEMPLATE 缺路由、占位目标与组合冲突语义，并新增 `expansion_python_ssrf_update` 场景，报告 `reports/workflow-acceptance-0.5.7-expansion-2026-12-18.json`）。2026-12-18 本机完整 pytest：系统 210 passed、1 warning；Agent 331 passed、3 skipped（mypy strict 72 源文件 0 错误）；扫描器已改为单次 `semgrep-core -targets` 调用（`-j` 上限 4），310 例扫描评估约 80 秒且结果不变；扫描预算（总超时/单规则超时/单文件大小/并发/内存/最大匹配/最大发现）可通过环境变量或 `pg-agent scan` 参数配置，扫描结果包含 `diagnostics`（partial 标志、问题分类计数与明细、生效预算）。真实源码评估基线（parent 修复前 worktree，32 例含 7 个 Go 样本）：completed 28 / partial 4 / error 0，9 条候选（含 2 条 Go xss，位于 oauth2-proxy 测试文件），修复改动文件命中 1/32、旧行命中 0/9（弱启发式，非准确率）；支持 `.go` 后 295/300 样本含受支持文件。Agent 已迁移 `/api/v1/evaluate`、`/api/v1/strategy-types` 与 `/api/v1/policies/export`（对应 CLI `pg-agent evaluate`/`strategy-types`/`export-docx` 与 MCP `pg_evaluate`/`pg_strategy_types`/`pg_export_policy`），固化评估样本随 wheel 打包在 `policyguard_engine/assets/samples`，离线复现 131/131 生成、113/113 校验、8/8 类型覆盖；策略 Word 导出使用随包 `python-docx`（含 lxml 依赖）并已纳入三平台离线包；`/api/v1/policies/generate|validate` 也已迁移（本地 HTTP 同契约）。至此除登录、管理后台与静态 UI 外，0.5.7 的 `/api/v1` 路由均已迁移到 Agent。静态发现标记为 `candidate`，尚未确认可利用性；无发现不表示代码安全。当前结果来自内部合成样本，不是第三方独立基准或生产准确率承诺。
+2026-12-18 扩样后确认记录为 131/131 生成成功，策略案例 113/113 与精确金标准一致（新增 12 条合成记录与 12 个精确策略案例），RASP 38/38 脚本加载与注册检查维持 0.3.0 历史记录；上传/版本工作流 16/16 通过（`samples/workflow_cases` 与 `eval/run_workflow_eval.py` 已适配 0.5.7 说明文件、显式修订、TEMPLATE 缺路由、占位目标与组合冲突语义，并新增 `expansion_python_ssrf_update` 场景，报告 `reports/workflow-acceptance-0.5.7-expansion-2026-12-18.json`）。2026-12-18 本机完整 pytest：系统 213 passed、1 warning；Agent 336 passed、3 skipped（mypy strict 72 源文件 0 错误）；扫描器已改为单次 `semgrep-core -targets` 调用（`-j` 上限 4），310 例扫描评估约 80 秒且结果不变；扫描预算（总超时/单规则超时/单文件大小/并发/内存/最大匹配/最大发现）可通过环境变量或 `pg-agent scan` 参数配置，扫描结果包含 `diagnostics`（partial 标志、问题分类计数与明细、生效预算）。真实源码评估基线（v0.22.0 泛化增强后，parent 修复前 worktree）：全语料 300/300 样本含受支持文件（新增 C++/Rust/C#，支持 10 类语言）；同 32 例队列复测 completed 31 / partial 1 / error 0，11 条候选（`use_after_free` 6、`insecure_tls` 4[Go oauth2-proxy，2 条位于修复改动文件]、`sensitive_data_exposure` 1），旧行命中 0（弱启发式，非准确率）；5 例原零支持样本探针 4 completed / 1 partial（>2 MiB 文件跳过）；详见 `policyguard-agent/docs/agent_real_source_baseline_expanded_2026-12-18.md`。Agent 已迁移 `/api/v1/evaluate`、`/api/v1/strategy-types` 与 `/api/v1/policies/export`（对应 CLI `pg-agent evaluate`/`strategy-types`/`export-docx` 与 MCP `pg_evaluate`/`pg_strategy_types`/`pg_export_policy`），固化评估样本随 wheel 打包在 `policyguard_engine/assets/samples`，离线复现 131/131 生成、113/113 校验、8/8 类型覆盖；策略 Word 导出使用随包 `python-docx`（含 lxml 依赖）并已纳入三平台离线包；`/api/v1/policies/generate|validate` 也已迁移（本地 HTTP 同契约）。至此除登录、管理后台与静态 UI 外，0.5.7 的 `/api/v1` 路由均已迁移到 Agent。静态发现标记为 `candidate`，尚未确认可利用性；无发现不表示代码安全。当前结果来自内部合成样本，不是第三方独立基准或生产准确率承诺。
 
 ## 临时防护的含义
 

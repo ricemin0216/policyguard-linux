@@ -272,6 +272,10 @@ TOOL_SPECS: list[JsonDict] = [
                 "jobs": {"type": "integer", "minimum": 1, "maximum": 16, "description": "可选，Semgrep 并发核数（默认 min(4, CPU)）"},
                 "max_findings": {"type": "integer", "minimum": 0, "description": "可选，最大发现数（0 不限，默认 0）"},
                 "memory_mb": {"type": "integer", "minimum": 16, "description": "可选，Semgrep 内存上限 MiB（默认 512）"},
+                "include_tests": {
+                    "type": "boolean",
+                    "description": "可选，是否扫描测试目录/测试文件（默认 false；默认排除 tests/、*.test.js、*_test.go 等）",
+                },
             },
             ["source_path"],
         ),
@@ -582,7 +586,8 @@ class ToolRegistry:
         from .scan import findings_to_defects, scan_source
 
         budget: JsonDict = {}
-        for key in ("timeout_seconds", "rule_timeout_seconds", "max_file_bytes", "jobs", "max_findings", "memory_mb"):
+        for key in ("timeout_seconds", "rule_timeout_seconds", "max_file_bytes", "jobs",
+                    "max_findings", "memory_mb", "include_tests"):
             if args.get(key) is not None:
                 budget[key] = args[key]
         try:

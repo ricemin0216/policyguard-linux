@@ -477,6 +477,9 @@ class _Handler(BaseHTTPRequestHandler):
                     budget[key] = cast_value(raw)
                 except ValueError as exc:
                     raise ApiError(400, f"invalid {field}") from exc
+        include_tests = str(fields.get("scan_include_tests", "")).strip()
+        if include_tests:
+            budget["include_tests"] = include_tests.lower() in {"1", "true", "yes", "on"}
         try:
             source_path.write_bytes(files["source"][1])
             if "description" in files:

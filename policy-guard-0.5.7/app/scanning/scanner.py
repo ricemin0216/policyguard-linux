@@ -29,19 +29,30 @@ from app.scanning.java_response import valid_html_response
 
 EXTENSIONS = {".py": "python", ".java": "java", ".js": "javascript",
               ".jsx": "javascript", ".ts": "typescript", ".tsx": "typescript",
-              ".php": "php", ".phtml": "php", ".c": "c", ".go": "go"}
+              ".php": "php", ".phtml": "php", ".c": "c", ".go": "go",
+              ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp", ".hpp": "cpp",
+              ".hh": "cpp", ".h": "cpp", ".rs": "rust", ".cs": "csharp"}
 EXCLUDED_PARTS = {".git", ".svn", "node_modules", "vendor", "build", "dist",
                   "__pycache__", ".venv", ".venv-macos", ".venv-scanner"}
+TEST_DIR_NAMES = {"test", "tests", "__tests__", "spec", "specs", "testdata",
+                  "test_data", "fixtures", "autotests"}
+TEST_FILE_PATTERNS = (
+    re.compile(r"^test_.*\.(?:py|js|jsx|ts|tsx|java|php|c|cc|cpp|rs|cs)$", re.I),
+    re.compile(r"^.*_test\.(?:py|go|rb|js|jsx|ts|tsx|java|php|c|cc|cpp|rs|cs)$", re.I),
+    re.compile(r"^.*\.(?:test|spec)\.(?:js|jsx|ts|tsx)$", re.I),
+    re.compile(r"^.*(?:Test|Tests|IT|Spec)\.(?:java|kt|scala|cs|php)$"),
+    re.compile(r"^conftest\.py$", re.I),
+)
 DEFAULT_SCAN_TIMEOUT_SECONDS = 60.0
 DEFAULT_RULE_TIMEOUT_SECONDS = 3.0
 DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
 DEFAULT_MAX_MEMORY_MB = 512
-DEFAULT_MAX_MATCH_PER_FILE = 100
+DEFAULT_MAX_MATCH_PER_FILE = 1000
 MAX_FILE_BYTES = DEFAULT_MAX_FILE_BYTES
 SCAN_TIMEOUT_SECONDS = DEFAULT_SCAN_TIMEOUT_SECONDS
 MAX_FINDINGS = 0
 DESCRIPTION_LOCATION = re.compile(
-    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c|go))\s*"
+    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|cpp|cc|cxx|hpp|hh|h|c|go|rs|cs))\s*"
     r"(?:[:：|,#，]|\s)\s*(?:第\s*)?(?:line|行号)?\s*[:：]?\s*(?P<line>\d+)", re.IGNORECASE)
 
 
@@ -69,6 +80,21 @@ def _budget_number(overrides: dict, key: str, envs: tuple[str, ...], default: fl
         return default
 
 
+def _budget_bool(overrides: dict, key: str, envs: tuple[str, ...], default: bool) -> bool:
+    raw: object = overrides.get(key)
+    if raw is None:
+        for name in envs:
+            value = os.environ.get(name)
+            if value not in (None, ""):
+                raw = value
+                break
+    if raw in (None, ""):
+        return default
+    if isinstance(raw, bool):
+        return raw
+    return str(raw).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def scan_budget(overrides: dict | None = None) -> dict:
     """Effective scan budget from overrides, environment variables and defaults."""
     values = overrides or {}
@@ -92,6 +118,8 @@ def scan_budget(overrides: dict | None = None) -> dict:
     max_match = max(1, int(_budget_number(values, "max_match_per_file",
                                           ("POLICY_GUARD_SCAN_MAX_MATCH_PER_FILE", "PG_AGENT_SCAN_MAX_MATCH_PER_FILE"),
                                           float(DEFAULT_MAX_MATCH_PER_FILE))))
+    include_tests = _budget_bool(values, "include_tests",
+                                 ("POLICY_GUARD_SCAN_INCLUDE_TESTS", "PG_AGENT_SCAN_INCLUDE_TESTS"), False)
     return {
         "timeout_seconds": timeout,
         "rule_timeout_seconds": rule_timeout,
@@ -100,7 +128,14 @@ def scan_budget(overrides: dict | None = None) -> dict:
         "jobs": jobs,
         "memory_mb": memory,
         "max_match_per_file": max_match,
+        "include_tests": include_tests,
     }
+
+
+def _is_test_relative(relative: Path) -> bool:
+    if any(part.lower() in TEST_DIR_NAMES for part in relative.parts[:-1]):
+        return True
+    return any(pattern.match(relative.name) for pattern in TEST_FILE_PATTERNS)
 
 
 def _new_diagnostics(budget: dict) -> dict:
@@ -326,6 +361,7 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
     jobs = int(effective_budget["jobs"])
     memory_mb = int(effective_budget["memory_mb"])
     max_match = int(effective_budget["max_match_per_file"])
+    include_tests = bool(effective_budget.get("include_tests", False))
     root = Path(root).resolve()
     if not root.is_dir():
         raise ScannerError("invalid_scan_root", "待扫描目录不存在")
@@ -352,12 +388,16 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
     warnings: list[str] = []
     grouped: dict[str, list[Path]] = {}
     sources: dict[str, str] = {}
+    skipped_tests = 0
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
         if any(part in EXCLUDED_PARTS for part in relative.parts) or path.is_symlink() or not path.is_file():
             continue
         language = EXTENSIONS.get(path.suffix.lower())
         if not language:
+            continue
+        if not include_tests and _is_test_relative(relative):
+            skipped_tests += 1
             continue
         if not path.resolve().is_relative_to(root):
             continue
@@ -383,10 +423,14 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
                 _add_issue(diagnostics, "python_parse_error", relative.as_posix(), str(exc)[:200])
         grouped.setdefault(language, []).append(relative)
     if not grouped:
+        if skipped_tests:
+            warnings.append(f"默认未扫描 {skipped_tests} 个测试文件（可用 include_tests / --include-tests 包含）")
         diagnostics["partial"] = bool(diagnostics["issue_counts"])
         return {"engine": "semgrep-ce", "version": None, "status": "no_supported_files",
                 "findings": [], "warnings": warnings + ["没有可扫描的受支持源代码文件"],
                 "files_scanned": 0, "languages": [], "diagnostics": diagnostics}
+    if skipped_tests:
+        warnings.append(f"默认未扫描 {skipped_tests} 个测试文件（可用 include_tests / --include-tests 包含）")
     findings: list[dict] = []
     analysis_truncated = False
     seen: set[tuple[str, str, int]] = set()

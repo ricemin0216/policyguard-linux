@@ -32,7 +32,8 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_DESCRIPTION = 2 * 1024 * 1024
 MAX_DESCRIPTION_CHARS = 200_000
 DESCRIPTION_EXTENSIONS = {".txt", ".md", ".docx"}
-SOURCE_EXTENSIONS = {".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".php", ".phtml", ".c", ".go"}
+SOURCE_EXTENSIONS = {".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".php", ".phtml", ".c", ".go",
+                     ".cpp", ".cc", ".cxx", ".hpp", ".hh", ".h", ".rs", ".cs"}
 IGNORED = {"node_modules", "vendor", ".git", ".venv", "venv", "build", "dist", "__pycache__"}
 _REVISION_LOCK = threading.Lock()
 

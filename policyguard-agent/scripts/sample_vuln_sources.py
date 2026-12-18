@@ -36,7 +36,9 @@ from policyguard_engine.scanning import ScannerError, scan_directory  # noqa: E4
 EXCLUDED = {".git", ".svn", "node_modules", "vendor", "build", "dist",
             "__pycache__", ".venv", ".venv-macos", ".venv-scanner"}
 EXTENSIONS = {".py": "python", ".java": "java", ".js": "javascript", ".jsx": "javascript",
-              ".ts": "typescript", ".tsx": "typescript", ".php": "php", ".phtml": "php", ".c": "c", ".go": "go"}
+              ".ts": "typescript", ".tsx": "typescript", ".php": "php", ".phtml": "php",
+              ".c": "c", ".go": "go", ".cpp": "cpp", ".cc": "cpp", ".cxx": "cpp",
+              ".hpp": "cpp", ".hh": "cpp", ".h": "cpp", ".rs": "rust", ".cs": "csharp"}
 
 
 def scan_meta(root: Path, row: dict) -> dict:
@@ -162,6 +164,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--resume", action="store_true", help="reuse completed rows from <out>.jsonl")
     parser.add_argument("--ref", choices=("fixed", "parent"), default="fixed",
                         help="scan the checked-out fixed tree or a temporary worktree of the parent (pre-fix) commit")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--select-from", type=Path,
+                            help="reuse sample ids and roles from an existing summary JSON (apples-to-apples rerun)")
+    comparison.add_argument("--sample-ids", help="comma-separated sample ids to scan (in manifest order)")
+    parser.add_argument("--role", default="selected", help="role label used with --sample-ids")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     out_json = args.out.resolve()
@@ -169,6 +176,13 @@ def main(argv: list[str] | None = None) -> int:
     rows = list(csv.DictReader(open(root / "_manifest.csv", encoding="utf-8-sig")))
     meta = [scan_meta(root, row) for row in rows]
     chosen = select(meta)
+    if args.select_from:
+        prior = json.loads(args.select_from.read_text(encoding="utf-8"))
+        prior_roles = {item["sample"]: item.get("role", "selected") for item in prior.get("results", [])}
+        chosen = [(prior_roles[m["sample"]], m) for m in meta if m["sample"] in prior_roles]
+    elif args.sample_ids:
+        wanted = {item.strip() for item in args.sample_ids.split(",") if item.strip()}
+        chosen = [(args.role, m) for m in meta if m["sample"] in wanted]
     existing: dict[str, dict] = {}
     if args.resume and out_jsonl.is_file():
         for line in out_jsonl.read_text(encoding="utf-8").splitlines():

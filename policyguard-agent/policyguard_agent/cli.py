@@ -187,6 +187,8 @@ def build_parser() -> argparse.ArgumentParser:
                       help="最大发现数，0 表示不限，默认 0")
     scan.add_argument("--scan-memory-mb", dest="scan_memory_mb", type=int,
                       help="Semgrep 内存上限 MiB，默认 512")
+    scan.add_argument("--include-tests", action="store_true",
+                      help="包含测试目录/测试文件（默认排除，可用 POLICY_GUARD_SCAN_INCLUDE_TESTS 覆盖）")
     scan.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
     sub.add_parser("strategy-types", help="列出内置策略类型与漏洞类型到策略类型的映射（JSON）")
@@ -227,6 +229,8 @@ def _scan_budget(args: argparse.Namespace) -> JsonDict | None:
         budget["max_findings"] = args.scan_max_findings
     if getattr(args, "scan_memory_mb", None) is not None:
         budget["memory_mb"] = args.scan_memory_mb
+    if getattr(args, "include_tests", False):
+        budget["include_tests"] = True
     return budget or None
 
 

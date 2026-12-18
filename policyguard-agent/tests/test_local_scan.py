@@ -215,3 +215,56 @@ def test_api_scan_route_budget_form_fields(api):
     assert data["diagnostics"]["partial"] is True
     assert data["diagnostics"]["budget"]["max_file_bytes"] == 1
     assert data["diagnostics"]["issue_counts"]["skipped_large_file"] >= 1
+
+
+def test_include_tests_toggle_across_cli_and_mcp(tmp_path, capsys):
+    source = tmp_path / "toggle-src"
+    (source / "tests").mkdir(parents=True)
+    (source / "tests" / "test_app.py").write_text(
+        "from flask import request\n@app.get('/x')\ndef x():\n"
+        "    cur.execute('SELECT * FROM t WHERE id=' + request.args['q'])\n",
+        encoding="utf-8",
+    )
+    assert main(["scan", "--source", str(source), "--json"]) == 0
+    default = json.loads(capsys.readouterr().out)
+    assert default["findings"] == [] and default["files_scanned"] == 0
+    assert default["diagnostics"]["budget"]["include_tests"] is False
+    assert any("测试文件" in warning for warning in default["warnings"])
+
+    assert main(["scan", "--source", str(source), "--include-tests", "--json"]) == 0
+    included = json.loads(capsys.readouterr().out)
+    assert any(f["file"] == "tests/test_app.py" for f in included["findings"])
+    assert included["diagnostics"]["budget"]["include_tests"] is True
+
+    from policyguard_agent.tools import ToolRegistry
+
+    registry = ToolRegistry(AgentConfig(), work_dir=tmp_path / "mcp-toggle")
+    try:
+        result = registry.call("pg_scan_source", {"source_path": str(source), "include_tests": True})
+        assert result["ok"] is True
+        assert any(f["file"] == "tests/test_app.py" for f in result["data"]["findings"])
+    finally:
+        registry.close()
+
+
+def test_api_scan_include_tests_form_field(api):
+    client, _tmp = api
+    import io
+    import zipfile
+
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        archive.writestr(
+            "tests/test_app.py",
+            "from flask import request\n@app.get('/x')\ndef x():\n"
+            "    cur.execute('SELECT * FROM t WHERE id=' + request.args['q'])\n",
+        )
+    response = client.post(
+        "/api/v1/scan",
+        data={"scan_include_tests": "true"},
+        files={"source": ("source.zip", stream.getvalue(), "application/zip")},
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["diagnostics"]["budget"]["include_tests"] is True
+    assert any(f["file"] == "tests/test_app.py" for f in data["findings"])

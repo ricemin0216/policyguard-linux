@@ -2788,6 +2788,723 @@
           "pattern": "template.URLQueryEscaper(...)"
         }
       ]
+    },
+    {
+      "id": "policy-guard.cpp.sql_injection",
+      "languages": [
+        "cpp"
+      ],
+      "message": "外部环境或参数数据流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "getenv(...)"
+            },
+            {
+              "pattern": "argv[$IDX]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "mysql_query($QUERY)"
+                },
+                {
+                  "pattern": "mysql_real_query($DB, $QUERY, ...)"
+                },
+                {
+                  "pattern": "sqlite3_exec($DB, $QUERY, ...)"
+                },
+                {
+                  "pattern": "PQexec($CONN, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.cpp.rce",
+      "languages": [
+        "cpp"
+      ],
+      "message": "外部环境或参数数据流入命令执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "getenv(...)"
+            },
+            {
+              "pattern": "argv[$IDX]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "system($QUERY)"
+                },
+                {
+                  "pattern": "popen($QUERY, ...)"
+                },
+                {
+                  "pattern": "execl($PATH, $QUERY, ...)"
+                },
+                {
+                  "pattern": "execlp($PATH, $QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.cpp.path_traversal",
+      "languages": [
+        "cpp"
+      ],
+      "message": "外部环境或参数数据用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "getenv(...)"
+            },
+            {
+              "pattern": "argv[$IDX]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "fopen($QUERY, ...)"
+                },
+                {
+                  "pattern": "open($QUERY, ...)"
+                },
+                {
+                  "pattern": "std::ifstream($QUERY)"
+                },
+                {
+                  "pattern": "std::ofstream($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.rust.sql_injection",
+      "languages": [
+        "rust"
+      ],
+      "message": "外部环境输入流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "std::env::var(...)"
+            },
+            {
+              "pattern": "env::var(...)"
+            },
+            {
+              "pattern": "std::env::var_os(...)"
+            },
+            {
+              "pattern": "env::var_os(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$CONN.execute($QUERY, ...)"
+                },
+                {
+                  "pattern": "$CONN.query_row($QUERY, ...)"
+                },
+                {
+                  "pattern": "$CONN.prepare($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.rust.rce",
+      "languages": [
+        "rust"
+      ],
+      "message": "外部环境输入流入命令执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "std::env::var(...)"
+            },
+            {
+              "pattern": "env::var(...)"
+            },
+            {
+              "pattern": "std::env::args(...)"
+            },
+            {
+              "pattern": "env::args(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "std::process::Command::new($QUERY)"
+                },
+                {
+                  "pattern": "Command::new($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.rust.path_traversal",
+      "languages": [
+        "rust"
+      ],
+      "message": "外部环境输入用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "std::env::var(...)"
+            },
+            {
+              "pattern": "env::var(...)"
+            },
+            {
+              "pattern": "std::env::args(...)"
+            },
+            {
+              "pattern": "env::args(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "std::fs::File::open($QUERY)"
+                },
+                {
+                  "pattern": "File::open($QUERY)"
+                },
+                {
+                  "pattern": "std::fs::read($QUERY)"
+                },
+                {
+                  "pattern": "fs::read($QUERY)"
+                },
+                {
+                  "pattern": "std::fs::read_to_string($QUERY)"
+                },
+                {
+                  "pattern": "fs::read_to_string($QUERY)"
+                },
+                {
+                  "pattern": "std::fs::write($QUERY, ...)"
+                },
+                {
+                  "pattern": "fs::write($QUERY, ...)"
+                },
+                {
+                  "pattern": "std::fs::read_dir($QUERY)"
+                },
+                {
+                  "pattern": "fs::read_dir($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.rust.ssrf",
+      "languages": [
+        "rust"
+      ],
+      "message": "外部环境输入用于访问 URL；请确认协议、地址与解析后的目的地址是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "std::env::var(...)"
+            },
+            {
+              "pattern": "env::var(...)"
+            },
+            {
+              "pattern": "std::env::args(...)"
+            },
+            {
+              "pattern": "env::args(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "reqwest::get($QUERY)"
+                },
+                {
+                  "pattern": "reqwest::blocking::get($QUERY)"
+                },
+                {
+                  "pattern": "ureq::get($QUERY)"
+                },
+                {
+                  "pattern": "ureq::post($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.csharp.sql_injection",
+      "languages": [
+        "csharp"
+      ],
+      "message": "外部请求数据流入 SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.Query[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Query"
+            },
+            {
+              "pattern": "$REQ.Form[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Form"
+            },
+            {
+              "pattern": "$REQ.Headers[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "new SqlCommand($QUERY, ...)"
+                },
+                {
+                  "pattern": "new SqlCommand($QUERY)"
+                },
+                {
+                  "pattern": "new MySqlCommand($QUERY, ...)"
+                },
+                {
+                  "pattern": "new NpgsqlCommand($QUERY, ...)"
+                },
+                {
+                  "pattern": "$CMD.CommandText = $QUERY;"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.csharp.rce",
+      "languages": [
+        "csharp"
+      ],
+      "message": "外部请求数据流入命令执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.Query[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Query"
+            },
+            {
+              "pattern": "$REQ.Form[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Form"
+            },
+            {
+              "pattern": "$REQ.Headers[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "Process.Start($QUERY)"
+                },
+                {
+                  "pattern": "Process.Start($FILE, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.csharp.path_traversal",
+      "languages": [
+        "csharp"
+      ],
+      "message": "外部请求数据用于文件路径；请验证是否限制在预期目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.Query[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Query"
+            },
+            {
+              "pattern": "$REQ.Form[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Form"
+            },
+            {
+              "pattern": "$REQ.Headers[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "File.ReadAllText($QUERY)"
+                },
+                {
+                  "pattern": "File.ReadAllBytes($QUERY)"
+                },
+                {
+                  "pattern": "File.OpenRead($QUERY)"
+                },
+                {
+                  "pattern": "File.Open($QUERY, ...)"
+                },
+                {
+                  "pattern": "new StreamReader($QUERY)"
+                },
+                {
+                  "pattern": "new FileStream($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.csharp.ssrf",
+      "languages": [
+        "csharp"
+      ],
+      "message": "外部请求数据用于访问 URL；请确认目的地址与重定向是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.Query[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Query"
+            },
+            {
+              "pattern": "$REQ.Form[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Form"
+            },
+            {
+              "pattern": "$REQ.Headers[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$CLIENT.GetAsync($QUERY, ...)"
+                },
+                {
+                  "pattern": "$CLIENT.GetStringAsync($QUERY, ...)"
+                },
+                {
+                  "pattern": "$CLIENT.PostAsync($QUERY, ...)"
+                },
+                {
+                  "pattern": "WebClient.DownloadString($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.csharp.xss",
+      "languages": [
+        "csharp"
+      ],
+      "message": "外部请求数据流入原始响应；请确认输出编码与上下文。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.Query[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Query"
+            },
+            {
+              "pattern": "$REQ.Form[$KEY]"
+            },
+            {
+              "pattern": "$REQ.Form"
+            },
+            {
+              "pattern": "$REQ.Headers[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "Response.Write($QUERY)"
+                },
+                {
+                  "pattern": "Response.WriteAsync($QUERY)"
+                },
+                {
+                  "pattern": "$RESP.Write($QUERY)"
+                },
+                {
+                  "pattern": "$RESP.WriteAsync($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xss",
+        "cwe": "CWE-79",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
     }
   ]
 }

@@ -9,7 +9,7 @@ from policyguard_engine.type_aliases import JsonDict
 
 
 LOCATION = re.compile(
-    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c|go))\s*"
+    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|cpp|cc|cxx|hpp|hh|h|c|go|rs|cs))\s*"
     r"(?:[:：|,#，]|\s)\s*(?:第\s*)?(?:line|行号)?\s*[:：]?\s*"
     r"(?P<line>\d+)(?:\s*[-–]\s*(?P<end>\d+))?", re.IGNORECASE,
 )

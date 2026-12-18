@@ -379,7 +379,12 @@ def test_scan_budget_env_and_overrides(monkeypatch):
     assert budget == {
         "timeout_seconds": 12.5, "rule_timeout_seconds": 1.5, "max_file_bytes": 12345,
         "max_findings": 9, "jobs": 2, "memory_mb": 256, "max_match_per_file": 7,
+        "include_tests": False,
     }
+    assert scan_budget({"include_tests": True})["include_tests"] is True
+    monkeypatch.setenv("POLICY_GUARD_SCAN_INCLUDE_TESTS", "1")
+    assert scan_budget()["include_tests"] is True
+    monkeypatch.delenv("POLICY_GUARD_SCAN_INCLUDE_TESTS")
     override = scan_budget({"timeout_seconds": 3, "jobs": 99, "max_findings": 0})
     assert override["timeout_seconds"] == 3
     assert override["jobs"] == 16
@@ -433,3 +438,100 @@ def test_semgrep_error_code_classification():
     assert _semgrep_error_code("Syntax error") == "semgrep_parse_error"
     assert _semgrep_error_code("Lexical error") == "semgrep_parse_error"
     assert _semgrep_error_code("Something else") == "semgrep_error"
+
+
+@requires_engine
+def test_cpp_rust_csharp_rules_and_extensions(tmp_path):
+    (tmp_path / "a.cpp").write_text(
+        '#include <cstdlib>\n#include <cstdio>\n'
+        'int main(int argc, char** argv) {\n'
+        '  const char* x = getenv("CMD");\n'
+        '  system(x);\n'
+        '  fopen(argv[1], "r");\n'
+        '  return 0;\n}\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "a.h").write_text("int helper(void);\n", encoding="utf-8")
+    (tmp_path / "b.rs").write_text(
+        'use std::process::Command;\n'
+        'fn main() {\n'
+        '    let cmd = std::env::var("CMD").unwrap();\n'
+        '    Command::new(cmd);\n'
+        '    std::fs::File::open(std::env::var("P").unwrap());\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "c.cs").write_text(
+        'using System.Diagnostics;\n'
+        'class Handler {\n'
+        '  void Run(HttpRequest Request) {\n'
+        '    var q = Request.Query["q"];\n'
+        '    var s = Request.Query["s"];\n'
+        '    Process.Start(q);\n'
+        '    new SqlCommand(q, conn);\n'
+        '    Response.Write(s);\n'
+        '  }\n'
+        '}\n',
+        encoding="utf-8",
+    )
+    result = scan_directory(tmp_path)
+    assert result["status"] == "completed"
+    assert result["files_scanned"] == 4
+    assert {"cpp", "rust", "csharp"} <= set(result["languages"])
+    found = {(f["file"], f["vuln_type"]) for f in result["findings"]}
+    assert ("a.cpp", "rce") in found and ("a.cpp", "path_traversal") in found
+    assert ("b.rs", "rce") in found and ("b.rs", "path_traversal") in found
+    assert {("c.cs", "rce"), ("c.cs", "sql_injection"), ("c.cs", "xss")} <= found
+
+
+@requires_engine
+def test_go_php_js_category_semantics_for_real_patterns(tmp_path):
+    (tmp_path / "client.go").write_text(
+        "package main\n"
+        "// InsecureSkipVerify: true\n"
+        "var cfg = tls.Config{InsecureSkipVerify: true}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "handler.php").write_text(
+        "<?php\n"
+        '$data = unserialize($_GET["payload"]);\n'
+        "curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);\n"
+        "function make_token() { return mt_rand(); }\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "agent.js").write_text(
+        "const agent = new https.Agent({ rejectUnauthorized: false });\n",
+        encoding="utf-8",
+    )
+    result = scan_directory(tmp_path)
+    assert result["status"] == "completed"
+    found = {(f["file"], f["vuln_type"], f["line"]) for f in result["findings"]}
+    assert ("client.go", "insecure_tls", 3) in found
+    assert ("handler.php", "deserialization", 2) in found
+    assert ("handler.php", "insecure_tls", 3) in found
+    assert ("handler.php", "weak_randomness", 4) in found
+    assert ("agent.js", "insecure_tls", 1) in found
+
+
+@requires_engine
+def test_test_files_excluded_by_default_and_includable(tmp_path):
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "test_app.py").write_text(
+        "from flask import request\n@app.get('/x')\ndef x():\n"
+        "    cursor.execute('SELECT * FROM t WHERE id=' + request.args['q'])\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "app.py").write_text("print('ok')\n", encoding="utf-8")
+    default = scan_directory(tmp_path)
+    assert default["status"] == "completed"
+    assert default["files_scanned"] == 1
+    assert default["findings"] == []
+    assert any("测试文件" in warning for warning in default["warnings"])
+
+    included = scan_directory(tmp_path, budget={"include_tests": True})
+    assert included["files_scanned"] == 2
+    assert any(
+        f["file"] == "tests/test_app.py" and f["vuln_type"] == "sql_injection"
+        for f in included["findings"]
+    )

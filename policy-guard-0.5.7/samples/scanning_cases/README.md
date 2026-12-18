@@ -6,7 +6,7 @@
 
 `go_support_2026_12_18` 12 例（2026-12-18 新增，全部为支持面）：Go 语言 6 正例 + 6 安全对照，覆盖 net/http 与 Gin source、database/sql/GORM、exec.Command、http.Get/NewRequest、os.ReadFile、fmt.Fprintf 等 sink，以及参数化、filepath.Base/path.Base、html.EscapeString、常量命令/固定 URL 安全对照；标签在观察引擎前按声明的 source/sink/sanitizer 面编写；当前 0.5.7 引擎复跑 12/12 精确一致。
 
-2026-12-18 用当前 0.5.7 引擎（28 条规则，含 5 条 Go 规则）复跑全部 310 例：310/310 完成、0 引擎错误；支持面 281 例 172 TP、0 FP、0 FN、137 TN，全部 310 例 188 TP、0 FP、0 FN，发现精确率、召回率与精确案例一致率均为 100%。`python_gap_crossfile_sql` 现报告入口 `app.py:5`（`related_locations` 指向 `helper.py:2`）并命中历史标签，`java_gap_reflected_xss` 现可检出，因此历史 0.3.0 报告中的 170 TP、1 FP、2 FN 只保留为 0.3.0 历史结果，未修改任何历史标签。86 个带分类元数据的案例全部精确一致，但不代表 15 类完备覆盖；29 个历史缺口标签仍保留在 `all_cases` 分母中。
+2026-12-18 用当前 0.5.7 引擎（40 条规则，含 5 条 Go 规则与 12 条 C++/Rust/C# 规则；默认排除测试文件、`max_match_per_file` 1000）复跑全部 310 例：310/310 完成、0 引擎错误；支持面 281 例 172 TP、0 FP、0 FN、137 TN，全部 310 例 188 TP、0 FP、0 FN，发现精确率、召回率与精确案例一致率均为 100%。`python_gap_crossfile_sql` 现报告入口 `app.py:5`（`related_locations` 指向 `helper.py:2`）并命中历史标签，`java_gap_reflected_xss` 现可检出，因此历史 0.3.0 报告中的 170 TP、1 FP、2 FN 只保留为 0.3.0 历史结果，未修改任何历史标签。86 个带分类元数据的案例全部精确一致，但不代表 15 类完备覆盖；29 个历史缺口标签仍保留在 `all_cases` 分母中。
 
 `security_category_expansion_2026_11_02` 30 例覆盖全部 15 类，每类包含 1 个多候选正例和 1 个安全对照。类别语义改进前为 4 TP、0 FP、26 FN、15 TN；有界类别语义改进后的同集开发回归为 30 TP、0 FP、0 FN、15 TN，30/30 精确一致。旧 13 类 26 例仅调整 `scope` 为支持面，所有预期发现标签保持不变。
 

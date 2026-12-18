@@ -221,6 +221,8 @@ def _javascript_findings(file: str, source: str) -> list[dict]:
         for match in re.finditer(rf"{re.escape(event)}\.data\b", block):
             if not any(check.start() < match.start() for check in origin_checks):
                 findings.append(_finding(file, _line(source, opening + 1 + match.start()), "javascript", "postmessage_origin", source))
+    for match in re.finditer(r"rejectUnauthorized\s*:\s*false\b|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0['\"]?", source):
+        findings.append(_finding(file, _line(source, match.start()), "javascript", "insecure_tls", source))
     return findings
 
 
@@ -249,8 +251,34 @@ def _java_findings(file: str, source: str) -> list[dict]:
     return findings
 
 
+def _go_findings(file: str, source: str) -> list[dict]:
+    findings: list[dict] = []
+    for index, line in enumerate(source.splitlines(), 1):
+        if line.strip().startswith("//"):
+            continue
+        if re.search(r"\bInsecureSkipVerify\s*:\s*true\b|\.\s*InsecureSkipVerify\s*=\s*true\b", line):
+            findings.append(_finding(file, index, "go", "insecure_tls", source))
+    return findings
+
+
+def _php_findings(file: str, source: str) -> list[dict]:
+    findings: list[dict] = []
+    for index, line in enumerate(source.splitlines(), 1):
+        if re.search(r"\bunserialize\s*\([^;]*\$_(?:GET|POST|REQUEST|COOKIE)\b", line, re.I):
+            findings.append(_finding(file, index, "php", "deserialization", source))
+        if re.search(r"CURLOPT_SSL_(?:VERIFYPEER|VERIFYHOST)\s*(?:,|=>)\s*(?:false|0)\b", line, re.I):
+            findings.append(_finding(file, index, "php", "insecure_tls", source))
+    functions = _blocks(source, r"\bfunction\s+(\w+)\s*\([^)]*\)\s*\{")
+    for name, opening, _, block in functions:
+        if not re.search(r"token|reset|session|secret|nonce|api_?key|password", name, re.I):
+            continue
+        for match in re.finditer(r"\b(?:mt_)?rand\s*\(", block, re.I):
+            findings.append(_finding(file, _line(source, opening + 1 + match.start()), "php", "weak_randomness", source))
+    return findings
+
+
 def _c_findings(file: str, source: str) -> list[dict]:
-    findings = []
+    findings: list[dict] = []
     functions = _blocks(source, r"(?m)^\s*(?:static\s+)?[A-Za-z_]\w*\s*\*?\s*(\w+)\s*\([^;{}]*\)\s*\{")
     for _, opening, _, block in functions:
         freed: dict[str, int] = {}
@@ -273,17 +301,21 @@ def _c_findings(file: str, source: str) -> list[dict]:
 
 
 def find_category_findings(sources: dict[str, str], deadline: float) -> list[dict]:
-    findings = {}
+    findings: dict[tuple[str, str, int], dict] = {}
     analyzers = {"python": _python_findings, "javascript": _javascript_findings,
-                 "typescript": _javascript_findings, "java": _java_findings, "c": _c_findings}
+                 "typescript": _javascript_findings, "java": _java_findings, "c": _c_findings,
+                 "go": _go_findings, "php": _php_findings}
     for file, source in sorted(sources.items()):
         if time.monotonic() > deadline:
             raise TimeoutError
         language = {".py": "python", ".js": "javascript", ".jsx": "javascript",
-                    ".ts": "typescript", ".tsx": "typescript", ".java": "java", ".c": "c"}.get(Path(file).suffix.lower())
+                    ".ts": "typescript", ".tsx": "typescript", ".java": "java", ".c": "c",
+                    ".go": "go", ".php": "php", ".phtml": "php"}.get(Path(file).suffix.lower())
+        if language is None:
+            continue
         analyzer = analyzers.get(language)
         if not analyzer:
             continue
         for finding in analyzer(file, source):
-            findings.setdefault((finding["vuln_type"], file, finding["line"]), finding)
+            findings.setdefault((str(finding["vuln_type"]), file, int(finding["line"])), finding)
     return list(findings.values())
