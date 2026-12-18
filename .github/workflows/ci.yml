@@ -81,6 +81,7 @@ jobs:
           export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
           export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
           sh run.sh health --engine local --engine-data "$RUNNER_TEMP/engine"
+          sh run.sh doctor --engine local --engine-data "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/doctor-runs" --no-service
           sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
@@ -137,6 +138,8 @@ jobs:
           Set-Location $bundle.FullName
           & .\run.cmd health --engine local --engine-data "$env:RUNNER_TEMP\engine"
           if ($LASTEXITCODE -ne 0) { throw "health failed" }
+          & .\run.cmd doctor --engine local --engine-data "$env:RUNNER_TEMP\engine" --out "$env:RUNNER_TEMP\doctor-runs" --no-service
+          if ($LASTEXITCODE -ne 0) { throw "doctor failed" }
           & .\run.cmd run --engine local --engine-data "$env:RUNNER_TEMP\engine" --project-id ci-demo --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out "$env:RUNNER_TEMP\runs" --workers 2
           if ($LASTEXITCODE -ne 0) { throw "run failed" }
           $scan = @'
@@ -185,6 +188,7 @@ jobs:
           export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
           export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
           sh run.sh health --engine local --engine-data "$RUNNER_TEMP/engine"
+          sh run.sh doctor --engine local --engine-data "$RUNNER_TEMP/engine" --out "$RUNNER_TEMP/doctor-runs" --no-service
           sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'

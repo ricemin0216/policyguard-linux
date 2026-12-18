@@ -109,6 +109,12 @@ def build_parser() -> argparse.ArgumentParser:
     health = sub.add_parser("health", help="探活 PolicyGuard 服务")
     _common(health)
 
+    doctor = sub.add_parser("doctor", help="环境自检：Python、引擎规则、semgrep-core、目录可写性、服务探活与生效策略")
+    _common(doctor)
+    doctor.add_argument("--out", dest="output_dir", help="运行输出目录（检查可写性），默认 pg_agent_runs")
+    doctor.add_argument("--no-service", action="store_true", help="跳过服务探活（纯离线检查）")
+    doctor.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     run = sub.add_parser("run", help="上传源码、批量创建任务、轮询、取包并生成报告")
     _common(run)
     _batch(run)
@@ -191,6 +197,17 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             result = client.health()
         print(json.dumps(result, ensure_ascii=False))
         return 0
+
+    if args.command == "doctor":
+        from .doctor import render_text, run_checks
+
+        config = _config(args)
+        report = run_checks(config, check_service=not args.no_service)
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(render_text(report))
+        return 0 if report["ok"] else 1
 
     if args.command == "run":
         return _run_batch(args)

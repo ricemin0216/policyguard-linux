@@ -57,10 +57,10 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
 - Agent mypy strict 类型检查（`policyguard_agent/` 26 个源文件 0 错误；vendored `policyguard_engine.*` 跳过）
-- Agent 全量 pytest（283 项，含 107 项从系统迁移的引擎测试、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
+- Agent 全量 pytest（292 项，含 107 项从系统迁移的引擎测试、9 项 `pg-agent doctor` 自检、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
 - 系统 0.5.7 测试（Linux，205 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
-- 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/run/scan` → 上传三平台离线包 artifact
+- 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/doctor/run/scan` → 上传三平台离线包 artifact
 
 推 `v*` tag 会触发 [.github/workflows/release.yml](.github/workflows/release.yml)：三平台构建离线包 → 离线安装 / 死代理 `run/scan` 验证 → 上传到对应 GitHub Release 并发布。
 
