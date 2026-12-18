@@ -1,0 +1,46 @@
+{
+  "vuln_id": "VULN-2026-0091",
+  "vuln_type": "file_upload",
+  "title": "PUT原始上传危险文件扩展名",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-file-upload.example.test",
+    "port": 8443
+  },
+  "poc": {
+    "method": "PUT",
+    "uri": "https://acceptance-file-upload.example.test:8443/v2/assets/profile-image?filename=profile.phtml",
+    "headers": {
+      "Content-Type": "application/octet-stream",
+      "Referer": "https://acceptance-file-upload.example.test:8443/profile"
+    },
+    "query": {
+      "filename": "profile.phtml"
+    },
+    "body": "<?php echo 'acceptance-marker'; ?>"
+  },
+  "description": "模拟原始PUT上传且服务端使用filename作为可执行文件名；包含非默认端口和原始请求体，参数校验至少应覆盖危险扩展名。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-file-upload.example.test",
+  "expected_target_path": "/v2/assets/profile-image",
+  "acceptance_rationale": "模拟原始PUT上传且服务端使用filename作为可执行文件名；包含非默认端口和原始请求体，参数校验至少应覆盖危险扩展名。",
+  "cwe": "CWE-434",
+  "expected_payload_condition_fields": [
+    "param:filename"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

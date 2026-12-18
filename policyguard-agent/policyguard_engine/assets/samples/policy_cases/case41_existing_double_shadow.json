@@ -1,0 +1,78 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-41",
+    "vuln_id": "VULN-CASE-41",
+    "vuln_type": "sql_injection",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api/user(/.*)?$"
+          }
+        ],
+        "action": "allow",
+        "priority": 5,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/api/admin(/.*)?$"
+          }
+        ],
+        "action": "allow",
+        "priority": 5,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "existing_rules": [
+    {
+      "rule_id": "E1",
+      "type": "block_uri",
+      "conditions": [
+        {
+          "field": "uri",
+          "op": "regex",
+          "value": "^/api(/.*)?$"
+        }
+      ],
+      "action": "deny",
+      "priority": 20,
+      "ttl_hours": 24,
+      "products": [
+        "waf"
+      ]
+    }
+  ],
+  "expected_integrity_codes": [],
+  "expected_conflicts": [
+    {
+      "a": "E1",
+      "b": "r1",
+      "code": "SHADOW"
+    },
+    {
+      "a": "E1",
+      "b": "r2",
+      "code": "SHADOW"
+    }
+  ],
+  "expected_integrity_issues": [],
+  "gold_review_version": "0.3.0-exact"
+}

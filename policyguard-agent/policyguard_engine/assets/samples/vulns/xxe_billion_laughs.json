@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0052",
+  "vuln_type": "xxe",
+  "cwe": "CWE-611",
+  "title": "报表导入接口 XXE 实体扩展攻击",
+  "severity": "critical",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/report/import",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/xml",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "<?xml version=\"1.0\"?><!DOCTYPE lolz [<!ENTITY lol \"lol\"><!ENTITY lol2 \"&lol;&lol;\"><!ENTITY lol9 \"&lol8;&lol8;\">]><lolz>&lol9;</lolz>",
+    "client_ip": "203.0.113.120"
+  },
+  "description": "边界样本：十亿笑实体扩展载荷，xxe 无内置攻击特征走 default 兜底组合"
+}

@@ -1,0 +1,45 @@
+{
+  "vuln_id": "VULN-2026-0089",
+  "vuln_type": "ssrf",
+  "title": "IPv6本机URL抓取SSRF",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-ssrf.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "GET",
+    "uri": "https://acceptance-ssrf.example.test/v2/health/fetch?endpoint=http%3A%2F%2F%5B%3A%3A1%5D%3A8080%2Finternal%2Fstatus",
+    "headers": {
+      "User-Agent": "PolicyGuard-Acceptance/0.3",
+      "Referer": "https://acceptance-ssrf.example.test/"
+    },
+    "query": {
+      "endpoint": "http://[::1]:8080/internal/status"
+    },
+    "client_ip": "2001:db8:40::99"
+  },
+  "description": "模拟服务端抓取用户提供URL且未限制回环目标；目标URL与验证源均为IPv6变体，验证源应生成/128而不是IPv4的/32。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_ip",
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-ssrf.example.test",
+  "expected_target_path": "/v2/health/fetch",
+  "acceptance_rationale": "模拟服务端抓取用户提供URL且未限制回环目标；目标URL与验证源均为IPv6变体，验证源应生成/128而不是IPv4的/32。",
+  "cwe": "CWE-918",
+  "expected_payload_condition_fields": [
+    "param:endpoint"
+  ],
+  "expected_ip_cidr": "2001:db8:40::99/128"
+}

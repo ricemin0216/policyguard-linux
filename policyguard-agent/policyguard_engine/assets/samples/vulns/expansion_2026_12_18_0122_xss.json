@@ -1,0 +1,40 @@
+{
+ "vuln_id": "VULN-2026-0122",
+ "vuln_type": "xss",
+ "cwe": "CWE-79",
+ "title": "工单主题存储型 XSS",
+ "severity": "high",
+ "target": {
+  "scheme": "https",
+  "host": "desk.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "POST",
+  "uri": "https://desk.expansion.test/support/tickets",
+  "headers": {
+   "Content-Type": "application/x-www-form-urlencoded",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "query": {},
+  "body": "subject=<script>alert(document.cookie)</script>"
+ },
+ "description": "工单主题存储后在坐席页面未转义输出。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "response_filter",
+  "rasp_hook"
+ ],
+ "expected_target_host": "desk.expansion.test",
+ "expected_target_path": "/support/tickets",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "工单主题存储后在坐席页面未转义输出。"
+}

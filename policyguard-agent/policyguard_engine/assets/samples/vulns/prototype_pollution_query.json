@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0084",
+  "vuln_type": "prototype_pollution",
+  "cwe": "CWE-1321",
+  "title": "用户更新接口 constructor.prototype 污染",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://api.example.com/api/user/update?poll=constructor.prototype",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {"poll": "constructor.prototype"},
+    "client_ip": "203.0.113.140"
+  },
+  "description": "新增漏洞类型：constructor.prototype 访问链改写全局原型，参数值命中特征"
+}

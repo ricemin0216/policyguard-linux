@@ -1,0 +1,35 @@
+{
+  "policy": {
+    "policy_id": "P79",
+    "vuln_id": "V79",
+    "vuln_type": "path_traversal",
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "eq",
+            "value": "/files/a/b"
+          }
+        ],
+        "action": "deny",
+        "products": []
+      }
+    ]
+  },
+  "expected_integrity_codes": [
+    "MISSING_FIELD"
+  ],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "MISSING_FIELD",
+      "severity": "error"
+    }
+  ],
+  "expected_conflicts": [],
+  "gold_review_version": "0.3.0-exact",
+  "acceptance_notes": "缺少适用产品。"
+}

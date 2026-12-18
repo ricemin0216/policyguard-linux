@@ -1,0 +1,36 @@
+{
+  "vuln_id": "CATEGORY-2026-11-02-AUTHORIZATION_ISOLATION",
+  "vuln_type": "idor",
+  "cwe": "CWE-639",
+  "title": "authorization_isolation 内部合成确认记录",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-authorization-isolation.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "GET",
+    "uri": "https://acceptance-authorization-isolation.example.test/category-lab/authorization-isolation",
+    "headers": {},
+    "query": {},
+    "body": null
+  },
+  "description": "内部合成的上游已确认记录输入，仅用于策略生成验收，不代表真实目标漏洞已动态确认。",
+  "security_category": "authorization_isolation",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "security_category_expansion_2026_11_02",
+    "live_target_tested": false,
+    "confirmation_assumption": "未访问目标、未执行载荷、未证明真实可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ],
+  "expected_target_host": "acceptance-authorization-isolation.example.test",
+  "expected_target_path": "/category-lab/authorization-isolation",
+  "acceptance_rationale": "固定Host和受影响URI需要形成有作用域的临时隔离；无来源IP不得生成IP封禁。"
+}

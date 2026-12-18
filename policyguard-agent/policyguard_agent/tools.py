@@ -171,6 +171,23 @@ TOOL_SPECS: list[JsonDict] = [
         ),
     },
     {
+        "name": "pg_strategy_types",
+        "description": "查询内置策略类型与漏洞类型到策略类型的映射（只读，不创建任务）。",
+        "inputSchema": _schema({}),
+    },
+    {
+        "name": "pg_evaluate",
+        "description": (
+            "对内置固化样本集执行策略生成率与校验准确率评估（只读本地计算，不修改数据、不调用服务）；"
+            "返回 generation/checks 汇总与 details。"
+        ),
+        "inputSchema": _schema(
+            {
+                "summary_only": {"type": "boolean", "description": "可选，仅返回汇总指标不含 details，默认 false"},
+            }
+        ),
+    },
+    {
         "name": "pg_monitor",
         "description": (
             "监控快照（只读）：引擎模式/版本、semgrep-core 与规则可用性、服务探活、引擎数据目录"
@@ -543,6 +560,16 @@ class ToolRegistry:
             "defects": findings_to_defects(result),
             "defectsOut": args.get("defects_out"),
         }
+
+    def _tool_pg_strategy_types(self, args: JsonDict) -> JsonDict:
+        from .evaluation import strategy_types
+
+        return strategy_types()
+
+    def _tool_pg_evaluate(self, args: JsonDict) -> JsonDict:
+        from .evaluation import evaluate_samples
+
+        return evaluate_samples(summary_only=bool(args.get("summary_only", False)))
 
     def _tool_pg_advise(self, args: JsonDict) -> JsonDict:
         advisor = LLMAdvisor.from_env(args.get("model") or None)

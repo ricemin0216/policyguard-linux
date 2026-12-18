@@ -189,6 +189,12 @@ def build_parser() -> argparse.ArgumentParser:
                       help="Semgrep 内存上限 MiB，默认 512")
     scan.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
+    sub.add_parser("strategy-types", help="列出内置策略类型与漏洞类型到策略类型的映射（JSON）")
+
+    evaluate = sub.add_parser("evaluate", help="对内置固化样本集执行策略生成率与校验准确率评估（只读）")
+    evaluate.add_argument("--summary-only", action="store_true", help="仅输出汇总指标，不含逐样本 details")
+    evaluate.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
     demo.add_argument("--out", dest="output_dir", default="demo_run")
 
@@ -369,6 +375,28 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 for issue in (diagnostics.get("issues") or [])[:3]:
                     location = f" {issue.get('file')}" if issue.get("file") else ""
                     print(f"  - {issue.get('code')}{location}: {issue.get('detail')}")
+        return 0
+
+    if args.command == "strategy-types":
+        from .evaluation import strategy_types
+
+        print(json.dumps(strategy_types(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "evaluate":
+        from .evaluation import evaluate_samples
+
+        result = evaluate_samples(summary_only=args.summary_only)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            generation = result.get("generation") or {}
+            checks = result.get("checks") or {}
+            print(f"策略生成率：{generation.get('success')}/{generation.get('total')} "
+                  f"({float(generation.get('rate', 0)) * 100:.1f}%)")
+            print(f"校验准确率：{checks.get('correct')}/{checks.get('total')} "
+                  f"({float(checks.get('accuracy', 0)) * 100:.1f}%)")
+            print(f"策略类型覆盖：{result.get('strategy_type_coverage')}")
         return 0
 
     if args.command == "demo":

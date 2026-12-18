@@ -1,0 +1,44 @@
+{
+  "vuln_id": "VULN-2026-0093",
+  "vuln_type": "ssti",
+  "title": "纯文本模板渲染表达式注入",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-ssti.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "POST",
+    "uri": "https://acceptance-ssti.example.test/render/v2/plain",
+    "headers": {
+      "Content-Type": "text/plain",
+      "Referer": "https://acceptance-ssti.example.test/templates/"
+    },
+    "query": {},
+    "body": "Hello ${7*7}"
+  },
+  "description": "模拟纯文本请求体被当作模板执行；${}语法与无表单字段的body用于检查原始体特征策略。RASP真实sink兼容性仍需人工验证。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "block_uri",
+    "param_validate",
+    "rasp_hook",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-ssti.example.test",
+  "expected_target_path": "/render/v2/plain",
+  "acceptance_rationale": "模拟纯文本请求体被当作模板执行；${}语法与无表单字段的body用于检查原始体特征策略。RASP真实sink兼容性仍需人工验证。",
+  "cwe": "CWE-1336",
+  "expected_payload_condition_fields": [
+    "body"
+  ],
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

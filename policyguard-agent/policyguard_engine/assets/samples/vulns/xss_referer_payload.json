@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0029",
+  "vuln_type": "xss",
+  "cwe": "CWE-79",
+  "title": "文章页 Referer 头反射型 XSS",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "blog.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://blog.example.com/post/1",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://evil.example.com/<script>alert(1)</script>"
+    },
+    "query": {},
+    "client_ip": "203.0.113.88"
+  },
+  "description": "边界样本：XSS 载荷位于 Referer 头，无参数载荷，仍生成响应过滤策略"
+}

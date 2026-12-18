@@ -1,0 +1,38 @@
+{
+  "vuln_id": "VULN-2026-0092",
+  "vuln_type": "unauthorized_access",
+  "title": "配置接口缺失凭据访问",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-unauthorized-access.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "GET",
+    "uri": "https://acceptance-unauthorized-access.example.test/internal/v3/runtime/config",
+    "headers": {
+      "X-Requested-With": "fetch",
+      "Accept": "application/json"
+    },
+    "query": {}
+  },
+  "description": "模拟没有Authorization/Cookie的请求读到内部配置；临时鉴权建议须要求真实凭据验证，不能只放行任意头存在的请求。未给验证源IP，不能凭空封禁源地址。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "allowlist",
+    "rate_limit"
+  ],
+  "expected_target_host": "acceptance-unauthorized-access.example.test",
+  "expected_target_path": "/internal/v3/runtime/config",
+  "acceptance_rationale": "模拟没有Authorization/Cookie的请求读到内部配置；临时鉴权建议须要求真实凭据验证，不能只放行任意头存在的请求。未给验证源IP，不能凭空封禁源地址。",
+  "cwe": "CWE-306",
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}

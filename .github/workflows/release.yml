@@ -54,6 +54,9 @@ jobs:
           sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-release \
             --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json \
             --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh evaluate --summary-only --json > "$RUNNER_TEMP/evaluate.json"
+          grep -q '"strategy_type_coverage": "8/8"' "$RUNNER_TEMP/evaluate.json"
+          sh run.sh strategy-types | grep -q '"count": 8'
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           rm -rf .venv pg_agent_engine runs
           NAME=$(basename "$PWD")
@@ -95,6 +98,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "health failed" }
           & .\run.cmd run --engine local --engine-data "$env:RUNNER_TEMP\engine" --project-id ci-release --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out "$env:RUNNER_TEMP\runs" --workers 2
           if ($LASTEXITCODE -ne 0) { throw "run failed" }
+          $evalOut = & .\run.cmd evaluate --summary-only --json
+          if ($LASTEXITCODE -ne 0) { throw "evaluate failed" }
+          if (-not (($evalOut -join "`n") -match '"strategy_type_coverage": "8/8"')) { throw "evaluate output mismatch" }
+          $typesOut = & .\run.cmd strategy-types
+          if ($LASTEXITCODE -ne 0) { throw "strategy-types failed" }
+          if (-not (($typesOut -join "`n") -match '"count": 8')) { throw "strategy-types output mismatch" }
           & .\run.cmd scan --source examples\demo_project\source.zip --out "$env:RUNNER_TEMP\scan.json"
           if ($LASTEXITCODE -ne 0) { throw "scan failed" }
           foreach ($leftover in @(".venv", "pg_agent_engine", "runs")) {
@@ -136,6 +145,9 @@ jobs:
           sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-release \
             --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json \
             --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh evaluate --summary-only --json > "$RUNNER_TEMP/evaluate.json"
+          grep -q '"strategy_type_coverage": "8/8"' "$RUNNER_TEMP/evaluate.json"
+          sh run.sh strategy-types | grep -q '"count": 8'
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           rm -rf .venv pg_agent_engine runs
           NAME=$(basename "$PWD")

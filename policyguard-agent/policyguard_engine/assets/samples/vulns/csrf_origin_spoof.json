@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0054",
+  "vuln_type": "csrf",
+  "cwe": "CWE-352",
+  "title": "密码重置接口跨域伪造 CSRF",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "auth.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://auth.example.com/api/password/reset",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Origin": "https://evil.example.com",
+      "Referer": "https://evil.example.com/"
+    },
+    "query": {},
+    "body": "email=victim@example.com&newpass=attacker123",
+    "client_ip": "203.0.113.121"
+  },
+  "description": "边界样本：跨域 Origin/Referer 伪造，default 兜底组合"
+}

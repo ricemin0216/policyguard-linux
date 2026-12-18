@@ -1,0 +1,41 @@
+{
+ "vuln_id": "VULN-2026-0125",
+ "vuln_type": "path_traversal",
+ "cwe": "CWE-22",
+ "title": "日志下载路径穿越",
+ "severity": "medium",
+ "target": {
+  "scheme": "https",
+  "host": "logs.expansion.test",
+  "port": 443
+ },
+ "poc": {
+  "method": "GET",
+  "uri": "https://logs.expansion.test/logs/download?file=..%2F..%2Fvar%2Flog%2Fauth.log",
+  "headers": {
+   "User-Agent": "Mozilla/5.0",
+   "Referer": "https://logs.expansion.test/"
+  },
+  "query": {
+   "file": "../../var/log/auth.log"
+  }
+ },
+ "description": "file 参数未规范化，可读取应用目录外的日志文件。",
+ "fixture_provenance": {
+  "kind": "synthetic_confirmed_record_input",
+  "dataset_version": "0.5.7-expansion-2026-12-18",
+  "live_target_tested": false,
+  "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+ },
+ "expected_required_strategy_types": [
+  "block_uri",
+  "param_validate",
+  "rasp_hook"
+ ],
+ "expected_target_host": "logs.expansion.test",
+ "expected_target_path": "/logs/download",
+ "expected_forbidden_strategy_types": [
+  "allowlist"
+ ],
+ "acceptance_rationale": "file 参数未规范化，可读取应用目录外的日志文件。"
+}

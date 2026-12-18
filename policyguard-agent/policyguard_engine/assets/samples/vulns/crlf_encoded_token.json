@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0082",
+  "vuln_type": "crlf_injection",
+  "cwe": "CWE-93",
+  "title": "回调接口双重编码 CRLF 头注入",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "auth.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://auth.example.com/api/v1/redirect?url=https%3A%2F%2Fauth.example.com%2Fhome%250d%250aX-Evil%3A%201",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://auth.example.com/"
+    },
+    "query": {"url": "https://auth.example.com/home%0d%0aX-Evil: 1"},
+    "client_ip": "203.0.113.138"
+  },
+  "description": "新增漏洞类型：二次解码后生效的 CRLF，参数值含 %0d%0a 编码特征"
+}

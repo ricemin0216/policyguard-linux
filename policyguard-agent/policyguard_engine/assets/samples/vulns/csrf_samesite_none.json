@@ -1,0 +1,20 @@
+{
+  "vuln_id": "VULN-2026-0063",
+  "vuln_type": "csrf",
+  "cwe": "CWE-352",
+  "title": "会话保持接口 SameSite=None CSRF",
+  "severity": "high",
+  "target": {"scheme": "https", "host": "auth.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://auth.example.com/api/session/keepalive",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Cookie": "session=attacker; SameSite=None"
+    },
+    "query": {},
+    "body": "action=extend",
+    "client_ip": "203.0.113.131"
+  },
+  "description": "边界样本：无 Referer 头，请求头校验回退到 User-Agent"
+}

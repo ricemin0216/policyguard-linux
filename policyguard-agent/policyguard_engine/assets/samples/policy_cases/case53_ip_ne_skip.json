@@ -1,0 +1,70 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-53",
+    "vuln_id": "VULN-CASE-53",
+    "vuln_type": "rce",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "block_ip",
+        "conditions": [
+          {
+            "field": "ip",
+            "op": "ne",
+            "value": "10.0.0.1"
+          }
+        ],
+        "action": "deny",
+        "priority": 10,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      },
+      {
+        "rule_id": "r2",
+        "type": "block_uri",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/run(/.*)?$"
+          }
+        ],
+        "action": "deny",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": [
+          "waf"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-53",
+    "vuln_type": "rce",
+    "cwe": "CWE-78",
+    "title": "IP 不等操作符跳过覆盖度样本",
+    "severity": "critical",
+    "target": {
+      "scheme": "https",
+      "host": "x.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://x.example.com/run/cmd",
+      "headers": {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://x.example.com/"
+      },
+      "query": {},
+      "client_ip": "203.0.113.9"
+    }
+  },
+  "expected_integrity_codes": [],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [],
+  "gold_review_version": "0.3.0-exact"
+}

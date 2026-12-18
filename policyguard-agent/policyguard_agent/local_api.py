@@ -240,6 +240,11 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/api/v1/tools":
             self._json(200, {"tools": self.state.tools.specs()})
             return
+        if path == "/api/v1/strategy-types":
+            from .evaluation import strategy_types
+
+            self._json(200, strategy_types())
+            return
         parts = path.strip("/").split("/")
         if len(parts) == 5 and parts[:3] == ["api", "v1", "task"]:
             task_id, action = parts[3], parts[4]
@@ -298,6 +303,11 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/code/patches":
             self._code_patches()
+            return
+        if path == "/api/v1/evaluate":
+            from .evaluation import evaluate_samples
+
+            self._json(200, evaluate_samples())
             return
         if path.startswith("/api/v1/tools/"):
             self._tool(path[len("/api/v1/tools/"):])

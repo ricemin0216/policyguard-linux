@@ -1,0 +1,8 @@
+{
+  "policy": {"policy_id": "P66", "vuln_id": "V66", "vuln_type": "test", "rules": [
+    {"rule_id": "r1", "type": "block_uri", "conditions": [{"field": "typo_uri", "op": "eq", "value": "/page"}]}
+  ]},
+  "expected_integrity_codes": ["SYNTAX_ERROR"],
+  "expected_integrity_issues": [{"rule_id": "r1", "code": "SYNTAX_ERROR", "severity": "error"}],
+  "expected_conflicts": []
+}

@@ -1,6 +1,6 @@
 [project]
 name = "policyguard-agent"
-version = "0.18.0"
+version = "0.19.0"
 description = "Standalone PolicyGuard agent runtime: MCP tools, local engine, and PolicyGuard integration API client"
 requires-python = ">=3.11"
 dependencies = [
@@ -34,6 +34,8 @@ policyguard_engine = [
     "assets/*.pem",
     "assets/rules/*.yml",
     "assets/third-party/*",
+    "assets/samples/vulns/*.json",
+    "assets/samples/policy_cases/*.json",
 ]
 
 [tool.pytest.ini_options]

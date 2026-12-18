@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0066",
+  "vuln_type": "clickjacking",
+  "cwe": "CWE-1021",
+  "title": "转账确认表单页点击劫持",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "bank.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://bank.example.com/account/transfer/confirm",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://bank.example.com/"
+    },
+    "query": {},
+    "client_ip": "203.0.113.122"
+  },
+  "description": "变体样本：可被 iframe 嵌入的高危操作确认页，走 default 兜底策略组合"
+}

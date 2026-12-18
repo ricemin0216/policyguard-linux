@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0045",
+  "vuln_type": "open_redirect",
+  "cwe": "CWE-601",
+  "title": "登录回跳接口开放重定向",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "auth.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://auth.example.com/login/redirect?next=https%3A%2F%2Fevil.example.com",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://auth.example.com/"
+    },
+    "query": {"next": "https://evil.example.com"},
+    "client_ip": "203.0.113.110"
+  },
+  "description": "新增漏洞类型：开放重定向，走 default 兜底策略组合"
+}

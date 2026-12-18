@@ -1,0 +1,21 @@
+{
+  "vuln_id": "VULN-2026-0081",
+  "vuln_type": "crlf_injection",
+  "cwe": "CWE-93",
+  "title": "报表导出接口文件名 CRLF 头注入",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "api.example.com", "port": 443},
+  "poc": {
+    "method": "POST",
+    "uri": "https://api.example.com/api/download/export",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Referer": "https://api.example.com/"
+    },
+    "query": {},
+    "body": "filename=report.pdf\r\nX-Evil: injected",
+    "client_ip": "203.0.113.137"
+  },
+  "description": "新增漏洞类型：文件名参数注入 Content-Disposition 头，表单参数值命中 CRLF 特征"
+}

@@ -1,0 +1,19 @@
+{
+  "vuln_id": "VULN-2026-0072",
+  "vuln_type": "open_redirect",
+  "cwe": "CWE-601",
+  "title": "SSO 回跳接口双重编码重定向",
+  "severity": "medium",
+  "target": {"scheme": "https", "host": "sso.example.com", "port": 443},
+  "poc": {
+    "method": "GET",
+    "uri": "https://sso.example.com/sso/return?url=%252F%252Fevil.example.com",
+    "headers": {
+      "User-Agent": "Mozilla/5.0",
+      "Referer": "https://sso.example.com/"
+    },
+    "query": {"url": "%2F%2Fevil.example.com"},
+    "client_ip": "203.0.113.128"
+  },
+  "description": "变体样本：双重 URL 编码绕过校验的开放重定向，走 default 兜底策略组合"
+}

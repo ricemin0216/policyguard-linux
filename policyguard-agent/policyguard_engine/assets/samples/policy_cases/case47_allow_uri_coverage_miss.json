@@ -1,0 +1,61 @@
+{
+  "policy": {
+    "policy_id": "POL-CASE-47",
+    "vuln_id": "VULN-CASE-47",
+    "vuln_type": "unauthorized_access",
+    "ttl_hours": 72,
+    "rules": [
+      {
+        "rule_id": "r1",
+        "type": "allowlist",
+        "conditions": [
+          {
+            "field": "uri",
+            "op": "regex",
+            "value": "^/x(/.*)?$"
+          }
+        ],
+        "action": "allow",
+        "priority": 5,
+        "ttl_hours": 72,
+        "products": [
+          "api_gateway"
+        ]
+      }
+    ]
+  },
+  "vuln": {
+    "vuln_id": "VULN-CASE-47",
+    "vuln_type": "unauthorized_access",
+    "cwe": "CWE-306",
+    "title": "白名单规则覆盖度缺失样本",
+    "severity": "high",
+    "target": {
+      "scheme": "https",
+      "host": "x.example.com",
+      "port": 443
+    },
+    "poc": {
+      "method": "GET",
+      "uri": "https://x.example.com/x/admin",
+      "headers": {
+        "User-Agent": "Mozilla/5.0",
+        "Referer": "https://x.example.com/"
+      },
+      "query": {},
+      "client_ip": "203.0.113.9"
+    }
+  },
+  "expected_integrity_codes": [
+    "COVERAGE_MISS"
+  ],
+  "expected_conflicts": [],
+  "expected_integrity_issues": [
+    {
+      "rule_id": "r1",
+      "code": "COVERAGE_MISS",
+      "severity": "error"
+    }
+  ],
+  "gold_review_version": "0.3.0-exact"
+}

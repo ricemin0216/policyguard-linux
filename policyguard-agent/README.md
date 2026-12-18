@@ -17,7 +17,7 @@
 | 重复运行 | 无幂等 | SQLite 账本，按「项目 + 缺陷 + 源码哈希」复用成功结果 |
 | 结果交付 | 分散的任务 ZIP | 统一 `run_summary.json` + `run_summary.md` + 逐条包目录 |
 | 上线安全 | 人工判断 | `strict` 模式：可部署包进入 `AWAITING_APPROVAL`，agent 永不自动下发 |
-| harness 接入 | 无 | 17 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
+| harness 接入 | 无 | 19 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、固化样本评估与策略类型 `pg_evaluate`/`pg_strategy_types`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
 | 可追溯 | taskId 分散 | 每条结果保留 taskId、失败原因、建议、包路径 |
 
 说明：检测与生成质量仍由 PolicyGuard 本体决定，Agent 不修改扫描/生成逻辑；这里的“更好”指批量编排、恢复能力、幂等与交付安全。
@@ -26,7 +26,7 @@
 
 ```
 本地 harness / 命令行
-    │  MCP stdio（17 个工具，含 pg_run/pg_scan_source/策略生成校验渲染/监控报告/可选 pg_advise）或 pg-agent run
+    │  MCP stdio（19 个工具，含 pg_run/pg_scan_source/策略生成校验渲染/评估与策略类型/监控报告/可选 pg_advise）或 pg-agent run
     ▼
 policyguard-agent（本项目，独立进程）
     │  httpx，Bearer Token 可选
@@ -141,6 +141,8 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg-agent mcp` | 启动 stdio MCP 服务 |
 | `pg-agent serve` | 启动本地 HTTP API（默认 `127.0.0.1:27100`，默认本地引擎；`--engine remote` 可转发远程服务） |
 | `pg-agent scan --source <zip\|dir> [--description FILE] [--out scan.json] [--defects-out defects.json] [--scan-timeout S] [--scan-rule-timeout S] [--scan-max-file-mb M] [--scan-jobs N] [--scan-max-findings N] [--scan-memory-mb M]` | 本地静态扫描（内置引擎 + semgrep-core），输出候选发现与 `diagnostics`（partial 原因/预算）；`--defects-out` 导出缺陷清单可直接用于 `run --defects` |
+| `pg-agent evaluate [--summary-only] [--json]` | 对随包内置的固化样本集（131 条确认记录 + 113 个策略案例）计算策略生成率与校验准确率；`--summary-only` 去掉逐样本 `details`，`--json` 输出完整 JSON |
+| `pg-agent strategy-types` | 输出 8 类策略类型（`types`）与漏洞类型→策略类型映射（`vuln_strategy_map`），JSON 格式 |
 | `pg-agent demo` | 离线自检 |
 
 常用参数：`--engine local|remote`、`--engine-data DIR`、`--workers`、`--task-timeout`、`--poll-initial/--poll-max`、`--retries`、
@@ -184,6 +186,8 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg_generate_policy` | 由已确认漏洞（VulnRecord JSON/文件）生成策略 IR + 完整性/冲突校验 + 三产品渲染 |
 | `pg_validate_policy` | 对策略 IR 执行完整性/冲突校验，返回 ValidationReport |
 | `pg_render_policy` | 将策略 IR 渲染为 abstract / modsecurity / openrasp / apisix |
+| `pg_strategy_types` | 列出内置策略类型（8 类）与漏洞类型→策略类型映射 |
+| `pg_evaluate` | 对随包内置固化样本集执行策略生成率与校验准确率评估（`summary_only` 可去掉逐样本 details，只读） |
 | `pg_monitor` | 监控快照（只读）：引擎模式/版本、semgrep-core 与规则、服务探活、引擎数据（项目/修订/任务状态/bindings）、运行计数与最近一次运行 |
 | `pg_runs` | 列出历史运行（runId/项目/计数/起止时间/runDir），支持 `project_id` 过滤与 `limit` |
 | `pg_run_report` | 单次运行报告：计数、逐条结果、失败/模板/待审批/需人工处理分组 + `run_summary.md`（可选全文） |
@@ -205,7 +209,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | 限速窗口秒数 | `PG_AGENT_TOOL_RATE_WINDOW` | `--rate-window` | 60 |
 | 按工具限速（`tool=n,...`） | `PG_AGENT_TOOL_RATE_LIMITS` | `--tool-rate-limits` | 无 |
 
-工具 scope 分类：`read`（只读/纯计算：health/status/download/inspect/monitor/runs/report/generate/validate/render）、`scan`（`pg_scan_source`，启动 semgrep-core）、`task`（`pg_upload_project`/`pg_create_task`/`pg_cancel_task`/`pg_run`/`pg_plan_binding`）、`llm`（`pg_advise` 外呼 LLM）。
+工具 scope 分类：`read`（只读/纯计算：health/status/download/inspect/monitor/runs/report/generate/validate/render/evaluate/strategy_types）、`scan`（`pg_scan_source`，启动 semgrep-core）、`task`（`pg_upload_project`/`pg_create_task`/`pg_cancel_task`/`pg_run`/`pg_plan_binding`）、`llm`（`pg_advise` 外呼 LLM）。
 
 拒绝与限速返回统一错误结构（MCP 侧 `isError=true`，被拒绝的调用不占用限速额度）：
 
@@ -288,6 +292,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
+- 2026-12-18 评估与策略类型接口迁移：将原系统 `/api/v1/evaluate` 与 `/api/v1/strategy-types` 迁移到 Agent——vendored 引擎新增 `policyguard_engine/core/evaluator.py`（`evaluate_generation`/`evaluate_checks`/`run_evaluation`，与原系统同口径），固化样本（`samples/vulns` 131 条 + `samples/policy_cases` 113 个 JSON）随 wheel 打包到 `policyguard_engine/assets/samples/`（可用 `POLICY_GUARD_EVAL_SAMPLES`/`PG_AGENT_EVAL_SAMPLES` 覆盖）；新增 `policyguard_agent/evaluation.py`；本地 HTTP API 新增 `GET /api/v1/strategy-types` 与 `POST /api/v1/evaluate`（路由桶 `generate`），新增 MCP 工具 `pg_strategy_types`/`pg_evaluate`（scope `read`，共 19 个工具），新增 CLI `pg-agent strategy-types` 与 `pg-agent evaluate [--summary-only] [--json]`；新增 `tests/test_evaluation.py`（7 项：汇总 131/131 生成率 1.0、113/113 校验准确率 1.0、类型覆盖 8/8、完整 details、缺失样本报错、HTTP 路由与限速桶、MCP 工具、CLI）；系统 pytest **210 passed, 1 warning**，Agent pytest **321 passed, 3 skipped**，mypy strict 69 源文件 0 错误；CI/Release 离线包冒烟新增死代理环境 `evaluate`/`strategy-types`；版本 0.19.0。
 - 2026-12-18 扫描预算可配置与 partial 诊断：`scanner.py` 从 `budget` 参数或环境变量读取扫描预算（`POLICY_GUARD_SCAN_TIMEOUT`/`RULE_TIMEOUT`/`MAX_FILE_BYTES`/`JOBS`/`MEMORY_MB`/`MAX_MATCH_PER_FILE`/`MAX_FINDINGS`，并兼容 `PG_AGENT_SCAN_*` 别名），结果新增 `diagnostics`（`partial`、`issue_counts`、`issues`（≤100）、`issues_truncated`、`budget`），细分 `skipped_large_file`/`skipped_unreadable`/`python_parse_error`/`semgrep_timeout`/`semgrep_too_many_matches`/`semgrep_out_of_memory`/`semgrep_parse_error`/`semgrep_error`/`findings_truncated`/`analysis_matches_truncated`/`description_hints_truncated`；`pg-agent scan` 新增 `--scan-timeout`/`--scan-rule-timeout`/`--scan-max-file-mb`/`--scan-jobs`/`--scan-max-findings`/`--scan-memory-mb` 并在文本输出展示部分完成诊断；MCP `pg_scan_source` 与 `POST /api/v1/scan` 支持预算参数；新增 12 项测试；系统 pytest **210 passed, 1 warning**，Agent pytest **314 passed, 3 skipped**，mypy strict 67 源文件 0 错误；版本 0.18.0。
 - 2026-12-18 Go 规则补强与真实源码评估基线：`rules/scanning.yml` 新增 5 条 Go taint 规则（`policy-guard.go.sql_injection/rce/ssrf/path_traversal/xss`，规则 23→28），扫描器/上传契约/说明正则/静态页支持 `.go`（net/http + Gin/Echo 常见 source，database/sql/GORM、exec.Command/CommandContext、http.Get/Post/Head/NewRequest*、os.Open/ReadFile/Create/ServeFile、fmt.Fprintf/Fprint、io.WriteString 等 sink，filepath.Base/path.Base/html.EscapeString/template.*Escape 等 sanitizer）；新增 12 个 Go 冻结扫描案例 `go_support_2026_12_18`（6 正例 + 6 安全对照；扫描样本 298→**310**、支持面 269→**281**，0.5.7 复跑 **310/310 精确一致**：支持面 172 TP/0 FP/0 FN、全部 188 TP/0 FP/0 FN）；`vuln_sources_300` 支持文件覆盖 269/300→**295/300**（含 Go 64 例）；新增 Go 感知真实源码评估基线（parent 修复前 worktree 快照 + fix-diff 文件/旧行指标，32 例含 7 个 Go 样本：completed 28 / partial 4 / error 0，9 条候选含 2 条 Go xss，修复改动文件命中 1/32、旧行命中 0/9）；系统 pytest **206 passed, 1 warning**，Agent pytest **306 passed, 3 skipped**；mypy strict 67 源文件 0 错误；详见 docs/agent_real_source_baseline_2026-12-18.md；版本 0.17.0。
 - 2026-12-18 扫描器批量化：`scanner.py` 改为把全部受支持文件按语言构造为 semgrep-core Targets JSON，单次 `-targets` 调用（`-j = min(4, CPU 数)`）替代逐文件 `-lang` 启动；系统与 vendored 引擎同步修改，新增混合语言单次调用回归测试；298 例扫描评估耗时约 8 分钟 → 约 78 秒且结果不变（298/298 精确一致）；`vuln_sources_300` 32 例子集复测 completed 24 / partial 8 / error 0（批量化前 24 / 5 / 3 个 `scan_timeout`），耗时 414.0 s → 166.8 s、中位 4.15 s → 0.43 s，候选仍 7 条 / 2 样本；系统 pytest **206 passed, 1 warning**，Agent pytest **305 passed, 3 skipped**；mypy strict 67 源文件 0 错误；详见 docs/agent_vuln_sources_300_subset_2026-12-18.md；版本 0.16.0。
@@ -332,7 +337,7 @@ policyguard-agent/
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
-    tools.py         17 个工具与输入 schema
+    tools.py         19 个工具与输入 schema
     mcp_server.py    stdio MCP（JSON-RPC 2.0）
     brain.py         失败策略、审批门、可选 LLM 审核
     orchestrator.py  批量编排
@@ -341,7 +346,7 @@ policyguard-agent/
     stub.py          契约兼容的本地测试服务
     demo.py          离线自检
   policyguard_engine/ vendored PolicyGuard 0.5.7 引擎（scanning/generator/validator/renderers/patch_reports + assets）
-  tests/             231 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
+  tests/             321 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
   scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh
   examples/          示例源码、缺陷集、MCP 配置
   docs/              验收记录、本地引擎与离线部署说明
@@ -355,6 +360,6 @@ policyguard-agent/
 - 可选的 LLM 审核（CLI `--advise` 或 MCP `pg_advise`，`PG_AGENT_LLM_*`）只输出提示，不参与执行，不改变确定性与审批/部署行为。
 - 交付包会保留在运行目录，源码 ZIP 由服务端持久化；上线前需约定保留期与访问控制。
 - 本地引擎（`--engine local`）是 PolicyGuard 0.5.7 的 vendor 副本；`pg-agent scan` / `POST /api/v1/scan` / `POST /api/v1/code/scan` 需要 `semgrep-core`；
-  0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、`/api/v1/code/projects/{id}/revisions[/download|/report|/findings/...]`）；网页 UI、登录与管理后台未迁移。
+  0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、`/api/v1/code/projects/{id}/revisions[/download|/report|/findings/...]`）；`/api/v1/evaluate` 与 `/api/v1/strategy-types` 已迁移；网页 UI、登录与管理后台未迁移（`/api/v1/policies/generate|validate` 由 `/api/v1/tools/pg_generate_policy|pg_validate_policy` 等价提供，`/api/v1/policies/export`（docx）未迁移）。
 - Windows 离线包脚本 `scripts/build_offline_bundle.ps1` 已在 CI Windows runner 上实际构建/安装并执行 `health/doctor/run/runs/scan` 验证。
 - 真实源码评估基线（`vuln_sources_300` 32 例，Go 规则补强后）：以 parent 修复前 worktree 快照扫描，completed 28 / partial 4 / error 0，9 条候选（`use_after_free` 6、`xss` 2[Go]、`sensitive_data_exposure` 1），修复改动文件命中 1/32、修复旧行精确/±3 行命中 0/9（弱启发式，非准确率）；扫描器已支持 `.go`（295/300 样本含受支持文件，仅 5 例无可扫描文件）；默认 60 s 总预算（可用 `--scan-timeout`/`POLICY_GUARD_SCAN_TIMEOUT` 调整）与大文件 per-file 警告仍是边界；详见 [docs/agent_real_source_baseline_2026-12-18.md](docs/agent_real_source_baseline_2026-12-18.md)（固定树历史见 docs/agent_vuln_sources_300_subset_2026-12-18.md）。

@@ -1,0 +1,39 @@
+{
+  "vuln_id": "VULN-2026-0104",
+  "vuln_type": "clickjacking",
+  "title": "续费确认页iframe嵌入",
+  "severity": "high",
+  "target": {
+    "scheme": "https",
+    "host": "acceptance-clickjacking.example.test",
+    "port": 443
+  },
+  "poc": {
+    "method": "GET",
+    "uri": "https://acceptance-clickjacking.example.test/billing/v3/renewal/confirm?operation=renewal",
+    "headers": {
+      "User-Agent": "Mobile-Acceptance/0.3",
+      "Sec-Fetch-Dest": "iframe"
+    },
+    "query": {
+      "operation": "renewal"
+    }
+  },
+  "description": "模拟确认页响应未设置frame-ancestors或X-Frame-Options；复现证据属于响应条件。期望响应头防护建议，不要求IP封禁或整页URI阻断。",
+  "fixture_provenance": {
+    "kind": "synthetic_confirmed_record_input",
+    "dataset_version": "0.3.0-acceptance",
+    "live_target_tested": false,
+    "confirmation_assumption": "这是模拟上游已确认漏洞记录的固定输入；本项目未访问目标、执行载荷或证明可利用性。"
+  },
+  "expected_required_strategy_types": [
+    "response_filter"
+  ],
+  "expected_target_host": "acceptance-clickjacking.example.test",
+  "expected_target_path": "/billing/v3/renewal/confirm",
+  "acceptance_rationale": "模拟确认页响应未设置frame-ancestors或X-Frame-Options；复现证据属于响应条件。期望响应头防护建议，不要求IP封禁或整页URI阻断。",
+  "cwe": "CWE-1021",
+  "expected_forbidden_strategy_types": [
+    "block_ip"
+  ]
+}
