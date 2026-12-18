@@ -288,6 +288,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
+- 2026-12-18 `vuln_sources_300` 真实源码子集抽测：300 例全量盘点 269 例含至少 1 个受支持源文件（受支持文件 245,454 个 / 1,805.3 MB；31 例当前扩展名不受支持）；确定性抽选 32 例（15 类最小样本 + 14 个 medium + 3 个规模探针，受支持文件 1,163 个）用 vendored 0.5.7 扫描器 source-only 实测：**completed 24 / partial 5 / error 3（均 `scan_timeout`）**，0 崩溃，7 条候选（`use_after_free` 6、`sensitive_data_exposure` 1，均为 `bounded-category-semantics`），0/7 落在修复提交改动文件；瓶颈为逐文件启动 `semgrep-core` + 60 s 总预算与语言扩展名覆盖（Go/Rust/C++ 等未覆盖）；新增 `scripts/sample_vuln_sources.py`、`docs/agent_vuln_sources_300_subset_2026-12-18.md`(+`.json`)，仅作工程可运行性抽测，不是准确率评估。
 - 2026-12-18 扩样回归：新增 20 个多语言扫描案例（`expansion_2026_12_18`：Python/Java/JavaScript/TypeScript/PHP 各 2 正例 + 2 安全对照）、12 条合成确认记录（`VULN-2026-0120`~`0131`）与 12 个精确策略案例，样本同步到 `tests/engine/data/samples/`；新增 `tests/engine/test_expansion_samples.py`（4 项）；`run_scan_eval.py` **298/298 精确一致**（支持面 269/269，全部 182 TP/0 FP/0 FN），`run_eval.py` 生成 **131/131**、校验 **113/113**；系统 pytest **205 passed**，Agent pytest **304 passed, 3 skipped**；详见 [docs/agent_expanded_samples_2026-12-18.md](docs/agent_expanded_samples_2026-12-18.md)。
 - 2026-12-18 运维 CLI：新增 `pg-agent runs`（运行历史、`--project-id` 过滤、`--json`）、`pg-agent report`（单次运行报告，`--run-dir`/`--run-id`、`--no-markdown`、`--markdown-out`、`--json`）、`pg-agent prune`（默认预演不删除；仅处理含 `run_summary.json` 且超出 `--keep` 的运行目录，支持 `--older-than`/`--apply`/`--json`，不触碰 API 工作目录等其他文件夹）；新增 `policyguard_agent/ops.py` 与 `tests/test_ops.py`（8 项）；CI 三平台离线包冒烟新增 `runs`；版本 0.11.0；Agent 全量 pytest **300 passed, 3 skipped**；mypy strict 28 个源文件 0 错误。
 - 2026-12-18 修复：`pg-agent serve` 拒绝未读取请求体的 POST（如错误 Content-Type 的 `/api/v1/project/upload`）时，若请求体 ≤1MB 先排空再返回并关闭连接，避免 Windows 客户端收到连接重置（httpx `WinError 10053`）；版本 0.10.1；全量 pytest **292 passed, 3 skipped**。
@@ -351,4 +352,5 @@ policyguard-agent/
 - 交付包会保留在运行目录，源码 ZIP 由服务端持久化；上线前需约定保留期与访问控制。
 - 本地引擎（`--engine local`）是 PolicyGuard 0.5.7 的 vendor 副本；`pg-agent scan` / `POST /api/v1/scan` / `POST /api/v1/code/scan` 需要 `semgrep-core`；
   0.5.7 批量上传与修订工作流已迁移为本地 HTTP 路由（`/api/v1/code/scan`、`/api/v1/code/patches`、`/api/v1/code/projects/{id}/revisions[/download|/report|/findings/...]`）；网页 UI、登录与管理后台未迁移。
-- Windows 离线包脚本 `scripts/build_offline_bundle.ps1` 已提供但尚未在 Windows 实机验证。
+- Windows 离线包脚本 `scripts/build_offline_bundle.ps1` 已在 CI Windows runner 上实际构建/安装并执行 `health/doctor/run/runs/scan` 验证。
+- 真实源码抽测（`vuln_sources_300` 32 例子集）：扫描器对每个受支持文件单独启动 `semgrep-core` 且整包 60 s 预算，58/26/329 文件样本触发 `scan_timeout`；仅支持 py/java/js/ts/php/c 扩展名，31/300 样本无可扫描文件；详见 [docs/agent_vuln_sources_300_subset_2026-12-18.md](docs/agent_vuln_sources_300_subset_2026-12-18.md)。
