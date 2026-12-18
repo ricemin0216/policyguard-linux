@@ -29,14 +29,14 @@ from app.scanning.java_response import valid_html_response
 
 EXTENSIONS = {".py": "python", ".java": "java", ".js": "javascript",
               ".jsx": "javascript", ".ts": "typescript", ".tsx": "typescript",
-              ".php": "php", ".phtml": "php", ".c": "c"}
+              ".php": "php", ".phtml": "php", ".c": "c", ".go": "go"}
 EXCLUDED_PARTS = {".git", ".svn", "node_modules", "vendor", "build", "dist",
                   "__pycache__", ".venv", ".venv-macos", ".venv-scanner"}
 MAX_FILE_BYTES = 2 * 1024 * 1024
 SCAN_TIMEOUT_SECONDS = 60
 MAX_FINDINGS = int(os.environ.get("POLICY_GUARD_MAX_FINDINGS", "0"))
 DESCRIPTION_LOCATION = re.compile(
-    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c))\s*"
+    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c|go))\s*"
     r"(?:[:：|,#，]|\s)\s*(?:第\s*)?(?:line|行号)?\s*[:：]?\s*(?P<line>\d+)", re.IGNORECASE)
 
 

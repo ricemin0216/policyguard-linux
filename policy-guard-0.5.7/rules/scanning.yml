@@ -1885,6 +1885,909 @@
           "pattern": "htmlentities(...)"
         }
       ]
+    },
+    {
+      "id": "policy-guard.go.sql_injection",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据流入 Go SQL 执行点；请确认是否采用参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.PostFormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$R.PathValue(...)"
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Query(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.PostForm(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.QueryParam(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Param(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.FormValue(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.GetHeader(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.DefaultQuery($KEY, ...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.Query($QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.QueryContext($CTX, $QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.QueryRow($QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.QueryRowContext($CTX, $QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.Exec($QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.ExecContext($CTX, $QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.Raw($QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "patterns": [
+                    {
+                      "pattern": "$DB.Where($QUERY, ...)"
+                    },
+                    {
+                      "metavariable-regex": {
+                        "metavariable": "$DB",
+                        "regex": "(?i)^(.*db.*|tx|conn|stmt|database|repo.*|store.*)$"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "sql_injection",
+        "cwe": "CWE-89",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.go.rce",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据流入 Go 命令执行点；请验证是否可控制执行内容。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.PostFormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$R.PathValue(...)"
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Query(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.PostForm(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.QueryParam(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Param(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.FormValue(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.GetHeader(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.DefaultQuery($KEY, ...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "exec.Command($QUERY, ...)"
+                },
+                {
+                  "pattern": "exec.Command($A, $QUERY)"
+                },
+                {
+                  "pattern": "exec.Command($A, $B, $QUERY, ...)"
+                },
+                {
+                  "pattern": "exec.CommandContext($CTX, $QUERY, ...)"
+                },
+                {
+                  "pattern": "exec.CommandContext($CTX, $A, $QUERY)"
+                },
+                {
+                  "pattern": "exec.CommandContext($CTX, $A, $B, $QUERY, ...)"
+                },
+                {
+                  "pattern": "syscall.Exec($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "rce",
+        "cwe": "CWE-78",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.go.ssrf",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据用于 Go HTTP 客户端目标地址；请确认协议、地址与解析后的目的 IP 是否受限。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.PostFormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$R.PathValue(...)"
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Query(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.PostForm(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.QueryParam(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Param(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.FormValue(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.GetHeader(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.DefaultQuery($KEY, ...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "http.Get($QUERY)"
+                },
+                {
+                  "pattern": "http.Post($QUERY, ...)"
+                },
+                {
+                  "pattern": "http.Head($QUERY)"
+                },
+                {
+                  "pattern": "http.NewRequest($METHOD, $QUERY, ...)"
+                },
+                {
+                  "pattern": "http.NewRequestWithContext($CTX, $METHOD, $QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssrf",
+        "cwe": "CWE-918",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      }
+    },
+    {
+      "id": "policy-guard.go.path_traversal",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据用于 Go 文件路径；请确认是否进行路径规范化与目录约束。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.PostFormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$R.PathValue(...)"
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Query(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.PostForm(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.QueryParam(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Param(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.FormValue(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.GetHeader(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.DefaultQuery($KEY, ...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "os.Open($QUERY)"
+                },
+                {
+                  "pattern": "os.OpenFile($QUERY, ...)"
+                },
+                {
+                  "pattern": "os.ReadFile($QUERY)"
+                },
+                {
+                  "pattern": "ioutil.ReadFile($QUERY)"
+                },
+                {
+                  "pattern": "os.Create($QUERY)"
+                },
+                {
+                  "pattern": "ioutil.WriteFile($QUERY, ...)"
+                },
+                {
+                  "pattern": "http.ServeFile($W, $R, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "path_traversal",
+        "cwe": "CWE-22",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern": "filepath.Base(...)"
+        },
+        {
+          "pattern": "path.Base(...)"
+        }
+      ]
+    },
+    {
+      "id": "policy-guard.go.xss",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据未经转义写入 Go HTTP 响应；请确认是否使用 html/template 或转义。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.PostFormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$R.PathValue(...)"
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Query(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.PostForm(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.QueryParam(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.Param(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.FormValue(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.GetHeader(...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            },
+            {
+              "patterns": [
+                {
+                  "pattern": "$C.DefaultQuery($KEY, ...)"
+                },
+                {
+                  "metavariable-regex": {
+                    "metavariable": "$C",
+                    "regex": "^(c|ctx|e|context)$"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "fmt.Fprintf($W, $QUERY, ...)"
+                },
+                {
+                  "pattern": "fmt.Fprintf($W, $FMT, $QUERY, ...)"
+                },
+                {
+                  "pattern": "fmt.Fprint($W, $QUERY, ...)"
+                },
+                {
+                  "pattern": "io.WriteString($W, $QUERY)"
+                },
+                {
+                  "pattern": "$W.Write([]byte($QUERY))"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xss",
+        "cwe": "CWE-79",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.5.7"
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern": "html.EscapeString(...)"
+        },
+        {
+          "pattern": "template.HTMLEscapeString(...)"
+        },
+        {
+          "pattern": "template.JSEscapeString(...)"
+        },
+        {
+          "pattern": "template.URLQueryEscaper(...)"
+        }
+      ]
     }
   ]
 }

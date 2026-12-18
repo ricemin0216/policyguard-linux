@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 LOCATION = re.compile(
-    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c))\s*"
+    r"(?P<file>[^\s|,:：，]+\.(?:py|java|js|jsx|ts|tsx|php|phtml|c|go))\s*"
     r"(?:[:：|,#，]|\s)\s*(?:第\s*)?(?:line|行号)?\s*[:：]?\s*"
     r"(?P<line>\d+)(?:\s*[-–]\s*(?P<end>\d+))?", re.IGNORECASE,
 )

@@ -10,7 +10,10 @@ source-only with the vendored engine (no description hints, no execution).
 Usage:
   POLICY_GUARD_SEMGREP_CORE=/path/to/semgrep-core \
     .venv/bin/python scripts/sample_vuln_sources.py /path/to/vuln_sources_300 \
-      --out /tmp/vuln300_subset_summary.json [--resume]
+      --out /tmp/vuln300_subset_summary.json [--resume] [--ref fixed|parent]
+
+``--ref parent`` scans a temporary git worktree of the manifest parent
+(pre-fix) commit and compares findings with the parent->fix diff files/lines.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from collections import Counter
 from pathlib import Path
@@ -32,7 +36,7 @@ from policyguard_engine.scanning import ScannerError, scan_directory  # noqa: E4
 EXCLUDED = {".git", ".svn", "node_modules", "vendor", "build", "dist",
             "__pycache__", ".venv", ".venv-macos", ".venv-scanner"}
 EXTENSIONS = {".py": "python", ".java": "java", ".js": "javascript", ".jsx": "javascript",
-              ".ts": "typescript", ".tsx": "typescript", ".php": "php", ".phtml": "php", ".c": "c"}
+              ".ts": "typescript", ".tsx": "typescript", ".php": "php", ".phtml": "php", ".c": "c", ".go": "go"}
 
 
 def scan_meta(root: Path, row: dict) -> dict:
@@ -100,20 +104,55 @@ def select(meta: list[dict]) -> list[tuple[str, dict]]:
     return chosen
 
 
-def changed_files(root: Path, item: dict) -> tuple[list[str] | None, str | None]:
+def git_diff_info(root: Path, item: dict) -> dict:
     parent, fix = item["parent"].strip(), item["fix"].strip()
+    empty = {"changed_files": [], "changed_supported": [], "ranges": {}, "error": None}
     if not parent or not fix:
-        return None, "missing-commit"
+        return {**empty, "error": "missing-commit"}
+    repo = str(root / item["dir"])
     try:
-        proc = subprocess.run(
-            ["git", "-C", str(root / item["dir"]), "diff", "--name-only", parent, fix],
+        names = subprocess.run(
+            ["git", "-C", repo, "diff", "--name-only", parent, fix],
             capture_output=True, text=True, timeout=60,
         )
+        diff = subprocess.run(
+            ["git", "-C", repo, "diff", "--unified=0", "--no-color", parent, fix],
+            capture_output=True, text=True, timeout=120,
+        )
     except (OSError, subprocess.SubprocessError) as exc:
-        return None, f"{type(exc).__name__}: {exc}"
-    if proc.returncode != 0:
-        return None, (proc.stderr or "git-failed").strip()[:200]
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip()], None
+        return {**empty, "error": f"{type(exc).__name__}: {exc}"}
+    if names.returncode != 0 or diff.returncode != 0:
+        return {**empty, "error": (names.stderr or diff.stderr or "git-failed").strip()[:200]}
+    files = [line.strip() for line in names.stdout.splitlines() if line.strip()]
+    ranges: dict[str, list[tuple[int, int]]] = {}
+    current: str | None = None
+    for line in diff.stdout.splitlines():
+        if line.startswith("+++ "):
+            raw = line[4:].strip()
+            if raw == "/dev/null":
+                current = None
+            else:
+                current = raw[2:] if raw.startswith("b/") else raw
+                ranges.setdefault(current, [])
+        elif line.startswith("@@ ") and current is not None:
+            try:
+                old = line.split(" ")[1][1:]
+                parts = old.split(",")
+                start = int(parts[0])
+                count = int(parts[1]) if len(parts) > 1 else 1
+            except (IndexError, ValueError):
+                continue
+            if count > 0:
+                ranges[current].append((start, start + count - 1))
+    return {
+        "changed_files": files,
+        "changed_supported": sorted(p for p in files if Path(p).suffix.lower() in EXTENSIONS),
+        "ranges": ranges, "error": None,
+    }
+
+
+def _line_hit(ranges: list[tuple[int, int]], line: int, pad: int = 0) -> bool:
+    return any(start - pad <= line <= end + pad for start, end in ranges)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -121,6 +160,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("root", type=Path, help="vuln_sources_300 directory containing _manifest.csv")
     parser.add_argument("--out", type=Path, required=True, help="summary JSON output path")
     parser.add_argument("--resume", action="store_true", help="reuse completed rows from <out>.jsonl")
+    parser.add_argument("--ref", choices=("fixed", "parent"), default="fixed",
+                        help="scan the checked-out fixed tree or a temporary worktree of the parent (pre-fix) commit")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     out_json = args.out.resolve()
@@ -142,18 +183,55 @@ def main(argv: list[str] | None = None) -> int:
         if item["sample"] in existing:
             results.append(existing[item["sample"]])
             continue
-        changed, git_error = changed_files(root, item)
-        changed_set = set(changed or [])
-        changed_supported = sorted(p for p in changed_set if Path(p).suffix.lower() in EXTENSIONS)
-        started = time.monotonic()
+        info = git_diff_info(root, item)
+        changed_set = set(info["changed_files"])
+        changed_supported = info["changed_supported"]
+        ranges = info["ranges"]
+        git_error = info["error"]
+        scan_root = root / item["dir"]
+        worktree: tempfile.TemporaryDirectory[str] | None = None
         error = None
         result = None
+        if args.ref == "parent":
+            if not item["parent"].strip():
+                error = {"code": "missing_parent_commit", "message": "manifest has no parent commit"}
+            else:
+                worktree = tempfile.TemporaryDirectory(prefix="pg-parent-")
+                try:
+                    added = subprocess.run(
+                        ["git", "-C", str(root / item["dir"]), "worktree", "add", "--detach", "--force",
+                         worktree.name, item["parent"]],
+                        capture_output=True, text=True, timeout=120,
+                    )
+                except (OSError, subprocess.SubprocessError) as exc:
+                    added = None
+                    error = {"code": "worktree_failed", "message": f"{type(exc).__name__}: {exc}"}
+                if added is not None and added.returncode != 0:
+                    error = {"code": "worktree_failed", "message": (added.stderr or "git worktree add failed").strip()[:200]}
+                if error is not None:
+                    worktree.cleanup()
+                    worktree = None
+                else:
+                    scan_root = Path(worktree.name)
+        started = time.monotonic()
         try:
-            result = scan_directory(root / item["dir"])
+            if error is None:
+                result = scan_directory(scan_root)
         except ScannerError as exc:
             error = {"code": exc.code, "message": exc.message}
         except Exception as exc:  # keep the batch alive
             error = {"code": "unexpected", "message": f"{type(exc).__name__}: {exc}"}
+        finally:
+            if worktree is not None:
+                subprocess.run(
+                    ["git", "-C", str(root / item["dir"]), "worktree", "remove", "--force", worktree.name],
+                    capture_output=True, text=True, timeout=120,
+                )
+                worktree.cleanup()
+                subprocess.run(
+                    ["git", "-C", str(root / item["dir"]), "worktree", "prune"],
+                    capture_output=True, text=True, timeout=60,
+                )
         duration = round(time.monotonic() - started, 2)
         findings = (result or {}).get("findings", [])
         types = Counter(f.get("vuln_type") for f in findings)
@@ -171,12 +249,21 @@ def main(argv: list[str] | None = None) -> int:
             "warnings_count": len((result or {}).get("warnings", [])),
             "warnings_head": [str(w)[:160] for w in (result or {}).get("warnings", [])[:3]],
             "engine_version": (result or {}).get("version"),
-            "changed_files_count": len(changed_set) if changed is not None else None,
-            "changed_supported_files_count": len(changed_supported) if changed is not None else None,
+            "ref": args.ref,
+            "changed_files_count": len(changed_set),
+            "changed_supported_files_count": len(changed_supported),
+            "changed_line_ranges_count": sum(len(v) for v in ranges.values()),
             "git_error": git_error,
             "findings_in_changed_files": len([f for f in findings if f.get("file") in changed_set]),
             "findings_in_changed_supported_files": len(
                 [f for f in findings if f.get("file") in set(changed_supported)]),
+            "findings_in_changed_old_lines": len([
+                f for f in findings if _line_hit(ranges.get(str(f.get("file")), []), int(f.get("line", 0)))]),
+            "findings_near_changed_old_lines": len([
+                f for f in findings if _line_hit(ranges.get(str(f.get("file")), []), int(f.get("line", 0)), 3)]),
+            "fix_line_hits": [
+                {"file": f.get("file"), "line": f.get("line"), "vuln_type": f.get("vuln_type")}
+                for f in findings if _line_hit(ranges.get(str(f.get("file")), []), int(f.get("line", 0)), 3)][:10],
             "top_findings": [
                 {"file": f.get("file"), "line": f.get("line"), "vuln_type": f.get("vuln_type"),
                  "rule_id": f.get("rule_id"), "detection_source": f.get("detection_source")}
@@ -191,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
               f"types={dict(types.most_common(3))} error={error and error['code']}", flush=True)
     summary = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "root": "vuln_sources_300", "total_samples": len(meta),
+        "root": "vuln_sources_300", "ref": args.ref, "total_samples": len(meta),
         "selected": len(results),
         "categories": sorted({r["category"] for r in results}),
         "results": results,

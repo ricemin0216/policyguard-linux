@@ -33,7 +33,7 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_DESCRIPTION = 2 * 1024 * 1024
 MAX_DESCRIPTION_CHARS = 200_000
 DESCRIPTION_EXTENSIONS = {".txt", ".md", ".docx"}
-SOURCE_EXTENSIONS = {".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".php", ".phtml", ".c"}
+SOURCE_EXTENSIONS = {".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".php", ".phtml", ".c", ".go"}
 IGNORED = {"node_modules", "vendor", ".git", ".venv", "venv", "build", "dist", "__pycache__"}
 _REVISION_LOCK = threading.Lock()
 
@@ -252,7 +252,7 @@ def unpack_sources(content: bytes, filename: str, destination: Path) -> int:
         (destination / name).write_bytes(content)
         count = 1
     if not count:
-        raise ValueError("上传内容中没有受支持的 Python、Java、JS/TS、PHP 或 C 源文件")
+        raise ValueError("上传内容中没有受支持的 Python、Java、JS/TS、PHP、C 或 Go 源文件")
     return count
 
 

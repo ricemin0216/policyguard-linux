@@ -1,14 +1,14 @@
 {
   "version": "0.5.7",
-  "evaluated_at_utc": "2026-12-18T09:26:15.054373+00:00",
+  "evaluated_at_utc": "2026-12-18T09:48:10.083991+00:00",
   "dataset_id": "policy-guard-internal-scanning-0.3.0",
-  "manifest_sha256": "064b0dfbcf27e587211cf5eb5e7f7d2caebbb0e423f3bc3ad759aa31b1acb717",
+  "manifest_sha256": "49fccd21233bd8f3ece0f270d55d97411a8c46e635920c39e878b64fd8a98f08",
   "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
   "engine": "Semgrep CE core, actual local binary",
   "engine_versions": [
     "1.182.1"
   ],
-  "scanner_adapter_sha256": "41293e23b9ab80d31f48e733dacf1d7f3065309565264f16cf7ddebaa65c255a",
+  "scanner_adapter_sha256": "66794467d42148d711b1512e77d3470fcbbf6b129b9a185650cf82d96fa1c78a",
   "analyzer_sha256": {
     "python_summary.py": "33d9cfcd26f939c62a03b7a25b00d7460500f3984aee75199df01527cd2dcaf8",
     "helper_summary.py": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2",
@@ -22,28 +22,28 @@
     "bounded category semantics"
   ],
   "rules_path": "/Users/rice/Downloads/monitor/agent/linux/policy-guard-0.5.7/rules/scanning.yml",
-  "rules_sha256": "babc6d586931b86f75a4434f5a71bdfe212418de93015cef5cfb9a39303daee5",
+  "rules_sha256": "73580d00d3ba7d36fda21b7d6fd8dac822aea971ad8c0a70904c8dee654614df",
   "evaluation_script_sha256": "c64bdd6850afa40d52319194c6f96b6a99b797a473e6a1f84dc7fd8043e8fcd0",
-  "declared_cases": 298,
-  "evaluated_cases": 298,
-  "declared_supported_cases": 269,
+  "declared_cases": 310,
+  "evaluated_cases": 310,
+  "declared_supported_cases": 281,
   "declared_gap_cases": 29,
   "completion_rate": 1.0,
   "metrics_on_completed_cases_only": false,
   "engine_errors": [],
   "completed_without_engine_errors": true,
   "supported_surface": {
-    "cases": 269,
-    "expected_positive_cases": 138,
-    "expected_negative_cases": 131,
-    "case_tp": 138,
+    "cases": 281,
+    "expected_positive_cases": 144,
+    "expected_negative_cases": 137,
+    "case_tp": 144,
     "case_fp": 0,
     "case_fn": 0,
-    "case_tn": 131,
+    "case_tn": 137,
     "binary_case_accuracy": 1.0,
-    "exact_case_matches": 269,
+    "exact_case_matches": 281,
     "exact_case_agreement": 1.0,
-    "finding_tp": 166,
+    "finding_tp": 172,
     "finding_fp": 0,
     "finding_fn": 0,
     "finding_precision": 1.0,
@@ -51,17 +51,17 @@
     "negative_case_specificity": 1.0
   },
   "all_cases": {
-    "cases": 298,
-    "expected_positive_cases": 154,
-    "expected_negative_cases": 144,
-    "case_tp": 154,
+    "cases": 310,
+    "expected_positive_cases": 160,
+    "expected_negative_cases": 150,
+    "case_tp": 160,
     "case_fp": 0,
     "case_fn": 0,
-    "case_tn": 144,
+    "case_tn": 150,
     "binary_case_accuracy": 1.0,
-    "exact_case_matches": 298,
+    "exact_case_matches": 310,
     "exact_case_agreement": 1.0,
-    "finding_tp": 182,
+    "finding_tp": 188,
     "finding_fp": 0,
     "finding_fn": 0,
     "finding_precision": 1.0,
@@ -81,6 +81,24 @@
       "exact_case_matches": 4,
       "exact_case_agreement": 1.0,
       "finding_tp": 4,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "go": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 6,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 12,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 6,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -270,17 +288,17 @@
       "negative_case_specificity": 1.0
     },
     "path_traversal": {
-      "cases": 60,
-      "expected_positive_cases": 25,
-      "expected_negative_cases": 35,
-      "case_tp": 25,
+      "cases": 63,
+      "expected_positive_cases": 26,
+      "expected_negative_cases": 37,
+      "case_tp": 26,
       "case_fp": 0,
       "case_fn": 0,
-      "case_tn": 35,
+      "case_tn": 37,
       "binary_case_accuracy": 1.0,
-      "exact_case_matches": 60,
+      "exact_case_matches": 63,
       "exact_case_agreement": 1.0,
-      "finding_tp": 26,
+      "finding_tp": 27,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -324,17 +342,17 @@
       "negative_case_specificity": 1.0
     },
     "rce": {
-      "cases": 29,
-      "expected_positive_cases": 21,
-      "expected_negative_cases": 8,
-      "case_tp": 21,
+      "cases": 31,
+      "expected_positive_cases": 22,
+      "expected_negative_cases": 9,
+      "case_tp": 22,
       "case_fp": 0,
       "case_fn": 0,
-      "case_tn": 8,
+      "case_tn": 9,
       "binary_case_accuracy": 1.0,
-      "exact_case_matches": 29,
+      "exact_case_matches": 31,
       "exact_case_agreement": 1.0,
-      "finding_tp": 21,
+      "finding_tp": 22,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -396,17 +414,17 @@
       "negative_case_specificity": 1.0
     },
     "sql_injection": {
-      "cases": 81,
-      "expected_positive_cases": 38,
-      "expected_negative_cases": 43,
-      "case_tp": 38,
+      "cases": 84,
+      "expected_positive_cases": 40,
+      "expected_negative_cases": 44,
+      "case_tp": 40,
       "case_fp": 0,
       "case_fn": 0,
-      "case_tn": 43,
+      "case_tn": 44,
       "binary_case_accuracy": 1.0,
-      "exact_case_matches": 81,
+      "exact_case_matches": 84,
       "exact_case_agreement": 1.0,
-      "finding_tp": 39,
+      "finding_tp": 41,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -414,17 +432,17 @@
       "negative_case_specificity": 1.0
     },
     "ssrf": {
-      "cases": 20,
-      "expected_positive_cases": 15,
-      "expected_negative_cases": 5,
-      "case_tp": 15,
+      "cases": 22,
+      "expected_positive_cases": 16,
+      "expected_negative_cases": 6,
+      "case_tp": 16,
       "case_fp": 0,
       "case_fn": 0,
-      "case_tn": 5,
+      "case_tn": 6,
       "binary_case_accuracy": 1.0,
-      "exact_case_matches": 20,
+      "exact_case_matches": 22,
       "exact_case_agreement": 1.0,
-      "finding_tp": 15,
+      "finding_tp": 16,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -486,17 +504,17 @@
       "negative_case_specificity": 1.0
     },
     "xss": {
-      "cases": 27,
-      "expected_positive_cases": 13,
-      "expected_negative_cases": 14,
-      "case_tp": 13,
+      "cases": 29,
+      "expected_positive_cases": 14,
+      "expected_negative_cases": 15,
+      "case_tp": 14,
       "case_fp": 0,
       "case_fn": 0,
-      "case_tn": 14,
+      "case_tn": 15,
       "binary_case_accuracy": 1.0,
-      "exact_case_matches": 27,
+      "exact_case_matches": 29,
       "exact_case_agreement": 1.0,
-      "finding_tp": 13,
+      "finding_tp": 14,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -806,6 +824,24 @@
       "exact_case_matches": 20,
       "exact_case_agreement": 1.0,
       "finding_tp": 10,
+      "finding_fp": 0,
+      "finding_fn": 0,
+      "finding_precision": 1.0,
+      "finding_recall": 1.0,
+      "negative_case_specificity": 1.0
+    },
+    "go_support_2026_12_18": {
+      "cases": 12,
+      "expected_positive_cases": 6,
+      "expected_negative_cases": 6,
+      "case_tp": 6,
+      "case_fp": 0,
+      "case_fn": 0,
+      "case_tn": 6,
+      "binary_case_accuracy": 1.0,
+      "exact_case_matches": 12,
+      "exact_case_agreement": 1.0,
+      "finding_tp": 6,
       "finding_fp": 0,
       "finding_fn": 0,
       "finding_precision": 1.0,
@@ -3307,6 +3343,18 @@
     "expansion_typescript_sql_number_sanitizer/app.ts": "1aec133b2510e195a3088ca9302332833c4989152ab8a684e88ec1de2d9ab97b",
     "expansion_typescript_ssrf_axios_post/app.ts": "e7c3973ccfed392fa833043f6fc165a26f65c450c6927b714f4185b75064b688",
     "expansion_typescript_xss_escape_html/app.ts": "c0c38938a811651d9e5aadf869754176fb1de65e250d5bbe266e4aca97450393",
+    "go_path_filepath_base_safe/main.go": "9758ea8744a36b5115c68661e88d90ae4e2be3c0e177e48ce966a608b5bce0be",
+    "go_path_path_base_safe/main.go": "b2a55c23a1d294c8d264fcbaeedaacbf1a6a8b3cc7dabc13973be82782f8d574",
+    "go_path_readfile_concat/main.go": "ccfe104a1cdb25f58a5495758915a2d1aad334008344f5c5e7e3dc5d1ebe4517",
+    "go_rce_constant_command_safe/main.go": "fca3bbea1af667991d3211fc96a539082c721a821d79ee7fffe185fe141d07ee",
+    "go_rce_exec_sh_c/main.go": "7cac130ec43c9492bbb4e1e87595f18570d00737f4bac3685f1517b654dffd1a",
+    "go_sql_gin_query_raw/main.go": "6fdd97e7fe6b486e03443bd012a937a622c47613201288ac1a6e8e086dadefd5",
+    "go_sql_http_query_concat/main.go": "03ff8802b85347b69775cb11db42179a613e8814fb3816947436c8c89609f8ff",
+    "go_sql_parameterized_safe/main.go": "26338afca26d885b16f6f1e1930b6cb7fa94e0fda67b21543fd8238a187ee15f",
+    "go_ssrf_fixed_url_safe/main.go": "59bacb1c27bf490b77b63750d7c72ed824d7c25d915e957d9534e05926b2c072",
+    "go_ssrf_http_get/main.go": "d46175bbc4da8ad402f069d2d2ad87092773eb9b494793a5e76eda17466cdc22",
+    "go_xss_fprintf_response/main.go": "45428d3065a113144a60100e47ae59227bcdf08f0cabaffaf272f8587a5f30d4",
+    "go_xss_html_escape_safe/main.go": "89615638ca86caf1f82e2ca3bcc18959d8ec66683b3dbf98f8631acbbde8f5f2",
     "holdout_java_file_list_allowlist/App.java": "89177644b07fe219ab3d23aae9792e997ff20e30e9b47e143e10fdead56af744",
     "holdout_java_file_startswith_bypass/App.java": "05d45395552b4f35ee8e3fa1f7111fa664359a0002fd14da44b3b89dc9b7574c",
     "holdout_java_sql_concat_bypass/App.java": "bb2ac568d1a40b5337d56f6c5cbb91fce08b039da544f8226ef85fdf7691b720",
@@ -3436,7 +3484,7 @@
     "javascript_sql_concat/app.js": "d68ce8b85055b2e7796ef8f80dc9303823de1367ff7d6b2e7c53a9b7162c31c2",
     "javascript_sql_string_cast/app.js": "3ddb26f3cc43cd071296b2d45e6887aec88ff6b93703c09c0efb0e686187c3ee",
     "javascript_sql_template/app.js": "70fd8386e79f262f9b6deac7ca71e5637d2675344630a205f447abb192e21084",
-    "manifest.json": "064b0dfbcf27e587211cf5eb5e7f7d2caebbb0e423f3bc3ad759aa31b1acb717",
+    "manifest.json": "49fccd21233bd8f3ece0f270d55d97411a8c46e635920c39e878b64fd8a98f08",
     "method_java_file_nio_sink/App.java": "f4b9ab0f9a581ffe92efcb0fd05db6915d327249747a7f3a6c3f0e3450566e19",
     "method_java_file_nio_sink/description.md": "1505efc83104fea221dcaf492ab32c22bfa1032321f41116fbb8cfd6c26514af",
     "method_java_file_single_equals_safe/App.java": "99f00ed3b86c90fc4b183de5bd70c4c8868d0c9b7b1dbecec3bfaff761ca685d",
@@ -13139,6 +13187,366 @@
       "security_category": null,
       "evaluation_split": "expansion_2026_12_18",
       "rationale": "File name is checked against a strict allowlist before readfile is called.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_sql_http_query_concat",
+      "language": "go",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is concatenated into db.Query SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "main.go",
+          "line": 11
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "main.go",
+          "line": 11
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "main.go",
+          "line": 11
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_rce_exec_sh_c",
+      "language": "go",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http form value reaches exec.Command via sh -c.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "rce",
+          "file": "main.go",
+          "line": 11
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "rce",
+          "file": "main.go",
+          "line": 11
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "rce",
+          "file": "main.go",
+          "line": 11
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_ssrf_http_get",
+      "language": "go",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is passed to http.Get as destination.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "ssrf",
+          "file": "main.go",
+          "line": 9
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "ssrf",
+          "file": "main.go",
+          "line": 9
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "ssrf",
+          "file": "main.go",
+          "line": 9
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_path_readfile_concat",
+      "language": "go",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is concatenated into os.ReadFile path.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "main.go",
+          "line": 10
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "main.go",
+          "line": 10
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "path_traversal",
+          "file": "main.go",
+          "line": 10
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_xss_fprintf_response",
+      "language": "go",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is written unescaped through fmt.Fprintf.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "xss",
+          "file": "main.go",
+          "line": 10
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "xss",
+          "file": "main.go",
+          "line": 10
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "xss",
+          "file": "main.go",
+          "line": 10
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_sql_gin_query_raw",
+      "language": "go",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "Gin query value is concatenated into GORM Raw SQL.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "main.go",
+          "line": 5
+        }
+      ],
+      "got": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "main.go",
+          "line": 5
+        }
+      ],
+      "finding_tp": [
+        {
+          "vuln_type": "sql_injection",
+          "file": "main.go",
+          "line": 5
+        }
+      ],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tp",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_sql_parameterized_safe",
+      "language": "go",
+      "focus_type": "sql_injection",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "Go SQL query keeps request data in a bound placeholder argument.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_path_filepath_base_safe",
+      "language": "go",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "filepath.Base sanitizes the request path component before reading.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_path_path_base_safe",
+      "language": "go",
+      "focus_type": "path_traversal",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "path.Base sanitizes the request path component before reading.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_xss_html_escape_safe",
+      "language": "go",
+      "focus_type": "xss",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "html.EscapeString escapes request text before response formatting.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_rce_constant_command_safe",
+      "language": "go",
+      "focus_type": "rce",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "Command execution uses only constant arguments and does not consume tainted request data.",
+      "engine_version": "1.182.1",
+      "scan_status": "completed",
+      "warnings": [
+        "静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全"
+      ],
+      "expected": [],
+      "got": [],
+      "finding_tp": [],
+      "finding_fp": [],
+      "finding_fn": [],
+      "case_classification": "case_tn",
+      "exact_match": true
+    },
+    {
+      "case_id": "go_ssrf_fixed_url_safe",
+      "language": "go",
+      "focus_type": "ssrf",
+      "scope": "supported_surface",
+      "security_category": null,
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "HTTP client target is a constant internal URL rather than request data.",
       "engine_version": "1.182.1",
       "scan_status": "completed",
       "warnings": [

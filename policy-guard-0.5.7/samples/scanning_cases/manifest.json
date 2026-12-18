@@ -1,7 +1,7 @@
 {
   "dataset_id": "policy-guard-internal-scanning-0.3.0",
   "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
-  "supported_surface_cases": 269,
+  "supported_surface_cases": 281,
   "declared_gap_cases": 29,
   "holdout_evaluation": {
     "split": "holdout_precision_2026_10_29",
@@ -4148,6 +4148,162 @@
       "evaluation_split": "expansion_2026_12_18",
       "rationale": "File name is checked against a strict allowlist before readfile is called.",
       "expected_findings": []
+    },
+    {
+      "case_id": "go_sql_http_query_concat",
+      "language": "go",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is concatenated into db.Query SQL.",
+      "expected_findings": [
+        {
+          "file": "main.go",
+          "line": 11,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "go_rce_exec_sh_c",
+      "language": "go",
+      "focus_type": "rce",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http form value reaches exec.Command via sh -c.",
+      "expected_findings": [
+        {
+          "file": "main.go",
+          "line": 11,
+          "vuln_type": "rce"
+        }
+      ]
+    },
+    {
+      "case_id": "go_ssrf_http_get",
+      "language": "go",
+      "focus_type": "ssrf",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is passed to http.Get as destination.",
+      "expected_findings": [
+        {
+          "file": "main.go",
+          "line": 9,
+          "vuln_type": "ssrf"
+        }
+      ]
+    },
+    {
+      "case_id": "go_path_readfile_concat",
+      "language": "go",
+      "focus_type": "path_traversal",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is concatenated into os.ReadFile path.",
+      "expected_findings": [
+        {
+          "file": "main.go",
+          "line": 10,
+          "vuln_type": "path_traversal"
+        }
+      ]
+    },
+    {
+      "case_id": "go_xss_fprintf_response",
+      "language": "go",
+      "focus_type": "xss",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "net/http query value is written unescaped through fmt.Fprintf.",
+      "expected_findings": [
+        {
+          "file": "main.go",
+          "line": 10,
+          "vuln_type": "xss"
+        }
+      ]
+    },
+    {
+      "case_id": "go_sql_gin_query_raw",
+      "language": "go",
+      "focus_type": "sql_injection",
+      "expected_positive": true,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "Gin query value is concatenated into GORM Raw SQL.",
+      "expected_findings": [
+        {
+          "file": "main.go",
+          "line": 5,
+          "vuln_type": "sql_injection"
+        }
+      ]
+    },
+    {
+      "case_id": "go_sql_parameterized_safe",
+      "language": "go",
+      "focus_type": "sql_injection",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "Go SQL query keeps request data in a bound placeholder argument.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "go_path_filepath_base_safe",
+      "language": "go",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "filepath.Base sanitizes the request path component before reading.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "go_path_path_base_safe",
+      "language": "go",
+      "focus_type": "path_traversal",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "path.Base sanitizes the request path component before reading.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "go_xss_html_escape_safe",
+      "language": "go",
+      "focus_type": "xss",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "html.EscapeString escapes request text before response formatting.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "go_rce_constant_command_safe",
+      "language": "go",
+      "focus_type": "rce",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "Command execution uses only constant arguments and does not consume tainted request data.",
+      "expected_findings": []
+    },
+    {
+      "case_id": "go_ssrf_fixed_url_safe",
+      "language": "go",
+      "focus_type": "ssrf",
+      "expected_positive": false,
+      "scope": "supported_surface",
+      "evaluation_split": "go_support_2026_12_18",
+      "rationale": "HTTP client target is a constant internal URL rather than request data.",
+      "expected_findings": []
     }
   ],
   "method_improvement_evaluation": {
@@ -4222,5 +4378,15 @@
     },
     "labels_authored_before_engine_observation": true,
     "scope_note": "Internal expansion authored from declared rule/sanitizer surface before running the current engine; positive and negative controls are not a third-party benchmark."
+  },
+  "go_support_2026_12_18": {
+    "split": "go_support_2026_12_18",
+    "cases": 12,
+    "language": "go",
+    "expected_positive_cases": 6,
+    "expected_negative_cases": 6,
+    "rules": 5,
+    "labels_frozen_before_engine_observation": true,
+    "scope_note": "Internal Go taint-rule regression authored from declared source/sink/sanitizer surface before observing the updated scanner."
   }
 }

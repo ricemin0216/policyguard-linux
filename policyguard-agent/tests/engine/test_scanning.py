@@ -346,6 +346,9 @@ def test_mixed_language_project_uses_single_targets_invocation(tmp_path, monkeyp
     (tmp_path / "c.php").write_text(
         "<?php\nmysqli_query($db, 'SELECT * FROM t WHERE id=' . $_GET['id']);\n",
         encoding="utf-8")
+    (tmp_path / "d.go").write_text(
+        "package main\nimport (\n\t\"database/sql\"\n\t\"net/http\"\n)\n\nfunc f(db *sql.DB, r *http.Request) {\n\tq := \"SELECT \" + r.FormValue(\"id\")\n\tdb.Query(q)\n}\n",
+        encoding="utf-8")
     calls = []
     real_run = scanner.subprocess.run
 
@@ -359,5 +362,5 @@ def test_mixed_language_project_uses_single_targets_invocation(tmp_path, monkeyp
     assert len(calls) == 1
     assert "-targets" in calls[0] and "-lang" not in calls[0]
     assert {f["file"]: f["vuln_type"] for f in result["findings"]} == {
-        "a.py": "sql_injection", "b.js": "sql_injection", "c.php": "sql_injection"}
-    assert result["languages"] == ["javascript", "php", "python"]
+        "a.py": "sql_injection", "b.js": "sql_injection", "c.php": "sql_injection", "d.go": "sql_injection"}
+    assert result["languages"] == ["go", "javascript", "php", "python"]
