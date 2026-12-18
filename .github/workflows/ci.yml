@@ -77,8 +77,8 @@ jobs:
           PYTHON="$(command -v python)" sh install.sh
           export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
           export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
-          sh run.sh health --engine local
-          sh run.sh run --engine local --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh health --engine local --engine-data "$RUNNER_TEMP/engine"
+          sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
           import json, os
@@ -94,6 +94,7 @@ jobs:
           print(result["engine"], result["status"], sorted(hits))
           assert any(f["vuln_type"] == "sql_injection" for f in result["findings"]), hits
           PY
+          rm -rf .venv pg_agent_engine runs
       - name: Upload Linux offline bundle
         uses: actions/upload-artifact@v4
         with:
@@ -131,9 +132,9 @@ jobs:
           $env:HTTP_PROXY = "http://127.0.0.1:9"; $env:HTTPS_PROXY = "http://127.0.0.1:9"; $env:ALL_PROXY = "http://127.0.0.1:9"
           $env:http_proxy = $env:HTTP_PROXY; $env:https_proxy = $env:HTTP_PROXY; $env:all_proxy = $env:HTTP_PROXY
           Set-Location $bundle.FullName
-          & .\run.cmd health --engine local
+          & .\run.cmd health --engine local --engine-data "$env:RUNNER_TEMP\engine"
           if ($LASTEXITCODE -ne 0) { throw "health failed" }
-          & .\run.cmd run --engine local --project-id ci-demo --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out "$env:RUNNER_TEMP\runs" --workers 2
+          & .\run.cmd run --engine local --engine-data "$env:RUNNER_TEMP\engine" --project-id ci-demo --source examples\demo_project\source.zip --defects examples\demo_project\defects_real.json --out "$env:RUNNER_TEMP\runs" --workers 2
           if ($LASTEXITCODE -ne 0) { throw "run failed" }
           $scan = @'
           from policyguard_engine.scanning import scan_directory
@@ -144,6 +145,9 @@ jobs:
           '@
           $scan | & .\.venv\Scripts\python.exe -
           if ($LASTEXITCODE -ne 0) { throw "scan failed" }
+          foreach ($leftover in @(".venv", "pg_agent_engine", "runs")) {
+            Remove-Item -Recurse -Force (Join-Path $bundle.FullName $leftover) -ErrorAction SilentlyContinue
+          }
       - name: Upload Windows offline bundle
         uses: actions/upload-artifact@v4
         with:
@@ -177,8 +181,8 @@ jobs:
           PYTHON="$(command -v python)" sh install.sh
           export HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 ALL_PROXY=http://127.0.0.1:9
           export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 all_proxy=http://127.0.0.1:9
-          sh run.sh health --engine local
-          sh run.sh run --engine local --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
+          sh run.sh health --engine local --engine-data "$RUNNER_TEMP/engine"
+          sh run.sh run --engine local --engine-data "$RUNNER_TEMP/engine" --project-id ci-demo --source examples/demo_project/source.zip --defects examples/demo_project/defects_real.json --out "$RUNNER_TEMP/runs" --workers 2
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           .venv/bin/python - <<'PY'
           import json, os
@@ -187,6 +191,7 @@ jobs:
           print(data["engine"], data["status"], sorted(hits))
           assert any(f["vuln_type"] == "sql_injection" for f in data["findings"]), hits
           PY
+          rm -rf .venv pg_agent_engine runs
       - name: Upload macOS offline bundle
         uses: actions/upload-artifact@v4
         with:
