@@ -90,14 +90,6 @@ def _core_environment() -> dict[str, str]:
     return env
 
 
-def _batches(paths: list[Path]) -> list[list[Path]]:
-    # Semgrep CE core 1.182.1 accepts `-lang` with one positional target.
-    # Passing multiple files produces no JSON and previously made ordinary
-    # same-language projects fail. Keep each invocation unambiguous while the
-    # caller retains a single wall-clock deadline across the entire upload.
-    return [[path] for path in paths]
-
-
 def _python_route(source: str, line: int) -> dict:
     try:
         tree = ast.parse(source)
@@ -295,94 +287,102 @@ def scan_directory(root: Path, description: dict | None = None, rule_path: Path 
                 "findings": [], "warnings": warnings + ["没有可扫描的受支持源代码文件"],
                 "files_scanned": 0, "languages": []}
     findings: list[dict] = []
-    seen: set[tuple] = set()
+    seen: set[tuple[str, str, int]] = set()
     scanned: set[str] = set()
-    version = None
+    version: str | None = None
     environment = _core_environment()
     deadline = time.monotonic() + SCAN_TIMEOUT_SECONDS
     limit_reached = False
-    for language, paths in sorted(grouped.items()):
-        if limit_reached:
+    file_languages = {path.as_posix(): language for language, paths in grouped.items() for path in paths}
+    targets = ["Targets", [
+        ["CodeTarget", {
+            "path": {"fpath": relative, "ppath": "/" + relative},
+            "analyzer": language,
+            "products": ["sast"],
+        }]
+        for relative, language in sorted(file_languages.items())
+    ]]
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试")
+    with tempfile.TemporaryDirectory(prefix="policy-guard-targets-") as targets_dir:
+        targets_path = Path(targets_dir) / "targets.json"
+        targets_path.write_text(json.dumps(targets, ensure_ascii=False), encoding="utf-8")
+        jobs = max(1, min(4, os.cpu_count() or 1))
+        args = [str(core), "-json_nodots", "-rules", str(engine_rule_path), "-targets", str(targets_path),
+                "-j", str(jobs), "-timeout", "3", "-timeout_threshold", "3", "-max_memory", "512",
+                "-max_match_per_file", "100"]
+        try:
+            result = subprocess.run(args, cwd=root, env=environment, text=True,
+                                    encoding="utf-8", errors="replace", capture_output=True,
+                                    timeout=remaining,
+                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except subprocess.TimeoutExpired as exc:
+            raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试") from exc
+        except OSError as exc:
+            raise ScannerError("engine_start_failed", "无法启动本地扫描引擎") from exc
+    try:
+        payload = json.loads(result.stdout)
+    except (ValueError, TypeError) as exc:
+        raise ScannerError("invalid_engine_output", "扫描引擎未返回有效 JSON 结果") from exc
+    if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+        raise ScannerError("invalid_engine_output", "扫描引擎结果结构无效")
+    version = payload.get("version", version)
+    errors = payload.get("errors", [])
+    if any(e.get("error_type") == "Fatal error" for e in errors) or (result.returncode != 0 and not errors):
+        raise ScannerError("scan_failed", "扫描引擎执行失败，请检查本地规则或扫描环境")
+    for error in errors[:20]:
+        warnings.append("扫描不完整：" + str(error.get("error_type", "解析错误")))
+    for path in payload.get("paths", {}).get("scanned", []):
+        item = Path(path)
+        if item.is_absolute():
+            try:
+                item = item.relative_to(root)
+            except ValueError:
+                continue
+        scanned.add(item.as_posix().removeprefix("./"))
+    for match in payload["results"]:
+        rule_id = match.get("check_id") or match.get("rule_id")
+        if isinstance(rule_id, dict):
+            rule_id = rule_id.get("id")
+        if rule_id not in metadata:
+            continue
+        raw_path = Path(match.get("path", ""))
+        if raw_path.is_absolute():
+            try:
+                raw_path = raw_path.relative_to(root)
+            except ValueError:
+                continue
+        file = raw_path.as_posix().removeprefix("./")
+        if file not in sources:
+            continue
+        language = file_languages.get(file, "")
+        line = int(match.get("start", {}).get("line", 1))
+        meta = metadata[rule_id]
+        if meta.get("analysis_role"):
+            if len(analysis_matches) < 4000:
+                captured = capture_match(meta, match, file, line, language)
+                if captured:
+                    analysis_matches.append(captured)
+            continue
+        if meta.get('java_response_xss') and not valid_html_response(sources[file], match):
+            continue
+        key = ('java-response-xss' if meta.get('java_response_xss') else rule_id, file, line)
+        if key in seen:
+            continue
+        seen.add(key)
+        source = sources[file]
+        finding: dict = {"rule_id": rule_id, "file": file, "line": line,
+                   "language": language, "vuln_type": meta["vuln_type"],
+                   "message": messages[rule_id], "severity": "high",
+                   "confidence": meta["confidence"], "status": "candidate",
+                   "detection_source": "semgrep", "cwe": meta.get("cwe"),
+                   "excerpt": (source.splitlines()[line - 1] if 0 < line <= len(source.splitlines()) else "")[:300]}
+        finding.update(_route_hint(source, language, line))
+        findings.append(finding)
+        if MAX_FINDINGS and len(findings) >= MAX_FINDINGS:
+            limit_reached = True
             break
-        for batch in _batches(paths):
-            if limit_reached:
-                break
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试")
-            args = [str(core), "-json_nodots", "-rules", str(engine_rule_path), "-lang", language,
-                    "-j", "1", "-timeout", "3", "-timeout_threshold", "3", "-max_memory", "512",
-                    "-max_match_per_file", "100"] + ["./" + p.as_posix() for p in batch]
-            try:
-                result = subprocess.run(args, cwd=root, env=environment, text=True,
-                                        encoding="utf-8", errors="replace", capture_output=True,
-                                        timeout=remaining,
-                                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            except subprocess.TimeoutExpired as exc:
-                raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试") from exc
-            except OSError as exc:
-                raise ScannerError("engine_start_failed", "无法启动本地扫描引擎") from exc
-            try:
-                payload = json.loads(result.stdout)
-            except (ValueError, TypeError) as exc:
-                raise ScannerError("invalid_engine_output", "扫描引擎未返回有效 JSON 结果") from exc
-            if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
-                raise ScannerError("invalid_engine_output", "扫描引擎结果结构无效")
-            version = payload.get("version", version)
-            errors = payload.get("errors", [])
-            if any(e.get("error_type") == "Fatal error" for e in errors) or (result.returncode != 0 and not errors):
-                raise ScannerError("scan_failed", "扫描引擎执行失败，请检查本地规则或扫描环境")
-            for error in errors[:20]:
-                warnings.append("扫描不完整：" + str(error.get("error_type", "解析错误")))
-            for path in payload.get("paths", {}).get("scanned", []):
-                item = Path(path)
-                if item.is_absolute():
-                    try:
-                        item = item.relative_to(root)
-                    except ValueError:
-                        continue
-                scanned.add(item.as_posix().removeprefix("./"))
-            for match in payload["results"]:
-                rule_id = match.get("check_id") or match.get("rule_id")
-                if isinstance(rule_id, dict):
-                    rule_id = rule_id.get("id")
-                if rule_id not in metadata:
-                    continue
-                raw_path = Path(match.get("path", ""))
-                if raw_path.is_absolute():
-                    try:
-                        raw_path = raw_path.relative_to(root)
-                    except ValueError:
-                        continue
-                file = raw_path.as_posix().removeprefix("./")
-                if file not in sources:
-                    continue
-                line = int(match.get("start", {}).get("line", 1))
-                meta = metadata[rule_id]
-                if meta.get("analysis_role"):
-                    if len(analysis_matches) < 4000:
-                        captured = capture_match(meta, match, file, line, language)
-                        if captured:
-                            analysis_matches.append(captured)
-                    continue
-                if meta.get('java_response_xss') and not valid_html_response(sources[file], match):
-                    continue
-                key = ('java-response-xss' if meta.get('java_response_xss') else rule_id, file, line)
-                if key in seen:
-                    continue
-                seen.add(key)
-                source = sources[file]
-                finding = {"rule_id": rule_id, "file": file, "line": line,
-                           "language": language, "vuln_type": meta["vuln_type"],
-                           "message": messages[rule_id], "severity": "high",
-                           "confidence": meta["confidence"], "status": "candidate",
-                           "detection_source": "semgrep", "cwe": meta.get("cwe"),
-                           "excerpt": (source.splitlines()[line - 1] if 0 < line <= len(source.splitlines()) else "")[:300]}
-                finding.update(_route_hint(source, language, line))
-                findings.append(finding)
-                if MAX_FINDINGS and len(findings) >= MAX_FINDINGS:
-                    limit_reached = True
-                    break
     if limit_reached:
         warnings.append("发现数量超过上限，结果已截断")
     if temporary_rules:

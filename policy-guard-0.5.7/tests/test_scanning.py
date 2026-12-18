@@ -333,3 +333,31 @@ def test_invalid_scanner_output_is_an_error(tmp_path, monkeypatch):
     with pytest.raises(ScannerError) as error:
         scan_directory(tmp_path)
     assert error.value.code == "invalid_engine_output"
+
+
+@requires_engine
+def test_mixed_language_project_uses_single_targets_invocation(tmp_path, monkeypatch):
+    (tmp_path / "a.py").write_text(
+        "from flask import request\n@app.get('/users')\ndef users():\n    cursor.execute('SELECT * FROM t WHERE id=' + request.args['id'])\n",
+        encoding="utf-8")
+    (tmp_path / "b.js").write_text(
+        "app.get('/users', (req, res) => { db.query('SELECT * FROM t WHERE id=' + req.query.id); });\n",
+        encoding="utf-8")
+    (tmp_path / "c.php").write_text(
+        "<?php\nmysqli_query($db, 'SELECT * FROM t WHERE id=' . $_GET['id']);\n",
+        encoding="utf-8")
+    calls = []
+    real_run = scanner.subprocess.run
+
+    def recording(args, *a, **kw):
+        calls.append(args)
+        return real_run(args, *a, **kw)
+
+    monkeypatch.setattr(scanner.subprocess, "run", recording)
+    result = scan_directory(tmp_path)
+    assert result["status"] == "completed"
+    assert len(calls) == 1
+    assert "-targets" in calls[0] and "-lang" not in calls[0]
+    assert {f["file"]: f["vuln_type"] for f in result["findings"]} == {
+        "a.py": "sql_injection", "b.js": "sql_injection", "c.php": "sql_injection"}
+    assert result["languages"] == ["javascript", "php", "python"]

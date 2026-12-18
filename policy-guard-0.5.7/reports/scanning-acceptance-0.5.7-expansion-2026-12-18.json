@@ -1,6 +1,6 @@
 {
   "version": "0.5.7",
-  "evaluated_at_utc": "2026-12-18T07:18:18.533535+00:00",
+  "evaluated_at_utc": "2026-12-18T09:26:15.054373+00:00",
   "dataset_id": "policy-guard-internal-scanning-0.3.0",
   "manifest_sha256": "064b0dfbcf27e587211cf5eb5e7f7d2caebbb0e423f3bc3ad759aa31b1acb717",
   "labeling": "Internal source-semantics labels authored before engine observation; static candidate expectations, not proof of exploitability.",
@@ -8,7 +8,7 @@
   "engine_versions": [
     "1.182.1"
   ],
-  "scanner_adapter_sha256": "dea5c2f0a53a3e189b35edbeece9a9f9830201be69e002d9d86d14fb65a7eae3",
+  "scanner_adapter_sha256": "41293e23b9ab80d31f48e733dacf1d7f3065309565264f16cf7ddebaa65c255a",
   "analyzer_sha256": {
     "python_summary.py": "33d9cfcd26f939c62a03b7a25b00d7460500f3984aee75199df01527cd2dcaf8",
     "helper_summary.py": "db7539043215886ca46f7a85754f0a3050219664cbd096ab22766340c0acb5f2",
@@ -3280,7 +3280,7 @@
   ],
   "sample_hash_base": "/Users/rice/Downloads/monitor/agent/linux/policy-guard-0.5.7/samples/scanning_cases",
   "sample_hashes": {
-    "README.md": "7a6875a0e803d960a89740ba494c1d3bdf4db1737f13a1fb7e5c8bcfbc6ded51",
+    "README.md": "eed596f8c32b907cc889c803eadea7e7ae0761b44db95f2848c66db68935d322",
     "c_gap_owned_object/main.c": "f8871dbffdc2879de075682fb2299e4d7de88d5bb41f0e3b79b252ad630a89fd",
     "c_gap_use_after_free/main.c": "ad2d0975666e9f07a8f1ab00ffd008b854cf28a51eaf71903a4948822dd27d61",
     "c_memory_lifecycle_multi_2026_11_02/main.c": "00ae25f339171710cfdcf1c2a272491a0e4eb6b59cefc6ce00a4dbf00fe41027",

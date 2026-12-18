@@ -1,6 +1,6 @@
 {
   "version": "0.5.7",
-  "evaluated_at_utc": "2026-12-18T07:16:53.902741+00:00",
+  "evaluated_at_utc": "2026-12-18T09:26:20.751009+00:00",
   "metric_scope": {
     "generation": "非空策略、Host/路径与PoC一致、完整性通过、无冲突；有标注时核对策略类别/禁止类别/载荷字段/IPv6范围",
     "checks": "逐样本比对完整性问题码和冲突三元组；有精确标注时核对规则ID、严重度及重复次数",
@@ -14,10 +14,10 @@
     "distinct_strategy_types": 8,
     "strategy_type_usage": {
       "response_filter": 18,
-      "rate_limit": 104,
       "rasp_hook": 82,
       "block_uri": 127,
       "param_validate": 94,
+      "rate_limit": 104,
       "header_validate": 25,
       "block_ip": 83,
       "allowlist": 5
