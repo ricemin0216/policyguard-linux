@@ -3,8 +3,10 @@
 Exposes the same five integration routes the PolicyGuard service offers, backed by the
 configured engine (engine=local runs the vendored engine in-process), plus convenience
 routes: ``GET /healthz``, ``POST /api/v1/run`` (one-shot batch), ``POST /api/v1/scan``,
-the 0.5.7 ``/api/v1/code/*`` scan → patches/revisions workflow, ``GET /api/v1/tools`` and
-``POST /api/v1/tools/{name}``.
+the 0.5.7 ``/api/v1/code/*`` scan → patches/revisions workflow,
+``POST /api/v1/analyze/policy`` (strategy-analysis core delegated by the PolicyGuard
+system, optional local/intranet LLM with deterministic baseline fallback),
+``GET /api/v1/tools`` and ``POST /api/v1/tools/{name}``.
 
 No third-party web framework is required: a threaded ``http.server`` from the standard
 library keeps offline deployments dependency-free.
@@ -304,6 +306,9 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/api/v1/code/patches":
             self._code_patches()
             return
+        if path == "/api/v1/analyze/policy":
+            self._analyze_policy()
+            return
         if path == "/api/v1/evaluate":
             from .evaluation import evaluate_samples
 
@@ -403,6 +408,21 @@ class _Handler(BaseHTTPRequestHandler):
     def _code_patches(self) -> None:
         payload = self._read_json()
         self._json(200, generate_patch(payload))
+
+    def _analyze_policy(self) -> None:
+        from .analysis import AnalysisFailure, analyze_policy
+
+        payload = self._read_json()
+        if not isinstance(payload, dict):
+            raise ApiError(422, "a JSON object is required")
+        try:
+            result = analyze_policy(payload)
+        except AnalysisFailure as exc:
+            self._json(422, {"message": exc.message, "code": exc.code})
+            return
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        self._json(200, result)
 
     def _policies_export(self) -> None:
         from .policies import DOCX_MEDIA_TYPE, build_policy_docx

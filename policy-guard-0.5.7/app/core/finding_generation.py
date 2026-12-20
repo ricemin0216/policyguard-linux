@@ -2,6 +2,7 @@
 
 from urllib.parse import urlparse, urlunparse
 
+from app.core import agent_core
 from app.core.generator import generate_policy
 from app.core.registry import VULN_STRATEGY_MAP
 from app.core.target_binding import resolve_target
@@ -18,8 +19,22 @@ class GenerationFailure(ValueError):
         self.code = code
 
 
-def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dict:
+def _builtin_policy(scan: dict, finding: dict, vuln, path: str, method: str, ttl: int, confirmed: bool):
     from app.core.code_workflow import make_draft_policy, route_pattern
+
+    if confirmed:
+        policy = generate_policy(vuln)
+        policy.target_path_pattern = route_pattern(path)
+        policy.target_method = None if method == "*" else method
+        policy.ttl_hours = ttl
+        for rule in policy.rules:
+            rule.ttl_hours = ttl
+        return policy
+    return make_draft_policy(scan, finding, path, method, ttl)
+
+
+def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dict:
+    from app.core.code_workflow import route_pattern
 
     confirmed = bool(finding.get("vuln")) or scan.get("input_type") == "vulnerability_json"
     item = {"finding_id": finding["finding_id"], "finding": finding,
@@ -51,18 +66,36 @@ def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dic
             vuln = VulnRecord.model_validate(finding.get("vuln") or scan["vuln"])
             vuln.poc.uri = urlunparse(urlparse(vuln.poc.uri)._replace(path=path))
             vuln.poc.method = method
-            policy = generate_policy(vuln)
-            policy.target_path_pattern = route_pattern(path)
-            policy.target_method = None if method == "*" else method
-            policy.ttl_hours = ttl
-            for rule in policy.rules:
-                rule.ttl_hours = ttl
         else:
-            policy = make_draft_policy(scan, finding, path, method, ttl)
+            vuln = None
+        policy = None
+        if agent_core.enabled():
+            try:
+                policy, analysis = agent_core.propose_finding_policy(scan, finding, override, ttl)
+                policy = agent_core.align_finding_policy(policy, scan, finding, vuln, path, method, ttl, confirmed)
+                item['strategy_analysis'] = {"engine": "agent", "used": True, **(analysis or {})}
+            except agent_core.AgentCoreError as exc:
+                if not agent_core.fallback_enabled():
+                    raise GenerationFailure(exc.code, exc.message) from exc
+                item['strategy_analysis'] = {"engine": "agent", "used": False, "fallback": "builtin",
+                                             "error": {"code": exc.code, "message": exc.message}}
+                policy = None
+        if policy is None:
+            policy = _builtin_policy(scan, finding, vuln, path, method, ttl, confirmed)
         for rule in policy.rules:
             rule.conditions = scoped_conditions(rule.conditions, policy.target_path_pattern, policy.target_method)
         item['alternative_rules'] = separate_covered_alternatives(policy)
         validation = validate_policy(policy, vuln if confirmed else None)
+        if ((not validation.integrity_passed or not validation.conflict_free)
+                and item.get('strategy_analysis', {}).get('used') and agent_core.fallback_enabled()):
+            item['strategy_analysis'] = {"engine": "agent", "used": False, "fallback": "builtin",
+                                         "error": {"code": "AGENT_INVALID_POLICY",
+                                                   "message": "智能体返回的策略未通过系统校验，已回退内置算法"}}
+            policy = _builtin_policy(scan, finding, vuln, path, method, ttl, confirmed)
+            for rule in policy.rules:
+                rule.conditions = scoped_conditions(rule.conditions, policy.target_path_pattern, policy.target_method)
+            item['alternative_rules'] = separate_covered_alternatives(policy)
+            validation = validate_policy(policy, vuln if confirmed else None)
         item.update(policy=policy.model_dump(mode="json"), validation=validation.model_dump(mode="json"),
                     missing_fields=missing)
         if not validation.integrity_passed or not validation.conflict_free:

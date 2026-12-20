@@ -1,0 +1,429 @@
+"""Agent strategy-analysis core delegated by the PolicyGuard system.
+
+The PolicyGuard system keeps its backend/frontend unchanged and can delegate its
+policy-generation core to this Agent via ``POST /api/v1/analyze/policy``. Every call
+starts from the deterministic 0.5.7 engine baseline, then optionally asks a configured
+OpenAI-compatible LLM (local Ollama or intranet API) for a policy proposal plus a
+Chinese explanation. Proposals must pass the engine validator; multiple rounds
+(``rounds``, 1-5) are decided by majority vote; any failure falls back to the baseline
+so the deterministic result and the system's validation gate always remain.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from collections import Counter
+from urllib.parse import urlparse, urlunparse
+
+import httpx
+
+from policyguard_engine import ENGINE_VERSION
+from policyguard_engine.core.finding_generation import generate_finding
+from policyguard_engine.core.generator import generate_policy
+from policyguard_engine.core.http_scope import scoped_conditions
+from policyguard_engine.core.validator import validate_policy
+from policyguard_engine.models.policy import Policy
+from policyguard_engine.models.vuln import VulnRecord
+
+from .type_aliases import JsonDict
+
+MAX_ROUNDS = 5
+_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+
+
+class AnalysisFailure(ValueError):
+    """Engine-level analysis failure carrying a stable error code."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+def _analysis_mode() -> str:
+    mode = (os.environ.get("PG_AGENT_ANALYSIS_MODE") or "auto").strip().lower() or "auto"
+    if mode not in {"auto", "engine", "llm"}:
+        raise ValueError("PG_AGENT_ANALYSIS_MODE 必须是 auto、engine 或 llm")
+    return mode
+
+
+def _parse_rounds(value: object) -> int:
+    raw: object = value if value is not None else os.environ.get("PG_AGENT_ANALYSIS_ROUNDS", "1")
+    if isinstance(raw, bool):
+        raise ValueError("rounds 必须为 1 到 5 的整数")
+    if isinstance(raw, int):
+        rounds = raw
+    elif isinstance(raw, str) and raw.strip().isdigit():
+        rounds = int(raw.strip())
+    else:
+        raise ValueError("rounds 必须为 1 到 5 的整数")
+    if not 1 <= rounds <= MAX_ROUNDS:
+        raise ValueError("rounds 必须为 1 到 5 的整数")
+    return rounds
+
+
+def _parse_ttl(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 168:
+        raise ValueError("ttl_hours 必须为 1 到 168 的整数")
+    return value
+
+
+def _llm_config() -> tuple[str, str, str | None] | None:
+    base_url = (os.environ.get("PG_AGENT_LLM_BASE_URL") or "").strip().rstrip("/")
+    model = (os.environ.get("PG_AGENT_LLM_MODEL") or "").strip()
+    if not base_url or not model:
+        return None
+    api_key = (os.environ.get("PG_AGENT_LLM_API_KEY") or "").strip() or None
+    return base_url, model, api_key
+
+
+def _align_to_baseline(proposal: Policy, baseline: Policy) -> Policy:
+    """Keep system-owned identity/scope/TTL and re-apply route scope to LLM rules."""
+    proposal.policy_id = baseline.policy_id
+    proposal.vuln_id = baseline.vuln_id
+    proposal.vuln_type = baseline.vuln_type
+    proposal.target_host = baseline.target_host
+    proposal.target_path = baseline.target_path
+    proposal.target_method = baseline.target_method
+    proposal.target_path_pattern = baseline.target_path_pattern
+    proposal.ttl_hours = baseline.ttl_hours
+    for rule in proposal.rules:
+        rule.ttl_hours = baseline.ttl_hours
+        rule.conditions = scoped_conditions(rule.conditions, baseline.target_path_pattern, baseline.target_method)
+    return proposal
+
+
+def _proposal_valid(policy: Policy, vuln: VulnRecord | None) -> bool:
+    report = validate_policy(policy, vuln)
+    return report.integrity_passed and report.conflict_free
+
+
+def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
+    baseline_text = json.dumps(baseline.model_dump(mode="json"), ensure_ascii=False)[:12000]
+    return (
+        "你是 PolicyGuard 的临时防护策略分析智能体。请基于给定事实与规则引擎基线策略，"
+        "只输出一个 JSON 对象（不要输出 JSON 以外的文字），格式：\n"
+        '{"explanation": "中文说明（不超过220字）：策略针对的代码块/位置（文件:行号或接口路由）、'
+        '核心规则如何阻断或缓解，以及验证边界。", "policy": {完整 Policy IR 对象}}\n'
+        "要求：\n"
+        "1) policy 是对基线策略的完整替代提案，必须保持相同的 policy_id/vuln_id/vuln_type/"
+        "target_host/target_path/target_method/target_path_pattern；每条规则需包含 rule_id、type、"
+        "conditions、action、priority、ttl_hours、products、stage。\n"
+        "2) conditions.field 仅限 ip / uri / method / param:<名称> / header:<名称> / body / rate / hook；"
+        "action 仅限 deny/allow/log/sanitize；products 仅限 waf/rasp/api_gateway。\n"
+        "3) 系统会用规则引擎重新校验：覆盖度、完整性或冲突任一不通过即回退基线策略。\n"
+        "4) 若没有把握改进基线策略，可省略 policy 字段，仅返回 explanation，系统会沿用基线策略。\n\n"
+        "输入事实：\n" + json.dumps(facts, ensure_ascii=False)[:8000]
+        + "\n\n规则引擎基线策略：\n" + baseline_text
+    )
+
+
+def _llm_chat(base_url: str, model: str, api_key: str | None, prompt: str) -> str:
+    url = base_url.rstrip("/")
+    if not url.endswith("/chat/completions"):
+        url += "/chat/completions"
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    host = (urlparse(url).hostname or "").lower()
+    try:
+        with httpx.Client(timeout=60.0, trust_env=host not in _LOOPBACK) as client:
+            response = client.post(
+                url,
+                headers=headers,
+                json={
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0,
+                },
+            )
+            response.raise_for_status()
+            data = response.json()
+    except Exception as exc:
+        raise RuntimeError(f"{type(exc).__name__}: {exc}") from exc
+    try:
+        content = data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise RuntimeError("LLM 响应缺少 choices[0].message.content") from exc
+    if not isinstance(content, str) or not content.strip():
+        raise RuntimeError("LLM 响应内容为空")
+    return content
+
+
+def _extract_json(text: str) -> JsonDict | None:
+    candidates = [match.group(1).strip() for match in _FENCE.finditer(text)]
+    candidates.append(text.strip())
+    start, end = text.find("{"), text.rfind("}")
+    if 0 <= start < end:
+        candidates.append(text[start:end + 1])
+    for candidate in candidates:
+        if not candidate:
+            continue
+        try:
+            value = json.loads(candidate)
+        except ValueError:
+            continue
+        if isinstance(value, dict):
+            return value
+    return None
+
+
+def _propose_round(
+    base_url: str, model: str, api_key: str | None, prompt: str,
+    baseline: Policy, vuln: VulnRecord | None,
+) -> tuple[Policy | None, str | None, str | None]:
+    """Return ``(valid_policy, explanation, error_code)`` for one LLM round."""
+    try:
+        text = _llm_chat(base_url, model, api_key, prompt)
+    except Exception:
+        return None, None, "llm-error"
+    data = _extract_json(text)
+    if data is None:
+        return None, None, "invalid-json"
+    raw_explanation = data.get("explanation")
+    explanation: str | None = None
+    if isinstance(raw_explanation, str) and raw_explanation.strip():
+        explanation = raw_explanation.strip()[:1000]
+    raw_policy = data.get("policy")
+    if raw_policy is None:
+        return None, explanation, None if explanation else "empty-response"
+    if not isinstance(raw_policy, dict):
+        return None, explanation, "invalid-policy"
+    try:
+        proposal = Policy.model_validate(raw_policy)
+    except Exception:
+        return None, explanation, "invalid-policy"
+    proposal = _align_to_baseline(proposal, baseline)
+    if not _proposal_valid(proposal, vuln):
+        return None, explanation, "invalid-policy"
+    return proposal, explanation, None
+
+
+def _pick_explanation(items: list[str]) -> str | None:
+    if not items:
+        return None
+    counts = Counter(items)
+    best = max(counts.values())
+    return next(item for item in items if counts[item] == best)
+
+
+def _fingerprint(policy: Policy) -> str:
+    value = policy.model_dump(mode="json", exclude={"generated_at"})
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _majority(policies: list[Policy]) -> tuple[Policy, int]:
+    counts: dict[str, int] = {}
+    first: dict[str, Policy] = {}
+    order: list[str] = []
+    for policy in policies:
+        key = _fingerprint(policy)
+        if key not in counts:
+            counts[key] = 0
+            first[key] = policy
+            order.append(key)
+        counts[key] += 1
+    best = max(counts.values())
+    winner = next(key for key in order if counts[key] == best)
+    return first[winner], best
+
+
+def _engine_analysis(requested: str) -> JsonDict:
+    return {
+        "engine": "agent",
+        "engine_version": ENGINE_VERSION,
+        "requested_mode": requested,
+        "mode": "engine",
+        "policy_source": "engine-baseline",
+        "model": None,
+        "rounds": 1,
+        "valid_rounds": 0,
+        "agreement": 0,
+        "stable": False,
+        "explanation": None,
+        "fallback_reason": None,
+        "round_errors": None,
+    }
+
+
+def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[str],
+                errors: list[str], rounds: int, model: str, requested: str) -> JsonDict:
+    explanation = _pick_explanation(explanations)
+    analysis: JsonDict = {
+        "engine": "agent",
+        "engine_version": ENGINE_VERSION,
+        "requested_mode": requested,
+        "model": model,
+        "rounds": rounds,
+        "round_errors": errors or None,
+    }
+    if proposals:
+        chosen, agreement = _majority(proposals)
+        analysis.update({
+            "mode": "llm",
+            "policy_source": "llm-majority" if agreement > 1 else "llm-proposal",
+            "valid_rounds": len(proposals),
+            "agreement": agreement,
+            "stable": agreement * 2 > rounds,
+            "explanation": explanation,
+            "fallback_reason": None,
+        })
+        return {"policy": chosen.model_dump(mode="json"), "analysis": analysis}
+    if explanation is not None:
+        analysis.update({
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": False,
+            "explanation": explanation,
+            "fallback_reason": None,
+        })
+        return {"policy": baseline.model_dump(mode="json"), "analysis": analysis}
+    reason = "llm-error" if errors and all(code == "llm-error" for code in errors) else "invalid-proposals"
+    analysis.update({
+        "mode": "engine-fallback",
+        "policy_source": "engine-baseline",
+        "valid_rounds": 0,
+        "agreement": 0,
+        "stable": False,
+        "explanation": None,
+        "fallback_reason": reason,
+    })
+    return {"policy": baseline.model_dump(mode="json"), "analysis": analysis}
+
+
+def _vuln_facts(vuln: VulnRecord) -> JsonDict:
+    return {
+        "kind": "vulnerability",
+        "vulnerability": {
+            "vuln_id": vuln.vuln_id,
+            "vuln_type": vuln.vuln_type,
+            "title": vuln.title,
+            "cwe": vuln.cwe,
+            "target_host": vuln.target.host,
+            "method": vuln.poc.method,
+            "uri": vuln.poc.uri,
+            "query": vuln.poc.query,
+            "body": (vuln.poc.body or "")[:500],
+            "description": (vuln.description or "")[:500],
+        },
+    }
+
+
+def _finding_facts(scan: JsonDict, finding: JsonDict, vuln: VulnRecord | None) -> JsonDict:
+    facts: JsonDict = {"kind": "finding"}
+    for key in ("project_id", "target_base_url", "target_status", "input_type"):
+        if scan.get(key) is not None:
+            facts[key] = scan[key]
+    meta: JsonDict = {}
+    for key in ("finding_id", "file", "line", "language", "vuln_type", "severity", "message",
+                "route", "method", "status", "cwe", "excerpt"):
+        value = finding.get(key)
+        if value is None:
+            continue
+        meta[key] = value[:300] if key == "excerpt" and isinstance(value, str) else value
+    facts["finding"] = meta
+    if vuln is not None:
+        facts["vulnerability"] = _vuln_facts(vuln)["vulnerability"]
+    return facts
+
+
+def _finding_vuln(scan: JsonDict, finding: JsonDict, baseline: Policy) -> VulnRecord | None:
+    confirmed = bool(finding.get("vuln")) or scan.get("input_type") == "vulnerability_json"
+    if not confirmed:
+        return None
+    vuln = VulnRecord.model_validate(finding.get("vuln") or scan["vuln"])
+    path = baseline.target_path or "/"
+    vuln.poc.uri = urlunparse(urlparse(vuln.poc.uri)._replace(path=path))
+    vuln.poc.method = baseline.target_method or "*"
+    return vuln
+
+
+def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
+                           llm: tuple[str, str, str | None] | None) -> JsonDict:
+    raw = payload.get("vuln")
+    if not isinstance(raw, dict):
+        raise ValueError("缺少 vuln 对象（VulnRecord JSON）")
+    try:
+        vuln = VulnRecord.model_validate(raw)
+    except Exception as exc:
+        raise ValueError("vuln 字段不完整或类型不正确") from exc
+    baseline = generate_policy(vuln)
+    if llm is None:
+        return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested)}
+    base_url, model, api_key = llm
+    prompt = _build_prompt(_vuln_facts(vuln), baseline)
+    proposals: list[Policy] = []
+    explanations: list[str] = []
+    errors: list[str] = []
+    for _ in range(rounds):
+        proposal, explanation, error = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+        if explanation is not None:
+            explanations.append(explanation)
+        if proposal is not None:
+            proposals.append(proposal)
+        if error is not None:
+            errors.append(error)
+    return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested)
+
+
+def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
+                     llm: tuple[str, str, str | None] | None) -> JsonDict:
+    scan = payload.get("scan")
+    finding = payload.get("finding")
+    if not isinstance(scan, dict) or not isinstance(finding, dict):
+        raise ValueError("scan 与 finding 必须都是 JSON 对象")
+    override = payload.get("override")
+    if override is None:
+        override = {}
+    if not isinstance(override, dict):
+        raise ValueError("override 必须是 JSON 对象")
+    ttl = _parse_ttl(payload.get("ttl_hours", 72))
+    baseline_item = generate_finding(scan, finding, override, ttl)
+    if baseline_item.get("generation_status") == "failed":
+        error = baseline_item.get("error") or {}
+        raise AnalysisFailure(str(error.get("code") or "GENERATION_FAILED"),
+                              str(error.get("message") or "策略基线生成失败"))
+    baseline = Policy.model_validate(baseline_item["policy"])
+    if llm is None:
+        return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested)}
+    vuln = _finding_vuln(scan, finding, baseline)
+    base_url, model, api_key = llm
+    prompt = _build_prompt(_finding_facts(scan, finding, vuln), baseline)
+    proposals: list[Policy] = []
+    explanations: list[str] = []
+    errors: list[str] = []
+    for _ in range(rounds):
+        proposal, explanation, error = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+        if explanation is not None:
+            explanations.append(explanation)
+        if proposal is not None:
+            proposals.append(proposal)
+        if error is not None:
+            errors.append(error)
+    return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested)
+
+
+def analyze_policy(payload: JsonDict) -> JsonDict:
+    """Analyze one finding or confirmed vulnerability and return ``{policy, analysis}``."""
+    if not isinstance(payload, dict):
+        raise ValueError("请求体必须是 JSON 对象")
+    kind = payload.get("kind")
+    if kind is None:
+        kind = "finding" if "finding" in payload else ("vulnerability" if "vuln" in payload else None)
+    if kind not in {"finding", "vulnerability"}:
+        raise ValueError("kind 必须是 finding 或 vulnerability")
+    rounds = _parse_rounds(payload.get("rounds"))
+    requested = _analysis_mode()
+    llm = _llm_config()
+    if requested == "llm" and llm is None:
+        raise ValueError("PG_AGENT_ANALYSIS_MODE=llm 需要配置 PG_AGENT_LLM_BASE_URL 与 PG_AGENT_LLM_MODEL")
+    active_llm = llm if requested in {"auto", "llm"} else None
+    if kind == "vulnerability":
+        return _analyze_vulnerability(payload, rounds, requested, active_llm)
+    return _analyze_finding(payload, rounds, requested, active_llm)

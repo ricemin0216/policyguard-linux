@@ -105,6 +105,10 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp   # MCP stdio，本地引擎
 `remote`（默认）仍通过五个对接接口调用 PolicyGuard 服务。接口、环境变量、离线包与验证记录见
 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 
+### 系统核心算法对接（系统保留前后端，策略生成委托 Agent）
+
+PolicyGuard 系统（`policy-guard-0.5.7/`）保留原后端与前端页面不变，设置 `POLICY_GUARD_CORE_BACKEND=agent` + `POLICY_GUARD_AGENT_URL=http://127.0.0.1:27100`（可选 `POLICY_GUARD_AGENT_TOKEN`、`POLICY_GUARD_AGENT_FALLBACK=builtin|none`、`POLICY_GUARD_AGENT_TIMEOUT_SECONDS`），即可把策略生成核心交给本 Agent 的 `POST /api/v1/analyze/policy`；系统仍负责身份/作用域/TTL 对齐、完整性/冲突校验、渲染、打包、报告、审批门与全部页面路由。Agent 每轮先从 0.5.7 引擎基线出发，可选调用本地/内网 OpenAI 兼容 LLM（`PG_AGENT_LLM_*`）给出策略提案与中文解释，按 `PG_AGENT_ANALYSIS_ROUNDS`（1–5）多轮多数表决，未通过校验或任何失败回退基线。详见 [docs/系统智能体核心算法对接.md](docs/系统智能体核心算法对接.md)。
+
 ### 离线独立部署（其他离线计算机）
 
 在**同 OS/架构的在线构建机**运行：
@@ -301,6 +305,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ## 已验证
 
+- 2026-12-20 系统核心算法委托 Agent（v0.24.0）：PolicyGuard 系统保留后端与前端，新增可切换核心算法后端（`POLICY_GUARD_CORE_BACKEND=agent`、`POLICY_GUARD_AGENT_URL`、`POLICY_GUARD_AGENT_TOKEN`、`POLICY_GUARD_AGENT_FALLBACK=builtin|none`、`POLICY_GUARD_AGENT_TIMEOUT_SECONDS`）——`app/core/finding_generation.py`（源码/JSON 上传修订与集成任务）与 `app/api/routes_generate.py`（`POST /api/v1/policies/generate`）把“策略生成核心”委托给 Agent 的 `POST /api/v1/analyze/policy`，返回的 Policy 仅采用 `rules`，由系统强制覆盖身份/作用域/TTL 后照常校验、渲染、打包、报告与审批；默认 `builtin` 输出与历史一致。Agent 新增 `policyguard_agent/analysis.py`：每轮先建 0.5.7 引擎基线，`PG_AGENT_ANALYSIS_MODE=auto|engine|llm` 控制可选 OpenAI 兼容 LLM（`PG_AGENT_LLM_BASE_URL`/`PG_AGENT_LLM_MODEL`/`PG_AGENT_LLM_API_KEY`，本地 Ollama 或内网 API）策略提案与中文解释，`PG_AGENT_ANALYSIS_ROUNDS`/请求 `rounds`（1–5）按规则指纹多数表决（`agreement`/`stable`），提案必须通过结构校验、基线路由重限定与 `validate_policy`，失败或无有效提案回退基线（`mode=engine-fallback`/`llm-explanation`，`fallback_reason`、`round_errors` 可追溯）；本地 HTTP 新增 `POST /api/v1/analyze/policy`（参数/引擎错误 422，计入 `generate` 限速桶），`analysis` 暴露 `engine/engine_version/requested_mode/mode/model/rounds/valid_rounds/agreement/stable/policy_source/explanation/fallback_reason/round_errors`；新增 `tests/test_analysis.py`（11 项）、`tests/test_analysis_api.py`（3 项）与系统 `tests/test_agent_core_backend.py`（8 项）；系统 pytest **221 passed, 1 warning**，Agent pytest **355 passed, 3 skipped**，mypy strict **73 源文件 0 错误**；真实跨进程联调 `pg-agent serve`（engine=local）← 系统 `generate_finding` 通过；详见 `docs/系统智能体核心算法对接.md`；版本 0.24.0。
 - 2026-12-20 统一策略工具面（v0.23.0）：`policyguard_agent/policies.py` 新增 `render_policy_document`，`generate_policy_document` 增加可选 `ttl_hours`（MCP/CLI 扩展，HTTP 契约不变）；MCP `pg_generate_policy` 新增 `targets`（默认 `all`）/`existing_rules` 并复用 `generate_policy_document`，`pg_validate_policy` 新增 `vuln_path`/`existing_rules` 并复用 `validate_policy_document`，`pg_render_policy` 复用 `render_policy_document`（保留原返回字段与默认渲染四类）；CLI 新增 `pg-agent generate --vuln ... [--targets ...] [--existing-rules ...] [--ttl-hours N] [--out FILE] [--policy-out FILE] [--json]`、`pg-agent validate --policy ... [--vuln ...] [--existing-rules ...] [--json]`（存在完整性问题或冲突时退出码 1）、`pg-agent render --policy ... --target ... [--out FILE] [--json]`；新增 `tests/test_policy_cli.py`（4 项：CLI 生成/参数错误与 `--policy-out` 串联校验渲染、validate 干净策略与金标准 case02/case06 退出码、render 四目标输出/写文件、MCP 与 CLI 同输入输出归一化时间戳后一致），`tests/test_mcp_policy_tools.py` 增加 `targets`/`existing_rules`/`vuln_path`/非法参数用例（7 项）；系统 0.5.7 pytest **213 passed, 1 warning**（系统未改动），Agent pytest **341 passed, 3 skipped**，mypy strict 72 源文件 0 错误；CI/Release 离线包冒烟新增死代理环境 `generate`/`validate`/`render`；版本 0.23.0。
 - 2026-12-18 真实源码泛化增强：扫描器新增 C++（`.cpp/.cc/.cxx/.hpp/.hh/.h` → `cpp`）、Rust（`.rs`）、C#（`.cs`）支持并同步上传契约/说明正则/静态页/采样脚本，`vuln_sources_300` 覆盖 295/300→**300/300**（313,169 受支持文件 / 2,573.2 MB，支持 10 类语言）；规则 28→**40**（新增 C++ sql/rce/path_traversal 3 条、Rust sql/rce/path_traversal/ssrf 4 条、C# sql/rce/path_traversal/ssrf/xss 5 条，均只做有界候选提示）；扫描默认跳过测试目录/测试文件（`test/tests/__tests__/spec/specs/testdata/test_data/fixtures/autotests` 及 `test_*`、`*_test.go`、`*.test.js`、`*Test.java`、`conftest.py` 等），新增 `include_tests` 预算（`POLICY_GUARD_SCAN_INCLUDE_TESTS`/`PG_AGENT_SCAN_INCLUDE_TESTS`、CLI `--include-tests`、MCP `pg_scan_source.include_tests`、HTTP `scan_include_tests`）；`max_match_per_file` 默认 100→**1000**；类别语义新增 Go `InsecureSkipVerify` → `insecure_tls`、PHP 直接 `unserialize($_GET/...)`→`deserialization` / `CURLOPT_SSL_VERIFYPEER|VERIFYHOST` 关闭→`insecure_tls` / 敏感函数内 `rand/mt_rand`→`weak_randomness`、JS/TS `rejectUnauthorized: false`/`NODE_TLS_REJECT_UNAUTHORIZED=0`→`insecure_tls`；真实源码同 32 例队列 parent 快照复测 completed **31/32**（旧 28/32）、partial 1（harfbuzz C++ 头文件 PartialParsing）、error 0，耗时 54.8s，11 条候选（`use_after_free` 6、`insecure_tls` 4[oauth2-proxy 真实代码，2 条位于修复改动文件]、`sensitive_data_exposure` 1）；5 例原零支持样本（KDE C++、3 Rust、1 C#）探针 4 completed/1 partial（>2 MiB 文件跳过）；310 例冻结合成样本仍 **310/310 精确一致**；新增 3 项引擎测试与 2 项本地扫描切换测试；系统 pytest **213 passed, 1 warning**（系统同步改动），Agent pytest **336 passed, 3 skipped**，mypy strict 72 源文件 0 错误；详见 `docs/agent_real_source_baseline_expanded_2026-12-18.md`；版本 0.22.0。
 - 2026-12-18 策略生成与校验端点迁移：本地 HTTP 新增 `POST /api/v1/policies/generate` 与 `POST /api/v1/policies/validate`，与 0.5.7 同请求/响应契约——generate 请求 `{vuln, targets?, existing_rules?}`（`targets` 默认 `["abstract"]`，`all` 展开四类）返回 `{policy, validation, rendered}`；validate 请求 `{policy, vuln?, existing_rules?}` 返回 `ValidationReport`；非法请求 422，限速桶 `generate`；`policyguard_agent/policies.py` 新增 `generate_policy_document`/`validate_policy_document` 并复用 vuln/targets/existing_rules 解析；与系统同输入端点输出对比一致（仅生成时间/到期时间戳不同）；新增 `tests/test_policies_endpoints.py`（4 项：默认与 all/modsecurity+apisix 目标生成、参数校验 422、金标准 TTL_MISSING/CONTRADICT 校验与干净策略回环、限速桶）；MCP `pg_generate_policy`/`pg_validate_policy` 与 `/api/v1/tools/*` 保持可用；系统 pytest **210 passed, 1 warning**（系统未改动），Agent pytest **331 passed, 3 skipped**，mypy strict 72 源文件 0 错误；至此 0.5.7 除登录/管理后台/静态 UI 外的 `/api/v1` 路由全部迁移到 Agent；版本 0.21.0。
@@ -346,7 +351,8 @@ policyguard-agent/
   policyguard_agent/
     client.py        五个对接接口客户端 + build_client 工厂（remote/local）
     local_engine.py  进程内本地引擎后端（engine=local，与 client 同 6 方法）
-    local_api.py     本地 HTTP API（pg-agent serve：5 契约接口 + /api/v1/run + tools）
+    local_api.py     本地 HTTP API（pg-agent serve：5 契约接口 + /api/v1/run + /api/v1/analyze/policy + tools）
+    analysis.py      策略分析核心（系统核心算法委托：0.5.7 基线 + 可选 LLM 提案/解释、多轮多数、校验门与回退）
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
@@ -359,7 +365,7 @@ policyguard-agent/
     stub.py          契约兼容的本地测试服务
     demo.py          离线自检
   policyguard_engine/ vendored PolicyGuard 0.5.7 引擎（scanning/generator/validator/renderers/patch_reports + assets）
-  tests/             341 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
+  tests/             355 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
   scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh
   examples/          示例源码、缺陷集、MCP 配置
   docs/              验收记录、本地引擎与离线部署说明
@@ -371,6 +377,7 @@ policyguard-agent/
 - 服务端 worker 默认 1，压测前不要把 Agent 并发开大。
 - MCP 目前是 stdio；需要 HTTP/SSE 传输可在 `mcp_server.py` 外加一层，不影响工具层。
 - 可选的 LLM 审核（CLI `--advise` 或 MCP `pg_advise`，`PG_AGENT_LLM_*`）只输出提示，不参与执行，不改变确定性与审批/部署行为。
+- 系统核心算法委托（`POLICY_GUARD_CORE_BACKEND=agent`，v0.24.0）：只替换策略生成核心（finding 生成与 `/api/v1/policies/generate`），静态扫描/说明解析、校验/渲染/报告、审批门与全部页面路由仍在系统；LLM 未配置或失败时回退 0.5.7 基线策略（`llm-explanation` 仅返回解释）；多轮表决是规则指纹多数启发式而非置信度；LLM 只收到 finding 元数据与至多 300 字 `excerpt`，不读取完整源码。详见 [docs/系统智能体核心算法对接.md](docs/系统智能体核心算法对接.md)。
 - 交付包会保留在运行目录，源码 ZIP 由服务端持久化；上线前需约定保留期与访问控制。
 - 本地引擎（`--engine local`）是 PolicyGuard 0.5.7 的 vendor 副本；`pg-agent scan` / `POST /api/v1/scan` / `POST /api/v1/code/scan` 需要 `semgrep-core`；
   0.5.7 除登录/管理后台/静态 UI 外的 `/api/v1` 路由已全部迁移：五个对接接口、`/api/v1/code/*` 批量上传与修订工作流、`/api/v1/run`、`/api/v1/scan`、`/api/v1/evaluate`、`/api/v1/strategy-types`、`/api/v1/policies/generate|validate|export`（docx）；网页 UI、登录与管理后台未迁移。

@@ -54,6 +54,7 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 ## 部署方式
 
 - 单机离线 / 本地引擎：`pg-agent run --engine local` / `pg-agent serve`（无需服务、网关、Token）
+- 系统保留前后端 + 核心算法委托 Agent：启动 `pg-agent serve --port 27100`，系统设置 `POLICY_GUARD_CORE_BACKEND=agent` + `POLICY_GUARD_AGENT_URL=http://127.0.0.1:27100`（可选 `POLICY_GUARD_AGENT_TOKEN`/`POLICY_GUARD_AGENT_FALLBACK=builtin|none`）即可把策略生成核心交给 Agent；校验/渲染/打包/报告/审批与全部页面路由仍在系统；见 [policyguard-agent/docs/系统智能体核心算法对接.md](policyguard-agent/docs/系统智能体核心算法对接.md)
 - 系统 + 参考网关（Linux 无 Docker）：[policyguard-agent/deploy/linux/README.md](policyguard-agent/deploy/linux/README.md)（init/start/status/stop + systemd）
 - 系统单跑（Linux 无 Docker）：[policy-guard-0.5.7/deploy/linux/README.md](policy-guard-0.5.7/deploy/linux/README.md)
 - 生产加固：[policyguard-agent/deploy/prod/README.md](policyguard-agent/deploy/prod/README.md)（nginx TLS + Token + IP 白名单）；Windows：[deploy/windows/README.md](policyguard-agent/deploy/windows/README.md)
@@ -62,9 +63,9 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
-- Agent mypy strict 类型检查（`policyguard_agent/` 30 + vendored `policyguard_engine/` 42 = 72 个源文件 0 错误）
-- Agent 全量 pytest（341 项，含 107 项从系统迁移的引擎测试、扩样与 Go 回归测试（20 个 2026-12-18 新增扫描案例 + 12 个 Go 案例 / 12 条合成确认记录 / 12 个精确策略案例）、真实源码泛化测试（C++/Rust/C# 扩展与规则、Go/PHP/JS 类别语义、测试文件排除与 include_tests 切换）、扫描预算与 partial 诊断测试、评估接口与策略类型测试（7 项）、策略 Word 导出测试（6 项）、策略生成/校验端点测试（4 项）、策略 CLI 与 MCP/CLI 共享实现测试（4 项）、17 项运维命令测试（`doctor`/`runs`/`report`/`prune`）、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
-- 系统 0.5.7 测试（Linux，213 项）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
+- Agent mypy strict 类型检查（`policyguard_agent/` 31 + vendored `policyguard_engine/` 42 = 73 个源文件 0 错误）
+- Agent 全量 pytest（355 项，含 107 项从系统迁移的引擎测试、扩样与 Go 回归测试（20 个 2026-12-18 新增扫描案例 + 12 个 Go 案例 / 12 条合成确认记录 / 12 个精确策略案例）、真实源码泛化测试（C++/Rust/C# 扩展与规则、Go/PHP/JS 类别语义、测试文件排除与 include_tests 切换）、扫描预算与 partial 诊断测试、评估接口与策略类型测试（7 项）、策略 Word 导出测试（6 项）、策略生成/校验端点测试（4 项）、策略 CLI 与 MCP/CLI 共享实现测试（4 项）、策略分析核心与系统核心算法委托测试（14 项：引擎基线/LLM 多轮多数/校验门/回退/本地 API/限速桶）、17 项运维命令测试（`doctor`/`runs`/`report`/`prune`）、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
+- 系统 0.5.7 测试（Linux，221 项，含 `tests/test_agent_core_backend.py` 8 项系统→Agent 委托/对齐/回退/严格模式）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
 - 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/doctor/run/runs/scan/evaluate/strategy-types/export-docx/generate/validate/render` → 上传三平台离线包 artifact
 
@@ -76,4 +77,5 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 - 未配置目标地址/路由的缺陷输出 `TEMPLATE`（待绑定模板），不伪造地址；静态扫描结果为候选发现，不代表漏洞已确认或代码安全。
 - 本地引擎为 0.5.7 vendor 副本（`ENGINE_VERSION = "0.5.7"`）；`pg-agent serve` 默认只监听回环、未启用鉴权，支持 `--api-token` Bearer 鉴权、`--tls-cert/--tls-key` HTTPS 与 `--http-rate-limit/--http-route-limits` 路由桶限速。
 - 扫描支持 10 类语言（Python/Java/JavaScript/TypeScript/PHP/C/C++/Go/Rust/C#）；默认排除测试目录/测试文件（`--include-tests`/`include_tests` 可包含），`vuln_sources_300` 覆盖 300/300 样本；40 条本地 Semgrep 规则（新增 C++ 3、Rust 4、C# 5 条）。
-- 0.5.7 除登录/管理后台/静态 UI 外的 `/api/v1` 路由已全部迁移到本地 HTTP：五个对接接口、`/api/v1/code/*` 批量上传与修订工作流、`/api/v1/run`、`/api/v1/scan`、`/api/v1/evaluate`、`/api/v1/strategy-types`、`/api/v1/policies/generate|validate|export`（Word 经 `python-docx`）；同时提供 CLI `evaluate`/`strategy-types`/`generate`/`validate`/`render`/`export-docx` 与 MCP `pg_evaluate`/`pg_strategy_types`/`pg_export_policy`/`pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`；网页 UI、登录与管理后台未迁移。
+- 0.5.7 除登录/管理后台/静态 UI 外的 `/api/v1` 路由已全部迁移到本地 HTTP：五个对接接口、`/api/v1/code/*` 批量上传与修订工作流、`/api/v1/run`、`/api/v1/scan`、`/api/v1/evaluate`、`/api/v1/strategy-types`、`/api/v1/policies/generate|validate|export`（Word 经 `python-docx`）与 `POST /api/v1/analyze/policy`（系统核心算法委托）；同时提供 CLI `evaluate`/`strategy-types`/`generate`/`validate`/`render`/`export-docx` 与 MCP `pg_evaluate`/`pg_strategy_types`/`pg_export_policy`/`pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`；网页 UI、登录与管理后台未迁移。
+- 系统核心算法委托（v0.24.0，`POLICY_GUARD_CORE_BACKEND=agent`）：仅替换策略生成核心（finding 生成与 `/api/v1/policies/generate`），静态扫描/校验/渲染/报告/审批与全部页面路由仍在系统；Agent 侧未配置 LLM 或 LLM/校验失败时回退 0.5.7 引擎基线；LLM 为可选增强（本地 Ollama 或内网 OpenAI 兼容 API），多轮表决是规则指纹多数启发式，不是统计置信度；LLM 仅收到 finding 元数据与至多 300 字 `excerpt`。

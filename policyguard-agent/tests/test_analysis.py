@@ -1,0 +1,330 @@
+"""Strategy-analysis core (policyguard_agent.analysis): engine baseline, LLM rounds, gates, fallback."""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from policyguard_agent.analysis import AnalysisFailure, analyze_policy
+from policyguard_agent.serve_guard import route_bucket
+from policyguard_engine.core.code_workflow import vulnerability_json_scan
+from policyguard_engine.core.finding_generation import generate_finding
+from policyguard_engine.core.generator import generate_policy
+from policyguard_engine.models.vuln import VulnRecord
+
+ROOT = Path(__file__).resolve().parents[1]
+VULN_SAMPLE = ROOT / "tests" / "engine" / "data" / "samples" / "vulns" / "sql_injection_query.json"
+
+
+def _vuln() -> dict:
+    return json.loads(VULN_SAMPLE.read_text(encoding="utf-8"))
+
+
+def _confirmed_payload() -> dict:
+    vuln = VulnRecord.model_validate(_vuln())
+    member = vulnerability_json_scan(vuln, "vuln.json")
+    finding = dict(member["findings"][0])
+    finding["finding_id"] = "f" * 20
+    scan = {
+        "input_type": "vulnerability_json",
+        "target_base_url": member["target_base_url"],
+        "target_status": "bound",
+        "vuln": vuln.model_dump(mode="json"),
+    }
+    return {"kind": "finding", "scan": scan, "finding": finding, "override": {}, "ttl_hours": 72}
+
+
+def _draft_payload() -> dict:
+    scan = {
+        "project_id": "a" * 20,
+        "target_base_url": "https://demo.internal",
+        "target_status": "bound",
+        "input_type": "source_scan",
+        "findings": [],
+    }
+    finding = {
+        "finding_id": "b" * 20,
+        "vuln_type": "sql_injection",
+        "route": "/api/login",
+        "method": "POST",
+        "file": "app.py",
+        "line": 7,
+    }
+    return {"kind": "finding", "scan": scan, "finding": finding, "override": {}, "ttl_hours": 48}
+
+
+def _normalize(policy: dict) -> dict:
+    value = dict(policy)
+    value.pop("generated_at", None)
+    return value
+
+
+@pytest.fixture(autouse=True)
+def no_llm_env(monkeypatch):
+    for key in (
+        "PG_AGENT_LLM_BASE_URL",
+        "PG_AGENT_LLM_API_KEY",
+        "PG_AGENT_LLM_MODEL",
+        "PG_AGENT_ANALYSIS_MODE",
+        "PG_AGENT_ANALYSIS_ROUNDS",
+    ):
+        monkeypatch.delenv(key, raising=False)
+
+
+@contextmanager
+def _llm_server(monkeypatch, responses: list[object]) -> Iterator[list[dict[str, Any]]]:
+    """Fake OpenAI-compatible endpoint; each response is a str (content) or int (HTTP status)."""
+    captured: list[dict[str, Any]] = []
+    state = {"index": 0}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: object) -> None:
+            pass
+
+        def do_POST(self) -> None:
+            length = int(self.headers.get("Content-Length") or 0)
+            captured.append({
+                "path": self.path,
+                "auth": self.headers.get("Authorization"),
+                "json": json.loads(self.rfile.read(length).decode("utf-8")),
+            })
+            reply = responses[min(state["index"], len(responses) - 1)]
+            state["index"] += 1
+            if isinstance(reply, int):
+                self.send_response(reply)
+                self.end_headers()
+                return
+            payload = json.dumps(
+                {"choices": [{"message": {"content": reply}}]}, ensure_ascii=False
+            ).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setenv("PG_AGENT_LLM_BASE_URL", f"http://127.0.0.1:{server.server_address[1]}/v1")
+    monkeypatch.setenv("PG_AGENT_LLM_MODEL", "test-model")
+    try:
+        yield captured
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def _proposal(base_policy: dict, note: str) -> dict:
+    proposal = json.loads(json.dumps(base_policy))
+    proposal["rules"][0]["note"] = note
+    return proposal
+
+
+def test_engine_mode_matches_builtin_without_llm():
+    payload = _confirmed_payload()
+    result = analyze_policy(payload)
+    expected = generate_finding(payload["scan"], payload["finding"], {}, 72)
+    assert _normalize(result["policy"]) == _normalize(expected["policy"])
+    analysis = result["analysis"]
+    assert analysis["engine"] == "agent"
+    assert analysis["engine_version"] == "0.5.7"
+    assert analysis["mode"] == "engine"
+    assert analysis["policy_source"] == "engine-baseline"
+    assert analysis["model"] is None
+    assert analysis["rounds"] == 1
+    assert analysis["valid_rounds"] == 0
+    assert analysis["explanation"] is None
+    assert analysis["fallback_reason"] is None
+
+    vuln = _vuln()
+    by_vuln = analyze_policy({"kind": "vulnerability", "vuln": vuln})
+    direct = generate_policy(VulnRecord.model_validate(vuln)).model_dump(mode="json")
+    assert _normalize(by_vuln["policy"]) == _normalize(direct)
+    assert by_vuln["analysis"]["mode"] == "engine"
+
+    draft_payload = _draft_payload()
+    draft = analyze_policy(draft_payload)
+    expected_draft = generate_finding(draft_payload["scan"], draft_payload["finding"], {}, 48)
+    assert _normalize(draft["policy"]) == _normalize(expected_draft["policy"])
+    assert draft["policy"]["target_path"] == "/api/login"
+    assert all(rule["ttl_hours"] == 48 for rule in draft["policy"]["rules"])
+
+
+def test_kind_inference_and_invalid_inputs():
+    payload = _draft_payload()
+    payload.pop("kind")
+    inferred = analyze_policy(payload)
+    assert inferred["analysis"]["mode"] == "engine"
+    by_vuln = analyze_policy({"vuln": _vuln()})
+    assert by_vuln["policy"]["vuln_id"] == "VULN-2026-0001"
+
+    with pytest.raises(ValueError, match="kind"):
+        analyze_policy({"kind": "weird"})
+    with pytest.raises(ValueError, match="scan"):
+        analyze_policy({"kind": "finding"})
+    bad_override = _draft_payload()
+    bad_override["override"] = "nope"
+    with pytest.raises(ValueError, match="override"):
+        analyze_policy(bad_override)
+    for ttl in (0, 169, True, "72"):
+        bad_ttl = _draft_payload()
+        bad_ttl["ttl_hours"] = ttl
+        with pytest.raises(ValueError, match="ttl_hours"):
+            analyze_policy(bad_ttl)
+    for rounds in (0, 6, True, "x"):
+        with pytest.raises(ValueError, match="rounds"):
+            analyze_policy({**payload, "rounds": rounds})
+    with pytest.raises(ValueError, match="vuln"):
+        analyze_policy({"kind": "vulnerability"})
+    with pytest.raises(ValueError, match="vuln 字段"):
+        analyze_policy({"kind": "vulnerability", "vuln": {"vuln_id": "V"}})
+
+
+def test_engine_failures_keep_stable_codes():
+    draft = _draft_payload()
+    draft["finding"]["vuln_type"] = "not_a_supported_type"
+    with pytest.raises(AnalysisFailure) as unsupported:
+        analyze_policy(draft)
+    assert unsupported.value.code == "UNSUPPORTED_VULNERABILITY"
+
+    bad_route = _draft_payload()
+    bad_route["finding"]["route"] = "api/login"
+    with pytest.raises(AnalysisFailure) as route:
+        analyze_policy(bad_route)
+    assert route.value.code == "INVALID_ROUTE"
+
+
+def test_llm_proposal_majority_with_fenced_json(monkeypatch):
+    payload = _confirmed_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    proposal_a = _proposal(base_policy, "智能体复核：优先阻断该接口")
+    proposal_b = _proposal(base_policy, "智能体复核：另一个备选")
+    answer_a = "```json\n" + json.dumps(
+        {"explanation": "说明A：针对 /api/user/info，阻断注入参数。", "policy": proposal_a}, ensure_ascii=False
+    ) + "\n```"
+    answer_b = json.dumps(
+        {"explanation": "说明B", "policy": proposal_b}, ensure_ascii=False
+    )
+    with _llm_server(monkeypatch, [answer_a, answer_a, answer_b]) as captured:
+        result = analyze_policy({**payload, "rounds": 3})
+    analysis = result["analysis"]
+    assert analysis["mode"] == "llm"
+    assert analysis["policy_source"] == "llm-majority"
+    assert analysis["model"] == "test-model"
+    assert analysis["rounds"] == 3
+    assert analysis["valid_rounds"] == 3
+    assert analysis["agreement"] == 2
+    assert analysis["stable"] is True
+    assert analysis["explanation"] == "说明A：针对 /api/user/info，阻断注入参数。"
+    assert analysis["fallback_reason"] is None
+    assert analysis["round_errors"] is None
+    assert result["policy"]["rules"] == proposal_a["rules"]
+    assert len(captured) == 3
+    assert captured[0]["path"] == "/v1/chat/completions"
+    assert captured[0]["json"]["model"] == "test-model"
+    prompt = captured[0]["json"]["messages"][0]["content"]
+    assert "VULN-2026-0001" in prompt
+    assert "基线策略" in prompt
+
+
+def test_llm_proposal_rejected_by_validator_falls_back_to_explanation(monkeypatch):
+    payload = _confirmed_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    invalid = _proposal(base_policy, "x")
+    invalid["rules"][0]["conditions"] = [{"field": "param:id", "op": "regex", "value": "^never_match$"}]
+    answer = json.dumps({"explanation": "仅给出解释", "policy": invalid}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]):
+        result = analyze_policy(payload)
+    analysis = result["analysis"]
+    assert analysis["mode"] == "llm-explanation"
+    assert analysis["policy_source"] == "engine-baseline"
+    assert analysis["valid_rounds"] == 0
+    assert analysis["explanation"] == "仅给出解释"
+    assert analysis["fallback_reason"] is None
+    assert analysis["round_errors"] == ["invalid-policy"]
+    assert _normalize(result["policy"]) == _normalize(base_policy)
+
+
+def test_llm_invalid_json_and_empty_rounds_fall_back(monkeypatch):
+    payload = _draft_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    with _llm_server(monkeypatch, ["not-json-at-all", json.dumps({"policy": {"rules": []}})]) as captured:
+        result = analyze_policy({**payload, "rounds": 2})
+    analysis = result["analysis"]
+    assert len(captured) == 2
+    assert analysis["mode"] == "engine-fallback"
+    assert analysis["policy_source"] == "engine-baseline"
+    assert analysis["fallback_reason"] == "invalid-proposals"
+    assert analysis["round_errors"] == ["invalid-json", "invalid-policy"]
+    assert _normalize(result["policy"]) == _normalize(base_policy)
+
+
+def test_llm_http_error_falls_back(monkeypatch):
+    payload = _draft_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    with _llm_server(monkeypatch, [500]) as captured:
+        result = analyze_policy({**payload, "rounds": 2})
+    assert len(captured) == 2
+    analysis = result["analysis"]
+    assert analysis["mode"] == "engine-fallback"
+    assert analysis["fallback_reason"] == "llm-error"
+    assert analysis["round_errors"] == ["llm-error", "llm-error"]
+    assert _normalize(result["policy"]) == _normalize(base_policy)
+
+
+def test_llm_explanation_only_keeps_baseline_and_rounds_env(monkeypatch):
+    payload = _draft_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    answer = json.dumps({"explanation": "静态候选：建议先隔离 /api/login"}, ensure_ascii=False)
+    monkeypatch.setenv("PG_AGENT_ANALYSIS_ROUNDS", "2")
+    with _llm_server(monkeypatch, [answer]) as captured:
+        result = analyze_policy(payload)
+    assert len(captured) == 2
+    analysis = result["analysis"]
+    assert analysis["mode"] == "llm-explanation"
+    assert analysis["rounds"] == 2
+    assert analysis["explanation"] == "静态候选：建议先隔离 /api/login"
+    assert _normalize(result["policy"]) == _normalize(base_policy)
+
+
+def test_analysis_mode_engine_skips_llm_and_llm_requires_config(monkeypatch):
+    payload = _draft_payload()
+    with _llm_server(monkeypatch, []) as captured:
+        monkeypatch.setenv("PG_AGENT_ANALYSIS_MODE", "engine")
+        result = analyze_policy({**payload, "rounds": 3})
+    assert captured == []
+    assert result["analysis"]["mode"] == "engine"
+    assert result["analysis"]["requested_mode"] == "engine"
+    assert result["analysis"]["rounds"] == 1
+
+    monkeypatch.setenv("PG_AGENT_ANALYSIS_MODE", "llm")
+    monkeypatch.delenv("PG_AGENT_LLM_BASE_URL", raising=False)
+    monkeypatch.delenv("PG_AGENT_LLM_MODEL", raising=False)
+    with pytest.raises(ValueError, match="PG_AGENT_LLM_BASE_URL"):
+        analyze_policy(payload)
+
+    monkeypatch.setenv("PG_AGENT_ANALYSIS_MODE", "bogus")
+    with pytest.raises(ValueError, match="PG_AGENT_ANALYSIS_MODE"):
+        analyze_policy(payload)
+
+
+def test_llm_api_key_header_is_forwarded(monkeypatch):
+    payload = _draft_payload()
+    answer = json.dumps({"explanation": "ok"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        monkeypatch.setenv("PG_AGENT_LLM_API_KEY", "secret-key")
+        analyze_policy(payload)
+    assert captured[0]["auth"] == "Bearer secret-key"
+
+
+def test_analyze_route_bucket():
+    assert route_bucket("POST", "/api/v1/analyze/policy") == "generate"
+    assert route_bucket("GET", "/api/v1/analyze/policy") == "read"
