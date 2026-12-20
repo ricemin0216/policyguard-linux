@@ -23,6 +23,16 @@
     unauthorized_access: "未授权访问",
   };
   const PRODUCT_LABELS = { waf: "WAF", rasp: "RASP", api_gateway: "API 网关" };
+  const ANALYSIS_MODE_LABELS = {
+    engine: "规则基线（未调用 LLM）", llm: "LLM 策略提案",
+    "llm-explanation": "LLM 解释（策略沿用基线）", "engine-fallback": "回退引擎基线",
+  };
+  const POLICY_SOURCE_LABELS = {
+    "engine-baseline": "0.5.7 规则引擎基线", "llm-proposal": "LLM 提案", "llm-majority": "LLM 多轮多数",
+  };
+  const FALLBACK_REASON_LABELS = {
+    "llm-error": "LLM 调用失败", "invalid-proposals": "LLM 提案未通过校验",
+  };
 
   try {
     const saved = JSON.parse(localStorage.getItem("policyGuardProject") || "{}");
@@ -42,6 +52,104 @@
     node.type = "button";
     if (handler) node.addEventListener("click", handler);
     return node;
+  }
+
+  function engineInfo(item) {
+    const analysis = item && item.strategy_analysis;
+    if (!analysis || typeof analysis !== "object") {
+      return { key: "builtin", label: "内置规则引擎", title: "本次未使用智能体核心算法（POLICY_GUARD_CORE_BACKEND=builtin）" };
+    }
+    const error = analysis.error && typeof analysis.error === "object" ? analysis.error : {};
+    if (analysis.used === false) {
+      const detail = error.message || "智能体不可用，已回退内置算法";
+      return { key: "fallback", label: "智能体回退 · 内置", title: `${error.code ? `${error.code}：` : ""}${detail}` };
+    }
+    const mode = String(analysis.mode || "engine");
+    const labels = {
+      llm: "智能体 · LLM 提案", "llm-explanation": "智能体 · LLM 解释",
+      engine: "智能体 · 规则基线", "engine-fallback": "智能体 · 回退基线",
+    };
+    const parts = [];
+    if (analysis.model) parts.push(`模型 ${analysis.model}`);
+    if (analysis.rounds) parts.push(`${analysis.rounds} 轮（有效 ${analysis.valid_rounds ?? 0}，一致 ${analysis.agreement ?? 0}）`);
+    if (analysis.policy_source) parts.push(`来源 ${POLICY_SOURCE_LABELS[analysis.policy_source] || analysis.policy_source}`);
+    if (analysis.fallback_reason) parts.push(`回退原因 ${FALLBACK_REASON_LABELS[analysis.fallback_reason] || analysis.fallback_reason}`);
+    return {
+      key: mode === "engine-fallback" ? "fallback" : "agent",
+      label: labels[mode] || "智能体分析",
+      title: parts.join("；") || "智能体策略分析",
+    };
+  }
+
+  function applyEngineBadge(node, item) {
+    const info = engineInfo(item);
+    node.className = `engine-badge ${info.key}`;
+    node.textContent = info.label;
+    node.title = info.title;
+  }
+
+  function analysisBlock(item) {
+    const analysis = item && item.strategy_analysis;
+    if (!analysis || typeof analysis !== "object") return null;
+    const info = engineInfo(item);
+    const box = element("div", `strategy-analysis ${info.key}`);
+    const head = element("div", "strategy-analysis-head");
+    head.append(element("span", `engine-badge ${info.key}`, info.label));
+    if (info.key !== "fallback" && info.title) head.append(element("span", "strategy-analysis-title", info.title));
+    box.append(head);
+    const grid = element("div", "analysis-grid");
+    const add = (label, value) => {
+      if (value === undefined || value === null || value === "") return;
+      const cell = element("div", "analysis-item");
+      cell.append(element("span", "", label), element("strong", "", String(value)));
+      grid.append(cell);
+    };
+    add("分析模式", ANALYSIS_MODE_LABELS[analysis.mode] || analysis.mode);
+    add("策略来源", POLICY_SOURCE_LABELS[analysis.policy_source] || analysis.policy_source);
+    add("模型", analysis.model);
+    if (analysis.mode && analysis.mode !== "engine" && analysis.rounds) {
+      add("多轮结果", `${analysis.rounds} 轮 · 有效 ${analysis.valid_rounds ?? 0} · 一致 ${analysis.agreement ?? 0} · ${analysis.stable ? "稳定" : "未达严格过半"}`);
+    }
+    if (analysis.fallback_reason) add("回退原因", FALLBACK_REASON_LABELS[analysis.fallback_reason] || analysis.fallback_reason);
+    if (analysis.error && typeof analysis.error === "object") add("回退错误", `${analysis.error.code || "ERROR"}：${analysis.error.message || "已回退内置算法"}`);
+    if (Array.isArray(analysis.round_errors) && analysis.round_errors.length) add("逐轮问题", analysis.round_errors.join("、"));
+    if (grid.childNodes.length) box.append(grid);
+    if (typeof analysis.explanation === "string" && analysis.explanation.trim()) {
+      const explanation = element("div", "strategy-explanation");
+      explanation.append(element("span", "", "策略解释"), element("p", "", analysis.explanation.trim()));
+      box.append(explanation);
+    }
+    return box;
+  }
+
+  function syncFindingEngineBadges(policies) {
+    const byId = new Map();
+    (policies || []).forEach((item) => { if (item && item.finding_id !== undefined) byId.set(String(item.finding_id), item); });
+    state.rows.forEach((row, id) => { if (row.engineNode) applyEngineBadge(row.engineNode, byId.get(id)); });
+  }
+
+  function renderEngineSummary(policies) {
+    const container = $("engine-summary");
+    container.replaceChildren();
+    const items = Array.isArray(policies) ? policies : [];
+    if (!items.length) { container.hidden = true; return; }
+    const counts = { agent: 0, fallback: 0, builtin: 0 };
+    items.forEach((item) => { counts[engineInfo(item).key] += 1; });
+    const row = element("div", "engine-summary-row");
+    if (counts.agent) row.append(element("span", "engine-badge agent", `智能体分析 ${counts.agent} 项`));
+    if (counts.fallback) row.append(element("span", "engine-badge fallback", `智能体回退 ${counts.fallback} 项`));
+    if (counts.builtin) row.append(element("span", "engine-badge builtin",
+      counts.agent || counts.fallback ? `内置规则引擎 ${counts.builtin} 项` : "内置规则引擎（未启用智能体核心算法）"));
+    const llmCount = items.filter((item) => ["llm", "llm-explanation"].includes(item?.strategy_analysis?.mode)).length;
+    const parts = [];
+    if (counts.agent) parts.push(`智能体分析 ${counts.agent} 项${llmCount ? `（LLM 参与 ${llmCount} 项）` : ""}`);
+    if (counts.fallback) parts.push(`智能体回退内置 ${counts.fallback} 项`);
+    if (counts.builtin) parts.push(`内置规则引擎 ${counts.builtin} 项`);
+    const note = parts.length
+      ? `策略来源：${parts.join("，")}。`
+      : "策略来源：内置规则引擎；未配置 POLICY_GUARD_CORE_BACKEND=agent 时不启用智能体核心算法。";
+    container.append(row, element("p", "engine-summary-note", note));
+    container.hidden = false;
   }
 
   function status(message, kind = "") {
@@ -281,6 +389,10 @@
       }
       const confidence = finding.confidence === undefined ? "" : ` · 置信度 ${finding.confidence}`;
       info.append(element("div", "finding-meta", `${finding.language || "未知语言"} · ${VULN_LABELS[finding.vuln_type] || "未分类"}${confidence} · ${finding.status === "confirmed" ? "已确认输入" : "待确认"}`));
+      const engineWrap = element("div", "finding-engine");
+      const engineNode = element("span", "engine-badge builtin", "内置规则引擎");
+      engineWrap.append(engineNode);
+      info.append(engineWrap);
 
       const severityCell = element("td");
       const severity = String(finding.severity || "info").toLowerCase();
@@ -307,8 +419,9 @@
       path.addEventListener("input", () => { path.classList.remove("invalid"); });
       tr.append(checkCell, info, severityCell, routeCell);
       $("findings-body").append(tr);
-      state.rows.set(id, { finding, checkbox, path, method });
+      state.rows.set(id, { finding, checkbox, path, method, engineNode });
     });
+    syncFindingEngineBadges(scan.generation?.policies || []);
     showWarnings("scan-warnings", scan.warnings);
     renderDescriptionSummary(scan);
     $("findings-section").hidden = false;
@@ -515,6 +628,8 @@
     summary.append(element("span", `check-badge ${report.integrity_passed ? "passed" : "failed"}`, `完整性${report.integrity_passed ? "通过" : "未通过或待检查"}`));
     summary.append(element("span", `check-badge ${report.conflict_free ? "passed" : "failed"}`, report.conflict_free ? "未发现规则冲突" : "存在冲突或待检查"));
     card.append(summary);
+    const analysis = analysisBlock(item);
+    if (analysis) card.append(analysis);
     if (item.error) {
       card.append(element("p", "", `${item.error.code}：${item.error.message}`));
       panel.append(card);
@@ -839,11 +954,15 @@
 
   function renderPatch(patch) {
     const policies = Array.isArray(patch.policies) ? patch.policies : [];
+    syncFindingEngineBadges(policies);
     const deliveries = $("finding-deliveries");
     deliveries.replaceChildren();
     policies.forEach((item) => {
       const row = element("div", "download-row");
       row.append(element("strong", "", `${item.finding?.file || item.finding_id}:${item.finding?.line || ""} · ${({template: "待绑定模板", failed: "生成失败", success: "已生成配置"})[item.generation_status] || "历史配置"}`));
+      const engineBadge = element("span", "engine-badge builtin");
+      applyEngineBadge(engineBadge, item);
+      row.append(engineBadge);
       if (item.error) row.append(element("p", "", `${item.error.code}：${item.error.message}`));
       if (item.missing_fields?.length) row.append(element("p", "", `待补充：${item.missing_fields.join("、")}`));
       for (const [key, label] of [["download_url", "下载该缺陷配置包"], ["report_url", "下载防护报告"]]) {
@@ -861,6 +980,7 @@
       $("patch-summary").append(card);
     });
     showWarnings("patch-warnings", policies.map(item => `代码漏洞类型：${item.vulnerability_label || VULN_LABELS[item.finding?.vuln_type] || "未分类"}；漏洞严重等级：${item.severity_label || "未评级"}`));
+    renderEngineSummary(policies);
     const url = downloadUrl(patch.download_url);
     $("download-button").hidden = !url;
     if (url) $("download-button").href = url;
