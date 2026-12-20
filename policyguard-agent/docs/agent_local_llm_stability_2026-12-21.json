@@ -1,0 +1,743 @@
+{
+  "date": "2026-12-21",
+  "method": "policyguard_agent.analysis.analyze_policy via scripts/verify_analysis_stability.py (single process, no local HTTP)",
+  "environment": {
+    "host": "macOS arm64 (Apple Silicon), Python 3.12.16",
+    "runtime": "mlx-lm 0.32.2 + mlx_lm.server OpenAI-compatible endpoint on 127.0.0.1:11435/v1; temperature=0; max_tokens=1024; no API key; offline local weights",
+    "models": {
+      "qwen2.5-3b-instruct-4bit": {
+        "hf_repo": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "download_mb": 1666.9
+      },
+      "qwen2.5-0.5b-instruct-4bit": {
+        "hf_repo": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+        "download_mb": 283.0
+      }
+    }
+  },
+  "experiments": {
+    "qwen2.5-3b-instruct-4bit_rounds3_matrix": {
+      "generated_at": "2026-12-20T16:37:05.596900+00:00",
+      "base_url": "http://127.0.0.1:11435/v1",
+      "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "rounds": [
+        3
+      ],
+      "repeats": 1,
+      "results": [
+        {
+          "case": "sql_injection_query",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 78.9,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 3,
+            "agreement": 3,
+            "stable": true,
+            "explanation": "针对用户信息接口的 SQL 注入漏洞，策略通过在 URI 和方法上设置条件，仅在请求路径为 /api/user/info 且方法为 GET 时启用阻断规则。同时在运行时使用 RASP 检测点进行额外检测，以提高防护效果。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": [
+              "VULN-2026-0001-rasp_hook"
+            ]
+          }
+        },
+        {
+          "case": "xss_reflected",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 86.72,
+          "error": null,
+          "baseline": {
+            "rules": 3,
+            "fingerprint": "ab92ea41f5dd0e4756dc3e597c87f2c898e48290d07fef108bff8520a9d84c15"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "empty-response",
+              "empty-response",
+              "empty-response"
+            ],
+            "mode": "engine-fallback",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": null,
+            "fallback_reason": "invalid-proposals"
+          },
+          "policy": {
+            "rules": 3,
+            "fingerprint": "ab92ea41f5dd0e4756dc3e597c87f2c898e48290d07fef108bff8520a9d84c15"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 3,
+            "proposed_rules": 3,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "rce_command",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 62.75,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "0d67e2c65f3bb4a793f53e97b4d991470eb3670caf423760893c4a6726c594e5"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "invalid-policy",
+              "invalid-policy",
+              "invalid-policy"
+            ],
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": "针对漏洞所在接口，新增临时阻断规则以防止命令注入攻击。同时在运行时启用临时检测，以进一步保障系统的安全性。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "0d67e2c65f3bb4a793f53e97b4d991470eb3670caf423760893c4a6726c594e5"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "ssrf_localhost",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 97.73,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "32428b36c9523079bf4a88798c8793d4042d995887b7807985d8aa1383ff4fba"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "empty-response",
+              "empty-response",
+              "empty-response"
+            ],
+            "mode": "engine-fallback",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": null,
+            "fallback_reason": "invalid-proposals"
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "32428b36c9523079bf4a88798c8793d4042d995887b7807985d8aa1383ff4fba"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "path_traversal",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 82.82,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "4960ad9b4e17e534242ae3a352d645ce3dd4dd8b11e6150db67d73b8c57a13cf"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": "针对路径穿越漏洞，策略通过在请求阶段临时阻断 '/download' 接口，使用正则表达式匹配 URI 和方法，确保在漏洞修复前所有访问该接口的请求都被拒绝。同时，在运行时使用 RASP 检测点进行额外的检测，以增强防护效果。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "4960ad9b4e17e534242ae3a352d645ce3dd4dd8b11e6150db67d73b8c57a13cf"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "draft_demo_sql_injection",
+          "kind": "draft",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 60.85,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": "针对 SQL 注入漏洞，新增静态路由隔离规则以暂停受影响接口的服务，确保在验证实际漏洞与业务影响前，该接口不可访问。同时，新增运行时阻断规则，当接口触发非空 sink 时，立即阻止请求，以防止潜在攻击。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        }
+      ],
+      "summary": {
+        "cases": 6,
+        "calls": 6,
+        "llm_calls": 18,
+        "valid_rounds": 3,
+        "stable_calls": 1,
+        "majority_llm_calls": 1,
+        "explanation_only_calls": 3,
+        "engine_fallback_calls": 2,
+        "engine_calls": 0,
+        "mode_counts": {
+          "engine-fallback": 2,
+          "llm": 1,
+          "llm-explanation": 3
+        },
+        "policy_source_counts": {
+          "engine-baseline": 5,
+          "llm-majority": 1
+        },
+        "fallback_reason_counts": {
+          "invalid-proposals": 2
+        },
+        "round_error_counts": {
+          "empty-response": 6,
+          "invalid-policy": 3
+        },
+        "elapsed_total_s": 469.77,
+        "elapsed_per_llm_round_avg_s": 26.1,
+        "case_summaries": [
+          {
+            "case": "sql_injection_query",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              3
+            ],
+            "valid_rounds": [
+              3
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "xss_reflected",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "engine-fallback"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "3→3",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "rce_command",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm-explanation"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "ssrf_localhost",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "engine-fallback"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "path_traversal",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm-explanation"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "draft_demo_sql_injection",
+            "kind": "draft",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm-explanation"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          }
+        ]
+      }
+    },
+    "qwen2.5-3b-instruct-4bit_sql_injection_rounds3_and_5": {
+      "generated_at": "2026-12-20T16:40:51.785681+00:00",
+      "base_url": "http://127.0.0.1:11435/v1",
+      "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "rounds": [
+        3,
+        5
+      ],
+      "repeats": 1,
+      "results": [
+        {
+          "case": "sql_injection_query",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 77.74,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 3,
+            "agreement": 3,
+            "stable": true,
+            "explanation": "针对用户信息接口的 SQL 注入漏洞，策略通过在 URI 和方法上设置条件，仅在请求路径为 /api/user/info 且方法为 GET 时启用阻断规则。同时在运行时使用 RASP 检测点进行额外检测，以提高防护效果。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": [
+              "VULN-2026-0001-rasp_hook"
+            ]
+          }
+        },
+        {
+          "case": "sql_injection_query",
+          "kind": "confirmed",
+          "rounds": 5,
+          "repeat": 1,
+          "elapsed_s": 128.23,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+            "rounds": 5,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 5,
+            "agreement": 5,
+            "stable": true,
+            "explanation": "针对用户信息接口的 SQL 注入漏洞，策略通过在 URI 和方法上设置条件，仅在请求路径为 /api/user/info 且方法为 GET 时启用阻断规则。同时在运行时使用 RASP 检测点进行额外检测，以提高防护效果。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": [
+              "VULN-2026-0001-rasp_hook"
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "cases": 1,
+        "calls": 2,
+        "llm_calls": 8,
+        "valid_rounds": 8,
+        "stable_calls": 2,
+        "majority_llm_calls": 2,
+        "explanation_only_calls": 0,
+        "engine_fallback_calls": 0,
+        "engine_calls": 0,
+        "mode_counts": {
+          "llm": 2
+        },
+        "policy_source_counts": {
+          "llm-majority": 2
+        },
+        "fallback_reason_counts": {},
+        "round_error_counts": {},
+        "elapsed_total_s": 205.97,
+        "elapsed_per_llm_round_avg_s": 25.75,
+        "case_summaries": [
+          {
+            "case": "sql_injection_query",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              3
+            ],
+            "valid_rounds": [
+              3
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "sql_injection_query",
+            "kind": "confirmed",
+            "rounds": 5,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              5
+            ],
+            "valid_rounds": [
+              5
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          }
+        ]
+      }
+    },
+    "qwen2.5-0.5b-instruct-4bit_sql_injection_rounds3": {
+      "generated_at": "2026-12-20T16:41:34.716958+00:00",
+      "base_url": "http://127.0.0.1:11435/v1",
+      "model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+      "rounds": [
+        3
+      ],
+      "repeats": 1,
+      "results": [
+        {
+          "case": "sql_injection_query",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 25.58,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "empty-response",
+              "empty-response",
+              "empty-response"
+            ],
+            "mode": "engine-fallback",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": null,
+            "fallback_reason": "invalid-proposals"
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        }
+      ],
+      "summary": {
+        "cases": 1,
+        "calls": 1,
+        "llm_calls": 3,
+        "valid_rounds": 0,
+        "stable_calls": 0,
+        "majority_llm_calls": 0,
+        "explanation_only_calls": 0,
+        "engine_fallback_calls": 1,
+        "engine_calls": 0,
+        "mode_counts": {
+          "engine-fallback": 1
+        },
+        "policy_source_counts": {
+          "engine-baseline": 1
+        },
+        "fallback_reason_counts": {
+          "invalid-proposals": 1
+        },
+        "round_error_counts": {
+          "empty-response": 3
+        },
+        "elapsed_total_s": 25.58,
+        "elapsed_per_llm_round_avg_s": 8.53,
+        "case_summaries": [
+          {
+            "case": "sql_injection_query",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "engine-fallback"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          }
+        ]
+      }
+    }
+  },
+  "parser_fix": {
+    "finding": "Qwen2.5-3B-Instruct-4bit emitted two adjacent JSON objects ({\"explanation\": ...}\\n{\"policy\": ...}); the original single-object parser marked the round invalid-json and fell back.",
+    "fix": "policyguard_agent/analysis.py::_extract_json now falls back to JSONDecoder.raw_decode scanning and merges adjacent objects carrying explanation/policy; test_llm_split_json_objects_are_merged added."
+  },
+  "sql_cross_run_consistency": {
+    "policy_fingerprint_run1_rounds3": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd",
+    "policy_fingerprint_run2_rounds3": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd",
+    "policy_fingerprint_rounds5": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd",
+    "explanation_identical_across_runs": true
+  }
+}
