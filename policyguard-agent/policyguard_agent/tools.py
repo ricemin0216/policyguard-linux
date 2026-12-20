@@ -138,23 +138,43 @@ TOOL_SPECS: list[JsonDict] = [
         "name": "pg_generate_policy",
         "description": (
             "策略生成：由已确认漏洞（VulnRecord JSON 或文件）生成厂商无关策略 IR，执行完整性与冲突校验，"
-            "并渲染 ModSecurity / OpenRASP / APISIX 配置；本地引擎完成，不修改服务端、不自动部署。"
+            "并渲染产品配置（默认全部四类）；与 /api/v1/policies/generate 同一实现，本地完成，不修改服务端、不自动部署。"
         ),
         "inputSchema": _schema(
             {
                 "vuln": {"type": "object", "description": "VulnRecord JSON 对象（与 vuln_path 二选一）"},
                 "vuln_path": {"type": "string", "description": "VulnRecord JSON 文件路径（与 vuln 二选一）"},
+                "targets": {
+                    "type": "array",
+                    "items": {"type": "string", "enum": ["all", "abstract", "modsecurity", "openrasp", "apisix"]},
+                    "minItems": 1,
+                    "description": "可选，渲染目标，默认 [\"all\"] 渲染全部四类；[\"abstract\"] 仅通用抽象格式",
+                },
+                "existing_rules": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                    "description": "可选，已有策略规则数组（参与冲突/冗余校验）",
+                },
                 "ttl_hours": {"type": "integer", "minimum": 1, "description": "可选，策略有效期（小时），默认 72"},
             }
         ),
     },
     {
         "name": "pg_validate_policy",
-        "description": "策略校验：对策略 IR 执行完整性/冲突校验（可选传入漏洞做覆盖度校验），返回 ValidationReport。",
+        "description": (
+            "策略校验：对策略 IR 执行完整性/冲突校验（可选传入漏洞做覆盖度校验、已有规则做冲突校验），"
+            "返回 ValidationReport；与 /api/v1/policies/validate 同一实现。"
+        ),
         "inputSchema": _schema(
             {
                 "policy": {"type": "object", "description": "Policy JSON 对象"},
                 "vuln": {"type": "object", "description": "可选，VulnRecord JSON 对象"},
+                "vuln_path": {"type": "string", "description": "可选，VulnRecord JSON 文件路径（与 vuln 二选一）"},
+                "existing_rules": {
+                    "type": "array",
+                    "items": {"type": "object"},
+                    "description": "可选，已有策略规则数组",
+                },
             },
             ["policy"],
         ),
@@ -486,53 +506,47 @@ class ToolRegistry:
         return VulnRecord.model_validate(raw)
 
     def _tool_pg_generate_policy(self, args: JsonDict) -> JsonDict:
-        from policyguard_engine.core.generator import generate_policy
-        from policyguard_engine.core.validator import validate_policy
-        from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
+        from .policies import generate_policy_document
 
         vuln = self._load_vuln(args)
-        policy = generate_policy(vuln)
+        ttl_hours: int | None = None
         if args.get("ttl_hours") is not None:
-            ttl = int(args["ttl_hours"])
-            if ttl < 1:
-                raise ValueError("ttl_hours 必须 >= 1")
-            policy.ttl_hours = ttl
-            for rule in policy.rules:
-                rule.ttl_hours = ttl
-        validation = validate_policy(policy, vuln)
-        rendered = {name: render_policy(policy, name) for name in SUPPORTED_RENDERERS}
+            raw_ttl = args["ttl_hours"]
+            if isinstance(raw_ttl, bool) or not isinstance(raw_ttl, int):
+                raise ValueError("ttl_hours 必须为 >= 1 的整数")
+            ttl_hours = raw_ttl
+        payload: JsonDict = {
+            "vuln": vuln.model_dump(mode="json"),
+            "targets": args["targets"] if args.get("targets") is not None else ["all"],
+            "existing_rules": args.get("existing_rules") or [],
+        }
+        document = generate_policy_document(payload, ttl_hours=ttl_hours)
+        validation = document["validation"]
         return {
-            "policy": policy.model_dump(mode="json"),
-            "validation": validation.model_dump(mode="json"),
-            "integrityPassed": validation.integrity_passed,
-            "conflictFree": validation.conflict_free,
-            "rendered": rendered,
+            "policy": document["policy"],
+            "validation": validation,
+            "integrityPassed": validation["integrity_passed"],
+            "conflictFree": validation["conflict_free"],
+            "rendered": document["rendered"],
         }
 
     def _tool_pg_validate_policy(self, args: JsonDict) -> JsonDict:
-        from policyguard_engine.core.validator import validate_policy
-        from policyguard_engine.models.policy import Policy
-        from policyguard_engine.models.vuln import VulnRecord
+        from .policies import validate_policy_document
 
-        raw = args.get("policy")
-        if not isinstance(raw, dict):
+        raw_policy = args.get("policy")
+        if not isinstance(raw_policy, dict):
             raise ValueError("policy 必须是 JSON 对象")
-        policy = Policy.model_validate(raw)
-        vuln = VulnRecord.model_validate(args["vuln"]) if args.get("vuln") is not None else None
-        return validate_policy(policy, vuln).model_dump(mode="json")
+        payload: JsonDict = {"policy": raw_policy}
+        if args.get("vuln") is not None or args.get("vuln_path"):
+            payload["vuln"] = self._load_vuln(args).model_dump(mode="json")
+        if args.get("existing_rules") is not None:
+            payload["existing_rules"] = args["existing_rules"]
+        return validate_policy_document(payload)
 
     def _tool_pg_render_policy(self, args: JsonDict) -> JsonDict:
-        from policyguard_engine.models.policy import Policy
-        from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
+        from .policies import render_policy_document
 
-        target = args.get("target")
-        if target not in SUPPORTED_RENDERERS:
-            raise ValueError(f"target 必须是 {SUPPORTED_RENDERERS} 之一")
-        raw = args.get("policy")
-        if not isinstance(raw, dict):
-            raise ValueError("policy 必须是 JSON 对象")
-        policy = Policy.model_validate(raw)
-        return {"target": target, "rendered": render_policy(policy, target)}
+        return render_policy_document({"policy": args.get("policy"), "target": args.get("target")})
 
     def _tool_pg_export_policy(self, args: JsonDict) -> JsonDict:
         from .policies import export_policy

@@ -18,6 +18,18 @@ def _vuln() -> dict:
     return json.loads(VULN_SAMPLE.read_text(encoding="utf-8"))
 
 
+def _conflicting_existing_rule() -> dict:
+    return {
+        "rule_id": "existing-allow-uri",
+        "type": "block_uri",
+        "conditions": [{"field": "uri", "op": "regex", "value": "^/api/user/info(/.*)?$"}],
+        "action": "allow",
+        "priority": 20,
+        "ttl_hours": 72,
+        "products": ["waf"],
+    }
+
+
 @pytest.fixture
 def registry(tmp_path):
     config = AgentConfig(
@@ -61,6 +73,33 @@ def test_pg_generate_policy_from_dict_and_file(registry):
     assert missing["ok"] is False
 
 
+def test_pg_generate_policy_targets_and_existing_rules(registry):
+    subset = registry.call("pg_generate_policy", {"vuln": _vuln(), "targets": ["modsecurity", "apisix"]})
+    assert subset["ok"] is True
+    assert set(subset["data"]["rendered"]) == {"modsecurity", "apisix"}
+
+    explicit_all = registry.call("pg_generate_policy", {"vuln": _vuln(), "targets": ["all"], "ttl_hours": 24})
+    assert explicit_all["ok"] is True
+    assert set(explicit_all["data"]["rendered"]) == {"abstract", "modsecurity", "openrasp", "apisix"}
+    assert explicit_all["data"]["policy"]["ttl_hours"] == 24
+    assert all(rule["ttl_hours"] == 24 for rule in explicit_all["data"]["policy"]["rules"])
+    assert explicit_all["data"]["integrityPassed"] is True
+
+    conflict = registry.call(
+        "pg_generate_policy", {"vuln": _vuln(), "existing_rules": [_conflicting_existing_rule()]}
+    )
+    assert conflict["ok"] is True
+    data = conflict["data"]
+    assert data["conflictFree"] is False
+    assert [c["code"] for c in data["validation"]["conflict_issues"]] == ["CONTRADICT"]
+    assert set(data["rendered"]) == {"abstract", "modsecurity", "openrasp", "apisix"}
+
+    assert registry.call("pg_generate_policy", {"vuln": _vuln(), "targets": []})["ok"] is False
+    assert registry.call("pg_generate_policy", {"vuln": _vuln(), "targets": ["nope"]})["ok"] is False
+    assert registry.call("pg_generate_policy", {"vuln": _vuln(), "ttl_hours": 0})["ok"] is False
+    assert registry.call("pg_generate_policy", {"vuln": _vuln(), "existing_rules": "nope"})["ok"] is False
+
+
 def test_pg_validate_and_render_policy_roundtrip(registry):
     generated = registry.call("pg_generate_policy", {"vuln": _vuln()})
     policy = generated["data"]["policy"]
@@ -70,6 +109,22 @@ def test_pg_validate_and_render_policy_roundtrip(registry):
     assert validated["data"]["integrity_passed"] is True
     assert validated["data"]["conflict_free"] is True
     assert validated["data"]["policy_id"] == policy["policy_id"]
+
+    validated_from_path = registry.call(
+        "pg_validate_policy", {"policy": policy, "vuln_path": str(VULN_SAMPLE)}
+    )
+    assert validated_from_path["ok"] is True
+    assert validated_from_path["data"] == validated["data"]
+
+    conflicted = registry.call(
+        "pg_validate_policy", {"policy": policy, "existing_rules": [_conflicting_existing_rule()]}
+    )
+    assert conflicted["ok"] is True
+    assert conflicted["data"]["conflict_free"] is False
+    assert conflicted["data"]["conflict_issues"][0]["code"] == "CONTRADICT"
+
+    bad_rules = registry.call("pg_validate_policy", {"policy": policy, "existing_rules": "nope"})
+    assert bad_rules["ok"] is False
 
     rendered = registry.call("pg_render_policy", {"policy": policy, "target": "modsecurity"})
     assert rendered["ok"] is True

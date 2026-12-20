@@ -1,4 +1,4 @@
-"""Policy docx export shared by `/api/v1/policies/export`, MCP and CLI."""
+"""Policy generation, validation, rendering and docx export shared by local API, MCP and CLI."""
 
 from __future__ import annotations
 
@@ -66,12 +66,29 @@ def _parse_existing_rules(payload: JsonDict) -> list[PolicyRule]:
     return rules
 
 
-def generate_policy_document(payload: JsonDict) -> JsonDict:
-    """Port of ``POST /api/v1/policies/generate`` (GenerateRequest → GenerateResponse)."""
+def _apply_ttl(policy: Policy, ttl_hours: int | None) -> None:
+    if ttl_hours is None:
+        return
+    if isinstance(ttl_hours, bool) or not isinstance(ttl_hours, int):
+        raise ValueError("ttl_hours 必须为 >= 1 的整数")
+    if ttl_hours < 1:
+        raise ValueError("ttl_hours 必须 >= 1")
+    policy.ttl_hours = ttl_hours
+    for rule in policy.rules:
+        rule.ttl_hours = ttl_hours
+
+
+def generate_policy_document(payload: JsonDict, *, ttl_hours: int | None = None) -> JsonDict:
+    """Port of ``POST /api/v1/policies/generate`` (GenerateRequest → GenerateResponse).
+
+    ``ttl_hours`` is an MCP/CLI extension applied before validation and rendering;
+    the HTTP request contract stays identical to 0.5.7.
+    """
     vuln = _parse_vuln(payload)
     targets = _parse_targets(payload)
     existing = _parse_existing_rules(payload)
     policy = generate_policy(vuln)
+    _apply_ttl(policy, ttl_hours)
     validation = validate_policy(policy, vuln, existing)
     rendered: dict[str, object] = {
         target: render_policy(policy, target) for target in targets
@@ -97,6 +114,18 @@ def validate_policy_document(payload: JsonDict) -> JsonDict:
         vuln = VulnRecord.model_validate(raw_vuln)
     existing = _parse_existing_rules(payload)
     return validate_policy(policy, vuln, existing).model_dump(mode="json")
+
+
+def render_policy_document(payload: JsonDict) -> JsonDict:
+    """Render one policy target for MCP ``pg_render_policy`` and CLI ``render``."""
+    raw_policy = payload.get("policy")
+    if not isinstance(raw_policy, dict):
+        raise ValueError("缺少 policy 对象（Policy JSON）")
+    target = payload.get("target")
+    if not isinstance(target, str) or target not in SUPPORTED_RENDERERS:
+        raise ValueError(f"target 必须是 {', '.join(SUPPORTED_RENDERERS)} 之一")
+    policy = Policy.model_validate(raw_policy)
+    return {"target": target, "rendered": render_policy(policy, target)}
 
 
 def build_policy_docx(payload: JsonDict) -> tuple[bytes, str, JsonDict]:

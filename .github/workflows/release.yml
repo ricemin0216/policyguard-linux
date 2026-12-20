@@ -61,6 +61,12 @@ jobs:
           sh run.sh export-docx --vuln "$VULN_SAMPLE" --out "$RUNNER_TEMP/policy-report.docx" --targets all --json > "$RUNNER_TEMP/export.json"
           grep -q '"policyId": "POL-VULN-2026-0001"' "$RUNNER_TEMP/export.json"
           test -s "$RUNNER_TEMP/policy-report.docx"
+          sh run.sh generate --vuln "$VULN_SAMPLE" --targets modsecurity --ttl-hours 48 --out "$RUNNER_TEMP/generate.json" --policy-out "$RUNNER_TEMP/policy.json"
+          grep -q '"ttl_hours": 48' "$RUNNER_TEMP/generate.json"
+          sh run.sh validate --policy "$RUNNER_TEMP/policy.json" --vuln "$VULN_SAMPLE" --json > "$RUNNER_TEMP/validate.json"
+          grep -q '"integrity_passed": true' "$RUNNER_TEMP/validate.json"
+          sh run.sh render --policy "$RUNNER_TEMP/policy.json" --target modsecurity --out "$RUNNER_TEMP/policy.conf" > /dev/null
+          grep -q "SecRule" "$RUNNER_TEMP/policy.conf"
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           rm -rf .venv pg_agent_engine runs
           NAME=$(basename "$PWD")
@@ -113,6 +119,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "export-docx failed" }
           if (-not (($exportOut -join "`n") -match '"policyId": "POL-VULN-2026-0001"')) { throw "export-docx output mismatch" }
           if (-not (Test-Path "$env:RUNNER_TEMP\policy-report.docx")) { throw "export-docx file missing" }
+          & .\run.cmd generate --vuln $vulnSample --targets modsecurity --ttl-hours 48 --out "$env:RUNNER_TEMP\generate.json" --policy-out "$env:RUNNER_TEMP\policy.json"
+          if ($LASTEXITCODE -ne 0) { throw "generate failed" }
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\generate.json" -Pattern '"ttl_hours": 48' -Quiet)) { throw "generate output mismatch" }
+          $validateOut = & .\run.cmd validate --policy "$env:RUNNER_TEMP\policy.json" --vuln $vulnSample --json
+          if ($LASTEXITCODE -ne 0) { throw "validate failed" }
+          if (-not (($validateOut -join "`n") -match '"integrity_passed": true')) { throw "validate output mismatch" }
+          & .\run.cmd render --policy "$env:RUNNER_TEMP\policy.json" --target modsecurity --out "$env:RUNNER_TEMP\policy.conf" | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "render failed" }
+          if (-not (Select-String -Path "$env:RUNNER_TEMP\policy.conf" -Pattern "SecRule" -Quiet)) { throw "render output missing SecRule" }
           & .\run.cmd scan --source examples\demo_project\source.zip --out "$env:RUNNER_TEMP\scan.json"
           if ($LASTEXITCODE -ne 0) { throw "scan failed" }
           foreach ($leftover in @(".venv", "pg_agent_engine", "runs")) {
@@ -161,6 +176,12 @@ jobs:
           sh run.sh export-docx --vuln "$VULN_SAMPLE" --out "$RUNNER_TEMP/policy-report.docx" --targets all --json > "$RUNNER_TEMP/export.json"
           grep -q '"policyId": "POL-VULN-2026-0001"' "$RUNNER_TEMP/export.json"
           test -s "$RUNNER_TEMP/policy-report.docx"
+          sh run.sh generate --vuln "$VULN_SAMPLE" --targets modsecurity --ttl-hours 48 --out "$RUNNER_TEMP/generate.json" --policy-out "$RUNNER_TEMP/policy.json"
+          grep -q '"ttl_hours": 48' "$RUNNER_TEMP/generate.json"
+          sh run.sh validate --policy "$RUNNER_TEMP/policy.json" --vuln "$VULN_SAMPLE" --json > "$RUNNER_TEMP/validate.json"
+          grep -q '"integrity_passed": true' "$RUNNER_TEMP/validate.json"
+          sh run.sh render --policy "$RUNNER_TEMP/policy.json" --target modsecurity --out "$RUNNER_TEMP/policy.conf" > /dev/null
+          grep -q "SecRule" "$RUNNER_TEMP/policy.conf"
           sh run.sh scan --source examples/demo_project/source.zip --out "$RUNNER_TEMP/scan.json"
           rm -rf .venv pg_agent_engine runs
           NAME=$(basename "$PWD")

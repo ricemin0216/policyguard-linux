@@ -193,6 +193,34 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("strategy-types", help="列出内置策略类型与漏洞类型到策略类型的映射（JSON）")
 
+    generate = sub.add_parser(
+        "generate", help="由已确认漏洞生成策略 IR、执行校验并渲染配置（对应 /api/v1/policies/generate）"
+    )
+    generate.add_argument("--vuln", required=True, help="已确认漏洞 VulnRecord JSON 文件路径")
+    generate.add_argument(
+        "--targets", default="all",
+        help="渲染目标：all 或逗号分隔 abstract,modsecurity,openrasp,apisix（默认 all）",
+    )
+    generate.add_argument("--existing-rules", dest="existing_rules", help="可选：已有策略规则 JSON 数组文件")
+    generate.add_argument("--ttl-hours", dest="ttl_hours", type=int, help="可选：策略有效期（小时），默认 72")
+    generate.add_argument("--out", help="可选：将完整生成结果 JSON（policy/validation/rendered）写入指定路径")
+    generate.add_argument("--policy-out", dest="policy_out", help="可选：仅将策略 IR（Policy JSON）写入指定路径，可直接传给 validate/render")
+    generate.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
+    validate = sub.add_parser("validate", help="对策略 IR 执行完整性/冲突校验（对应 /api/v1/policies/validate）")
+    validate.add_argument("--policy", required=True, help="Policy JSON 文件路径")
+    validate.add_argument("--vuln", help="可选：VulnRecord JSON 文件路径（用于覆盖度校验）")
+    validate.add_argument("--existing-rules", dest="existing_rules", help="可选：已有策略规则 JSON 数组文件")
+    validate.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
+    render = sub.add_parser("render", help="将策略 IR 渲染为指定产品配置")
+    render.add_argument("--policy", required=True, help="Policy JSON 文件路径")
+    render.add_argument(
+        "--target", required=True, choices=["abstract", "modsecurity", "openrasp", "apisix"], help="渲染目标"
+    )
+    render.add_argument("--out", help="可选：渲染结果输出路径（文本或 JSON）")
+    render.add_argument("--json", action="store_true", help="stdout 输出 {\"target\", \"rendered\"} JSON")
+
     export_docx = sub.add_parser(
         "export-docx", help="由已确认漏洞生成策略与校验结果并导出 Word (docx) 报告（对应 /api/v1/policies/export）"
     )
@@ -213,6 +241,14 @@ def build_parser() -> argparse.ArgumentParser:
     demo.add_argument("--out", dest="output_dir", default="demo_run")
 
     return parser
+
+
+def _target_list(raw: str) -> list[str]:
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def _read_json(path: str) -> object:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _scan_budget(args: argparse.Namespace) -> JsonDict | None:
@@ -399,15 +435,97 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         print(json.dumps(strategy_types(), ensure_ascii=False, indent=2))
         return 0
 
+    if args.command == "generate":
+        from .policies import generate_policy_document
+
+        if args.ttl_hours is not None and args.ttl_hours < 1:
+            raise ValueError("ttl_hours 必须 >= 1")
+        request: JsonDict = {
+            "vuln": _read_json(args.vuln),
+            "targets": _target_list(args.targets),
+        }
+        if args.existing_rules:
+            request["existing_rules"] = _read_json(args.existing_rules)
+        document = generate_policy_document(request, ttl_hours=args.ttl_hours)
+        if args.out:
+            target_path = Path(args.out).expanduser()
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.policy_out:
+            policy_path = Path(args.policy_out).expanduser()
+            policy_path.parent.mkdir(parents=True, exist_ok=True)
+            policy_path.write_text(
+                json.dumps(document["policy"], ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+        if args.json:
+            print(json.dumps(document, ensure_ascii=False, indent=2))
+        else:
+            policy = document["policy"]
+            validation = document["validation"]
+            print(f"策略编号：{policy['policy_id']} 规则数：{len(policy['rules'])}")
+            print(f"完整性：{'通过' if validation['integrity_passed'] else '未通过'} "
+                  f"冲突：{'无' if validation['conflict_free'] else '存在'}")
+            print("已渲染：" + "，".join(document["rendered"].keys()))
+            if args.out:
+                print(f"结果已写入：{args.out}")
+            if args.policy_out:
+                print(f"策略已写入：{args.policy_out}")
+        return 0
+
+    if args.command == "validate":
+        from .policies import validate_policy_document
+
+        request = {"policy": _read_json(args.policy)}
+        if args.vuln:
+            request["vuln"] = _read_json(args.vuln)
+        if args.existing_rules:
+            request["existing_rules"] = _read_json(args.existing_rules)
+        report = validate_policy_document(request)
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(f"策略编号：{report['policy_id']}")
+            print(f"完整性：{'通过' if report['integrity_passed'] else '未通过'}"
+                  f"（问题 {len(report['integrity_issues'])} 项）")
+            print(f"冲突：{'无' if report['conflict_free'] else '存在'}"
+                  f"（问题 {len(report['conflict_issues'])} 项）")
+            for issue in report["integrity_issues"]:
+                print(f"  - [{issue['code']}] {issue['rule_id']}: {issue['message']}")
+            for issue in report["conflict_issues"]:
+                print(f"  - [{issue['code']}] {issue['rule_a']} vs {issue['rule_b']}: {issue['message']}")
+        valid = bool(report["integrity_passed"] and report["conflict_free"])
+        return 0 if valid else 1
+
+    if args.command == "render":
+        from .policies import render_policy_document
+
+        request = {"policy": _read_json(args.policy), "target": args.target}
+        result = render_policy_document(request)
+        rendered = result["rendered"]
+        if args.out:
+            target_path = Path(args.out).expanduser()
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(rendered, str):
+                target_path.write_text(rendered, encoding="utf-8")
+            else:
+                target_path.write_text(json.dumps(rendered, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        elif isinstance(rendered, str):
+            print(rendered)
+        else:
+            print(json.dumps(rendered, ensure_ascii=False, indent=2))
+        return 0
+
     if args.command == "export-docx":
         from .policies import export_policy
 
-        request: JsonDict = {
-            "vuln": json.loads(Path(args.vuln).read_text(encoding="utf-8")),
-            "targets": [item.strip() for item in args.targets.split(",") if item.strip()],
+        request = {
+            "vuln": _read_json(args.vuln),
+            "targets": _target_list(args.targets),
         }
         if args.existing_rules:
-            request["existing_rules"] = json.loads(Path(args.existing_rules).read_text(encoding="utf-8"))
+            request["existing_rules"] = _read_json(args.existing_rules)
         result = export_policy(request, out_path=args.out or None)
         if args.json:
             print(json.dumps(result, ensure_ascii=False, indent=2))
