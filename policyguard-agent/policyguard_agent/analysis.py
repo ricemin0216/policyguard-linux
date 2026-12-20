@@ -169,7 +169,31 @@ def _extract_json(text: str) -> JsonDict | None:
             continue
         if isinstance(value, dict):
             return value
-    return None
+    # Real local models may emit adjacent objects ({"explanation": ...}\n{"policy": ...}).
+    decoder = json.JSONDecoder()
+    objects: list[JsonDict] = []
+    index = 0
+    while index < len(text):
+        brace = text.find("{", index)
+        if brace < 0:
+            break
+        try:
+            value, index = decoder.raw_decode(text, brace)
+        except ValueError:
+            index = brace + 1
+            continue
+        if isinstance(value, dict):
+            objects.append(value)
+    if not objects:
+        return None
+    if len(objects) == 1:
+        return objects[0]
+    merged: JsonDict = {}
+    for obj in objects:
+        for key in ("explanation", "policy"):
+            if key in obj:
+                merged[key] = obj[key]
+    return merged or objects[0]
 
 
 def _propose_round(

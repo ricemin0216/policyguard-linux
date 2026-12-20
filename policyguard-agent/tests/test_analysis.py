@@ -235,6 +235,25 @@ def test_llm_proposal_majority_with_fenced_json(monkeypatch):
     assert "基线策略" in prompt
 
 
+def test_llm_split_json_objects_are_merged(monkeypatch):
+    payload = _confirmed_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    proposal = _proposal(base_policy, "智能体分体输出")
+    answer = (
+        json.dumps({"explanation": "分体说明：针对 /api/user/info"}, ensure_ascii=False)
+        + "\n前文说明\n"
+        + json.dumps({"policy": proposal}, ensure_ascii=False)
+    )
+    with _llm_server(monkeypatch, [answer]):
+        result = analyze_policy(payload)
+    analysis = result["analysis"]
+    assert analysis["mode"] == "llm"
+    assert analysis["policy_source"] == "llm-proposal"
+    assert analysis["explanation"] == "分体说明：针对 /api/user/info"
+    assert analysis["valid_rounds"] == 1
+    assert result["policy"]["rules"] == proposal["rules"]
+
+
 def test_llm_proposal_rejected_by_validator_falls_back_to_explanation(monkeypatch):
     payload = _confirmed_payload()
     base_policy = analyze_policy(payload)["policy"]
