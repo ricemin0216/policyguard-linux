@@ -23,3 +23,7 @@
 .strategy-explanation{margin-top:9px;padding:9px 11px;border-radius:7px;background:#fff;border:1px dashed #cfdcf0}
 .strategy-explanation span{display:block;font-size:10px;font-weight:700;color:#4d6a96;margin-bottom:3px}
 .strategy-explanation p{margin:0;font-size:12px;line-height:1.7;color:#2b415f;white-space:pre-wrap;overflow-wrap:anywhere}
+.history-table{min-width:1060px}
+.history-analysis>.engine-badge{display:inline-flex;margin-bottom:5px}
+.history-analysis small{white-space:normal;line-height:1.6}
+.history-analysis .analysis-explanation{color:#4d6a96}

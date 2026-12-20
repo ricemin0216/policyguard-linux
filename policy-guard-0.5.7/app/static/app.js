@@ -152,6 +152,38 @@
     container.hidden = false;
   }
 
+  function analysisSummaryText(analysis) {
+    if (!analysis || typeof analysis !== "object") return "";
+    const parts = [];
+    if (analysis.model) parts.push(String(analysis.model));
+    if (analysis.mode === "llm" || analysis.mode === "llm-explanation") {
+      parts.push(`${analysis.rounds ?? 1} 轮 / 一致 ${analysis.agreement ?? 0}${analysis.stable ? "（稳定）" : ""}`);
+    }
+    if (analysis.mode === "llm-explanation") parts.push("策略沿用基线");
+    if (analysis.fallback_reason) parts.push(`回退：${FALLBACK_REASON_LABELS[analysis.fallback_reason] || analysis.fallback_reason}`);
+    if (analysis.error && typeof analysis.error === "object") parts.push(analysis.error.code || "已回退内置");
+    return parts.join(" · ");
+  }
+
+  function historyAnalysisCell(record) {
+    const cell = element("td", "history-analysis");
+    const info = engineInfo({ strategy_analysis: record.strategy_analysis });
+    const badge = element("span", `engine-badge ${info.key}`, info.label);
+    badge.title = info.title;
+    cell.append(badge);
+    const summary = analysisSummaryText(record.strategy_analysis);
+    if (summary) cell.append(element("small", "", summary));
+    const explanation = record.strategy_analysis && typeof record.strategy_analysis === "object"
+      ? record.strategy_analysis.explanation : "";
+    if (typeof explanation === "string" && explanation.trim()) {
+      const text = explanation.trim();
+      const note = element("small", "analysis-explanation", `解释：${text.length > 60 ? `${text.slice(0, 60)}…` : text}`);
+      note.title = text;
+      cell.append(note);
+    }
+    return cell;
+  }
+
   function status(message, kind = "") {
     const node = $("status");
     node.textContent = message;
@@ -812,6 +844,22 @@
       lines.push(`- 接口：${policy.target_method || "*"} ${policy.target_path || "未指定"}`);
       lines.push(`- 有效期：${policy.ttl_hours || 72} 小时`);
       lines.push(`- 校验：完整性${report.integrity_passed ? "通过" : "未通过"}；${report.conflict_free ? "未发现规则冲突" : "存在规则冲突"}`, "");
+      const analysis = item.strategy_analysis;
+      if (analysis && typeof analysis === "object") {
+        const analysisInfo = engineInfo(item);
+        lines.push("### 策略分析", "", `- 分析来源：${analysisInfo.label}（engine=${analysis.engine || "agent"}）`);
+        if (analysis.mode) lines.push(`- 分析模式：${ANALYSIS_MODE_LABELS[analysis.mode] || analysis.mode}（${analysis.mode}）`);
+        if (analysis.policy_source) lines.push(`- 策略来源：${POLICY_SOURCE_LABELS[analysis.policy_source] || analysis.policy_source}（${analysis.policy_source}）`);
+        if (analysis.model) lines.push(`- 模型：${analysis.model}`);
+        if (analysis.rounds && analysis.mode && analysis.mode !== "engine") {
+          lines.push(`- 多轮结果：${analysis.rounds} 轮 / 有效 ${analysis.valid_rounds ?? 0} 轮 / 一致 ${analysis.agreement ?? 0} 轮 / ${analysis.stable ? "稳定" : "未达严格过半"}`);
+        }
+        if (analysis.fallback_reason) lines.push(`- 回退原因：${FALLBACK_REASON_LABELS[analysis.fallback_reason] || analysis.fallback_reason}（${analysis.fallback_reason}）`);
+        if (analysis.error && typeof analysis.error === "object") lines.push(`- 回退错误：${analysis.error.code || "ERROR"} — ${analysis.error.message || ""}`);
+        if (Array.isArray(analysis.round_errors) && analysis.round_errors.length) lines.push(`- 逐轮问题：${analysis.round_errors.join("、")}`);
+        if (typeof analysis.explanation === "string" && analysis.explanation.trim()) lines.push(`- 策略解释：${analysis.explanation.trim()}`);
+        lines.push("");
+      }
       const issues = [...(report.integrity_issues || []), ...(report.conflict_issues || [])];
       if (issues.length) {
         lines.push("### 校验问题", "");
@@ -904,7 +952,7 @@
     const table = element("table", "history-table");
     const head = element("thead");
     const headerRow = element("tr");
-    ["版本 / 时间", "漏洞类型", "受影响接口", "防护措施", "防护状态", "配置包"].forEach((label) => headerRow.append(element("th", "", label)));
+    ["版本 / 时间", "漏洞类型", "受影响接口", "防护措施", "分析来源", "防护状态", "配置包"].forEach((label) => headerRow.append(element("th", "", label)));
     head.append(headerRow);
     const body = element("tbody");
     records.forEach((record) => {
@@ -928,7 +976,7 @@
       const reportUrl = downloadUrl(record.report_url);
       if (reportUrl) { const report = element("a", "", "下载报告"); report.href = reportUrl; report.download = ""; download.append(report); }
       if (record.error) protectionStatus.append(element("small", "", record.error.message));
-      row.append(revision, vuln, route, measures, protectionStatus, download);
+      row.append(revision, vuln, route, measures, historyAnalysisCell(record), protectionStatus, download);
       body.append(row);
     });
     table.append(head, body);

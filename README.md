@@ -54,7 +54,7 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 ## 部署方式
 
 - 单机离线 / 本地引擎：`pg-agent run --engine local` / `pg-agent serve`（无需服务、网关、Token）
-- 系统保留前后端 + 核心算法委托 Agent：启动 `pg-agent serve --port 27100`，系统设置 `POLICY_GUARD_CORE_BACKEND=agent` + `POLICY_GUARD_AGENT_URL=http://127.0.0.1:27100`（可选 `POLICY_GUARD_AGENT_TOKEN`/`POLICY_GUARD_AGENT_FALLBACK=builtin|none`）即可把策略生成核心交给 Agent；校验/渲染/打包/报告/审批与全部页面路由仍在系统，前端结果页展示“智能体/内置/回退”标记与 `strategy_analysis`（模式/来源/模型/轮次一致/解释/回退原因）；见 [policyguard-agent/docs/系统智能体核心算法对接.md](policyguard-agent/docs/系统智能体核心算法对接.md)
+- 系统保留前后端 + 核心算法委托 Agent：启动 `pg-agent serve --port 27100`，系统设置 `POLICY_GUARD_CORE_BACKEND=agent` + `POLICY_GUARD_AGENT_URL=http://127.0.0.1:27100`（可选 `POLICY_GUARD_AGENT_TOKEN`/`POLICY_GUARD_AGENT_FALLBACK=builtin|none`）即可把策略生成核心交给 Agent；校验/渲染/打包/报告/审批与全部页面路由仍在系统，前端结果页展示“智能体/内置/回退”标记与 `strategy_analysis`（模式/来源/模型/轮次一致/解释/回退原因），`防护报告.md`（单条/批次/修订/ZIP/集成任务）与历史记录（`protection_history` 字段 + 历史表“分析来源”列）同步写入并展示分析记录（无字段内置结果不变）；见 [policyguard-agent/docs/系统智能体核心算法对接.md](policyguard-agent/docs/系统智能体核心算法对接.md)
 - 系统 + 参考网关（Linux 无 Docker）：[policyguard-agent/deploy/linux/README.md](policyguard-agent/deploy/linux/README.md)（init/start/status/stop + systemd）
 - 系统单跑（Linux 无 Docker）：[policy-guard-0.5.7/deploy/linux/README.md](policy-guard-0.5.7/deploy/linux/README.md)
 - 生产加固：[policyguard-agent/deploy/prod/README.md](policyguard-agent/deploy/prod/README.md)（nginx TLS + Token + IP 白名单）；Windows：[deploy/windows/README.md](policyguard-agent/deploy/windows/README.md)
@@ -64,8 +64,8 @@ PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp                      # MCP stdio（
 [.github/workflows/ci.yml](.github/workflows/ci.yml) 在 Linux / Windows / macOS 真实 runner 上执行：
 
 - Agent mypy strict 类型检查（`policyguard_agent/` 31 + vendored `policyguard_engine/` 42 = 73 个源文件 0 错误）
-- Agent 全量 pytest（355 项，含 107 项从系统迁移的引擎测试、扩样与 Go 回归测试（20 个 2026-12-18 新增扫描案例 + 12 个 Go 案例 / 12 条合成确认记录 / 12 个精确策略案例）、真实源码泛化测试（C++/Rust/C# 扩展与规则、Go/PHP/JS 类别语义、测试文件排除与 include_tests 切换）、扫描预算与 partial 诊断测试、评估接口与策略类型测试（7 项）、策略 Word 导出测试（6 项）、策略生成/校验端点测试（4 项）、策略 CLI 与 MCP/CLI 共享实现测试（4 项）、策略分析核心与系统核心算法委托测试（14 项：引擎基线/LLM 多轮多数/校验门/回退/本地 API/限速桶）、17 项运维命令测试（`doctor`/`runs`/`report`/`prune`）、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
-- 系统 0.5.7 测试（Linux，225 项，含 `tests/test_agent_core_backend.py` 8 项系统→Agent 委托/对齐/回退/严格模式与 `tests/test_frontend_analysis.py` 4 项前端智能体标记/`strategy_analysis` 展示契约）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
+- Agent 全量 pytest（360 项，含 107 项从系统迁移的引擎测试、扩样与 Go 回归测试（20 个 2026-12-18 新增扫描案例 + 12 个 Go 案例 / 12 条合成确认记录 / 12 个精确策略案例）、真实源码泛化测试（C++/Rust/C# 扩展与规则、Go/PHP/JS 类别语义、测试文件排除与 include_tests 切换）、扫描预算与 partial 诊断测试、评估接口与策略类型测试（7 项）、策略 Word 导出测试（6 项）、策略生成/校验端点测试（4 项）、策略 CLI 与 MCP/CLI 共享实现测试（4 项）、策略分析核心与系统核心算法委托测试（14 项：引擎基线/LLM 多轮多数/校验门/回退/本地 API/限速桶）、报告/历史写入测试（系统与引擎各 5 项：防护报告“策略分析”段、ZIP 与 protection_history）、17 项运维命令测试（`doctor`/`runs`/`report`/`prune`）、本地引擎/本地 API/本地扫描/本地 code workflow/serve 鉴权限速 TLS/日志与错误处理/MCP 编排/策略/监控/报告/权限限速工具测试）
+- 系统 0.5.7 测试（Linux，230 项，含 `tests/test_agent_core_backend.py` 8 项系统→Agent 委托/对齐/回退/严格模式、`tests/test_frontend_analysis.py` 4 项前端智能体标记/`strategy_analysis` 展示契约与 `tests/test_strategy_analysis_report.py` 5 项服务端报告/历史记录写入 `strategy_analysis`）与 `deploy/linux` 自检 + 网关端到端（Token 401/404 → TLS 网关 → 真实 0.5.7 服务 → Agent CLI）
 - MCP stdio 本地模式冒烟
 - 离线包构建 → 仅本地 wheel 离线安装 → 死代理环境 `health/doctor/run/runs/scan/evaluate/strategy-types/export-docx/generate/validate/render` → 上传三平台离线包 artifact
 

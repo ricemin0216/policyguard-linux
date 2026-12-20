@@ -27,6 +27,9 @@ def test_app_js_renders_strategy_analysis_and_engine_markers():
         "renderEngineSummary",
         "engine-summary",
         "finding-engine",
+        "analysisSummaryText",
+        "historyAnalysisCell",
+        "### 策略分析",
     ):
         assert token in js, token
     for label in (
@@ -44,6 +47,7 @@ def test_app_js_renders_strategy_analysis_and_engine_markers():
         "多轮结果",
         "LLM 多轮多数",
         "LLM 提案",
+        "分析来源",
     ):
         assert label in js, label
 
@@ -81,5 +85,7 @@ def test_css_styles_for_engine_markers_and_analysis_block():
         ".analysis-grid",
         ".analysis-item",
         ".strategy-explanation",
+        ".history-analysis",
+        ".history-analysis .analysis-explanation",
     ):
         assert selector in css, selector

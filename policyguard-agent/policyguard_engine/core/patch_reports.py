@@ -20,6 +20,65 @@ POLICIES_FILENAME = '防护策略.json'
 README_STEPS = DEPLOYMENT_STEPS
 README = README_TITLE + "\n\n" + README_STEPS
 
+ANALYSIS_SOURCE_LABELS = {
+    "engine": "智能体 · 规则基线",
+    "llm": "智能体 · LLM 提案",
+    "llm-explanation": "智能体 · LLM 解释",
+    "engine-fallback": "智能体 · 回退基线",
+}
+ANALYSIS_MODE_LABELS = {
+    "engine": "规则基线（未调用 LLM）",
+    "llm": "LLM 策略提案",
+    "llm-explanation": "LLM 解释（策略沿用基线）",
+    "engine-fallback": "回退引擎基线（LLM 不可用或提案未通过）",
+}
+POLICY_SOURCE_LABELS = {
+    "engine-baseline": "0.5.7 规则引擎基线",
+    "llm-proposal": "LLM 提案",
+    "llm-majority": "LLM 多轮多数",
+}
+FALLBACK_REASON_LABELS = {
+    "llm-error": "LLM 调用失败",
+    "invalid-proposals": "LLM 提案未通过校验",
+}
+
+
+def strategy_analysis_lines(analysis: JsonDict) -> list[str]:
+    """Render ``strategy_analysis`` as Markdown bullets (absent for builtin results)."""
+    if not isinstance(analysis, dict) or not analysis:
+        return []
+    engine = analysis.get("engine") or "agent"
+    mode = analysis.get("mode")
+    if analysis.get("used") is False:
+        source_label = "智能体回退 · 内置"
+    else:
+        source_label = ANALYSIS_SOURCE_LABELS.get(str(mode or "engine"), "智能体分析")
+    lines = ["", "### 策略分析", "", f"- 分析来源：{source_label}（engine={engine}）"]
+    if mode:
+        lines.append(f"- 分析模式：{ANALYSIS_MODE_LABELS.get(mode, mode)}（{mode}）")
+    if analysis.get("policy_source"):
+        source = str(analysis["policy_source"])
+        lines.append(f"- 策略来源：{POLICY_SOURCE_LABELS.get(source, source)}（{source}）")
+    if analysis.get("model"):
+        lines.append(f"- 模型：{analysis['model']}")
+    if analysis.get("rounds") is not None and mode in {"llm", "llm-explanation", "engine-fallback"}:
+        stable = "稳定" if analysis.get("stable") else "未达严格过半"
+        lines.append(f"- 多轮结果：{analysis.get('rounds')} 轮 / 有效 {analysis.get('valid_rounds', 0)} 轮 / "
+                     f"一致 {analysis.get('agreement', 0)} 轮 / {stable}")
+    if analysis.get("fallback_reason"):
+        reason = str(analysis["fallback_reason"])
+        lines.append(f"- 回退原因：{FALLBACK_REASON_LABELS.get(reason, reason)}（{reason}）")
+    error = analysis.get("error")
+    if isinstance(error, dict) and error:
+        lines.append(f"- 回退错误：{error.get('code', 'ERROR')} — {error.get('message', '')}")
+    round_errors = analysis.get("round_errors")
+    if isinstance(round_errors, list) and round_errors:
+        lines.append("- 逐轮问题：" + "、".join(str(code) for code in round_errors))
+    explanation = analysis.get("explanation")
+    if isinstance(explanation, str) and explanation.strip():
+        lines.append(f"- 策略解释：{' '.join(explanation.split())}")
+    return lines
+
 
 def instructions_body(result: JsonDict) -> str:
     return package_inventory(result) + '\n\n' + README_STEPS
@@ -54,6 +113,7 @@ def markdown_report(result: JsonDict) -> str:
         if finding.get("summary_trace"):
             lines.extend(["", "### 静态调用链", ""])
             lines.extend(f"- {step}" for step in finding["summary_trace"])
+        lines.extend(strategy_analysis_lines(item.get("strategy_analysis")))
         if item.get('alternative_rules'):
             lines.extend(['', '### 未激活备选规则', '',
                           '以下规则已被整条接口隔离覆盖，仅供调整策略时复核，不包含在当前生效配置中。', '',

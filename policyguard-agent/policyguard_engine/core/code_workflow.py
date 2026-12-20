@@ -421,6 +421,7 @@ def protection_history(project_id: str) -> list[JsonDict]:
                 "status": status, "status_label": label, "expires_at": expires.isoformat(),
                 "download_url": entry.get("download_url") if "generation_status" in entry else item.get("download_url"),
                 "report_url": entry.get("report_url"), "error": entry.get("error"),
+                "strategy_analysis": entry.get("strategy_analysis"),
             })
     return records
 
