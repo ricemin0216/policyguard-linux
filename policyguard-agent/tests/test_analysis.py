@@ -266,6 +266,50 @@ def test_llm_timeout_env_default_and_override(monkeypatch):
         assert _llm_timeout() == 60.0
 
 
+def test_llm_prompt_includes_source_context_and_call_chain(monkeypatch):
+    payload = _draft_payload()
+    payload["finding"] = {
+        **payload["finding"],
+        "related_locations": [{"role": "sql_sink", "file": "app.py", "line": 7}],
+        "summary_trace": ["handler -> db.execute (app.py:7)"],
+    }
+    payload["source_context"] = {
+        "file": "app.py", "line": 7, "start_line": 4, "end_line": 10,
+        "code": "   7: db.execute(user_input)",
+    }
+    answer = json.dumps({"explanation": "结合 app.py:7 的 db.execute(user_input)，阻断危险 SQL 拼接参数。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        result = analyze_policy(payload)
+    prompt = captured[0]["json"]["messages"][0]["content"]
+    assert "source_context" in prompt
+    assert "db.execute(user_input)" in prompt
+    assert "summary_trace" in prompt
+    assert "sql_sink" in prompt
+    assert "app.py:7" in result["analysis"]["explanation"]
+    assert result["analysis"]["mode"] == "llm-explanation"
+
+
+def test_source_context_from_finding_and_invalid_values(monkeypatch):
+    payload = _draft_payload()
+    payload["finding"] = {**payload["finding"], "source_context": "   7: db.execute(user_input)"}
+    answer = json.dumps({"explanation": "使用 finding 内 source_context。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        analyze_policy(payload)
+    assert "db.execute(user_input)" in captured[0]["json"]["messages"][0]["content"]
+
+    bad_type = {**_draft_payload(), "source_context": 123}
+    with pytest.raises(ValueError, match="source_context"):
+        analyze_policy(bad_type)
+    bad_code = {**_draft_payload(), "source_context": {"code": 123}}
+    with pytest.raises(ValueError, match="source_context.code"):
+        analyze_policy(bad_code)
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_MODEL", "PG_AGENT_LLM_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    empty = {**_draft_payload(), "source_context": {"code": "   "}}
+    result = analyze_policy(empty)
+    assert result["analysis"]["mode"] == "engine"
+
+
 def test_llm_proposal_rejected_by_validator_falls_back_to_explanation(monkeypatch):
     payload = _confirmed_payload()
     base_policy = analyze_policy(payload)["policy"]

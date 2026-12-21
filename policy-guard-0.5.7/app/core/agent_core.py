@@ -103,9 +103,12 @@ def _parse_policy(result: dict) -> tuple[Policy, dict]:
     return policy, analysis if isinstance(analysis, dict) else {}
 
 
-def propose_finding_policy(scan: dict, finding: dict, override: dict, ttl: int) -> tuple[Policy, dict]:
+def propose_finding_policy(scan: dict, finding: dict, override: dict, ttl: int,
+                           source_context=None) -> tuple[Policy, dict]:
     """Ask the Agent core for a Policy IR proposal for one finding."""
     payload = {"kind": "finding", "scan": scan, "finding": finding, "override": override, "ttl_hours": ttl}
+    if source_context:
+        payload["source_context"] = source_context
     result = _post_json(_endpoint(), payload, _timeout())
     return _parse_policy(result)
 

@@ -95,6 +95,11 @@ def adapt_defect(store, task):
     # Numeric upstream levels have no documented cross-engine severity mapping.
     # Keep an explicit supplied label; missing/unknown values display as 未评级.
     finding['severity'] = defect.get('severity') or defect.get('levelName')
+    from app.core.source_context import context_from_lines, enabled as source_context_enabled
+    if source_context_enabled():
+        context = context_from_lines(path, line, lines)
+        if context:
+            finding['source_context'] = context
     scan = {'project_id': internal_id, 'project_name': task['external_id'],
             'target_base_url': target, 'target_status': scope, 'input_type': 'upstream_static'}
     return scan, finding

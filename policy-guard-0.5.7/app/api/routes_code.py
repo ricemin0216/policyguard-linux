@@ -60,6 +60,8 @@ async def scan_code(request: Request) -> dict:
                         result = await run_in_threadpool(scan_directory, folder, description)
                     except ScannerError as exc:
                         raise HTTPException(503, {"code": exc.code, "message": str(exc)}) from exc
+                    from app.core.source_context import attach_contexts
+                    await run_in_threadpool(attach_contexts, folder, result.get("findings", []))
                 result["uploaded_source_files"] = count
                 target, target_status = resolve_target(target_text)
             else:

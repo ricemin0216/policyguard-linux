@@ -33,7 +33,7 @@ def _builtin_policy(scan: dict, finding: dict, vuln, path: str, method: str, ttl
     return make_draft_policy(scan, finding, path, method, ttl)
 
 
-def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dict:
+def generate_finding(scan: dict, finding: dict, override: dict, ttl: int, source_context=None) -> dict:
     from app.core.code_workflow import route_pattern
 
     confirmed = bool(finding.get("vuln")) or scan.get("input_type") == "vulnerability_json"
@@ -71,7 +71,8 @@ def generate_finding(scan: dict, finding: dict, override: dict, ttl: int) -> dic
         policy = None
         if agent_core.enabled():
             try:
-                policy, analysis = agent_core.propose_finding_policy(scan, finding, override, ttl)
+                context = source_context if source_context is not None else finding.get("source_context")
+                policy, analysis = agent_core.propose_finding_policy(scan, finding, override, ttl, source_context=context)
                 policy = agent_core.align_finding_policy(policy, scan, finding, vuln, path, method, ttl, confirmed)
                 item['strategy_analysis'] = {"engine": "agent", "used": True, **(analysis or {})}
             except agent_core.AgentCoreError as exc:

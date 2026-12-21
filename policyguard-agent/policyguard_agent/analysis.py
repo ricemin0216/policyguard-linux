@@ -116,8 +116,8 @@ def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
     return (
         "你是 PolicyGuard 的临时防护策略分析智能体。请基于给定事实与规则引擎基线策略，"
         "只输出一个 JSON 对象（不要输出 JSON 以外的文字），格式：\n"
-        '{"explanation": "中文说明（不超过220字）：策略针对的代码块/位置（文件:行号或接口路由）、'
-        '核心规则如何阻断或缓解，以及验证边界。", "policy": {完整 Policy IR 对象}}\n'
+        '{"explanation": "中文说明（不超过260字）：策略针对的代码块/位置（优先引用事实中的源码上下文/行号与关键代码，'
+        '其次接口路由）、核心规则如何阻断或缓解及预期效果，以及验证边界。", "policy": {完整 Policy IR 对象}}\n'
         "要求：\n"
         "1) policy 是对基线策略的完整替代提案，必须保持相同的 policy_id/vuln_id/vuln_type/"
         "target_host/target_path/target_method/target_path_pattern；每条规则需包含 rule_id、type、"
@@ -125,7 +125,9 @@ def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
         "2) conditions.field 仅限 ip / uri / method / param:<名称> / header:<名称> / body / rate / hook；"
         "action 仅限 deny/allow/log/sanitize；products 仅限 waf/rasp/api_gateway。\n"
         "3) 系统会用规则引擎重新校验：覆盖度、完整性或冲突任一不通过即回退基线策略。\n"
-        "4) 若没有把握改进基线策略，可省略 policy 字段，仅返回 explanation，系统会沿用基线策略。\n\n"
+        "4) 若没有把握改进基线策略，可省略 policy 字段，仅返回 explanation，系统会沿用基线策略。\n"
+        "5) 若输入事实含 source_context / excerpt / related_locations / summary_trace，"
+        "请结合具体代码行与调用链说明策略针对的代码块与效果；不要编造未提供的信息。\n\n"
         "输入事实：\n" + json.dumps(facts, ensure_ascii=False)[:8000]
         + "\n\n规则引擎基线策略：\n" + baseline_text
     )
@@ -348,7 +350,30 @@ def _vuln_facts(vuln: VulnRecord) -> JsonDict:
     }
 
 
-def _finding_facts(scan: JsonDict, finding: JsonDict, vuln: VulnRecord | None) -> JsonDict:
+def _normalize_source_context(value: object) -> JsonDict | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, str):
+        code = value.strip()
+        return {"code": code[:1600]} if code else None
+    if not isinstance(value, dict):
+        raise ValueError("source_context 必须是字符串或包含 code 字符串的对象")
+    raw_code = value.get("code")
+    if raw_code is None:
+        return None
+    if not isinstance(raw_code, str):
+        raise ValueError("source_context.code 必须是字符串")
+    if not raw_code.strip():
+        return None
+    result: JsonDict = {"code": raw_code.strip()[:1600]}
+    for key in ("file", "line", "start_line", "end_line"):
+        if value.get(key) not in (None, ""):
+            result[key] = value[key]
+    return result
+
+
+def _finding_facts(scan: JsonDict, finding: JsonDict, vuln: VulnRecord | None,
+                   source_context: JsonDict | None = None) -> JsonDict:
     facts: JsonDict = {"kind": "finding"}
     for key in ("project_id", "target_base_url", "target_status", "input_type"):
         if scan.get(key) is not None:
@@ -361,6 +386,14 @@ def _finding_facts(scan: JsonDict, finding: JsonDict, vuln: VulnRecord | None) -
             continue
         meta[key] = value[:300] if key == "excerpt" and isinstance(value, str) else value
     facts["finding"] = meta
+    if source_context:
+        facts["source_context"] = source_context
+    related = finding.get("related_locations")
+    if isinstance(related, list) and related:
+        facts["related_locations"] = related[:6]
+    trace = finding.get("summary_trace")
+    if isinstance(trace, list) and trace:
+        facts["summary_trace"] = [str(step)[:300] for step in trace[:8]]
     if vuln is not None:
         facts["vulnerability"] = _vuln_facts(vuln)["vulnerability"]
     return facts
@@ -416,6 +449,12 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
         override = {}
     if not isinstance(override, dict):
         raise ValueError("override 必须是 JSON 对象")
+    raw_context = payload.get("source_context")
+    if raw_context is None:
+        raw_context = finding.get("source_context")
+    if raw_context is None:
+        raw_context = finding.get("code_context")
+    source_context = _normalize_source_context(raw_context)
     ttl = _parse_ttl(payload.get("ttl_hours", 72))
     baseline_item = generate_finding(scan, finding, override, ttl)
     if baseline_item.get("generation_status") == "failed":
@@ -427,7 +466,7 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
         return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested)}
     vuln = _finding_vuln(scan, finding, baseline)
     base_url, model, api_key = llm
-    prompt = _build_prompt(_finding_facts(scan, finding, vuln), baseline)
+    prompt = _build_prompt(_finding_facts(scan, finding, vuln, source_context), baseline)
     proposals: list[Policy] = []
     explanations: list[str] = []
     errors: list[str] = []
