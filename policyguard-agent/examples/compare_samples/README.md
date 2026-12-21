@@ -40,6 +40,9 @@ POLICY_GUARD_SEMGREP_CORE=/path/to/semgrep-core \
 ... --sample complex
 ... --sample concurrency
 
+# 无映射发现（如 integer_overflow）也纳入对比（需配置 LLM；Agent 用通用 draft 基线 + LLM，静态侧无映射仍失败）
+... --include-unmapped
+
 # 接入本地/内网 OpenAI 兼容模型后对比智能体增量
 PG_AGENT_LLM_BASE_URL=http://127.0.0.1:11435/v1 \
 PG_AGENT_LLM_MODEL=mlx-community/Qwen2.5-7B-Instruct-4k-bit \
@@ -57,4 +60,5 @@ PG_AGENT_LLM_MODEL=mlx-community/Qwen2.5-7B-Instruct-4k-bit \
 - `complex`（Arrow）含 C++ `PartialParsing` 告警（semgrep-ce 对个别 C++ 文件解析不完整），ZIP 扫描耗时约 4–10 s；
 - `concurrency`（Tomcat）含 6 条 `Timeout` 扫描不完整告警，ZIP 扫描耗时约 17–28 s；
 - 以上告警会原样写入报告的 `warnings` 字段，不以“未告警”方式呈现。
+- 默认只对比 0.5.7 策略映射支持的发现；`--include-unmapped` 会把无映射发现也纳入（静态侧 `UNSUPPORTED_VULNERABILITY` 失败，Agent 侧在配置 LLM 时用通用 draft 基线 `block_uri`+`rasp_hook` + LLM，`generic_baseline=true`，未配置 LLM 时同样失败）。
 - 旧的 `--cases` / `--include-draft` / `--source-zip` 参数仍保留，用于兼容内置小样本与自定义 ZIP。
