@@ -46,7 +46,8 @@ def generate_finding(scan: dict, finding: dict, override: dict, ttl: int, source
     labels = finding_information(item)
     item.update(vulnerability_label=labels['漏洞类型'], severity_label=labels['漏洞严重等级'])
     try:
-        if finding["vuln_type"] not in VULN_STRATEGY_MAP or finding["vuln_type"] == "default":
+        mapped = finding["vuln_type"] in VULN_STRATEGY_MAP and finding["vuln_type"] != "default"
+        if not mapped and not agent_core.enabled():
             raise GenerationFailure("UNSUPPORTED_VULNERABILITY", "该漏洞类型暂无可用的策略生成映射")
         path = override.get("path") or finding.get("route")
         method = (override.get("method") or finding.get("method") or "*").upper()
@@ -78,6 +79,13 @@ def generate_finding(scan: dict, finding: dict, override: dict, ttl: int, source
             except agent_core.AgentCoreError as exc:
                 if not agent_core.fallback_enabled():
                     raise GenerationFailure(exc.code, exc.message) from exc
+                if not mapped:
+                    item['strategy_analysis'] = {"engine": "agent", "used": False, "fallback": "none",
+                                                 "error": {"code": exc.code, "message": exc.message}}
+                    raise GenerationFailure(
+                        "UNSUPPORTED_VULNERABILITY",
+                        "该漏洞类型暂无可用的策略生成映射（智能体未返回策略：未启用 LLM 或服务不可用；内置算法不支持无映射类型）",
+                    ) from exc
                 item['strategy_analysis'] = {"engine": "agent", "used": False, "fallback": "builtin",
                                              "error": {"code": exc.code, "message": exc.message}}
                 policy = None
@@ -87,6 +95,12 @@ def generate_finding(scan: dict, finding: dict, override: dict, ttl: int, source
             rule.conditions = scoped_conditions(rule.conditions, policy.target_path_pattern, policy.target_method)
         item['alternative_rules'] = separate_covered_alternatives(policy)
         validation = validate_policy(policy, vuln if confirmed else None)
+        if ((not validation.integrity_passed or not validation.conflict_free)
+                and item.get('strategy_analysis', {}).get('used') and not mapped):
+            item['strategy_analysis'] = {"engine": "agent", "used": False, "fallback": "none",
+                                         "error": {"code": "AGENT_INVALID_POLICY",
+                                                   "message": "智能体返回的策略未通过系统校验，且该漏洞类型无内置策略映射"}}
+            raise GenerationFailure("AGENT_INVALID_POLICY", "智能体返回的策略未通过系统校验，且该漏洞类型无内置策略映射")
         if ((not validation.integrity_passed or not validation.conflict_free)
                 and item.get('strategy_analysis', {}).get('used') and agent_core.fallback_enabled()):
             item['strategy_analysis'] = {"engine": "agent", "used": False, "fallback": "builtin",

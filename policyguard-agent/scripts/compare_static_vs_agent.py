@@ -14,6 +14,8 @@ Examples:
 
     # Pick one curated sample, or a custom project ZIP, or legacy built-in samples
     ... --sample complex
+    # Include unmapped findings (needs LLM; Agent uses generic draft baseline + LLM)
+    ... --include-unmapped
     ... --source-zip examples/demo_project/source.zip --target-base-url https://demo.internal
     ... --cases sql_injection_query.json,xss_reflected.json --include-draft
 
@@ -62,6 +64,8 @@ def main() -> int:
     parser.add_argument("--samples-dir", default="", help="Directory containing sample vuln JSON files (legacy --cases)")
     parser.add_argument("--include-draft", action="store_true", help="Legacy: include the demo draft finding")
     parser.add_argument("--source-zip", default="", help="Custom project ZIP to scan; compare per scanned finding")
+    parser.add_argument("--include-unmapped", action="store_true",
+                        help="Include findings whose vuln_type has no 0.5.7 strategy mapping (Agent uses generic draft baseline + LLM)")
     parser.add_argument("--target-base-url", default="https://demo.internal", help="Target base URL for scanned draft findings")
     parser.add_argument("--rounds", type=int, default=3, help="Agent LLM rounds (1-5, default 3)")
     parser.add_argument("--base-url", default=os.environ.get("PG_AGENT_LLM_BASE_URL", ""),
@@ -80,13 +84,16 @@ def main() -> int:
         os.environ.setdefault("PG_AGENT_ANALYSIS_MODE", "llm")
     if not (os.environ.get("PG_AGENT_LLM_BASE_URL") and os.environ.get("PG_AGENT_LLM_MODEL")):
         print("警告：未配置 PG_AGENT_LLM_BASE_URL / PG_AGENT_LLM_MODEL；智能体侧将只走 0.5.7 规则引擎基线（无 LLM 增量）", file=sys.stderr)
+    if args.include_unmapped and not (os.environ.get("PG_AGENT_LLM_BASE_URL") and os.environ.get("PG_AGENT_LLM_MODEL")):
+        print("警告：--include-unmapped 需要配置 LLM；未配置 LLM 时无映射发现仍会返回 UNSUPPORTED_VULNERABILITY", file=sys.stderr)
 
     report: dict
     markdown = ""
     legacy = args.source_zip or args.cases is not None or args.include_draft
     if args.source_zip:
         try:
-            cases, project_info = project_cases(args.source_zip, args.target_base_url)
+            cases, project_info = project_cases(args.source_zip, args.target_base_url,
+                                                include_unsupported=args.include_unmapped)
         except Exception as exc:  # noqa: BLE001 - CLI error reporting
             print(f"错误：{exc}", file=sys.stderr)
             return 1
@@ -109,7 +116,8 @@ def main() -> int:
             manifest = load_sample_manifest(curated_dir)
             selected = select_samples(manifest, args.sample)
             selected_pairs = [(item, curated_dir / str(item["archive"])) for item in selected]
-            report = compare_project_samples(selected_pairs, rounds=args.rounds, target_base_url=args.target_base_url)
+            report = compare_project_samples(selected_pairs, rounds=args.rounds, target_base_url=args.target_base_url,
+                                             include_unsupported=args.include_unmapped)
         except (OSError, ValueError) as exc:
             print(f"错误：{exc}", file=sys.stderr)
             return 1

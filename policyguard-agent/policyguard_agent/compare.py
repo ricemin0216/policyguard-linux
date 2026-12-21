@@ -158,7 +158,8 @@ def draft_demo_payload() -> Case:
     return "draft_demo_sql_injection", "draft", payload
 
 
-def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.internal") -> tuple[list[Case], JsonDict]:
+def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.internal",
+                  include_unsupported: bool = False) -> tuple[list[Case], JsonDict]:
     """Scan a project ZIP with the built-in static scanner and build draft payloads."""
     path = Path(zip_path)
     if not path.is_file():
@@ -170,12 +171,13 @@ def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.int
         raise RuntimeError(f"源码扫描失败: {type(exc).__name__}: {exc}") from exc
     elapsed_ms = round((time.perf_counter() - start) * 1000, 3)
     raw_findings = result.get("findings") or []
-    findings = [item for item in raw_findings if str(item.get("vuln_type") or "") in SUPPORTED_VULN_TYPES]
-    skipped_types: dict[str, int] = {}
+    supported = [item for item in raw_findings if str(item.get("vuln_type") or "") in SUPPORTED_VULN_TYPES]
+    unmapped_types: dict[str, int] = {}
     for item in raw_findings:
         vuln_type = str(item.get("vuln_type") or "unknown")
         if vuln_type not in SUPPORTED_VULN_TYPES:
-            skipped_types[vuln_type] = skipped_types.get(vuln_type, 0) + 1
+            unmapped_types[vuln_type] = unmapped_types.get(vuln_type, 0) + 1
+    findings = list(raw_findings) if include_unsupported else supported
     project_id = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:20]
     cases: list[Case] = []
     for index, raw_finding in enumerate(findings, 1):
@@ -204,8 +206,12 @@ def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.int
         "engine": result.get("engine"),
         "findings": len(findings),
         "findings_total": len(raw_findings),
-        "findings_skipped_unsupported": sum(skipped_types.values()),
-        "skipped_types": dict(sorted(skipped_types.items())),
+        "findings_supported": len(supported),
+        "findings_unmapped": sum(unmapped_types.values()),
+        "findings_skipped_unsupported": 0 if include_unsupported else sum(unmapped_types.values()),
+        "skipped_types": {} if include_unsupported else dict(sorted(unmapped_types.items())),
+        "unmapped_types": dict(sorted(unmapped_types.items())),
+        "include_unmapped": include_unsupported,
         "elapsed_ms": elapsed_ms,
         "warnings": result.get("warnings") or [],
     }
@@ -295,6 +301,7 @@ def _agent_run(payload: JsonDict, rounds: int) -> tuple[JsonDict, JsonDict]:
             "round_errors": analysis.get("round_errors"),
             "model": analysis.get("model"),
             "explanation": analysis.get("explanation"),
+            "generic_baseline": bool(analysis.get("generic_baseline")),
         })
     return summary, policy
 
@@ -327,6 +334,7 @@ def _summarize(results: list[JsonDict], rounds: int) -> JsonDict:
     explanation_calls = 0
     changed_cases = 0
     source_context_cases = 0
+    generic_baseline_cases = 0
     for item in results:
         static: JsonDict = item["static"]
         agent: JsonDict = item["agent"]
@@ -352,6 +360,8 @@ def _summarize(results: list[JsonDict], rounds: int) -> JsonDict:
             explanation_calls += 1
         if item.get("source_context_used"):
             source_context_cases += 1
+        if agent.get("generic_baseline"):
+            generic_baseline_cases += 1
         diff: JsonDict = agent.get("diff") or {}
         if diff and not diff.get("same_as_baseline"):
             changed_cases += 1
@@ -375,6 +385,7 @@ def _summarize(results: list[JsonDict], rounds: int) -> JsonDict:
         "explanation_calls": explanation_calls,
         "changed_cases": changed_cases,
         "source_context_cases": source_context_cases,
+        "generic_baseline_cases": generic_baseline_cases,
     }
 
 
@@ -463,7 +474,8 @@ def select_samples(samples: list[JsonDict], choice: str = "all") -> list[JsonDic
 
 
 def compare_project_samples(samples: list[tuple[JsonDict, str | Path]], *, rounds: int = 3,
-                            target_base_url: str = "https://demo.internal") -> JsonDict:
+                            target_base_url: str = "https://demo.internal",
+                            include_unsupported: bool = False) -> JsonDict:
     """Scan each sample project ZIP and compare static baseline vs Agent per finding."""
     if not samples:
         raise ValueError("至少需要一个对比样本")
@@ -471,7 +483,7 @@ def compare_project_samples(samples: list[tuple[JsonDict, str | Path]], *, round
         raise ValueError("rounds 必须为 1 到 5 的整数")
     subreports: list[JsonDict] = []
     for sample, zip_path in samples:
-        cases, info = project_cases(zip_path, target_base_url)
+        cases, info = project_cases(zip_path, target_base_url, include_unsupported=include_unsupported)
         project_info: JsonDict = {
             **info,
             "sample_id": sample.get("id"), "name": sample.get("name"), "kind": sample.get("kind"),
@@ -526,6 +538,7 @@ def _render_sections(report: JsonDict, level: str = "##") -> list[str]:
         f"| 有效提案轮/总轮 | — | {summary.get('valid_rounds')}/{summary.get('llm_rounds')} |",
         f"| 含策略解释 | —（规则引擎不输出解释） | {summary.get('explanation_calls')}/{summary.get('cases')} |",
         f"| 使用源码片段 source_context | — | {summary.get('source_context_cases')}/{summary.get('cases')} |",
+        f"| 通用 draft 基线（无策略映射） | — | {summary.get('generic_baseline_cases', 0)}/{summary.get('cases')} |",
         "",
         f"{level} 逐例对比",
         "",
@@ -593,10 +606,16 @@ def render_markdown(report: JsonDict) -> str:
     project: JsonDict | None = report.get("project")
     if project:
         total = project.get("findings_total", project.get("findings", 0))
-        skipped = project.get("findings_skipped_unsupported", 0)
-        skipped_text = f"（跳过不在策略映射 {skipped} 条）" if skipped else ""
+        if project.get("include_unmapped"):
+            mapped_text = (
+                f"含无映射发现 {project.get('findings_unmapped', 0)} 条"
+                f"（`{project.get('unmapped_types') or {}}`，由智能体通用 draft 基线 + LLM 处理）"
+            )
+        else:
+            skipped = project.get("findings_skipped_unsupported", 0)
+            mapped_text = f"（跳过不在策略映射 {skipped} 条）" if skipped else ""
         lines.append(
-            f"- 源码项目：`{project.get('path')}`；静态扫描发现 {total} 条{skipped_text}，"
+            f"- 源码项目：`{project.get('path')}`；静态扫描发现 {total} 条{mapped_text}，"
             f"可对比 {project.get('findings')} 条，扫描耗时 {project.get('elapsed_ms')} ms（engine={project.get('engine')}）"
         )
     if not report.get("llm_configured"):
@@ -670,10 +689,19 @@ def render_multi_markdown(report: JsonDict) -> str:
             f"- 修复提交：`{sample.get('fix_commit')}`；父提交（样本版本）：`{sample.get('parent_commit')}`；"
             f"修复摘要：{sample.get('fix_summary')}"
         )
+        if project.get("include_unmapped"):
+            unmapped_text = (
+                f"含无映射发现 {project.get('findings_unmapped', 0)} 条"
+                f"（`{project.get('unmapped_types') or {}}`，由智能体通用 draft 基线 + LLM 处理）"
+            )
+        else:
+            unmapped_text = (
+                f"跳过不在策略映射 {project.get('findings_skipped_unsupported', 0)} 条："
+                f"`{project.get('skipped_types') or {}}`"
+            )
         lines.append(
             f"- 源码包：`{sample.get('archive')}`；静态扫描发现 {project.get('findings_total', project.get('findings', 0))} 条"
-            f"（可对比 {project.get('findings')} 条，跳过不在策略映射 {project.get('findings_skipped_unsupported', 0)} 条："
-            f"`{project.get('skipped_types') or {}}`），扫描耗时 {project.get('elapsed_ms')} ms（engine={project.get('engine')}）"
+            f"（可对比 {project.get('findings')} 条，{unmapped_text}），扫描耗时 {project.get('elapsed_ms')} ms（engine={project.get('engine')}）"
         )
         lines.extend(["", *_render_sections(sub, level="###")])
     return "\n".join(lines)

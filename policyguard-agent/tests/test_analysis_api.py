@@ -109,3 +109,34 @@ def test_analyze_route_auth_and_rate_bucket(api):
     assert limited is not None
     assert limited["bucket"] == "generate"
     assert limited["limit"] == 1
+
+
+def test_analyze_endpoint_unmapped_finding_uses_generic_draft_baseline_with_llm(api, monkeypatch):
+    from test_analysis import _llm_server
+
+    scan = {
+        "project_id": "a" * 20,
+        "target_base_url": "https://demo.internal",
+        "target_status": "bound",
+        "input_type": "source_scan",
+        "findings": [],
+    }
+    finding = {
+        "finding_id": "b" * 20,
+        "vuln_type": "integer_overflow",
+        "route": "/api/login",
+        "method": "POST",
+        "file": "X.java",
+        "line": 10,
+    }
+    payload = {"kind": "finding", "scan": scan, "finding": finding, "override": {}, "ttl_hours": 48}
+    answer = json.dumps({"explanation": "该类型无专门映射，使用通用 draft 隔离基线。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        response = api.post("/api/v1/analyze/policy", json=payload)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["analysis"]["mode"] == "llm-explanation"
+    assert body["analysis"]["generic_baseline"] is True
+    assert [rule["type"] for rule in body["policy"]["rules"]] == ["block_uri", "rasp_hook"]
+    assert body["policy"]["vuln_type"] == "integer_overflow"
+    assert len(captured) == 1

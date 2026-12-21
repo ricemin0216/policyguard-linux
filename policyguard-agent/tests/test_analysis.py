@@ -403,3 +403,91 @@ def test_llm_api_key_header_is_forwarded(monkeypatch):
 def test_analyze_route_bucket():
     assert route_bucket("POST", "/api/v1/analyze/policy") == "generate"
     assert route_bucket("GET", "/api/v1/analyze/policy") == "read"
+
+
+def _unmapped_payload() -> dict:
+    payload = _draft_payload()
+    payload["finding"] = {**payload["finding"], "vuln_type": "integer_overflow", "message": "计数运算未校验溢出"}
+    return payload
+
+
+def test_unmapped_finding_uses_generic_draft_baseline_with_llm(monkeypatch):
+    payload = _unmapped_payload()
+    payload["source_context"] = {
+        "file": "X.java", "line": 10, "start_line": 8, "end_line": 12,
+        "code": "  10: int n = a + b;",
+    }
+    answer = json.dumps({"explanation": "该类型无专门映射，基线采用通用路由隔离与 RASP 检测点。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        result = analyze_policy(payload)
+    analysis = result["analysis"]
+    policy = result["policy"]
+    assert analysis["mode"] == "llm-explanation"
+    assert analysis["policy_source"] == "engine-baseline"
+    assert analysis["generic_baseline"] is True
+    assert analysis["explanation"] == "该类型无专门映射，基线采用通用路由隔离与 RASP 检测点。"
+    assert [rule["type"] for rule in policy["rules"]] == ["block_uri", "rasp_hook"]
+    assert policy["vuln_type"] == "integer_overflow"
+    assert policy["policy_id"] == f"CODE-{'a' * 20}-{'b' * 20}"
+    assert policy["target_path"] == "/api/login"
+    assert policy["target_method"] == "POST"
+    assert all(rule["ttl_hours"] == 48 for rule in policy["rules"])
+    assert len(captured) == 1
+    prompt = captured[0]["json"]["messages"][0]["content"]
+    assert "generic-draft" in prompt
+    assert "暂无专门策略映射" in prompt
+    assert "通用 draft" in prompt
+    assert "X.java" in prompt
+
+
+def test_unmapped_finding_llm_proposal_and_fallback(monkeypatch):
+    payload = _unmapped_payload()
+    with _llm_server(monkeypatch, [json.dumps({"explanation": "仅解释"}, ensure_ascii=False)]):
+        baseline = analyze_policy(payload)["policy"]
+    assert [rule["type"] for rule in baseline["rules"]] == ["block_uri", "rasp_hook"]
+
+    proposal = json.loads(json.dumps(baseline))
+    proposal["rules"][0]["note"] = "智能体建议：优先路由隔离并复核整数边界"
+    answer = json.dumps({"explanation": "提案说明", "policy": proposal}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]):
+        result = analyze_policy(payload)
+    analysis = result["analysis"]
+    assert analysis["mode"] == "llm"
+    assert analysis["policy_source"] == "llm-proposal"
+    assert analysis["generic_baseline"] is True
+    assert analysis["explanation"] == "提案说明"
+    assert result["policy"]["rules"][0]["note"] == "智能体建议：优先路由隔离并复核整数边界"
+    assert result["policy"]["rules"][0]["rule_id"] == baseline["rules"][0]["rule_id"]
+
+    with _llm_server(monkeypatch, [500]):
+        fallback = analyze_policy(payload)
+    assert fallback["analysis"]["mode"] == "engine-fallback"
+    assert fallback["analysis"]["generic_baseline"] is True
+    assert fallback["analysis"]["fallback_reason"] == "llm-error"
+    assert _normalize(fallback["policy"]) == _normalize(baseline)
+
+
+def test_unmapped_finding_llm_keeps_engine_gates_and_unsupported_contracts(monkeypatch):
+    with _llm_server(monkeypatch, ["{}"]) as captured:
+        monkeypatch.setenv("PG_AGENT_ANALYSIS_MODE", "engine")
+        with pytest.raises(AnalysisFailure) as inactive:
+            analyze_policy(_unmapped_payload())
+    assert inactive.value.code == "UNSUPPORTED_VULNERABILITY"
+    assert captured == []
+    monkeypatch.delenv("PG_AGENT_ANALYSIS_MODE", raising=False)
+
+    bad_route = _unmapped_payload()
+    bad_route["finding"]["route"] = "api/login"
+    with _llm_server(monkeypatch, ["{}"]) as captured:
+        with pytest.raises(AnalysisFailure) as route:
+            analyze_policy(bad_route)
+    assert route.value.code == "INVALID_ROUTE"
+    assert captured == []
+
+    confirmed = _confirmed_payload()
+    confirmed["finding"]["vuln_type"] = "integer_overflow"
+    with _llm_server(monkeypatch, ["{}"]) as captured:
+        with pytest.raises(AnalysisFailure) as unsupported_confirmed:
+            analyze_policy(confirmed)
+    assert unsupported_confirmed.value.code == "UNSUPPORTED_VULNERABILITY"
+    assert captured == []

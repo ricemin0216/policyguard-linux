@@ -78,6 +78,12 @@ def test_markdown_report_renders_fallback_and_explanation_only_variants():
     assert "- 逐轮问题：invalid-json、invalid-policy" in report3
 
 
+def test_markdown_report_renders_generic_draft_baseline_marker():
+    generic = {**ANALYSIS, "generic_baseline": True}
+    report = markdown_report(_result(_item(strategy_analysis=generic)))
+    assert "- 基线类型：通用 draft（该漏洞类型无专门策略映射；规则为路由隔离 + RASP 检测点，并非类型专用防护）" in report
+
+
 def test_builtin_report_without_strategy_analysis_is_unchanged():
     report = markdown_report(_result(_item()))
     assert "### 策略分析" not in report

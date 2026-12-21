@@ -113,6 +113,12 @@ def _proposal_valid(policy: Policy, vuln: VulnRecord | None) -> bool:
 
 def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
     baseline_text = json.dumps(baseline.model_dump(mode="json"), ensure_ascii=False)[:12000]
+    generic_note = ""
+    if facts.get("baseline_kind") == "generic-draft":
+        generic_note = (
+            "\n6) 该漏洞类型暂无专门策略映射，基线是通用 draft 隔离策略（路由隔离 block_uri + RASP 检测点 rasp_hook）；"
+            "请明确说明这是通用缓解/隔离、并非针对该类型的专门防护，不要编造未配置的类型专用规则。"
+        )
     return (
         "你是 PolicyGuard 的临时防护策略分析智能体。请基于给定事实与规则引擎基线策略，"
         "只输出一个 JSON 对象（不要输出 JSON 以外的文字），格式：\n"
@@ -127,7 +133,8 @@ def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
         "3) 系统会用规则引擎重新校验：覆盖度、完整性或冲突任一不通过即回退基线策略。\n"
         "4) 若没有把握改进基线策略，可省略 policy 字段，仅返回 explanation，系统会沿用基线策略。\n"
         "5) 若输入事实含 source_context / excerpt / related_locations / summary_trace，"
-        "请结合具体代码行与调用链说明策略针对的代码块与效果；不要编造未提供的信息。\n\n"
+        "请结合具体代码行与调用链说明策略针对的代码块与效果；不要编造未提供的信息。"
+        + generic_note + "\n\n"
         "输入事实：\n" + json.dumps(facts, ensure_ascii=False)[:8000]
         + "\n\n规则引擎基线策略：\n" + baseline_text
     )
@@ -286,7 +293,8 @@ def _engine_analysis(requested: str) -> JsonDict:
 
 
 def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[str],
-                errors: list[str], rounds: int, model: str, requested: str) -> JsonDict:
+                errors: list[str], rounds: int, model: str, requested: str,
+                generic_baseline: bool = False) -> JsonDict:
     explanation = _pick_explanation(explanations)
     analysis: JsonDict = {
         "engine": "agent",
@@ -296,6 +304,8 @@ def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[st
         "rounds": rounds,
         "round_errors": errors or None,
     }
+    if generic_baseline:
+        analysis["generic_baseline"] = True
     if proposals:
         chosen, agreement = _majority(proposals)
         analysis.update({
@@ -373,7 +383,7 @@ def _normalize_source_context(value: object) -> JsonDict | None:
 
 
 def _finding_facts(scan: JsonDict, finding: JsonDict, vuln: VulnRecord | None,
-                   source_context: JsonDict | None = None) -> JsonDict:
+                   source_context: JsonDict | None = None, generic_baseline: bool = False) -> JsonDict:
     facts: JsonDict = {"kind": "finding"}
     for key in ("project_id", "target_base_url", "target_status", "input_type"):
         if scan.get(key) is not None:
@@ -396,6 +406,12 @@ def _finding_facts(scan: JsonDict, finding: JsonDict, vuln: VulnRecord | None,
         facts["summary_trace"] = [str(step)[:300] for step in trace[:8]]
     if vuln is not None:
         facts["vulnerability"] = _vuln_facts(vuln)["vulnerability"]
+    if generic_baseline:
+        facts["baseline_kind"] = "generic-draft"
+        facts["baseline_note"] = (
+            "该漏洞类型暂无专门策略映射；基线为通用 draft 隔离策略"
+            "（block_uri 路由隔离 + rasp_hook 运行时检测点），并非类型专用防护。"
+        )
     return facts
 
 
@@ -408,6 +424,30 @@ def _finding_vuln(scan: JsonDict, finding: JsonDict, baseline: Policy) -> VulnRe
     vuln.poc.uri = urlunparse(urlparse(vuln.poc.uri)._replace(path=path))
     vuln.poc.method = baseline.target_method or "*"
     return vuln
+
+
+def _generic_draft_baseline(scan: JsonDict, finding: JsonDict, override: JsonDict, ttl: int) -> Policy:
+    """Build the generic draft baseline for a finding type without a strategy mapping."""
+    from policyguard_engine.core.code_workflow import make_draft_policy, route_pattern
+
+    path = override.get("path") or finding.get("route")
+    method = (override.get("method") or finding.get("method") or "*").upper()
+    if method not in {"*", "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}:
+        raise AnalysisFailure("INVALID_METHOD", "请求方法无效，请核对接口说明")
+    if not path:
+        path = "/__pending_route__/" + str(finding.get("finding_id") or "")
+    try:
+        route_pattern(path)
+    except ValueError as exc:
+        raise AnalysisFailure("INVALID_ROUTE", str(exc)) from exc
+    scan_for_policy: JsonDict = {**scan, "target_base_url": str(scan.get("target_base_url") or "")}
+    policy = make_draft_policy(scan_for_policy, finding, path, method, ttl)
+    for rule in policy.rules:
+        rule.conditions = scoped_conditions(rule.conditions, policy.target_path_pattern, policy.target_method)
+    report = validate_policy(policy)
+    if not report.integrity_passed or not report.conflict_free:
+        raise AnalysisFailure("VALIDATION_FAILED", "通用 draft 基线策略完整性或冲突校验未通过")
+    return policy
 
 
 def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
@@ -457,16 +497,23 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
     source_context = _normalize_source_context(raw_context)
     ttl = _parse_ttl(payload.get("ttl_hours", 72))
     baseline_item = generate_finding(scan, finding, override, ttl)
+    generic_baseline = False
     if baseline_item.get("generation_status") == "failed":
         error = baseline_item.get("error") or {}
-        raise AnalysisFailure(str(error.get("code") or "GENERATION_FAILED"),
-                              str(error.get("message") or "策略基线生成失败"))
-    baseline = Policy.model_validate(baseline_item["policy"])
+        code = str(error.get("code") or "GENERATION_FAILED")
+        confirmed = bool(finding.get("vuln")) or scan.get("input_type") == "vulnerability_json"
+        if code == "UNSUPPORTED_VULNERABILITY" and llm is not None and not confirmed:
+            baseline = _generic_draft_baseline(scan, finding, override, ttl)
+            generic_baseline = True
+        else:
+            raise AnalysisFailure(code, str(error.get("message") or "策略基线生成失败"))
+    else:
+        baseline = Policy.model_validate(baseline_item["policy"])
     if llm is None:
         return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested)}
     vuln = _finding_vuln(scan, finding, baseline)
     base_url, model, api_key = llm
-    prompt = _build_prompt(_finding_facts(scan, finding, vuln, source_context), baseline)
+    prompt = _build_prompt(_finding_facts(scan, finding, vuln, source_context, generic_baseline), baseline)
     proposals: list[Policy] = []
     explanations: list[str] = []
     errors: list[str] = []
@@ -478,7 +525,8 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
             proposals.append(proposal)
         if error is not None:
             errors.append(error)
-    return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested)
+    return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
+                       generic_baseline=generic_baseline)
 
 
 def analyze_policy(payload: JsonDict) -> JsonDict:

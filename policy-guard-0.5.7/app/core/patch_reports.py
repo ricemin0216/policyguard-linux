@@ -58,6 +58,8 @@ def strategy_analysis_lines(analysis: dict) -> list[str]:
     if analysis.get("policy_source"):
         source = analysis["policy_source"]
         lines.append(f"- 策略来源：{POLICY_SOURCE_LABELS.get(source, source)}（{source}）")
+    if analysis.get("generic_baseline") is True:
+        lines.append("- 基线类型：通用 draft（该漏洞类型无专门策略映射；规则为路由隔离 + RASP 检测点，并非类型专用防护）")
     if analysis.get("model"):
         lines.append(f"- 模型：{analysis['model']}")
     if analysis.get("rounds") is not None and mode in {"llm", "llm-explanation", "engine-fallback"}:

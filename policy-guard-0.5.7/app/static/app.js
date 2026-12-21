@@ -73,6 +73,7 @@
     if (analysis.model) parts.push(`模型 ${analysis.model}`);
     if (analysis.rounds) parts.push(`${analysis.rounds} 轮（有效 ${analysis.valid_rounds ?? 0}，一致 ${analysis.agreement ?? 0}）`);
     if (analysis.policy_source) parts.push(`来源 ${POLICY_SOURCE_LABELS[analysis.policy_source] || analysis.policy_source}`);
+    if (analysis.generic_baseline === true) parts.push("通用 draft 基线（无专门映射）");
     if (analysis.fallback_reason) parts.push(`回退原因 ${FALLBACK_REASON_LABELS[analysis.fallback_reason] || analysis.fallback_reason}`);
     return {
       key: mode === "engine-fallback" ? "fallback" : "agent",
@@ -106,6 +107,7 @@
     };
     add("分析模式", ANALYSIS_MODE_LABELS[analysis.mode] || analysis.mode);
     add("策略来源", POLICY_SOURCE_LABELS[analysis.policy_source] || analysis.policy_source);
+    if (analysis.generic_baseline === true) add("基线类型", "通用 draft（无专门映射）");
     add("模型", analysis.model);
     if (analysis.mode && analysis.mode !== "engine" && analysis.rounds) {
       add("多轮结果", `${analysis.rounds} 轮 · 有效 ${analysis.valid_rounds ?? 0} · 一致 ${analysis.agreement ?? 0} · ${analysis.stable ? "稳定" : "未达严格过半"}`);
@@ -850,6 +852,7 @@
         lines.push("### 策略分析", "", `- 分析来源：${analysisInfo.label}（engine=${analysis.engine || "agent"}）`);
         if (analysis.mode) lines.push(`- 分析模式：${ANALYSIS_MODE_LABELS[analysis.mode] || analysis.mode}（${analysis.mode}）`);
         if (analysis.policy_source) lines.push(`- 策略来源：${POLICY_SOURCE_LABELS[analysis.policy_source] || analysis.policy_source}（${analysis.policy_source}）`);
+        if (analysis.generic_baseline === true) lines.push("- 基线类型：通用 draft（无专门映射；通用隔离策略，非类型专用防护）");
         if (analysis.model) lines.push(`- 模型：${analysis.model}`);
         if (analysis.rounds && analysis.mode && analysis.mode !== "engine") {
           lines.push(`- 多轮结果：${analysis.rounds} 轮 / 有效 ${analysis.valid_rounds ?? 0} 轮 / 一致 ${analysis.agreement ?? 0} 轮 / ${analysis.stable ? "稳定" : "未达严格过半"}`);

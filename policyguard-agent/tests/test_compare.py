@@ -209,8 +209,24 @@ def test_project_cases_filters_unsupported_findings(monkeypatch, tmp_path):
     assert cases[0][0] == "scan-001-sql_injection"
     assert info["findings"] == 1
     assert info["findings_total"] == 3
+    assert info["findings_supported"] == 1
+    assert info["findings_unmapped"] == 2
     assert info["findings_skipped_unsupported"] == 2
     assert info["skipped_types"] == {"insecure_tls": 1, "integer_overflow": 1}
+    assert info["include_unmapped"] is False
+
+    cases_all, info_all = project_cases(zip_path, include_unsupported=True)
+    assert [case[0] for case in cases_all] == [
+        "scan-001-sql_injection", "scan-002-insecure_tls", "scan-003-integer_overflow",
+    ]
+    assert info_all["include_unmapped"] is True
+    assert info_all["findings"] == 3
+    assert info_all["findings_total"] == 3
+    assert info_all["findings_supported"] == 1
+    assert info_all["findings_unmapped"] == 2
+    assert info_all["findings_skipped_unsupported"] == 0
+    assert info_all["skipped_types"] == {}
+    assert info_all["unmapped_types"] == {"insecure_tls": 1, "integer_overflow": 1}
 
 
 def test_compare_project_samples_and_multi_markdown(monkeypatch, tmp_path):
@@ -220,7 +236,7 @@ def test_compare_project_samples_and_multi_markdown(monkeypatch, tmp_path):
     samples = load_sample_manifest(tmp_path)
     calls: list[str] = []
 
-    def fake_project_cases(zip_path, target_base_url="https://demo.internal"):
+    def fake_project_cases(zip_path, target_base_url="https://demo.internal", include_unsupported=False):
         calls.append(Path(zip_path).name)
         _, _, base_payload = draft_demo_payload()
         payload = json.loads(json.dumps(base_payload))
@@ -282,3 +298,32 @@ def test_curated_compare_samples_manifest_is_valid():
     assert len(complex_stats["languages"]) >= 2
     assert len(complex_stats["formats"]) >= 5
     assert "并发" in samples[1]["category"]
+
+
+def test_compare_payloads_with_unmapped_finding_uses_generic_baseline(monkeypatch):
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_MODEL", "PG_AGENT_ANALYSIS_MODE"):
+        monkeypatch.delenv(key, raising=False)
+    _, _, base_payload = draft_demo_payload()
+    payload = json.loads(json.dumps(base_payload))
+    payload["finding"]["vuln_type"] = "integer_overflow"
+    payload["finding"]["finding_id"] = "unmapped-demo-001"
+    answer = json.dumps({"explanation": "通用 draft 隔离基线说明"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]):
+        report = compare_payloads([("unmapped_demo", "draft", payload)], rounds=1)
+    item = report["results"][0]
+    assert item["static"]["generation_status"] == "failed"
+    assert item["static"]["error"]["code"] == "UNSUPPORTED_VULNERABILITY"
+    assert item["static"]["rules"] == 0
+    assert item["agent"]["error"] is None
+    assert item["agent"]["mode"] == "llm-explanation"
+    assert item["agent"]["generic_baseline"] is True
+    assert item["agent"]["rules"] == 2
+    assert item["agent"]["integrity_passed"] and item["agent"]["conflict_free"]
+    assert report["summary"]["cases"] == 1
+    assert report["summary"]["static_valid_cases"] == 0
+    assert report["summary"]["agent_valid_cases"] == 1
+    assert report["summary"]["mode_counts"] == {"llm-explanation": 1}
+    assert report["summary"]["generic_baseline_cases"] == 1
+    markdown = render_markdown(report)
+    assert "unmapped_demo" in markdown
+    assert "通用 draft 基线（无策略映射）" in markdown
