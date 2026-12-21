@@ -254,6 +254,18 @@ def test_llm_split_json_objects_are_merged(monkeypatch):
     assert result["policy"]["rules"] == proposal["rules"]
 
 
+def test_llm_timeout_env_default_and_override(monkeypatch):
+    from policyguard_agent.analysis import _llm_timeout
+
+    monkeypatch.delenv("PG_AGENT_LLM_TIMEOUT_SECONDS", raising=False)
+    assert _llm_timeout() == 60.0
+    monkeypatch.setenv("PG_AGENT_LLM_TIMEOUT_SECONDS", "240")
+    assert _llm_timeout() == 240.0
+    for bad in ("bad", "0", "-5"):
+        monkeypatch.setenv("PG_AGENT_LLM_TIMEOUT_SECONDS", bad)
+        assert _llm_timeout() == 60.0
+
+
 def test_llm_proposal_rejected_by_validator_falls_back_to_explanation(monkeypatch):
     payload = _confirmed_payload()
     base_policy = analyze_policy(payload)["policy"]

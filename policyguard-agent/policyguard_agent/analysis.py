@@ -72,6 +72,15 @@ def _parse_ttl(value: object) -> int:
     return value
 
 
+def _llm_timeout() -> float:
+    raw = (os.environ.get("PG_AGENT_LLM_TIMEOUT_SECONDS") or "60").strip()
+    try:
+        value = float(raw)
+    except ValueError:
+        return 60.0
+    return value if value > 0 else 60.0
+
+
 def _llm_config() -> tuple[str, str, str | None] | None:
     base_url = (os.environ.get("PG_AGENT_LLM_BASE_URL") or "").strip().rstrip("/")
     model = (os.environ.get("PG_AGENT_LLM_MODEL") or "").strip()
@@ -131,7 +140,7 @@ def _llm_chat(base_url: str, model: str, api_key: str | None, prompt: str) -> st
         headers["Authorization"] = f"Bearer {api_key}"
     host = (urlparse(url).hostname or "").lower()
     try:
-        with httpx.Client(timeout=60.0, trust_env=host not in _LOOPBACK) as client:
+        with httpx.Client(timeout=_llm_timeout(), trust_env=host not in _LOOPBACK) as client:
             response = client.post(
                 url,
                 headers=headers,
