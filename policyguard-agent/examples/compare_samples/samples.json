@@ -1,0 +1,94 @@
+{
+  "description": "PolicyGuard Agent 静态分析 vs 智能体对比的两个真实样本（取自 vuln_sources_300 数据集的修复前 parent 快照）：其一为多文件、多语言、多格式的复杂样本，其二为高并发场景样本",
+  "source_dataset": "vuln_sources_300",
+  "generated_at": "2026-12-21",
+  "samples": [
+    {
+      "id": "complex",
+      "name": "多文件、多语言、多格式复杂样本（Apache Arrow OSS-Fuzz-28750）",
+      "kind": "complex",
+      "archive": "complex_ossfuzz-28750_arrow.zip",
+      "cve": "OSS-Fuzz-28750",
+      "repository": "apache/arrow",
+      "category": "数值计算与类型语义安全",
+      "dataset_sample": "02-010",
+      "source_dataset": "vuln_sources_300（真实 GitHub 修复前 parent 快照）",
+      "parent_commit": "54427e162133587bdc80b4061f9c1d77051163cb",
+      "fix_commit": "228e268227d6f67af600678166b673cca51480ea",
+      "fix_summary": "ARROW-11162: [C++][Parquet] Fix invalid cast on Decimal256 Parquet data（Parquet Decimal256 数据转换缺陷）",
+      "selection_reason": "5,216 个文件、9 种受支持语言（C++/Java/Rust/Go/C#/Python/TypeScript/C/Javascript）、96 种扩展名、13 类数据/配置/文档/脚本格式；真实大型多语言 monorepo，静态扫描可产出 4 条可生成防护策略的 path_traversal 候选发现",
+      "stats": {
+        "files": 5216,
+        "source_bytes": 44138995,
+        "archive_bytes": 11371573,
+        "archive_sha256": "cfcab04daab693f13501d7cb12feb98e788dbbbc84bdc2c1ee7c6451ce6994ef",
+        "languages": {
+          "cpp": 1319,
+          "java": 691,
+          "rust": 286,
+          "go": 236,
+          "csharp": 232,
+          "python": 173,
+          "typescript": 152,
+          "c": 31,
+          "javascript": 27
+        },
+        "supported_files": 3147,
+        "distinct_extensions": 96,
+        "formats": [
+          ".bat",
+          ".cfg",
+          ".css",
+          ".html",
+          ".json",
+          ".md",
+          ".sh",
+          ".sql",
+          ".toml",
+          ".txt",
+          ".xml",
+          ".yaml",
+          ".yml"
+        ]
+      }
+    },
+    {
+      "id": "concurrency",
+      "name": "高并发样本（Apache Tomcat CVE-2018-8037）",
+      "kind": "concurrency",
+      "archive": "concurrency_cve-2018-8037_tomcat.zip",
+      "cve": "CVE-2018-8037",
+      "repository": "apache/tomcat",
+      "category": "并发、时序与原子性",
+      "dataset_sample": "14-002",
+      "source_dataset": "vuln_sources_300（真实 GitHub 修复前 parent 快照）",
+      "parent_commit": "332877b4a6bc1d6fff287bc380111db28cea3030",
+      "fix_commit": "ed4b9d791f9470e4c3de691dd0153a9ce431701b",
+      "fix_summary": "Improve tracking of connection closure.（改进 NIO/NIO2 端点的连接关闭跟踪与跨线程可见性，对应异步连接关闭并发竞态 CVE-2018-8037）",
+      "selection_reason": "高并发 Java Web 应用服务器（3,422 个文件、2,341 个 Java 源文件、54 种扩展名、10 类配置/文档/脚本格式）；漏洞类别为并发、时序与原子性，修复涉及 NioEndpoint/Nio2Endpoint 并发可见性；静态扫描可产出 6 条可生成防护策略的 xss 候选发现",
+      "stats": {
+        "files": 3422,
+        "source_bytes": 26771284,
+        "archive_bytes": 7939509,
+        "archive_sha256": "c1c0001c7c49faf2fd2a21f9609a69adc6ac7f954ac86870199b2cbcc11357b7",
+        "languages": {
+          "java": 2341
+        },
+        "supported_files": 2341,
+        "distinct_extensions": 54,
+        "formats": [
+          ".bat",
+          ".css",
+          ".html",
+          ".json",
+          ".jsp",
+          ".md",
+          ".properties",
+          ".sh",
+          ".txt",
+          ".xml"
+        ]
+      }
+    }
+  ]
+}

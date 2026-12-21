@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import zipfile
 from pathlib import Path
@@ -11,11 +12,15 @@ import pytest
 from policyguard_agent.compare import (
     build_confirmed_payload,
     compare_payloads,
+    compare_project_samples,
     context_from_zip,
     default_samples_dir,
     draft_demo_payload,
+    load_sample_manifest,
     project_cases,
     render_markdown,
+    render_multi_markdown,
+    select_samples,
     static_baseline,
 )
 from test_analysis import _llm_server
@@ -113,3 +118,167 @@ def test_compare_rejects_empty_cases_and_bad_rounds():
         compare_payloads([], rounds=1)
     with pytest.raises(ValueError, match="rounds"):
         compare_payloads([draft_demo_payload()], rounds=6)
+
+
+def _write_manifest(directory: Path) -> None:
+    for name in ("complex.zip", "concurrency.zip"):
+        with zipfile.ZipFile(directory / name, "w") as archive:
+            archive.writestr("pkg/app.py", "print('demo')\n")
+    manifest = {
+        "samples": [
+            {
+                "id": "complex",
+                "name": "多语言复杂样本",
+                "kind": "complex",
+                "archive": "complex.zip",
+                "cve": "CVE-2025-0001",
+                "repository": "demo/complex",
+                "category": "身份认证与身份可信性",
+                "dataset_sample": "01-001",
+                "fix_summary": "复杂样本修复摘要",
+                "stats": {
+                    "files": 12,
+                    "languages": {"go": 3, "python": 2},
+                    "formats": [".md", ".yml"],
+                    "distinct_extensions": 5,
+                },
+            },
+            {
+                "id": "concurrency",
+                "name": "高并发样本",
+                "kind": "concurrency",
+                "archive": "concurrency.zip",
+                "cve": "CVE-2025-0002",
+                "repository": "demo/concurrency",
+                "category": "并发、时序与原子性",
+                "dataset_sample": "14-002",
+                "fix_summary": "并发样本修复摘要",
+                "stats": {
+                    "files": 20,
+                    "languages": {"java": 12},
+                    "formats": [".xml", ".properties"],
+                    "distinct_extensions": 8,
+                },
+            },
+        ]
+    }
+    (directory / "samples.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+
+def test_load_sample_manifest_and_select_samples(tmp_path):
+    _write_manifest(tmp_path)
+    samples = load_sample_manifest(tmp_path)
+    assert [item["id"] for item in samples] == ["complex", "concurrency"]
+    assert [item["id"] for item in select_samples(samples, "all")] == ["complex", "concurrency"]
+    assert [item["id"] for item in select_samples(samples, "complex")] == ["complex"]
+    assert [item["id"] for item in select_samples(samples, "concurrency")] == ["concurrency"]
+    with pytest.raises(ValueError, match="未找到样本"):
+        select_samples(samples, "missing")
+
+    with pytest.raises(FileNotFoundError, match="samples manifest not found"):
+        load_sample_manifest(tmp_path / "absent")
+
+    (tmp_path / "samples.json").write_text('{"samples": [{"id": "x"}]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="id and archive"):
+        load_sample_manifest(tmp_path)
+
+    (tmp_path / "samples.json").write_text(json.dumps({"samples": [{"id": "x", "archive": "gone.zip", "kind": "complex"}]}), encoding="utf-8")
+    with pytest.raises(FileNotFoundError, match="sample archive not found"):
+        load_sample_manifest(tmp_path)
+
+
+def test_project_cases_filters_unsupported_findings(monkeypatch, tmp_path):
+    zip_path = tmp_path / "src.zip"
+    with zipfile.ZipFile(zip_path, "w") as archive:
+        archive.writestr("pkg/app.py", "print('demo')\n")
+
+    def fake_scan(path):
+        return {
+            "engine": "fake-scan",
+            "findings": [
+                {"rule_id": "r1", "file": "pkg/app.py", "line": 1, "vuln_type": "sql_injection", "severity": "high"},
+                {"rule_id": "r2", "file": "pkg/app.py", "line": 1, "vuln_type": "insecure_tls", "severity": "medium"},
+                {"rule_id": "r3", "file": "pkg/app.py", "line": 1, "vuln_type": "integer_overflow", "severity": "medium"},
+            ],
+            "warnings": [],
+        }
+
+    monkeypatch.setattr("policyguard_agent.compare.scan_source", fake_scan)
+    cases, info = project_cases(zip_path)
+    assert len(cases) == 1
+    assert cases[0][0] == "scan-001-sql_injection"
+    assert info["findings"] == 1
+    assert info["findings_total"] == 3
+    assert info["findings_skipped_unsupported"] == 2
+    assert info["skipped_types"] == {"insecure_tls": 1, "integer_overflow": 1}
+
+
+def test_compare_project_samples_and_multi_markdown(monkeypatch, tmp_path):
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_MODEL", "PG_AGENT_ANALYSIS_MODE"):
+        monkeypatch.delenv(key, raising=False)
+    _write_manifest(tmp_path)
+    samples = load_sample_manifest(tmp_path)
+    calls: list[str] = []
+
+    def fake_project_cases(zip_path, target_base_url="https://demo.internal"):
+        calls.append(Path(zip_path).name)
+        _, _, base_payload = draft_demo_payload()
+        payload = json.loads(json.dumps(base_payload))
+        payload["finding"]["finding_id"] = f"fake-{len(calls)}"
+        info = {
+            "path": str(zip_path),
+            "engine": "fake-scan",
+            "findings": 1,
+            "findings_total": 3,
+            "findings_skipped_unsupported": 2,
+            "skipped_types": {"insecure_tls": 2},
+            "elapsed_ms": 4.5,
+            "warnings": [],
+        }
+        return [(f"scan-001-sql_injection", "draft", payload)], info
+
+    monkeypatch.setattr("policyguard_agent.compare.project_cases", fake_project_cases)
+    report = compare_project_samples([(item, tmp_path / str(item["archive"])) for item in samples], rounds=1)
+    assert calls == ["complex.zip", "concurrency.zip"]
+    assert [sub["sample"]["id"] for sub in report["samples"]] == ["complex", "concurrency"]
+    assert report["samples"][0]["project"]["findings_total"] == 3
+    assert report["samples"][0]["project"]["findings"] == 1
+    assert report["samples"][0]["project"]["name"] == "多语言复杂样本"
+    assert report["summary"]["cases"] == 2
+    assert report["summary"]["static_valid_cases"] == 2
+    assert report["summary"]["agent_valid_cases"] == 2
+    assert report["summary"]["mode_counts"] == {"engine": 2}
+    assert report["summary"]["llm_rounds"] == 0
+    assert report["summary"]["source_context_cases"] == 2
+
+    markdown = render_multi_markdown(report)
+    assert "# 静态分析 vs 智能体对比（复杂样本 + 高并发样本）" in markdown
+    assert "## 总体对比" in markdown
+    assert "## 样本 1：多语言复杂样本" in markdown
+    assert "## 样本 2：高并发样本" in markdown
+    assert "### 总览" in markdown and "### 逐例对比" in markdown
+    assert "CVE-2025-0001" in markdown and "CVE-2025-0002" in markdown
+    assert "go:3/python:2" in markdown
+    assert "跳过不在策略映射 2 条" in markdown
+    assert "复杂样本修复摘要" in markdown and "并发样本修复摘要" in markdown
+    assert "修复摘要：None" not in markdown
+    assert "| 1/3 |" in markdown
+    assert "| **合计** |" in markdown
+
+
+def test_curated_compare_samples_manifest_is_valid():
+    samples_dir = Path(__file__).resolve().parents[1] / "examples" / "compare_samples"
+    samples = load_sample_manifest(samples_dir)
+    assert [item["id"] for item in samples] == ["complex", "concurrency"]
+    assert {item["kind"] for item in samples} == {"complex", "concurrency"}
+    for item in samples:
+        assert item["cve"] and item["repository"] and item["dataset_sample"]
+        stats = item["stats"]
+        archive = samples_dir / str(item["archive"])
+        assert archive.stat().st_size == stats["archive_bytes"]
+        assert hashlib.sha256(archive.read_bytes()).hexdigest() == stats["archive_sha256"]
+        assert stats["supported_files"] == sum(stats["languages"].values())
+    complex_stats = samples[0]["stats"]
+    assert len(complex_stats["languages"]) >= 2
+    assert len(complex_stats["formats"]) >= 5
+    assert "并发" in samples[1]["category"]

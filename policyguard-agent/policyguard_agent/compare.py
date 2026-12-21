@@ -16,10 +16,12 @@ import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
+from typing import Any
 from urllib.parse import urlparse, urlunparse
 
 from policyguard_engine.core.code_workflow import vulnerability_json_scan
 from policyguard_engine.core.finding_generation import generate_finding
+from policyguard_engine.core.registry import VULN_STRATEGY_MAP
 from policyguard_engine.core.validator import validate_policy
 from policyguard_engine.models.policy import Policy
 from policyguard_engine.models.vuln import VulnRecord
@@ -33,6 +35,7 @@ DEFAULT_CASES = (
     "sql_injection_query.json,xss_reflected.json,rce_command.json,"
     "ssrf_localhost.json,path_traversal.json"
 )
+SUPPORTED_VULN_TYPES: frozenset[str] = frozenset(VULN_STRATEGY_MAP) - {"default"}
 MAX_LINES_BEFORE = 3
 MAX_LINES_AFTER = 3
 MAX_LINE_CHARS = 240
@@ -166,7 +169,13 @@ def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.int
     except Exception as exc:  # noqa: BLE001 - surface scanner failures to the CLI
         raise RuntimeError(f"源码扫描失败: {type(exc).__name__}: {exc}") from exc
     elapsed_ms = round((time.perf_counter() - start) * 1000, 3)
-    findings = result.get("findings") or []
+    raw_findings = result.get("findings") or []
+    findings = [item for item in raw_findings if str(item.get("vuln_type") or "") in SUPPORTED_VULN_TYPES]
+    skipped_types: dict[str, int] = {}
+    for item in raw_findings:
+        vuln_type = str(item.get("vuln_type") or "unknown")
+        if vuln_type not in SUPPORTED_VULN_TYPES:
+            skipped_types[vuln_type] = skipped_types.get(vuln_type, 0) + 1
     project_id = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:20]
     cases: list[Case] = []
     for index, raw_finding in enumerate(findings, 1):
@@ -194,6 +203,9 @@ def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.int
         "path": str(path),
         "engine": result.get("engine"),
         "findings": len(findings),
+        "findings_total": len(raw_findings),
+        "findings_skipped_unsupported": sum(skipped_types.values()),
+        "skipped_types": dict(sorted(skipped_types.items())),
         "elapsed_ms": elapsed_ms,
         "warnings": result.get("warnings") or [],
     }
@@ -331,10 +343,11 @@ def _summarize(results: list[JsonDict], rounds: int) -> JsonDict:
         if agent.get("stable") is True:
             stable_calls += 1
         valid_rounds += int(agent.get("valid_rounds") or 0)
-        if agent.get("rounds"):
-            llm_rounds += int(agent["rounds"])
-        elif not agent.get("error"):
-            llm_rounds += rounds
+        if mode not in {"engine", "error"}:
+            if agent.get("rounds"):
+                llm_rounds += int(agent["rounds"])
+            else:
+                llm_rounds += rounds
         if agent.get("explanation"):
             explanation_calls += 1
         if item.get("source_context_used"):
@@ -398,28 +411,106 @@ def compare_payloads(cases: list[Case], *, rounds: int = 3, project_info: JsonDi
     return report
 
 
-def render_markdown(report: JsonDict) -> str:
+def empty_report(rounds: int, project_info: JsonDict | None = None) -> JsonDict:
+    llm_configured = bool(os.environ.get("PG_AGENT_LLM_BASE_URL") and os.environ.get("PG_AGENT_LLM_MODEL"))
+    report: JsonDict = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "model": os.environ.get("PG_AGENT_LLM_MODEL"),
+        "base_url": os.environ.get("PG_AGENT_LLM_BASE_URL"),
+        "llm_configured": llm_configured,
+        "rounds": rounds,
+        "results": [],
+        "summary": _summarize([], rounds),
+    }
+    if project_info is not None:
+        report["project"] = project_info
+    return report
+
+
+def load_sample_manifest(samples_dir: str | Path) -> list[JsonDict]:
+    """Load ``samples.json`` from the curated compare-samples directory."""
+    root = Path(samples_dir)
+    manifest_path = root / "samples.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"samples manifest not found: {manifest_path}")
+    try:
+        raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise ValueError(f"invalid samples manifest JSON: {manifest_path}") from exc
+    entries = raw.get("samples") if isinstance(raw, dict) else raw
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("samples manifest must contain a non-empty 'samples' list")
+    samples: list[JsonDict] = []
+    for entry in entries:
+        if not isinstance(entry, dict) or not entry.get("id") or not entry.get("archive"):
+            raise ValueError("each sample entry must include id and archive")
+        archive = root / str(entry["archive"])
+        if not archive.is_file():
+            raise FileNotFoundError(f"sample archive not found: {archive}")
+        if not isinstance(entry.get("kind"), str):
+            raise ValueError(f"sample {entry.get('id')} must include kind")
+        samples.append(entry)
+    return samples
+
+
+def select_samples(samples: list[JsonDict], choice: str = "all") -> list[JsonDict]:
+    if choice == "all":
+        return list(samples)
+    selected = [item for item in samples if item.get("id") == choice or item.get("kind") == choice]
+    if not selected:
+        raise ValueError(f"未找到样本 {choice!r}；可选: all, " + ", ".join(str(item.get("id")) for item in samples))
+    return selected
+
+
+def compare_project_samples(samples: list[tuple[JsonDict, str | Path]], *, rounds: int = 3,
+                            target_base_url: str = "https://demo.internal") -> JsonDict:
+    """Scan each sample project ZIP and compare static baseline vs Agent per finding."""
+    if not samples:
+        raise ValueError("至少需要一个对比样本")
+    if not 1 <= rounds <= 5:
+        raise ValueError("rounds 必须为 1 到 5 的整数")
+    subreports: list[JsonDict] = []
+    for sample, zip_path in samples:
+        cases, info = project_cases(zip_path, target_base_url)
+        project_info: JsonDict = {
+            **info,
+            "sample_id": sample.get("id"), "name": sample.get("name"), "kind": sample.get("kind"),
+            "cve": sample.get("cve"), "repository": sample.get("repository"),
+            "category": sample.get("category"), "dataset_sample": sample.get("dataset_sample"),
+            "parent_commit": sample.get("parent_commit"), "fix_commit": sample.get("fix_commit"),
+            "fix_summary": sample.get("fix_summary"), "archive": sample.get("archive"),
+            "stats": sample.get("stats"),
+        }
+        subreport = compare_payloads(cases, rounds=rounds, project_info=project_info) if cases else empty_report(rounds, project_info)
+        subreport["sample"] = {
+            "id": sample.get("id"), "name": sample.get("name"), "kind": sample.get("kind"),
+            "cve": sample.get("cve"), "repository": sample.get("repository"),
+            "category": sample.get("category"), "dataset_sample": sample.get("dataset_sample"),
+            "parent_commit": sample.get("parent_commit"), "fix_commit": sample.get("fix_commit"),
+            "fix_summary": sample.get("fix_summary"),
+            "archive": sample.get("archive"), "stats": sample.get("stats"),
+        }
+        subreports.append(subreport)
+    all_results = [item for sub in subreports for item in sub.get("results", [])]
+    llm_configured = bool(os.environ.get("PG_AGENT_LLM_BASE_URL") and os.environ.get("PG_AGENT_LLM_MODEL"))
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "model": os.environ.get("PG_AGENT_LLM_MODEL"),
+        "base_url": os.environ.get("PG_AGENT_LLM_BASE_URL"),
+        "llm_configured": llm_configured,
+        "rounds": rounds,
+        "samples": subreports,
+        "summary": _summarize(all_results, rounds),
+    }
+
+
+def _render_sections(report: JsonDict, level: str = "##") -> list[str]:
     summary: JsonDict = report.get("summary") or {}
-    model = report.get("model") or "（未配置）"
-    base_url = report.get("base_url") or "（未配置）"
+    per_round = summary.get("agent_per_round_avg_ms")
+    per_round_text = "—" if per_round is None else str(per_round)
+
     lines = [
-        "# 静态分析 vs 智能体对比",
-        "",
-        f"- 生成时间（UTC）：{report.get('generated_at')}",
-        f"- 模型：`{model}`；端点：`{base_url}`；LLM 是否配置：{report.get('llm_configured')}",
-        f"- 轮次（rounds）：{report.get('rounds')}；用例数：{summary.get('cases')}",
-    ]
-    project: JsonDict | None = report.get("project")
-    if project:
-        lines.append(
-            f"- 源码项目：`{project.get('path')}`；静态扫描发现 {project.get('findings')} 条，"
-            f"扫描耗时 {project.get('elapsed_ms')} ms（engine={project.get('engine')}）"
-        )
-    if not report.get("llm_configured"):
-        lines.append("- ⚠ 未配置 `PG_AGENT_LLM_BASE_URL` / `PG_AGENT_LLM_MODEL`：智能体侧将只走 0.5.7 规则引擎基线（无 LLM 增量）。")
-    lines.extend([
-        "",
-        "## 总览",
+        f"{level} 总览",
         "",
         "| 指标 | 静态分析（规则引擎基线） | 智能体（Agent + LLM） |",
         "| --- | --- | --- |",
@@ -427,7 +518,7 @@ def render_markdown(report: JsonDict) -> str:
         f"| 生成且校验通过 | {summary.get('static_valid_cases')}/{summary.get('cases')} | {summary.get('agent_valid_cases')}/{summary.get('cases')}（错误 {summary.get('agent_errors')}） |",
         f"| 与基线不同策略 | — | {summary.get('changed_cases')}/{summary.get('cases')} |",
         f"| 总耗时 (ms) | {summary.get('static_total_ms')} | {summary.get('agent_total_ms')} |",
-        f"| 平均耗时 (ms) | {summary.get('static_avg_ms')} | {summary.get('agent_avg_ms')}（每 LLM 轮 {summary.get('agent_per_round_avg_ms')}） |",
+        f"| 平均耗时 (ms) | {summary.get('static_avg_ms')} | {summary.get('agent_avg_ms')}（每 LLM 轮 {per_round_text}） |",
         f"| 耗时倍数（智能体/静态） | — | {summary.get('speed_ratio_avg')}× |",
         f"| 模式分布 | — | `{summary.get('mode_counts')}` |",
         f"| 策略来源分布 | — | `{summary.get('policy_source_counts')}` |",
@@ -436,11 +527,11 @@ def render_markdown(report: JsonDict) -> str:
         f"| 含策略解释 | —（规则引擎不输出解释） | {summary.get('explanation_calls')}/{summary.get('cases')} |",
         f"| 使用源码片段 source_context | — | {summary.get('source_context_cases')}/{summary.get('cases')} |",
         "",
-        "## 逐例对比",
+        f"{level} 逐例对比",
         "",
         "| 用例 | 类型 | 静态规则数 | 静态校验 | 静态耗时(ms) | 智能体模式 | 来源 | 有效/总轮 | 一致轮 | stable | 智能体规则数 | 校验 | 与基线相同 | 变更规则 | 智能体耗时(ms) | 源码片段 |",
         "| --- | --- | ---: | --- | ---: | --- | --- | --- | ---: | --- | ---: | --- | --- | --- | ---: | --- |",
-    ])
+    ]
     for item in report.get("results", []):
         static: JsonDict = item.get("static") or {}
         agent: JsonDict = item.get("agent") or {}
@@ -455,7 +546,7 @@ def render_markdown(report: JsonDict) -> str:
             f"{agent.get('stable')} | {agent.get('rules', 0)} | {agent_valid} | {diff.get('same_as_baseline')} | {changed} | "
             f"{agent.get('elapsed_ms')} | {item.get('source_context_used')} |"
         )
-    lines.extend(["", "## 智能体策略解释", ""])
+    lines.extend(["", f"{level} 智能体策略解释", ""])
     explained = False
     for item in report.get("results", []):
         agent_result: JsonDict = item.get("agent") or {}
@@ -469,7 +560,7 @@ def render_markdown(report: JsonDict) -> str:
         lines.append("- （无策略解释输出）")
     lines.extend([
         "",
-        "## 结论摘要",
+        f"{level} 结论摘要",
         "",
         f"- 静态分析（0.5.7 规则引擎基线）：{summary.get('static_valid_cases')}/{summary.get('cases')} 例生成并通过校验，"
         f"平均 {summary.get('static_avg_ms')} ms/例，确定性、无模型依赖。",
@@ -485,6 +576,106 @@ def render_markdown(report: JsonDict) -> str:
         "未通过校验或失败时按设计回退规则引擎基线；模型权重未随离线包分发。",
         "",
     ])
+    return lines
+
+
+def render_markdown(report: JsonDict) -> str:
+    summary: JsonDict = report.get("summary") or {}
+    model = report.get("model") or "（未配置）"
+    base_url = report.get("base_url") or "（未配置）"
+    lines = [
+        "# 静态分析 vs 智能体对比",
+        "",
+        f"- 生成时间（UTC）：{report.get('generated_at')}",
+        f"- 模型：`{model}`；端点：`{base_url}`；LLM 是否配置：{report.get('llm_configured')}",
+        f"- 轮次（rounds）：{report.get('rounds')}；用例数：{summary.get('cases')}",
+    ]
+    project: JsonDict | None = report.get("project")
+    if project:
+        total = project.get("findings_total", project.get("findings", 0))
+        skipped = project.get("findings_skipped_unsupported", 0)
+        skipped_text = f"（跳过不在策略映射 {skipped} 条）" if skipped else ""
+        lines.append(
+            f"- 源码项目：`{project.get('path')}`；静态扫描发现 {total} 条{skipped_text}，"
+            f"可对比 {project.get('findings')} 条，扫描耗时 {project.get('elapsed_ms')} ms（engine={project.get('engine')}）"
+        )
+    if not report.get("llm_configured"):
+        lines.append("- ⚠ 未配置 `PG_AGENT_LLM_BASE_URL` / `PG_AGENT_LLM_MODEL`：智能体侧将只走 0.5.7 规则引擎基线（无 LLM 增量）。")
+    lines.extend(["", *_render_sections(report)])
+    return "\n".join(lines)
+
+
+def render_multi_markdown(report: JsonDict) -> str:
+    summary: JsonDict = report.get("summary") or {}
+    samples: list[JsonDict] = report.get("samples") or []
+    lines = [
+        "# 静态分析 vs 智能体对比（复杂样本 + 高并发样本）",
+        "",
+        f"- 生成时间（UTC）：{report.get('generated_at')}",
+        f"- 模型：`{report.get('model') or '（未配置）'}`；端点：`{report.get('base_url') or '（未配置）'}`；LLM 是否配置：{report.get('llm_configured')}",
+        f"- 轮次（rounds）：{report.get('rounds')}；样本数：{len(samples)}；用例总数：{summary.get('cases')}",
+    ]
+    if not report.get("llm_configured"):
+        lines.append("- ⚠ 未配置 `PG_AGENT_LLM_BASE_URL` / `PG_AGENT_LLM_MODEL`：智能体侧将只走 0.5.7 规则引擎基线（无 LLM 增量）。")
+    lines.extend([
+        "",
+        "## 总体对比",
+        "",
+        "| 样本 | 类型 | 漏洞编号 | 仓库 | 构成 | 静态扫描发现（对比/总数） | 静态校验/耗时(ms) | 智能体模式 | 智能体校验/耗时(ms) | stable | 与基线不同 |",
+        "| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | ---: |",
+    ])
+    for sub in samples:
+        sample: JsonDict = sub.get("sample") or {}
+        project: JsonDict = sub.get("project") or {}
+        stats: JsonDict = sample.get("stats") or {}
+        sub_summary: JsonDict = sub.get("summary") or {}
+        raw_langs = stats.get("languages")
+        langs: dict[str, Any] = raw_langs if isinstance(raw_langs, dict) else {}
+        lang_text = "/".join(f"{name}:{count}" for name, count in langs.items()) or "—"
+        raw_formats = stats.get("formats")
+        formats: list[Any] = raw_formats if isinstance(raw_formats, list) else []
+        if stats:
+            composition = (
+                f"{stats.get('files', '?')} 文件；{lang_text}；"
+                f"{len(formats)} 类格式/{stats.get('distinct_extensions', '?')} 种扩展名"
+            )
+        else:
+            composition = "—"
+        total_findings = project.get("findings_total", project.get("findings", 0))
+        findings_text = f"{project.get('findings', 0)}/{total_findings}"
+        lines.append(
+            f"| {sample.get('id')}（{sample.get('name')}） | {sample.get('kind')} | {sample.get('cve') or '—'} | "
+            f"{sample.get('repository') or '—'} | {composition} | {findings_text} | "
+            f"{sub_summary.get('static_valid_cases', 0)}/{sub_summary.get('cases', 0)}；{sub_summary.get('static_total_ms', 0)} | "
+            f"`{sub_summary.get('mode_counts')}` | {sub_summary.get('agent_valid_cases', 0)}/{sub_summary.get('cases', 0)}；"
+            f"{sub_summary.get('agent_total_ms', 0)} | {sub_summary.get('stable_calls', 0)}/{sub_summary.get('cases', 0)} | "
+            f"{sub_summary.get('changed_cases', 0)}/{sub_summary.get('cases', 0)} |"
+        )
+    lines.append(
+        f"| **合计** | — | — | — | — | {summary.get('cases')} | "
+        f"{summary.get('static_valid_cases', 0)}/{summary.get('cases', 0)}；{summary.get('static_total_ms', 0)} | "
+        f"`{summary.get('mode_counts')}` | {summary.get('agent_valid_cases', 0)}/{summary.get('cases', 0)}；"
+        f"{summary.get('agent_total_ms', 0)} | {summary.get('stable_calls', 0)}/{summary.get('cases', 0)} | "
+        f"{summary.get('changed_cases', 0)}/{summary.get('cases', 0)} |"
+    )
+    for index, sub in enumerate(samples, 1):
+        sample = sub.get("sample") or {}
+        project = sub.get("project") or {}
+        lines.extend(["", f"## 样本 {index}：{sample.get('name') or sample.get('id')}", ""])
+        lines.append(
+            f"- 类型：{sample.get('kind')}；漏洞编号：{sample.get('cve')}；仓库：{sample.get('repository')}；"
+            f"数据集样本：{sample.get('dataset_sample')}（{sample.get('category')}）"
+        )
+        lines.append(
+            f"- 修复提交：`{sample.get('fix_commit')}`；父提交（样本版本）：`{sample.get('parent_commit')}`；"
+            f"修复摘要：{sample.get('fix_summary')}"
+        )
+        lines.append(
+            f"- 源码包：`{sample.get('archive')}`；静态扫描发现 {project.get('findings_total', project.get('findings', 0))} 条"
+            f"（可对比 {project.get('findings')} 条，跳过不在策略映射 {project.get('findings_skipped_unsupported', 0)} 条："
+            f"`{project.get('skipped_types') or {}}`），扫描耗时 {project.get('elapsed_ms')} ms（engine={project.get('engine')}）"
+        )
+        lines.extend(["", *_render_sections(sub, level="###")])
     return "\n".join(lines)
 
 

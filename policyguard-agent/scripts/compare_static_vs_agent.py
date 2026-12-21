@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Compare static rule-engine baseline with Agent (LLM) strategy analysis.
 
+Default (two curated real samples from examples/compare_samples/samples.json):
+    complex      Apache Arrow OSS-Fuzz-28750 (9 languages / 96 extensions / 13 formats, 5216 files)
+    concurrency  Apache Tomcat CVE-2018-8037 (Java, 3422 files, concurrency/race category)
+
 Examples:
-    # Built-in confirmed vulnerability cases (+ optional demo draft)
+    # Default: both curated samples, static scanner + Agent (optional LLM)
     PG_AGENT_LLM_BASE_URL=http://127.0.0.1:11435/v1 \
     PG_AGENT_LLM_MODEL=mlx-community/Qwen2.5-7B-Instruct-4bit \
-    .venv/bin/python scripts/compare_static_vs_agent.py \
-      --rounds 3 --include-draft \
+    .venv/bin/python scripts/compare_static_vs_agent.py --rounds 3 \
       --out /tmp/compare.json --summary-md /tmp/compare.md
 
-    # Scan a real project ZIP first, then compare per finding (with source snippets)
-    PG_AGENT_LLM_BASE_URL=http://127.0.0.1:11435/v1 \
-    PG_AGENT_LLM_MODEL=mlx-community/Qwen2.5-7B-Instruct-4bit \
-    .venv/bin/python scripts/compare_static_vs_agent.py \
-      --source-zip examples/demo_project/source.zip --target-base-url https://demo.internal \
-      --out /tmp/compare.json --summary-md /tmp/compare.md
+    # Pick one curated sample, or a custom project ZIP, or legacy built-in samples
+    ... --sample complex
+    ... --source-zip examples/demo_project/source.zip --target-base-url https://demo.internal
+    ... --cases sql_injection_query.json,xss_reflected.json --include-draft
 
 Static side: 0.5.7 rule-engine ``generate_finding`` baseline only.
 Agent side: ``analyze_policy`` (baseline + optional LLM proposal/explanation,
@@ -38,19 +39,29 @@ from policyguard_agent.compare import (  # noqa: E402
     Case,
     build_confirmed_payload,
     compare_payloads,
+    compare_project_samples,
     default_samples_dir,
     draft_demo_payload,
+    empty_report,
+    load_sample_manifest,
     project_cases,
     render_markdown,
+    render_multi_markdown,
+    select_samples,
 )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compare static rule-engine baseline and Agent analysis on the same inputs")
-    parser.add_argument("--cases", default=DEFAULT_CASES, help="Comma-separated sample vuln JSON filenames (ignored with --source-zip)")
-    parser.add_argument("--samples-dir", default="", help="Directory containing sample vuln JSON files")
-    parser.add_argument("--include-draft", action="store_true", help="Include the demo draft finding with a source snippet")
-    parser.add_argument("--source-zip", default="", help="Project ZIP to scan with the built-in scanner; compare per scanned finding")
+    parser.add_argument("--sample", choices=["all", "complex", "concurrency"], default="all",
+                        help="Curated sample selection (default all = complex Arrow + concurrency Tomcat)")
+    parser.add_argument("--compare-samples-dir", default="",
+                        help="Directory containing samples.json and sample zips (default examples/compare_samples)")
+    parser.add_argument("--cases", default=None,
+                        help="Legacy: comma-separated sample vuln JSON filenames (instead of curated samples)")
+    parser.add_argument("--samples-dir", default="", help="Directory containing sample vuln JSON files (legacy --cases)")
+    parser.add_argument("--include-draft", action="store_true", help="Legacy: include the demo draft finding")
+    parser.add_argument("--source-zip", default="", help="Custom project ZIP to scan; compare per scanned finding")
     parser.add_argument("--target-base-url", default="https://demo.internal", help="Target base URL for scanned draft findings")
     parser.add_argument("--rounds", type=int, default=3, help="Agent LLM rounds (1-5, default 3)")
     parser.add_argument("--base-url", default=os.environ.get("PG_AGENT_LLM_BASE_URL", ""),
@@ -70,8 +81,9 @@ def main() -> int:
     if not (os.environ.get("PG_AGENT_LLM_BASE_URL") and os.environ.get("PG_AGENT_LLM_MODEL")):
         print("警告：未配置 PG_AGENT_LLM_BASE_URL / PG_AGENT_LLM_MODEL；智能体侧将只走 0.5.7 规则引擎基线（无 LLM 增量）", file=sys.stderr)
 
-    cases: list[Case]
-    project_info: dict | None = None
+    report: dict
+    markdown = ""
+    legacy = args.source_zip or args.cases is not None or args.include_draft
     if args.source_zip:
         try:
             cases, project_info = project_cases(args.source_zip, args.target_base_url)
@@ -80,40 +92,53 @@ def main() -> int:
             return 1
         if not cases:
             print("警告：静态扫描未发现候选，本次仅输出空对比报告", file=sys.stderr)
-    else:
+        report = compare_payloads(cases, rounds=args.rounds, project_info=project_info) if cases else empty_report(args.rounds, project_info)
+        markdown = render_markdown(report)
+    elif legacy:
         samples_dir = Path(args.samples_dir) if args.samples_dir else default_samples_dir()
-        cases = []
-        for name in (part.strip() for part in args.cases.split(",")):
-            if not name:
-                continue
-            cases.append(build_confirmed_payload(samples_dir, name, Path(name).stem))
+        names = args.cases if args.cases is not None else (DEFAULT_CASES if args.include_draft else "")
+        cases_legacy: list[Case] = [build_confirmed_payload(samples_dir, name.strip(), Path(name.strip()).stem)
+                                    for name in names.split(",") if name.strip()]
         if args.include_draft:
-            cases.append(draft_demo_payload())
-
-    if not cases:
-        report = {
-            "generated_at": None, "model": os.environ.get("PG_AGENT_LLM_MODEL"),
-            "base_url": os.environ.get("PG_AGENT_LLM_BASE_URL"), "llm_configured": False,
-            "rounds": args.rounds, "results": [],
-            "summary": {"cases": 0, "rounds": args.rounds, "static_total_ms": 0.0, "static_avg_ms": None,
-                        "agent_total_ms": 0.0, "agent_avg_ms": None, "agent_per_round_avg_ms": None,
-                        "speed_ratio_avg": None, "static_valid_cases": 0, "agent_valid_cases": 0,
-                        "agent_errors": 0, "mode_counts": {}, "policy_source_counts": {}, "stable_calls": 0,
-                        "valid_rounds": 0, "llm_rounds": 0, "explanation_calls": 0, "changed_cases": 0,
-                        "source_context_cases": 0},
-        }
-        if project_info:
-            report["project"] = project_info
+            cases_legacy.append(draft_demo_payload())
+        report = compare_payloads(cases_legacy, rounds=args.rounds) if cases_legacy else empty_report(args.rounds)
+        markdown = render_markdown(report)
     else:
-        report = compare_payloads(cases, rounds=args.rounds, project_info=project_info)
+        curated_dir = Path(args.compare_samples_dir) if args.compare_samples_dir else ROOT / "examples" / "compare_samples"
+        try:
+            manifest = load_sample_manifest(curated_dir)
+            selected = select_samples(manifest, args.sample)
+            selected_pairs = [(item, curated_dir / str(item["archive"])) for item in selected]
+            report = compare_project_samples(selected_pairs, rounds=args.rounds, target_base_url=args.target_base_url)
+        except (OSError, ValueError) as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+        markdown = render_multi_markdown(report)
+
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.summary_md:
         md_path = Path(args.summary_md)
         md_path.parent.mkdir(parents=True, exist_ok=True)
-        md_path.write_text(render_markdown(report), encoding="utf-8")
-    print(json.dumps(report["summary"], ensure_ascii=False))
+        md_path.write_text(markdown, encoding="utf-8")
+    if "samples" in report:
+        print(json.dumps({
+            "summary": report["summary"],
+            "samples": [{
+                "id": (sub.get("sample") or {}).get("id"),
+                "findings": (sub.get("project") or {}).get("findings"),
+                "findings_total": (sub.get("project") or {}).get("findings_total"),
+                "skipped_unsupported": (sub.get("project") or {}).get("findings_skipped_unsupported"),
+                "scan_ms": (sub.get("project") or {}).get("elapsed_ms"),
+                "cases": (sub.get("summary") or {}).get("cases"),
+                "static_ms": (sub.get("summary") or {}).get("static_total_ms"),
+                "agent_ms": (sub.get("summary") or {}).get("agent_total_ms"),
+                "mode_counts": (sub.get("summary") or {}).get("mode_counts"),
+            } for sub in report["samples"]],
+        }, ensure_ascii=False))
+    else:
+        print(json.dumps(report["summary"], ensure_ascii=False))
     return 0
 
 
