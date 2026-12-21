@@ -3,7 +3,7 @@
   "method": "policyguard_agent.analysis.analyze_policy via scripts/verify_analysis_stability.py (single process, no local HTTP)",
   "environment": {
     "host": "macOS arm64 (Apple Silicon), Python 3.12.16",
-    "runtime": "mlx-lm 0.32.2 + mlx_lm.server OpenAI-compatible endpoint on 127.0.0.1:11435/v1; temperature=0; max_tokens=1024; no API key; offline local weights",
+    "runtime": "mlx-lm 0.32.2 + mlx_lm.server OpenAI-compatible endpoint on 127.0.0.1:11435/v1; temperature=0; max_tokens=1024; no API key; offline local weights. For 7B, per-round latency (~58s avg) exceeds the original hard-coded 60s client timeout on longer responses, so PG_AGENT_LLM_TIMEOUT_SECONDS (default 60, set 240 for 7B runs) was added.",
     "models": {
       "qwen2.5-3b-instruct-4bit": {
         "hf_repo": "mlx-community/Qwen2.5-3B-Instruct-4bit",
@@ -12,6 +12,10 @@
       "qwen2.5-0.5b-instruct-4bit": {
         "hf_repo": "mlx-community/Qwen2.5-0.5B-Instruct-4bit",
         "download_mb": 283.0
+      },
+      "qwen2.5-7b-instruct-4bit": {
+        "hf_repo": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+        "download_mb": 4096.9
       }
     }
   },
@@ -728,6 +732,616 @@
           }
         ]
       }
+    },
+    "qwen2.5-7b-instruct-4bit_rounds3_matrix": {
+      "generated_at": "2026-12-21T01:30:16.848239+00:00",
+      "base_url": "http://127.0.0.1:11435/v1",
+      "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "rounds": [
+        3
+      ],
+      "repeats": 1,
+      "results": [
+        {
+          "case": "sql_injection_query",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 211.45,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "invalid-policy",
+              "invalid-policy",
+              "invalid-policy"
+            ],
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": "针对用户信息接口的 SQL 注入漏洞，通过细化条件和增加参数化查询来增强防护。将原有的 block_uri 规则替换为条件更为严格的 deny 规则，并增加对参数 id 的条件检查，确保只有合法值通过。同时，保留了 rasp_hook 规则以在应用内进行实时检测。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "7d02da2b0680818489893682cacb3abb9bb50f262a6698ea0deef526c07920e0"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "xss_reflected",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 235.14,
+          "error": null,
+          "baseline": {
+            "rules": 3,
+            "fingerprint": "ab92ea41f5dd0e4756dc3e597c87f2c898e48290d07fef108bff8520a9d84c15"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 3,
+            "agreement": 3,
+            "stable": true,
+            "explanation": "策略针对搜索接口反射型 XSS，通过细化条件和增加对参数 q 的检查，确保只有合法输入被允许。核心规则通过条件检查 q 参数是否包含恶意脚本，若包含则直接拒绝请求，从而阻断攻击。验证边界包括确保规则覆盖所有可能的攻击向量。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 3,
+            "fingerprint": "f69056e44f00c36c52af1e1889c34182a9b3564a242548d3b457785068671cbd"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 3,
+            "proposed_rules": 3,
+            "changed_rule_ids": [
+              "VULN-2026-0003-block_q",
+              "VULN-2026-0003-block_uri"
+            ]
+          }
+        },
+        {
+          "case": "rce_command",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 192.84,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "0d67e2c65f3bb4a793f53e97b4d991470eb3670caf423760893c4a6726c594e5"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 3,
+            "agreement": 3,
+            "stable": true,
+            "explanation": "策略针对网络诊断接口命令注入漏洞，通过细化条件限制，确保只有特定命令注入时才触发阻断，避免误判。同时，保持原有规则的优先级和有效期不变。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "2442d83fb6edf45812eebc68a398465e9a3242255079a9a3faceb1351689dd53"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": [
+              "VULN-2026-0004-block_uri"
+            ]
+          }
+        },
+        {
+          "case": "ssrf_localhost",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 152.16,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "32428b36c9523079bf4a88798c8793d4042d995887b7807985d8aa1383ff4fba"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "invalid-policy",
+              "invalid-policy",
+              "invalid-policy"
+            ],
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": "策略针对代理接口访问本机 Redis 的漏洞，通过细化条件限制，确保只有明确的 IP 地址访问才允许，从而减少风险。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "32428b36c9523079bf4a88798c8793d4042d995887b7807985d8aa1383ff4fba"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "path_traversal",
+          "kind": "confirmed",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 155.68,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "4960ad9b4e17e534242ae3a352d645ce3dd4dd8b11e6150db67d73b8c57a13cf"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": [
+              "invalid-policy",
+              "invalid-policy",
+              "invalid-policy"
+            ],
+            "mode": "llm-explanation",
+            "policy_source": "engine-baseline",
+            "valid_rounds": 0,
+            "agreement": 0,
+            "stable": false,
+            "explanation": "策略针对文件下载接口路径穿越漏洞，通过细化条件和增加路径规范化校验来增强防护。针对 file 参数使用 body 条件进行路径规范化校验，确保路径安全。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "4960ad9b4e17e534242ae3a352d645ce3dd4dd8b11e6150db67d73b8c57a13cf"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        },
+        {
+          "case": "draft_demo_sql_injection",
+          "kind": "draft",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 92.97,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 3,
+            "agreement": 3,
+            "stable": true,
+            "explanation": "针对 app.py:11 的 SQL 注入风险，建议采用参数化查询以防止 SQL 注入。当前策略通过 WAF 和 RASP 阻断所有访问，但实际业务可能需要允许安全访问。因此，建议改为仅在存在 SQL 参数时进行阻断，以减少误报并确保业务可用性。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 1,
+            "fingerprint": "1bacb243a09ae34dc6512f4d7a582a6e1e10ab0b539f3a3ae8df4aec7db7cb7f"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 2,
+            "proposed_rules": 1,
+            "changed_rule_ids": [
+              "CODE-aaaaaaaaaaaaaaaaaaaa-draft-demo-001-isolate",
+              "CODE-aaaaaaaaaaaaaaaaaaaa-draft-demo-001-param-check",
+              "CODE-aaaaaaaaaaaaaaaaaaaa-draft-demo-001-sink-isolate"
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "cases": 6,
+        "calls": 6,
+        "llm_calls": 18,
+        "valid_rounds": 9,
+        "stable_calls": 3,
+        "majority_llm_calls": 3,
+        "explanation_only_calls": 3,
+        "engine_fallback_calls": 0,
+        "engine_calls": 0,
+        "mode_counts": {
+          "llm": 3,
+          "llm-explanation": 3
+        },
+        "policy_source_counts": {
+          "engine-baseline": 3,
+          "llm-majority": 3
+        },
+        "fallback_reason_counts": {},
+        "round_error_counts": {
+          "invalid-policy": 9
+        },
+        "elapsed_total_s": 1040.24,
+        "elapsed_per_llm_round_avg_s": 57.79,
+        "case_summaries": [
+          {
+            "case": "sql_injection_query",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm-explanation"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "xss_reflected",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              3
+            ],
+            "valid_rounds": [
+              3
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "3→3",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "rce_command",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              3
+            ],
+            "valid_rounds": [
+              3
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "ssrf_localhost",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm-explanation"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "path_traversal",
+            "kind": "confirmed",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm-explanation"
+            ],
+            "policy_sources": [
+              "engine-baseline"
+            ],
+            "agreements": [
+              0
+            ],
+            "valid_rounds": [
+              0
+            ],
+            "stable": [
+              false
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "draft_demo_sql_injection",
+            "kind": "draft",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              3
+            ],
+            "valid_rounds": [
+              3
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "2→1",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          }
+        ]
+      }
+    },
+    "qwen2.5-7b-instruct-4bit_draft_rounds3_and_5": {
+      "generated_at": "2026-12-21T01:35:47.503050+00:00",
+      "base_url": "http://127.0.0.1:11435/v1",
+      "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+      "rounds": [
+        3,
+        5
+      ],
+      "repeats": 1,
+      "results": [
+        {
+          "case": "draft_demo_sql_injection",
+          "kind": "draft",
+          "rounds": 3,
+          "repeat": 1,
+          "elapsed_s": 96.72,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 3,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 3,
+            "agreement": 3,
+            "stable": true,
+            "explanation": "针对 app.py:11 的 SQL 注入风险，建议采用参数化查询以防止 SQL 注入。当前策略通过 WAF 和 RASP 阻断所有访问，但实际业务可能需要允许安全访问。因此，建议改为仅在存在 SQL 参数时进行拦截，避免误阻断正常访问。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 1,
+            "fingerprint": "795667c45641817fe0b541b98e084c211502fabf66a707b4b761d353d0224e96"
+          },
+          "diff": {
+            "same_as_baseline": false,
+            "baseline_rules": 2,
+            "proposed_rules": 1,
+            "changed_rule_ids": [
+              "CODE-aaaaaaaaaaaaaaaaaaaa-draft-demo-001-isolate",
+              "CODE-aaaaaaaaaaaaaaaaaaaa-draft-demo-001-param-check",
+              "CODE-aaaaaaaaaaaaaaaaaaaa-draft-demo-001-sink-isolate"
+            ]
+          }
+        },
+        {
+          "case": "draft_demo_sql_injection",
+          "kind": "draft",
+          "rounds": 5,
+          "repeat": 1,
+          "elapsed_s": 218.04,
+          "error": null,
+          "baseline": {
+            "rules": 2,
+            "fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da"
+          },
+          "analysis": {
+            "engine": "agent",
+            "engine_version": "0.5.7",
+            "requested_mode": "llm",
+            "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+            "rounds": 5,
+            "round_errors": null,
+            "mode": "llm",
+            "policy_source": "llm-majority",
+            "valid_rounds": 5,
+            "agreement": 5,
+            "stable": true,
+            "explanation": "针对 app.py:11 的 SQL 注入风险，建议采用参数化查询以防止 SQL 注入。策略通过 WAF 和 API 网关阻止所有 GET 请求到 /search，确保在修复前不会执行 SQL 注入攻击。",
+            "fallback_reason": null
+          },
+          "policy": {
+            "rules": 2,
+            "fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da"
+          },
+          "diff": {
+            "same_as_baseline": true,
+            "baseline_rules": 2,
+            "proposed_rules": 2,
+            "changed_rule_ids": []
+          }
+        }
+      ],
+      "summary": {
+        "cases": 1,
+        "calls": 2,
+        "llm_calls": 8,
+        "valid_rounds": 8,
+        "stable_calls": 2,
+        "majority_llm_calls": 2,
+        "explanation_only_calls": 0,
+        "engine_fallback_calls": 0,
+        "engine_calls": 0,
+        "mode_counts": {
+          "llm": 2
+        },
+        "policy_source_counts": {
+          "llm-majority": 2
+        },
+        "fallback_reason_counts": {},
+        "round_error_counts": {},
+        "elapsed_total_s": 314.76,
+        "elapsed_per_llm_round_avg_s": 39.34,
+        "case_summaries": [
+          {
+            "case": "draft_demo_sql_injection",
+            "kind": "draft",
+            "rounds": 3,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              3
+            ],
+            "valid_rounds": [
+              3
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              false
+            ],
+            "rules_summary": "2→1",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          },
+          {
+            "case": "draft_demo_sql_injection",
+            "kind": "draft",
+            "rounds": 5,
+            "repeats": 1,
+            "modes": [
+              "llm"
+            ],
+            "policy_sources": [
+              "llm-majority"
+            ],
+            "agreements": [
+              5
+            ],
+            "valid_rounds": [
+              5
+            ],
+            "stable": [
+              true
+            ],
+            "same_as_baseline": [
+              true
+            ],
+            "rules_summary": "2→2",
+            "policy_consistent_across_repeats": true,
+            "explanation_consistent_across_repeats": true
+          }
+        ]
+      }
     }
   },
   "parser_fix": {
@@ -739,5 +1353,13 @@
     "policy_fingerprint_run2_rounds3": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd",
     "policy_fingerprint_rounds5": "8b35c932118344abb3260066779f6f44d3bf9a85c83a8728a25945a2264045fd",
     "explanation_identical_across_runs": true
+  },
+  "qwen7b_draft_cross_run": {
+    "matrix_rounds3_fingerprint": "1bacb243a09ae34dc6512f4d7a582a6e1e10ab0b539f3a3ae8df4aec7db7cb7f",
+    "deep_rounds3_fingerprint": "795667c45641817fe0b541b98e084c211502fabf66a707b4b761d353d0224e96",
+    "deep_rounds5_fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da",
+    "baseline_fingerprint": "9d11ecda82d92422593693e07c5eac159b35148923f023f05a779c928e6d40da",
+    "policy_identical_across_calls": false,
+    "note": "Within each call the 3/5 rounds were unanimous, but three independent calls produced different rule fingerprints; rounds=5 majority equalled the baseline policy."
   }
 }

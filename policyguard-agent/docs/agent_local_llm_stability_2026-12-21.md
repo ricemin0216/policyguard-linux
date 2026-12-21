@@ -8,6 +8,7 @@
 - 模型：
   - `mlx-community/Qwen2.5-3B-Instruct-4bit`（下载 1,666.9 MB，作为会议 0.5B 之外更强的本地模型）
   - `mlx-community/Qwen2.5-0.5B-Instruct-4bit`（283.0 MB，对照）
+  - `mlx-community/Qwen2.5-7B-Instruct-4bit`（4,096.9 MB，v0.28.0 追加，详见第 7 节）
 - 用例（全部来自 Agent 内置语料）：5 个已确认漏洞样例（`sql_injection_query`、`xss_reflected`、`rce_command`、`ssrf_localhost`、`path_traversal`，走 finding 生成路径）+ 1 个演示草稿发现（`app.py:11 GET /search` SQL 注入候选，走静态候选路径）。
 - 指标：`mode`（`llm`/`llm-explanation`/`engine-fallback`/`engine`）、`policy_source`、`valid_rounds/rounds`、`agreement`、`stable`（严格过半）、是否与基线规则指纹相同、回退原因/逐轮问题、单轮耗时。规则指纹为 `sha256(json.dumps(policy.rules, ensure_ascii=False, sort_keys=True))`。
 - 脚本：`scripts/verify_analysis_stability.py`；原始结果：`docs/agent_local_llm_stability_2026-12-21.json`。
@@ -58,9 +59,41 @@
 
 - 多轮稳定性：对能产出有效提案的用例，真实本地 3B 模型 3 轮/5 轮/跨 3 次调用全部 100% 一致（3/3、5/5、11/11 轮同指纹同解释），多数表决与校验门工作正常。
 - 覆盖率现实：3B-4bit 在其余 5/6 用例上未产出通过校验的策略提案（3 例仅解释、2 例空响应），由 0.5.7 规则引擎基线兜底；0.5B 全部回退。说明“多轮取稳定”目前只在少部分用例产生增量，**传统规则引擎基线兜底仍是主力**；提升提案覆盖率需要更大模型或面向策略 IR 的微调/少样本提示。
+- 7B 追加复验（v0.28.0，见第 7 节）：提案覆盖率提升至 **3/6（50%）**，全部有效提案 3/3 一致；但草稿用例 3 次独立调用的规则指纹各不相同（rounds=5 落到基线），说明跨调用波动仍存在，需跨调用多数/校验门继续兜底。
 - 边界：单机 4bit 量化、`temperature=0`、`max_tokens=1024`、6 条内部样例（5 确认 + 1 草稿），不代表全部漏洞类型或生产质量；校验通过仅覆盖结构/冲突/PoC 覆盖度，不等于真实拦截效果；模型权重未入库、未打包进离线包，本报告不构成模型质量承诺。本地演示与对比材料可用 `strategy_analysis` 的 `mode/policy_source/agreement/stable/explanation`（已展示于前端、防护报告与历史记录）作为证据。
 
-## 7. 复现
+## 7. 7B 模型追加复验（v0.28.0）
+
+配置：`mlx-community/Qwen2.5-7B-Instruct-4bit`（4,096.9 MB，下载 330.3 s），同一 `mlx_lm.server`（`temperature=0`、`max_tokens=1024`）。7B 单轮较慢，原 60 s 客户端超时会把长响应记为 `llm-error`（首次冒烟 60.04 s 超时回退）；已新增 `PG_AGENT_LLM_TIMEOUT_SECONDS`（默认 60，7B 复验设 240）。
+
+### 7.1 6 用例 × rounds=3
+
+| 用例 | mode | policy_source | valid/rounds | agreement | stable | 与基线相同 | 规则 基线→提案 | 耗时 (s) |
+| --- | --- | --- | --- | ---: | --- | --- | --- | ---: |
+| sql_injection_query | llm-explanation | engine-baseline | 0/3 | 0 | false | true | 2→2 | 211.45 |
+| xss_reflected | llm | llm-majority | 3/3 | 3 | true | false | 3→3（变更 `block_q`、`block_uri`） | 235.14 |
+| rce_command | llm | llm-majority | 3/3 | 3 | true | false | 2→2（变更 `block_uri`） | 192.84 |
+| ssrf_localhost | llm-explanation | engine-baseline | 0/3 | 0 | false | true | 2→2 | 152.16 |
+| path_traversal | llm-explanation | engine-baseline | 0/3 | 0 | false | true | 2→2 | 155.68 |
+| draft_demo_sql_injection | llm | llm-majority | 3/3 | 3 | true | false | 2→1（变更 `isolate`/`param-check`/`sink-isolate`） | 92.97 |
+
+汇总：6 次调用、18 个 LLM 轮，总耗时 1,040.24 s，平均 **57.79 s/轮**；有效提案轮 **9/18（50%）**；`mode` 分布 `llm` 3、`llm-explanation` 3、`engine-fallback` 0；逐轮问题仅 `invalid-policy` 9（`sql_injection_query`、`ssrf_localhost`、`path_traversal` 各 3 轮提案未通过校验）；3 个有效用例均 3/3 一致（`agreement=3`、`stable=true`、`llm-majority`）。
+
+- 覆盖率：**3/6（50%）** 用例产出通过校验的智能体提案，较 3B 的 1/6（16.7%）与 0.5B 的 0/6 提升；仍有一半用例仅解释、策略沿用规则引擎基线。
+- `sql_injection_query` 在 3B 上是通过校验的，换 7B 后 3 轮提案均 `invalid-policy`（解释仍生成）——模型增大不代表所有用例提案更稳定/更合规。`xss_reflected`、`rce_command`、草稿用例在 3B 上无有效提案，7B 上均 3/3 通过校验。
+
+### 7.2 跨调用稳定性（草稿用例 rounds=3 / 5 追加）
+
+| 调用 | rounds | valid_rounds | agreement | stable | mode / policy_source | 规则指纹前 16 位 | 与基线相同 | 耗时 (s) |
+| --- | ---: | ---: | ---: | --- | --- | --- | --- | ---: |
+| matrix run | 3 | 3 | 3 | true | llm / llm-majority | `1bacb243a09ae34d` | false（2→1 规则） | 92.97 |
+| deep run | 3 | 3 | 3 | true | llm / llm-majority | `795667c45641817f` | false（2→1 规则） | 96.72 |
+| deep run | 5 | 5 | 5 | true | llm / llm-majority | `9d11ecda82d92422` | true（等于基线） | 218.04 |
+
+- 每次调用内部 3/3、5/5 全一致，但 **3 次独立调用的规则指纹各不相同**（其中 rounds=5 的多数结果落到基线策略），解释文本也有细微差异；说明 `temperature=0` 下 7B 仍有跨调用波动，“单次调用内多轮全一致”不等于“跨调用稳定”，需要在演示/上线时考虑跨调用重复与校验门兜底。
+- 结论：7B 将覆盖率从 1/6 提升到 3/6，且有效用例单次调用内多轮 100% 一致；但跨调用仍会变化，规则引擎基线兜底与校验门必须保留。单机 4bit 量化与 6 条样例的边界不变，不构成生产质量承诺。
+
+## 8. 复现
 
 ```sh
 cd policyguard-agent
