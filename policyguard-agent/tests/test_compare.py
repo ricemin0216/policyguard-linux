@@ -1,0 +1,115 @@
+"""Static rule-engine baseline vs Agent (LLM) comparison script/core tests."""
+
+from __future__ import annotations
+
+import json
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from policyguard_agent.compare import (
+    build_confirmed_payload,
+    compare_payloads,
+    context_from_zip,
+    default_samples_dir,
+    draft_demo_payload,
+    project_cases,
+    render_markdown,
+    static_baseline,
+)
+from test_analysis import _llm_server
+
+
+def test_compare_payloads_with_fake_llm_reports_both_sides(monkeypatch):
+    samples = default_samples_dir()
+    cases = [
+        build_confirmed_payload(samples, "sql_injection_query.json", "sql"),
+        draft_demo_payload(),
+    ]
+    answer = json.dumps({"explanation": "结合 app.py:11 的 db.execute(q)，阻断危险 SQL 拼接。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]):
+        report = compare_payloads(cases, rounds=2)
+    summary = report["summary"]
+    assert summary["cases"] == 2
+    assert summary["static_valid_cases"] == 2
+    assert summary["agent_valid_cases"] == 2
+    assert summary["mode_counts"] == {"llm-explanation": 2}
+    assert summary["explanation_calls"] == 2
+    assert summary["valid_rounds"] == 0
+    assert summary["llm_rounds"] == 4
+    assert summary["changed_cases"] == 0
+    assert summary["source_context_cases"] == 1
+    assert report["llm_configured"] is True
+    assert summary["speed_ratio_avg"] is not None
+    draft = next(item for item in report["results"] if item["case"] == "draft_demo_sql_injection")
+    assert draft["source_context_used"] is True
+    assert draft["static"]["rules"] >= 1
+    assert draft["agent"]["diff"]["same_as_baseline"] is True
+    assert draft["agent"]["explanation"].startswith("结合 app.py:11")
+    markdown = render_markdown(report)
+    assert "# 静态分析 vs 智能体对比" in markdown
+    assert "## 逐例对比" in markdown
+    assert "## 智能体策略解释" in markdown
+    assert "sql" in markdown and "draft_demo_sql_injection" in markdown
+    assert "llm-explanation" in markdown
+    assert "结合 app.py:11" in markdown
+    assert "未配置" not in markdown.split("## 总览")[1]
+
+
+def test_static_baseline_is_deterministic_for_same_payload():
+    payload = draft_demo_payload()[2]
+    first = static_baseline(payload)
+    second = static_baseline(payload)
+    assert first["generation_status"] == "success"
+    assert first["integrity_passed"] and first["conflict_free"]
+    assert first["fingerprint"] == second["fingerprint"]
+    assert first["rules"] == second["rules"]
+
+
+def test_context_from_zip_and_project_cases(monkeypatch, tmp_path):
+    zip_path = tmp_path / "src.zip"
+    lines = [f"line {index}" for index in range(1, 15)]
+    lines[2] = "@app.route(\"/run\")"
+    lines[3] = "def run():"
+    lines[4] = "    return db.execute(user_input)"
+    with zipfile.ZipFile(zip_path, "w") as archive:
+        archive.writestr("pkg/app.py", "\n".join(lines))
+
+    context = context_from_zip(zip_path, "pkg/app.py", 5)
+    assert context is not None
+    assert context["start_line"] == 2 and context["end_line"] == 8
+    assert "db.execute(user_input)" in context["code"]
+    assert context_from_zip(zip_path, "../escape.py", 1) is None
+    assert context_from_zip(zip_path, "missing.py", 1) is None
+
+    def fake_scan(path):
+        return {
+            "engine": "fake-scan",
+            "findings": [{
+                "rule_id": "rule.sql", "file": "pkg/app.py", "line": 5, "vuln_type": "sql_injection",
+                "route": "/run", "method": "GET", "severity": "high", "message": "SQL sink",
+            }],
+            "warnings": ["demo warning"],
+        }
+
+    monkeypatch.setattr("policyguard_agent.compare.scan_source", fake_scan)
+    cases, info = project_cases(zip_path, "https://demo.internal")
+    assert info["engine"] == "fake-scan"
+    assert info["findings"] == 1
+    assert info["warnings"] == ["demo warning"]
+    assert len(cases) == 1
+    case_id, kind, payload = cases[0]
+    assert kind == "draft"
+    assert case_id.startswith("scan-001-sql_injection")
+    assert payload["finding"]["source_context"]["line"] == 5
+    assert "db.execute(user_input)" in payload["finding"]["source_context"]["code"]
+    assert payload["scan"]["project_id"]
+    assert payload["scan"]["target_status"] == "bound"
+
+
+def test_compare_rejects_empty_cases_and_bad_rounds():
+    with pytest.raises(ValueError, match="至少需要一个对比用例"):
+        compare_payloads([], rounds=1)
+    with pytest.raises(ValueError, match="rounds"):
+        compare_payloads([draft_demo_payload()], rounds=6)
