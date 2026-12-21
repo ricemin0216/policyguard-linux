@@ -94,6 +94,13 @@ def _route_path(decorator: ast.AST) -> str:
     return decorator.args[0].value if isinstance(decorator.args[0], ast.Constant) and isinstance(decorator.args[0].value, str) else ""
 
 
+_PYTHON_ADMIN_CALLS = {"delete_user", "reset_password", "grant_role", "revoke_session", "remove_user", "update_role"}
+_PYTHON_LOG_METHODS = {"debug", "info", "warning", "error", "critical", "exception", "log"}
+_PYTHON_REGEX_METHODS = {"compile", "search", "match", "fullmatch", "sub", "subn", "findall", "finditer"}
+_PYTHON_MONEY_CALLS = {"refund", "credit", "debit", "payout", "withdraw", "transfer"}
+_PYTHON_SENSITIVE_LOG = re.compile(r"password|passwd|token|secret|api_?key|credential", re.I)
+
+
 def _python_findings(file: str, source: str) -> list[JsonDict]:
     try:
         tree = ast.parse(source)
@@ -102,8 +109,8 @@ def _python_findings(file: str, source: str) -> list[JsonDict]:
     findings: list[JsonDict] = []
     functions = [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
     for function in functions:
-        request_names = _request_names(function)
-        validated_names = _validated_names(function)
+        request_names: set[str] | None = None
+        validated_names: set[str] | None = None
         decorators = [_dotted(item.func if isinstance(item, ast.Call) else item) for item in function.decorator_list]
         authenticated = any(any(marker in name for marker in (
             "login_required", "require_role", "require_auth", "permission_required", "jwt_required", "auth_required"
@@ -114,16 +121,10 @@ def _python_findings(file: str, source: str) -> list[JsonDict]:
                 continue
             name = _dotted(node.func)
             leaf = name.rsplit(".", 1)[-1]
-            arguments_request = any(_contains_request(argument) for argument in node.args)
-            arguments_request |= any(isinstance(argument, ast.Name) and argument.id in request_names for argument in node.args)
-            if admin_route and not authenticated and leaf in {
-                "delete_user", "reset_password", "grant_role", "revoke_session", "remove_user", "update_role"
-            }:
+            if admin_route and not authenticated and leaf in _PYTHON_ADMIN_CALLS:
                 findings.append(_finding(file, node.lineno, "python", "unauthorized_access", source))
-            if name.split(".", 1)[0] in {"logging", "logger"} and leaf in {
-                "debug", "info", "warning", "error", "critical", "exception", "log"
-            }:
-                sensitive = any(re.search(r"password|passwd|token|secret|api_?key|credential", item.id, re.I)
+            if name.split(".", 1)[0] in {"logging", "logger"} and leaf in _PYTHON_LOG_METHODS:
+                sensitive = any(_PYTHON_SENSITIVE_LOG.search(item.id)
                                 for argument in node.args for item in ast.walk(argument) if isinstance(item, ast.Name))
                 if sensitive:
                     findings.append(_finding(file, node.lineno, "python", "sensitive_data_exposure", source))
@@ -131,16 +132,31 @@ def _python_findings(file: str, source: str) -> list[JsonDict]:
                     keyword.arg == "verify" and isinstance(keyword.value, ast.Constant) and keyword.value.value is False
                     for keyword in node.keywords):
                 findings.append(_finding(file, node.lineno, "python", "insecure_tls", source))
-            if name in {"pickle.load", "pickle.loads"} and arguments_request:
-                findings.append(_finding(file, node.lineno, "python", "deserialization", source))
-            if name.startswith("re.") and leaf in {"compile", "search", "match", "fullmatch", "sub", "subn", "findall", "finditer"}:
-                if node.args and (_contains_request(node.args[0]) or
-                                  isinstance(node.args[0], ast.Name) and node.args[0].id in request_names):
+            if name in {"pickle.load", "pickle.loads"}:
+                if request_names is None:
+                    request_names = _request_names(function)
+                if any(_contains_request(argument) or (isinstance(argument, ast.Name) and argument.id in request_names)
+                       for argument in node.args):
+                    findings.append(_finding(file, node.lineno, "python", "deserialization", source))
+            if name.startswith("re.") and leaf in _PYTHON_REGEX_METHODS and node.args:
+                first = node.args[0]
+                uses_request = _contains_request(first)
+                if not uses_request and isinstance(first, ast.Name):
+                    if request_names is None:
+                        request_names = _request_names(function)
+                    uses_request = first.id in request_names
+                if uses_request:
                     findings.append(_finding(file, node.lineno, "python", "redos", source))
-            if leaf in {"refund", "credit", "debit", "payout", "withdraw", "transfer"} and arguments_request:
-                variables = {item.id for argument in node.args for item in ast.walk(argument) if isinstance(item, ast.Name)}
-                if not variables & validated_names:
-                    findings.append(_finding(file, node.lineno, "python", "business_logic", source))
+            if leaf in _PYTHON_MONEY_CALLS:
+                if request_names is None:
+                    request_names = _request_names(function)
+                if any(_contains_request(argument) or (isinstance(argument, ast.Name) and argument.id in request_names)
+                       for argument in node.args):
+                    if validated_names is None:
+                        validated_names = _validated_names(function)
+                    variables = {item.id for argument in node.args for item in ast.walk(argument) if isinstance(item, ast.Name)}
+                    if not variables & validated_names:
+                        findings.append(_finding(file, node.lineno, "python", "business_logic", source))
     return findings
 
 

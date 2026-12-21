@@ -39,7 +39,8 @@ class WorkflowError(Exception):
 
 
 def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] | None = None,
-              project_name: str = "", target_base_url: str = "", auto_generate: bool = True) -> JsonDict:
+              project_name: str = "", target_base_url: str = "", auto_generate: bool = True,
+              budget: JsonDict | None = None) -> JsonDict:
     """Port of ``POST /api/v1/code/scan`` (source/ZIP files + vuln JSON, optional description)."""
     from policyguard_engine.scanning import ScannerError, scan_directory
 
@@ -68,7 +69,7 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
                 count = unpack_batch(sources, folder)
                 description_parsed["locations"] = validate_description(description_parsed, folder)
                 try:
-                    result = scan_directory(folder, description_parsed)
+                    result = scan_directory(folder, description_parsed, budget=budget)
                 except ScannerError as exc:
                     raise WorkflowError(503, exc.message, code=exc.code) from exc
             result["uploaded_source_files"] = count

@@ -56,6 +56,10 @@ def test_healthz_reports_local_engine(api):
     assert data["engine"] == "local"
     assert data["engineVersion"] == "0.5.7"
     assert data["service"] == "policyguard-agent"
+    scheduler = data["scanScheduler"]
+    assert scheduler["maxConcurrency"] >= 1
+    assert scheduler["autoJobs"] >= 1
+    assert scheduler["active"] == 0 and scheduler["waiting"] == 0
 
 
 def test_five_integration_routes_end_to_end(api):

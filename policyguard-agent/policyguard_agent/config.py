@@ -63,6 +63,8 @@ class AgentConfig:
     http_rate_limit: int = 600
     http_rate_window: float = 60.0
     http_route_limits: str = ""
+    scan_max_concurrency: int = 0
+    scan_queue_timeout: float = 300.0
 
     def __post_init__(self) -> None:
         self.base_url = (self.base_url or DEFAULT_BASE_URL).rstrip("/")
@@ -91,6 +93,10 @@ class AgentConfig:
         self.http_rate_window = float(self.http_rate_window)
         if self.http_rate_window <= 0:
             raise ValueError("http_rate_window must be > 0")
+        self.scan_max_concurrency = max(0, int(self.scan_max_concurrency))
+        self.scan_queue_timeout = float(self.scan_queue_timeout)
+        if self.scan_queue_timeout <= 0:
+            raise ValueError("scan_queue_timeout must be > 0")
 
     @property
     def api_base(self) -> str:
@@ -131,6 +137,8 @@ class AgentConfig:
             "http_rate_limit": _env_int("PG_AGENT_HTTP_RATE_LIMIT", 600),
             "http_rate_window": _env_float("PG_AGENT_HTTP_RATE_WINDOW", 60.0),
             "http_route_limits": os.environ.get("PG_AGENT_HTTP_ROUTE_LIMITS", ""),
+            "scan_max_concurrency": _env_int("PG_AGENT_SCAN_MAX_CONCURRENCY", 0),
+            "scan_queue_timeout": _env_float("PG_AGENT_SCAN_QUEUE_TIMEOUT", 300.0),
         }
         values.update(overrides)
         return cls(**values)

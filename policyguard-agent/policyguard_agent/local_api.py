@@ -48,6 +48,7 @@ from .models import load_defects
 from .multipart import parse_multipart as _parse_multipart
 from .multipart import parse_multipart_lists as _parse_multipart_all
 from .orchestrator import Orchestrator
+from .scan_scheduler import ScanQueueTimeout, ScanScheduler
 from .serve_guard import ServeGuard
 
 MAX_BODY = 120 * 1024 * 1024
@@ -71,6 +72,10 @@ class ApiState:
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.stream: TextIO | None = stream
         self.guard = ServeGuard.from_config(config)
+        self.scan_scheduler = ScanScheduler(
+            max_concurrency=int(getattr(config, "scan_max_concurrency", 0)) or None,
+            queue_timeout_seconds=float(getattr(config, "scan_queue_timeout", 300.0)),
+        )
         code_workflow.set_data_dir(Path(config.engine_data_dir).expanduser().resolve())
         self.tools = ToolRegistry(config, work_dir=self.work_dir / "mcp")
         self.client = self.tools.client
@@ -346,6 +351,7 @@ class _Handler(BaseHTTPRequestHandler):
             "status": "ok" if health.get("alive") else "error",
             "service": "policyguard-agent",
             "engine": self.state.engine,
+            "scanScheduler": self.state.scan_scheduler.snapshot(),
             **health,
         }
         self._json(200 if health.get("alive") else 503, payload)
@@ -396,13 +402,18 @@ class _Handler(BaseHTTPRequestHandler):
         if len(documents) > 1:
             raise ApiError(422, "每批代码只关联一份说明文件")
         description = (documents[0][0], documents[0][1]) if documents and documents[0][0] else None
-        result = scan_code(
-            files=[(name or "source.zip", data) for name, data in uploaded],
-            description=description,
-            project_name=str(fields.get("project_name", "")).strip(),
-            target_base_url=str(fields.get("target_base_url", "")).strip(),
-            auto_generate=str(fields.get("auto_generate", "true")).strip().lower() != "false",
-        )
+        try:
+            with self.state.scan_scheduler.slot() as budget:
+                result = scan_code(
+                    files=[(name or "source.zip", data) for name, data in uploaded],
+                    description=description,
+                    project_name=str(fields.get("project_name", "")).strip(),
+                    target_base_url=str(fields.get("target_base_url", "")).strip(),
+                    auto_generate=str(fields.get("auto_generate", "true")).strip().lower() != "false",
+                    budget=budget,
+                )
+        except ScanQueueTimeout as exc:
+            raise WorkflowError(503, str(exc), code="scan_queue_timeout") from exc
         self._json(200, result)
 
     def _code_patches(self) -> None:
@@ -509,7 +520,11 @@ class _Handler(BaseHTTPRequestHandler):
             elif fields.get("description"):
                 description_path = scratch / f"{stamp}-description.txt"
                 description_path.write_text(fields["description"], encoding="utf-8")
-            result = scan_source(source_path, description=description_path, budget=budget or None)
+            try:
+                with self.state.scan_scheduler.slot(budget or None) as effective_budget:
+                    result = scan_source(source_path, description=description_path, budget=effective_budget)
+            except ScanQueueTimeout as exc:
+                raise WorkflowError(503, str(exc), code="scan_queue_timeout") from exc
         finally:
             source_path.unlink(missing_ok=True)
             if description_path is not None:

@@ -38,7 +38,8 @@ def _config(args: argparse.Namespace) -> AgentConfig:
     overrides = {}
     for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir",
                  "tool_scopes", "allowed_tools", "denied_tools", "tool_rate_limit", "tool_rate_window", "tool_rate_limits",
-                 "serve_token", "http_rate_limit", "http_rate_window", "http_route_limits"):
+                 "serve_token", "http_rate_limit", "http_rate_window", "http_route_limits",
+                 "scan_max_concurrency", "scan_queue_timeout"):
         value = getattr(args, name, None)
         if value is not None:
             overrides[name] = value
@@ -168,6 +169,10 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--http-route-limits", dest="http_route_limits", help="按路由桶限速，如 scan=20,run=10,generate=40（桶：run,scan,generate,task,tools,read）")
     serve.add_argument("--tls-cert", dest="tls_cert", help="TLS 证书文件（与 --tls-key 同时提供则启用 HTTPS）")
     serve.add_argument("--tls-key", dest="tls_key", help="TLS 私钥文件")
+    serve.add_argument("--scan-max-concurrency", dest="scan_max_concurrency", type=int,
+                       help="最大并行扫描数；0=自动（默认，按 CPU 取 min(4, CPU//4)，如 10 核为 2）")
+    serve.add_argument("--scan-queue-timeout", dest="scan_queue_timeout", type=float,
+                       help="扫描排队等待超时秒数（默认 300）")
 
     scan = sub.add_parser("scan", help="本地静态扫描源码 ZIP/目录（内置引擎 + semgrep-core），输出候选发现")
     scan.add_argument("--source", required=True, help="源码 ZIP 或目录")
