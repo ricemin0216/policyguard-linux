@@ -253,6 +253,11 @@ curl -X POST -H 'Content-Type: application/json' \
 PG_AGENT_ENGINE=local ./run.sh mcp
 ```
 
+## Windows 离线包部署
+
+- Windows 目标机请使用 Release 中的 `policyguard-agent-offline-<ver>-windows-x64.zip`，解压后按其内 `README_离线使用.md` 用 PowerShell 执行 `install.ps1` 与 `run.cmd`（不要在本 Linux/macOS 包中运行 Windows 脚本）。
+- 官方 Windows 包 wheels 为 cp312（目标机推荐 64 位 Python 3.12，或构建时用 `-PythonRuntime` 打入便携运行时）；Windows 的离线 API、本地 LLM 配置、与 PolicyGuard 系统集成（`POLICY_GUARD_CORE_BACKEND=agent`）及故障排查见 Windows 包内 `README_离线使用.md`。
+
 ## 绑定与审批
 
 - 未配置目标地址/路由的缺陷输出 `TEMPLATE`（待绑定模板，`.template.txt`），不伪造地址。
