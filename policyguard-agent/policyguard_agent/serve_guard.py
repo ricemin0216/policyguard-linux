@@ -51,6 +51,8 @@ def route_bucket(method: str, path: str) -> str:
         "/api/v1/policies/validate",
     ):
         return "generate"
+    if path in ("/mcp", "/api/v1/mcp"):
+        return "tools"
     if method == "POST" and (path == "/api/v1/project/upload" or path.startswith("/api/v1/task/")):
         return "task"
     if path.startswith("/api/v1/tools"):

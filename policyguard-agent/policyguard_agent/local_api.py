@@ -50,6 +50,7 @@ from .multipart import parse_multipart_lists as _parse_multipart_all
 from .orchestrator import Orchestrator
 from .scan_scheduler import ScanQueueTimeout, ScanScheduler
 from .serve_guard import ServeGuard
+from .type_aliases import JsonDict
 
 MAX_BODY = 120 * 1024 * 1024
 
@@ -249,6 +250,14 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/healthz":
             self._health()
             return
+        if path in ("/mcp", "/api/v1/mcp"):
+            self._send(
+                405,
+                json.dumps({"message": "MCP endpoint is stateless HTTP JSON-RPC; POST to /mcp"}).encode("utf-8"),
+                "application/json; charset=utf-8",
+                headers={"Allow": "POST"},
+            )
+            return
         if path == "/api/v1/tools":
             self._json(200, {"tools": self.state.tools.specs()})
             return
@@ -301,6 +310,9 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _post(self) -> None:
         path = urlparse(self.path).path.rstrip("/") or "/"
+        if path in ("/mcp", "/api/v1/mcp"):
+            self._mcp()
+            return
         if path == "/api/v1/project/upload":
             self._upload()
             return
@@ -389,6 +401,31 @@ class _Handler(BaseHTTPRequestHandler):
         if not isinstance(defect, dict):
             raise ApiError(400, "a single JSON object is required")
         self._json(200, self.state.client.create_task(project_id, defect))
+
+    def _mcp(self) -> None:
+        from .mcp_server import process_message
+
+        payload = self._read_json()
+        if isinstance(payload, list):
+            if not payload:
+                raise ApiError(400, "empty JSON-RPC batch")
+            responses: list[JsonDict] = []
+            for item in payload:
+                response = process_message(self.state.tools, item)
+                if response is not None:
+                    responses.append(response)
+            if not responses:
+                self._send(202, b"", "application/json; charset=utf-8")
+                return
+            self._json(200, responses)
+            return
+        if not isinstance(payload, dict):
+            raise ApiError(400, "JSON-RPC request must be an object or array")
+        response = process_message(self.state.tools, payload)
+        if response is None:
+            self._send(202, b"", "application/json; charset=utf-8")
+            return
+        self._json(200, response)
 
     def _tool(self, name: str) -> None:
         arguments = self._read_json()

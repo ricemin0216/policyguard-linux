@@ -6,6 +6,7 @@ stdio, or use the built-in `pg-agent run` orchestrator.
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import os
@@ -114,6 +115,32 @@ class McpServer:
                 request_id = message.get("id") if isinstance(message, dict) else None
                 if request_id is not None:
                     self.error(request_id, -32603, f"internal error: {exc}")
+
+
+def process_message(registry: ToolRegistry, message: object) -> JsonDict | None:
+    """Handle one JSON-RPC message without stdio; returns the response or None for notifications."""
+    stream = io.StringIO()
+    server = McpServer(registry, stdin=io.StringIO(), stdout=stream)
+    try:
+        server.handle(message)
+    except Exception as exc:  # keep HTTP requests isolated
+        logger.exception("policyguard-agent mcp request failed")
+        request_id = message.get("id") if isinstance(message, dict) else None
+        if request_id is None:
+            return None
+        return {
+            "jsonrpc": "2.0",
+            "id": request_id,
+            "error": {"code": -32603, "message": f"internal error: {exc}"},
+        }
+    lines = [line for line in stream.getvalue().splitlines() if line.strip()]
+    if not lines:
+        return None
+    try:
+        payload: object = json.loads(lines[-1])
+    except json.JSONDecodeError:
+        return None
+    return payload if isinstance(payload, dict) else None
 
 
 def run_stdio(config: AgentConfig | None = None, work_dir: str | Path | None = None) -> None:
