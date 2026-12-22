@@ -1,6 +1,6 @@
 [project]
 name = "policyguard-agent"
-version = "0.34.0"
+version = "0.35.0"
 description = "Standalone PolicyGuard agent runtime: MCP tools, local engine, and PolicyGuard integration API client"
 requires-python = ">=3.11"
 dependencies = [

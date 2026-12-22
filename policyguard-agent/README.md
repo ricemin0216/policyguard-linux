@@ -17,7 +17,7 @@
 | 重复运行 | 无幂等 | SQLite 账本，按「项目 + 缺陷 + 源码哈希」复用成功结果 |
 | 结果交付 | 分散的任务 ZIP | 统一 `run_summary.json` + `run_summary.md` + 逐条包目录 |
 | 上线安全 | 人工判断 | `strict` 模式：可部署包进入 `AWAITING_APPROVAL`，agent 永不自动下发 |
-| harness 接入 | 无 | 20 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、策略 Word 导出 `pg_export_policy`、固化样本评估与策略类型 `pg_evaluate`/`pg_strategy_types`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
+| harness 接入 | 无 | 21 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略分析核心 `pg_analyze_policy`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、策略 Word 导出 `pg_export_policy`、固化样本评估与策略类型 `pg_evaluate`/`pg_strategy_types`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
 | 可追溯 | taskId 分散 | 每条结果保留 taskId、失败原因、建议、包路径 |
 
 说明：检测与生成质量仍由 PolicyGuard 本体决定，Agent 不修改扫描/生成逻辑；这里的“更好”指批量编排、恢复能力、幂等与交付安全。
@@ -26,7 +26,7 @@
 
 ```
 本地 harness / 命令行
-    │  MCP stdio（20 个工具，含 pg_run/pg_scan_source/策略生成校验渲染/策略导出/评估与策略类型/监控报告/可选 pg_advise）或 pg-agent run
+    │  MCP stdio（21 个工具，含 pg_run/pg_scan_source/pg_analyze_policy/策略生成校验渲染/策略导出/评估与策略类型/监控报告/可选 pg_advise）或 pg-agent run
     ▼
 policyguard-agent（本项目，独立进程）
     │  httpx，Bearer Token 可选
@@ -149,7 +149,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg-agent mcp` | 启动 stdio MCP 服务 |
 | `pg-agent serve` | 启动本地 HTTP API（默认 `127.0.0.1:27100`，默认本地引擎；`--engine remote` 可转发远程服务） |
 | `pg-agent dsh --worker URL [--worker URL ...] [--port 27090] [--db FILE] [--max-tasks N] [--task-timeout S] [--retries N] [--api-token TOKEN] [--worker-token TOKEN]` | 启动 DSH 调度层（SQLite 任务队列 + 多 Agent worker 最少负载路由 + 重试/幂等/取消 + HTTP 控制面；`POST /api/v1/dsh/tasks`、`/api/v1/analyze/policy` 代理） |
-| `pg-agent dsh-mcp [--dsh-url http://127.0.0.1:27090] [--dsh-token TOKEN] [--timeout S]` | 启动 DSH stdio MCP 代理（对 harness 暴露同样的 20 个工具，`tools/call` 转 DSH 任务并并发等待） |
+| `pg-agent dsh-mcp [--dsh-url http://127.0.0.1:27090] [--dsh-token TOKEN] [--timeout S]` | 启动 DSH stdio MCP 代理（对 harness 暴露同样的 21 个工具，`tools/call` 转 DSH 任务并并发等待） |
 | `pg-agent scan --source <zip\|dir> [--description FILE] [--out scan.json] [--defects-out defects.json] [--include-tests] [--scan-timeout S] [--scan-rule-timeout S] [--scan-max-file-mb M] [--scan-jobs N] [--scan-max-findings N] [--scan-memory-mb M]` | 本地静态扫描（内置引擎 + semgrep-core；支持 py/java/js/ts/php/c/go/cpp/rust/csharp，默认排除测试目录/测试文件），输出候选发现与 `diagnostics`（partial 原因/预算）；`--defects-out` 导出缺陷清单可直接用于 `run --defects` |
 | `pg-agent evaluate [--summary-only] [--json]` | 对随包内置的固化样本集（131 条确认记录 + 113 个策略案例）计算策略生成率与校验准确率；`--summary-only` 去掉逐样本 `details`，`--json` 输出完整 JSON |
 | `pg-agent strategy-types` | 输出 8 类策略类型（`types`）与漏洞类型→策略类型映射（`vuln_strategy_map`），JSON 格式 |
@@ -202,6 +202,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg_render_policy` | 将策略 IR 渲染为 abstract / modsecurity / openrasp / apisix（与 CLI `render` 共用 `render_policy_document`） |
 | `pg_export_policy` | 由已确认漏洞生成策略与校验结果并导出 Word（docx）报告：支持 `targets`（默认 `abstract`，`all` 四类）、`existing_rules`、`out_path`（默认工作目录 `exports/`）、可选 `include_base64` |
 | `pg_strategy_types` | 列出内置策略类型（8 类）与漏洞类型→策略类型映射 |
+| `pg_analyze_policy` | 策略分析核心（scope `llm`，对应 `/api/v1/analyze/policy`）：finding/vulnerability → 0.5.7 规则引擎基线 + 可选 LLM 提案/解释/多轮多数/回退；参数 `kind/scan/finding/vuln/override/ttl_hours/source_context/rounds/llm_profile`；无映射 finding 在 LLM 激活时使用通用 draft 基线 |
 | `pg_evaluate` | 对随包内置固化样本集执行策略生成率与校验准确率评估（`summary_only` 可去掉逐样本 details，只读） |
 | `pg_monitor` | 监控快照（只读）：引擎模式/版本、semgrep-core 与规则、服务探活、引擎数据（项目/修订/任务状态/bindings）、运行计数与最近一次运行 |
 | `pg_runs` | 列出历史运行（runId/项目/计数/起止时间/runDir），支持 `project_id` 过滤与 `limit` |
@@ -253,7 +254,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ### DSH 调度层（pg-agent dsh / dsh-mcp）
 
-多 Agent worker 的独立调度控制面（v0.34.0）：SQLite 任务队列（PENDING/RUNNING/SUCCESS/FAILED/CANCELED）、按 worker `/healthz` 的 `scanScheduler.active+waiting` 最少负载路由（健康优先）、瞬时错误重试并换 worker、`idempotency_key` 幂等去重、任务超时与取消（运行中尽力而为）、启动恢复（RUNNING→FAILED `DSH_RESTARTED`、PENDING 重新入队）、可选 API/worker Bearer Token；`pg-agent dsh-mcp` 以 stdio MCP 代理同样的 20 个工具（每个 `tools/call` 独立线程等待），HTTP `/api/v1/analyze/policy` 原样透传到最少负载 worker（可把系统 `POLICY_GUARD_AGENT_URL` 指向 DSH）。
+多 Agent worker 的独立调度控制面（v0.34.0）：SQLite 任务队列（PENDING/RUNNING/SUCCESS/FAILED/CANCELED）、按 worker `/healthz` 的 `scanScheduler.active+waiting` 最少负载路由（健康优先）、瞬时错误重试并换 worker、`idempotency_key` 幂等去重、任务超时与取消（运行中尽力而为）、启动恢复（RUNNING→FAILED `DSH_RESTARTED`、PENDING 重新入队）、可选 API/worker Bearer Token；`pg-agent dsh-mcp` 以 stdio MCP 代理同样的 21 个工具（每个 `tools/call` 独立线程等待），HTTP `/api/v1/analyze/policy` 原样透传到最少负载 worker（可把系统 `POLICY_GUARD_AGENT_URL` 指向 DSH）。
 
 ```sh
 PG_AGENT_INSTANCE_ID=agent-a pg-agent serve --engine local --port 27100
@@ -323,6 +324,7 @@ Agent 侧新增 `--instance-id`/`PG_AGENT_INSTANCE_ID`（`/healthz.instanceId`�
 
 ## 已验证
 
+- 2026-12-22 新增 `pg_analyze_policy` MCP 工具（v0.35.0）：`tools.py` 新增第 21 个 MCP 工具 `pg_analyze_policy`（scope `llm`，对应 `POST /api/v1/analyze/policy` / `analysis.analyze_policy`）：入参可选 `kind`（finding/vulnerability，未提供时按 finding/vuln 推断）、`scan`/`finding`/`vuln`/`override`/`ttl_hours`/`source_context`/`rounds`/`llm_profile`，返回 `{policy, analysis}`（0.5.7 规则引擎基线 + 可选 LLM 提案/解释/多轮多数/回退；无映射 finding 在 LLM 激活时走通用 draft 基线；未知 `llm_profile` 返回 422/ValueError）；`ToolRegistry` 的 `ValueError` 错误保留 `AnalysisFailure.code`（如 `UNSUPPORTED_VULNERABILITY`）。`pg-agent mcp`（tools/list 21 个）、本地 HTTP `POST /api/v1/tools/pg_analyze_policy`、DSH `POST /api/v1/dsh/tasks`（tool=pg_analyze_policy）与 `pg-agent dsh-mcp` 自动暴露/转发该工具；`tool_policy.SCOPE_BY_TOOL` 新增 `pg_analyze_policy: llm`（readonly/standard 不含，需 `llm` 或 `full` scope）。新增/更新测试：`tests/test_tools.py` +2（finding→engine policy/rules/ttl、vulnerability→`POL-VULN-2026-0001`、未知 profile、无映射 `UNSUPPORTED_VULNERABILITY` 错误码；`llm_profile` 路由到指定模型并返回 `llm-explanation`），`tests/test_mcp.py`、`tests/test_tool_policy.py`、`tests/test_dsh.py` 断言含新工具；真实联调 `pg-agent serve --engine local` → `pg-agent dsh` → `pg-agent dsh-mcp`：tools/list 21 且含 `pg_analyze_policy`，DSH HTTP 任务与 MCP `tools/call` 均成功（`mode=engine`、规则 `block_uri`+`rasp_hook`）。Agent pytest **396 passed, 3 skipped**，mypy strict **77 源文件 0 错误**；系统 0.5.7 239 passed/1 warning 不变；版本 0.35.0。
 - 2026-12-22 DSH 调度层与 Agent 调度增强（v0.34.0）：新增 `policyguard_agent/dsh.py`、`policyguard_agent/dsh_api.py` 与 CLI `pg-agent dsh`（HTTP 控制面，默认 127.0.0.1:27090）：`GET /healthz`、`/api/v1/dsh/tools`、`/api/v1/dsh/workers`、`GET /api/v1/dsh/tasks[/{id}]`、`POST /api/v1/dsh/tasks`（`tool`/`arguments`/`idempotency_key`/`priority`/`timeout_seconds`/`wait`/`wait_seconds`）、`POST /api/v1/dsh/tasks/{id}/cancel`（已完成 409 `DSH_TASK_FINISHED`）、`POST /api/v1/analyze/policy` 透传代理（系统可把 `POLICY_GUARD_AGENT_URL` 指向 DSH）；SQLite 任务库（默认 `pg_agent_dsh.sqlite3`，状态 PENDING/RUNNING/SUCCESS/FAILED/CANCELED）；`ThreadPoolExecutor` `--max-tasks`（默认 4）；按 worker `/healthz` 的 `scanScheduler.active+waiting` 选最少负载健康 worker（轮转破平）；瞬时失败（429/5xx/传输错误/RateLimited/scan_timeout/scan_queue_timeout）重试（默认 `--retries 2`）并换 worker，终态错误不重试；`idempotency_key` 唯一去重；取消 PENDING/RUNNING（运行中尽力而为，条件更新保留 CANCELED）；启动恢复 RUNNING→FAILED `DSH_RESTARTED`、PENDING 重新入队；`--api-token`/`--worker-token` Bearer 鉴权；`pg-agent dsh-mcp` stdio MCP 代理（20 个工具名/参数不变，每个 `tools/call` 独立线程提交 DSH 任务并轮询，返回格式同 Agent MCP）。环境变量：`PG_AGENT_DSH_WORKERS`、`PG_AGENT_DSH_DB`、`PG_AGENT_DSH_MAX_TASKS`、`PG_AGENT_DSH_TASK_TIMEOUT`、`PG_AGENT_DSH_RETRIES`、`PG_AGENT_DSH_WORKER_TOKEN`、`PG_AGENT_DSH_API_TOKEN`、`PG_AGENT_DSH_ANALYSIS_TIMEOUT`、`PG_AGENT_DSH_URL`、`PG_AGENT_DSH_CLIENT_TIMEOUT`。Agent 侧增强：`PG_AGENT_INSTANCE_ID`/`pg-agent serve --instance-id` → `/healthz.instanceId`；`X-Request-Id`/`X-DSH-Task-Id` 响应回显与向 worker 透传；`PG_AGENT_LLM_PROFILES`（JSON 白名单：base_url/model/api_key/api_key_env）+ 请求体 `llm_profile` 按任务选择 OpenAI 兼容模型（未知 profile 422/ValueError；未指定时沿用 `PG_AGENT_LLM_BASE_URL/MODEL/API_KEY`）；DSH `/api/v1/analyze/policy` 原样透传 payload（含 `llm_profile`）。新增 `tests/test_dsh.py` 7 项（最少负载路由与健康快照、503 重试+幂等去重、终态错误不重试、超时+取消、并发上限、SQLite 恢复、HTTP API 鉴权/任务/取消/分析代理 + 子进程 MCP 代理）；`tests/test_analysis.py` +2（profile 路由模型/API Key 与校验）、`tests/test_local_api.py` +2（`X-Request-Id` 回显、`PG_AGENT_INSTANCE_ID`）。真实联调：2 个 Agent worker（agent-a/agent-b）→ DSH 27390 → `pg_strategy_types` 任务 SUCCESS（attempts 1，路由 agent-b）、`pg_scan_source` Arrow 任务 SUCCESS（21 findings / 2497 filesScanned）、同 `idempotency_key` 返回同一 taskId、已完成任务 cancel 409、`/api/v1/analyze/policy` 代理 200（mode=engine、2 rules）、`dsh-mcp` initialize/tools/list/tools/call 正常（20 工具）；Agent pytest **394 passed, 3 skipped**，mypy strict **77 源文件 0 错误**（Agent 35 + engine 42）；系统 0.5.7 239 passed/1 warning 不变；文档 `docs/DSH调度层.md`；版本 0.34.0。
 - 2026-12-22 并发扫描效率优化（v0.33.0）：新增 `policyguard_agent/scan_scheduler.py`（进程级有界扫描调度器）并接入 `pg-agent serve` 的 `/api/v1/scan` 与 `/api/v1/code/scan`——默认最大并行扫描数 `max(1, min(4, CPU//4))`（10 核=2），超出请求进入 FIFO 队列等待（默认排队超时 300s，超时返回 503 `scan_queue_timeout`）；当调用方/环境未显式指定 `jobs` 时按 `CPU // max_concurrency` 自动设置每扫描 semgrep `jobs`（上限 4，10 核/2 并发=4），显式 `scan_jobs`/`POLICY_GUARD_SCAN_JOBS`/`PG_AGENT_SCAN_JOBS` 仍优先；新增配置 `PG_AGENT_SCAN_MAX_CONCURRENCY`/`PG_AGENT_SCAN_QUEUE_TIMEOUT`（CLI `--scan-max-concurrency`/`--scan-queue-timeout`，`AgentConfig.scan_max_concurrency/scan_queue_timeout`），`GET /healthz` 增加 `scanScheduler` 快照（maxConcurrency/autoJobs/queueTimeoutSeconds/active/waiting/completed），`local_workflow.scan_code` 接受 `budget` 透传 `scan_directory`。优化 Python 类别语义热路径 `category_analysis._python_findings`（`_request_names`/`_validated_names` 延迟计算、仅对 `pickle.load(s)`/`re.*`/资金类调用做 request 参数污点遍历、敏感日志正则预编译），Arrow/Tomcat 发现与基线逐条一致（21/12）。验证：单次扫描 Arrow jobs=4 3.97s（前 4.06s）、jobs=1 6.07s（前 6.24s）、Tomcat jobs=4 16.75s（前 16.73s）；8 并发默认调度器实测（无额外调参）Arrow 8 请求 **39.35s / 8 成功有效 / jobs=4 / 峰值进程树 RSS 640.3MB**（优化前默认 jobs=4 无调度 60.51s/8 成功但逼近 60s 预算/峰值 2104.8MB；jobs=1 44.31s），Tomcat 8 请求 **123.41s / 8 成功有效 / 默认 60s 预算 / jobs=4 / 峰值 703.2MB**（优化前默认 jobs=4 下 4 并发 0/4 超时、jobs=1 默认 0/8 超时；仅 jobs=1+timeout=240 时 116.54s 成功）。新增 `tests/test_scan_scheduler.py` 5 项（默认并发/jobs、env 覆盖、显式 jobs 优先、并发上限与统计、排队超时）并扩展 `tests/test_local_api.py` healthz 断言；Agent pytest **383 passed, 3 skipped**，mypy strict **75 源文件 0 错误**（Agent 33 + engine 42）；版本 0.33.0。
 - 2026-12-21 无映射 finding 通用 draft 基线 + LLM（v0.32.0）：`policyguard_agent/analysis.py` 在 LLM 激活（`PG_AGENT_ANALYSIS_MODE=auto|llm` 且配置 `PG_AGENT_LLM_BASE_URL`/`PG_AGENT_LLM_MODEL`）时，对 `generate_finding` 返回 `UNSUPPORTED_VULNERABILITY` 的候选 finding（无 `VULN_STRATEGY_MAP` 映射，如 `integer_overflow`/`insecure_tls`）用 `make_draft_policy` + `scoped_conditions` + `validate_policy` 构造通用 draft 基线（`block_uri` 路由隔离 + `rasp_hook` 运行时检测点），再进入原有 LLM 提案/解释/多轮多数/回退流程；未配置 LLM、`PG_AGENT_ANALYSIS_MODE=engine`、已确认漏洞、无效 route/method 仍保持原错误码（`UNSUPPORTED_VULNERABILITY`/`INVALID_ROUTE`）。提示词 facts 增加 `baseline_kind=generic-draft`/`baseline_note`，并要求 LLM 说明“通用缓解/隔离、非类型专用防护”；`analysis` 新增 `generic_baseline=true` 标记（报告 `### 策略分析` 增加“基线类型：通用 draft…”行，前端策略分析区块/历史摘要/客户端 Markdown 预览同步显示“通用 draft（无专门映射）”）。系统 `app/core/finding_generation.py` 在 `POLICY_GUARD_CORE_BACKEND=agent` 时放行无映射候选 finding 委托 Agent（builtin 后端行为不变；Agent 未启用 LLM/不可达/策略无效时失败 `UNSUPPORTED_VULNERABILITY`/`AGENT_INVALID_POLICY`，不再回退内置通用策略，`strategy_analysis.used=false`/`fallback=none` 保留错误）。对比脚本 `project_cases`/`compare_project_samples` 新增 `include_unsupported`、CLI 新增 `--include-unmapped`（需 LLM；静态侧对无映射类型仍为失败，Agent 侧走通用 draft 基线 + LLM，汇总新增 `generic_baseline_cases` 与 Markdown 行“通用 draft 基线（无策略映射）”，默认仍只对比映射支持的发现：Arrow 4 例 / Tomcat 6 例）。新增测试：Agent `tests/test_analysis.py` 3 项（通用基线+提示词+源码片段、LLM 提案/回退、engine 门控/无效路由/已确认保持 UNSUPPORTED）、`tests/test_analysis_api.py` 1 项、`tests/test_compare.py` 1 项（另扩展现有过滤测试）、`tests/engine/test_strategy_analysis_report.py` 1 项；系统 `tests/test_agent_core_backend.py` 3 项、`tests/test_strategy_analysis_report.py` 1 项；跨进程联调（假 LLM → `pg-agent serve --engine local` → 系统 `generate_finding`，`integer_overflow` finding）返回 success、`mode=llm-explanation`、`generic_baseline=true`、规则 `block_uri`+`rasp_hook`、校验通过，LLM 调用 2 次（直连 Agent 1 + 系统经 Agent 1）。Agent pytest **378 passed, 3 skipped**，系统 0.5.7 pytest **239 passed, 1 warning**，mypy strict **74 源文件 0 错误**；版本 0.32.0。
@@ -385,7 +387,7 @@ policyguard-agent/
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
-    tools.py         20 个工具与输入 schema
+    tools.py         21 个工具与输入 schema
     mcp_server.py    stdio MCP（JSON-RPC 2.0）
     dsh.py           DSH 调度层：SQLite 任务存储、worker 负载路由、重试/幂等/取消
     dsh_api.py       DSH HTTP 控制面（pg-agent dsh）与 stdio MCP 代理（pg-agent dsh-mcp）
@@ -396,7 +398,7 @@ policyguard-agent/
     stub.py          契约兼容的本地测试服务
     demo.py          离线自检
   policyguard_engine/ vendored PolicyGuard 0.5.7 引擎（scanning/generator/validator/renderers/patch_reports + assets）
-  tests/             394 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
+  tests/             396 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
   scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh、verify_analysis_stability.py、compare_static_vs_agent.py
   examples/          示例源码、缺陷集、MCP 配置
   docs/              验收记录、本地引擎与离线部署说明

@@ -1,6 +1,6 @@
 # DSH 调度层（`pg-agent dsh` / `pg-agent dsh-mcp`，v0.34.0）
 
-本地 harness 与多个 `pg-agent` worker 之间的独立调度控制面：任务队列（SQLite）、最少负载路由、瞬时失败重试、幂等、超时与取消、审计请求 ID，并提供一个 stdio MCP 代理保持 20 个工具名不变。
+本地 harness 与多个 `pg-agent` worker 之间的独立调度控制面：任务队列（SQLite）、最少负载路由、瞬时失败重试、幂等、超时与取消、审计请求 ID，并提供一个 stdio MCP 代理保持 21 个工具名（v0.35.0 起含 `pg_analyze_policy`）。
 
 ```
 本地 harness（MCP 客户端）
@@ -41,7 +41,7 @@ pg-agent dsh --host 127.0.0.1 --port 27090 \
 | 方法/路径 | 说明 |
 | --- | --- |
 | `GET /healthz` | 服务/版本/worker URL/任务状态计数（免鉴权） |
-| `GET /api/v1/dsh/tools` | 20 个工具 spec（来自 Agent `TOOL_SPECS`） |
+| `GET /api/v1/dsh/tools` | 21 个工具 spec（来自 Agent `TOOL_SPECS`） |
 | `GET /api/v1/dsh/workers` | 各 worker 实时健康快照（`healthy`、`instanceId`、`scanScheduler` 等） |
 | `POST /api/v1/dsh/tasks` | 提交任务：`{"tool","arguments","idempotency_key"?,"priority"?,"timeout_seconds"?,"wait"?,"wait_seconds"?}`；默认 202 返回任务；`wait=true` 时终态 200 / 未完成 202 |
 | `GET /api/v1/dsh/tasks/{taskId}` | 查询任务（状态、`attempts`、`worker`、`result`、`error`、`requestId`、时间戳） |
@@ -51,7 +51,7 @@ pg-agent dsh --host 127.0.0.1 --port 27090 \
 
 错误：`422 {"message","code":"DSH_INVALID_REQUEST"}`（参数/未知工具）、`401 DSH_UNAUTHORIZED`、`404 DSH_TASK_NOT_FOUND`、`503 DSH_NO_WORKER`。
 
-`pg-agent dsh-mcp` 把 MCP `tools/call` 转为 DSH 任务并轮询到终态，按 Agent MCP 同格式返回 `content`/`structuredContent`/`isError`；每个 `tools/call` 在独立线程等待，允许同一 stdio 会话并发发起多个工具调用。
+`pg-agent dsh-mcp` 把 MCP `tools/call` 转为 DSH 任务并轮询到终态，按 Agent MCP 同格式返回 `content`/`structuredContent`/`isError`（`pg_analyze_policy` 查询/模板参数见 Agent README；`tool=pg_analyze_policy` 任务由 worker 的 `/api/v1/tools/pg_analyze_policy` 执行）；每个 `tools/call` 在独立线程等待，允许同一 stdio 会话并发发起多个工具调用。
 
 ## Agent 侧增强（v0.34.0）
 
@@ -72,7 +72,7 @@ pg-agent dsh --host 127.0.0.1 --port 27090 \
 
 ## 已验证（v0.34.0）
 
-- `tests/test_dsh.py` 7 项：最少负载路由与健康快照；瞬时 503 重试 + `idempotency_key` 去重；终态工具错误不重试；超时 + 取消保持终态；`max_tasks` 并发上限；SQLite `recover()`（RUNNING→FAILED `DSH_RESTARTED`）；HTTP API（鉴权/tools/workers/tasks/cancel 409/未知工具 422/analyze 代理）+ 子进程 MCP 代理（initialize/tools/list/tools/call）。
+- `tests/test_dsh.py` 7 项：最少负载路由与健康快照；瞬时 503 重试 + `idempotency_key` 去重；终态工具错误不重试；超时 + 取消保持终态；`max_tasks` 并发上限；SQLite `recover()`（RUNNING→FAILED `DSH_RESTARTED`）；HTTP API（鉴权/tools/workers/tasks/cancel 409/未知工具 422/analyze 代理）+ 子进程 MCP 代理（initialize/tools/list/tools/call，v0.35.0 更新：tools/list 返回 21 个工具，含 `pg_analyze_policy`）。
 - Agent 增强测试：`tests/test_analysis.py` +2（profile 路由模型与 API Key、profile 校验）；`tests/test_local_api.py` +2（`X-Request-Id` 回显、`PG_AGENT_INSTANCE_ID`）。
-- 全量：Agent pytest **394 passed, 3 skipped**；mypy strict **77 源文件 0 错误**（Agent 35 + vendored engine 42）；系统 0.5.7 保持 239 passed/1 warning。
+- 全量：Agent pytest **396 passed, 3 skipped**（v0.35.0）；mypy strict **77 源文件 0 错误**（Agent 35 + vendored engine 42）；系统 0.5.7 保持 239 passed/1 warning。
 - 真实联调：2 个 Agent worker（agent-a/agent-b）+ DSH 27090 —— `/healthz`、workers 健康快照、20 工具、`pg_strategy_types` 任务 SUCCESS（attempts 1，路由到 agent-b）、`pg_scan_source` Arrow 任务 SUCCESS（21 findings / 2497 filesScanned）、同 `idempotency_key` 返回同一 taskId、已完成任务 cancel=409、`/api/v1/analyze/policy` 代理 200（mode=engine、2 rules）、`dsh-mcp` initialize/tools/list/tools/call 正常。
