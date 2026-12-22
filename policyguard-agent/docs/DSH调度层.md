@@ -34,7 +34,7 @@ pg-agent dsh --host 127.0.0.1 --port 27090 \
 # {"command": "pg-agent", "args": ["dsh-mcp", "--dsh-url", "http://127.0.0.1:27090", "--dsh-token", "<DSH_TOKEN>"]}
 ```
 
-也可用环境变量：`PG_AGENT_DSH_WORKERS`（逗号分隔 worker URL，与 `--worker` 合并）、`PG_AGENT_DSH_DB`、`PG_AGENT_DSH_MAX_TASKS`（默认 4）、`PG_AGENT_DSH_TASK_TIMEOUT`（默认 600s）、`PG_AGENT_DSH_RETRIES`（默认 2）、`PG_AGENT_DSH_WORKER_TOKEN`、`PG_AGENT_DSH_API_TOKEN`、`PG_AGENT_DSH_ANALYSIS_TIMEOUT`（`/api/v1/analyze/policy` 代理超时，默认 600s）；MCP 代理侧 `PG_AGENT_DSH_URL`（默认 `http://127.0.0.1:27090`）、`PG_AGENT_DSH_CLIENT_TIMEOUT`（默认 900s）。
+LLM 配置（`PG_AGENT_LLM_*`/`PG_AGENT_LLM_PROFILES`）同样在 worker 启动时从 `PG_AGENT_ENV_FILE` 或默认 `~/.config/policyguard/agent.env` 自动加载（v0.36.0），只需配置一次。也可用环境变量：`PG_AGENT_DSH_WORKERS`（逗号分隔 worker URL，与 `--worker` 合并）、`PG_AGENT_DSH_DB`、`PG_AGENT_DSH_MAX_TASKS`（默认 4）、`PG_AGENT_DSH_TASK_TIMEOUT`（默认 600s）、`PG_AGENT_DSH_RETRIES`（默认 2）、`PG_AGENT_DSH_WORKER_TOKEN`、`PG_AGENT_DSH_API_TOKEN`、`PG_AGENT_DSH_ANALYSIS_TIMEOUT`（`/api/v1/analyze/policy` 代理超时，默认 600s）；MCP 代理侧 `PG_AGENT_DSH_URL`（默认 `http://127.0.0.1:27090`）、`PG_AGENT_DSH_CLIENT_TIMEOUT`（默认 900s）。
 
 ## HTTP API
 
@@ -74,5 +74,5 @@ pg-agent dsh --host 127.0.0.1 --port 27090 \
 
 - `tests/test_dsh.py` 7 项：最少负载路由与健康快照；瞬时 503 重试 + `idempotency_key` 去重；终态工具错误不重试；超时 + 取消保持终态；`max_tasks` 并发上限；SQLite `recover()`（RUNNING→FAILED `DSH_RESTARTED`）；HTTP API（鉴权/tools/workers/tasks/cancel 409/未知工具 422/analyze 代理）+ 子进程 MCP 代理（initialize/tools/list/tools/call，v0.35.0 更新：tools/list 返回 21 个工具，含 `pg_analyze_policy`）。
 - Agent 增强测试：`tests/test_analysis.py` +2（profile 路由模型与 API Key、profile 校验）；`tests/test_local_api.py` +2（`X-Request-Id` 回显、`PG_AGENT_INSTANCE_ID`）。
-- 全量：Agent pytest **396 passed, 3 skipped**（v0.35.0）；mypy strict **77 源文件 0 错误**（Agent 35 + vendored engine 42）；系统 0.5.7 保持 239 passed/1 warning。
+- 全量：Agent pytest **402 passed, 3 skipped**（v0.36.0）；mypy strict **78 源文件 0 错误**（Agent 36 + vendored engine 42）；系统 0.5.7 保持 239 passed/1 warning。
 - 真实联调：2 个 Agent worker（agent-a/agent-b）+ DSH 27090 —— `/healthz`、workers 健康快照、20 工具、`pg_strategy_types` 任务 SUCCESS（attempts 1，路由到 agent-b）、`pg_scan_source` Arrow 任务 SUCCESS（21 findings / 2497 filesScanned）、同 `idempotency_key` 返回同一 taskId、已完成任务 cancel=409、`/api/v1/analyze/policy` 代理 200（mode=engine、2 rules）、`dsh-mcp` initialize/tools/list/tools/call 正常。
