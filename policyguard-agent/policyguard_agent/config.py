@@ -60,6 +60,7 @@ class AgentConfig:
     tool_rate_window: float = 60.0
     tool_rate_limits: str = ""
     serve_token: str | None = None
+    instance_id: str = ""
     http_rate_limit: int = 600
     http_rate_window: float = 60.0
     http_route_limits: str = ""
@@ -88,6 +89,7 @@ class AgentConfig:
         if self.tool_rate_window <= 0:
             raise ValueError("tool_rate_window must be > 0")
         self.serve_token = (self.serve_token or "").strip() or None
+        self.instance_id = (self.instance_id or "").strip()[:64]
         parse_http_route_limits(self.http_route_limits)
         self.http_rate_limit = max(0, int(self.http_rate_limit))
         self.http_rate_window = float(self.http_rate_window)
@@ -134,6 +136,7 @@ class AgentConfig:
             "tool_rate_window": _env_float("PG_AGENT_TOOL_RATE_WINDOW", 60.0),
             "tool_rate_limits": os.environ.get("PG_AGENT_TOOL_RATE_LIMITS", ""),
             "serve_token": os.environ.get("PG_AGENT_SERVE_TOKEN") or None,
+            "instance_id": os.environ.get("PG_AGENT_INSTANCE_ID", ""),
             "http_rate_limit": _env_int("PG_AGENT_HTTP_RATE_LIMIT", 600),
             "http_rate_window": _env_float("PG_AGENT_HTTP_RATE_WINDOW", 60.0),
             "http_route_limits": os.environ.get("PG_AGENT_HTTP_ROUTE_LIMITS", ""),

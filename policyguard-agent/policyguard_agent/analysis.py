@@ -81,7 +81,43 @@ def _llm_timeout() -> float:
     return value if value > 0 else 60.0
 
 
-def _llm_config() -> tuple[str, str, str | None] | None:
+def _llm_profiles() -> dict[str, tuple[str, str, str | None]]:
+    raw = (os.environ.get("PG_AGENT_LLM_PROFILES") or "").strip()
+    if not raw:
+        return {}
+    try:
+        data: object = json.loads(raw)
+    except ValueError as exc:
+        raise ValueError("PG_AGENT_LLM_PROFILES 必须是 JSON 对象") from exc
+    if not isinstance(data, dict):
+        raise ValueError("PG_AGENT_LLM_PROFILES 必须是 JSON 对象")
+    profiles: dict[str, tuple[str, str, str | None]] = {}
+    for raw_name, raw_item in data.items():
+        name = str(raw_name).strip()
+        if not name or not isinstance(raw_item, dict):
+            raise ValueError("PG_AGENT_LLM_PROFILES 每项必须包含 base_url 与 model")
+        base_url = str(raw_item.get("base_url") or "").strip().rstrip("/")
+        model = str(raw_item.get("model") or "").strip()
+        if not base_url or not model:
+            raise ValueError(f"PG_AGENT_LLM_PROFILES[{name}] 需要 base_url 与 model")
+        api_key = str(raw_item.get("api_key") or "").strip() or None
+        env_key = str(raw_item.get("api_key_env") or "").strip()
+        if api_key is None and env_key:
+            api_key = (os.environ.get(env_key) or "").strip() or None
+        profiles[name] = (base_url, model, api_key)
+    return profiles
+
+
+def _llm_config(profile: str | None = None) -> tuple[str, str, str | None] | None:
+    if profile is not None:
+        name = str(profile).strip()
+        if not name:
+            raise ValueError("llm_profile 必须是非空字符串")
+        profiles = _llm_profiles()
+        item = profiles.get(name)
+        if item is None:
+            raise ValueError(f"未知的 llm_profile: {name}")
+        return item
     base_url = (os.environ.get("PG_AGENT_LLM_BASE_URL") or "").strip().rstrip("/")
     model = (os.environ.get("PG_AGENT_LLM_MODEL") or "").strip()
     if not base_url or not model:
@@ -540,9 +576,12 @@ def analyze_policy(payload: JsonDict) -> JsonDict:
         raise ValueError("kind 必须是 finding 或 vulnerability")
     rounds = _parse_rounds(payload.get("rounds"))
     requested = _analysis_mode()
-    llm = _llm_config()
+    raw_profile = payload.get("llm_profile")
+    if raw_profile is not None and (not isinstance(raw_profile, str) or not raw_profile.strip()):
+        raise ValueError("llm_profile 必须是非空字符串")
+    llm = _llm_config(raw_profile if isinstance(raw_profile, str) else None)
     if requested == "llm" and llm is None:
-        raise ValueError("PG_AGENT_ANALYSIS_MODE=llm 需要配置 PG_AGENT_LLM_BASE_URL 与 PG_AGENT_LLM_MODEL")
+        raise ValueError("PG_AGENT_ANALYSIS_MODE=llm 需要配置 PG_AGENT_LLM_BASE_URL 与 PG_AGENT_LLM_MODEL（或提供 llm_profile）")
     active_llm = llm if requested in {"auto", "llm"} else None
     if kind == "vulnerability":
         return _analyze_vulnerability(payload, rounds, requested, active_llm)

@@ -56,6 +56,7 @@ def test_healthz_reports_local_engine(api):
     assert data["engine"] == "local"
     assert data["engineVersion"] == "0.5.7"
     assert data["service"] == "policyguard-agent"
+    assert data["instanceId"] == ""
     scheduler = data["scanScheduler"]
     assert scheduler["maxConcurrency"] >= 1
     assert scheduler["autoJobs"] >= 1
@@ -161,3 +162,16 @@ def test_serve_parser_defaults():
     assert args.host == "127.0.0.1"
     assert args.port == 27100
     assert args.engine is None
+
+def test_request_id_header_is_echoed(api):
+    _url, client, _tmp = api
+    response = client.get("/healthz", headers={"X-Request-Id": "req-123"})
+    assert response.status_code == 200
+    assert response.headers.get("x-request-id") == "req-123"
+
+
+def test_instance_id_from_env(monkeypatch):
+    from policyguard_agent.config import AgentConfig
+
+    monkeypatch.setenv("PG_AGENT_INSTANCE_ID", "agent-a")
+    assert AgentConfig.from_env().instance_id == "agent-a"

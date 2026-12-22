@@ -38,7 +38,7 @@ def _config(args: argparse.Namespace) -> AgentConfig:
     overrides = {}
     for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir",
                  "tool_scopes", "allowed_tools", "denied_tools", "tool_rate_limit", "tool_rate_window", "tool_rate_limits",
-                 "serve_token", "http_rate_limit", "http_rate_window", "http_route_limits",
+                 "serve_token", "instance_id", "http_rate_limit", "http_rate_window", "http_route_limits",
                  "scan_max_concurrency", "scan_queue_timeout"):
         value = getattr(args, name, None)
         if value is not None:
@@ -173,6 +173,26 @@ def build_parser() -> argparse.ArgumentParser:
                        help="最大并行扫描数；0=自动（默认，按 CPU 取 min(4, CPU//4)，如 10 核为 2）")
     serve.add_argument("--scan-queue-timeout", dest="scan_queue_timeout", type=float,
                        help="扫描排队等待超时秒数（默认 300）")
+    serve.add_argument("--instance-id", dest="instance_id", default=None,
+                       help="实例标识（/healthz 的 instanceId，供 DSH 路由/审计；也可用 PG_AGENT_INSTANCE_ID）")
+
+    dsh = sub.add_parser("dsh", help="启动 DSH 调度层（SQLite 任务队列 + 多 Agent worker 负载路由 + HTTP 控制面）")
+    dsh.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1")
+    dsh.add_argument("--port", type=int, default=27090, help="监听端口，默认 27090")
+    dsh.add_argument("--worker", dest="worker_urls", action="append", default=None,
+                     help="Agent worker URL（可重复；也可用 PG_AGENT_DSH_WORKERS 逗号分隔）")
+    dsh.add_argument("--db", dest="dsh_db", default=None, help="SQLite 任务库路径（默认 PG_AGENT_DSH_DB 或 pg_agent_dsh.sqlite3）")
+    dsh.add_argument("--max-tasks", dest="dsh_max_tasks", type=int, default=None, help="DSH 并发任务数（默认 PG_AGENT_DSH_MAX_TASKS 或 4）")
+    dsh.add_argument("--task-timeout", dest="dsh_task_timeout", type=float, default=None, help="单任务超时秒数（默认 PG_AGENT_DSH_TASK_TIMEOUT 或 600）")
+    dsh.add_argument("--retries", dest="dsh_retries", type=int, default=None, help="瞬时失败重试次数（默认 PG_AGENT_DSH_RETRIES 或 2）")
+    dsh.add_argument("--worker-token", dest="dsh_worker_token", default=None, help="访问 Agent worker 的 Bearer Token（默认 PG_AGENT_DSH_WORKER_TOKEN）")
+    dsh.add_argument("--api-token", dest="dsh_api_token", default=None, help="DSH HTTP API Bearer Token（默认 PG_AGENT_DSH_API_TOKEN）")
+    dsh.add_argument("--analysis-timeout", dest="dsh_analysis_timeout", type=float, default=None, help="/api/v1/analyze/policy 代理超时秒数（默认 PG_AGENT_DSH_ANALYSIS_TIMEOUT 或 600）")
+    dsh.add_argument("--verbose", action="store_true", help="输出访问日志")
+    dsh_mcp = sub.add_parser("dsh-mcp", help="启动 DSH stdio MCP 代理（供本地 harness 调用）")
+    dsh_mcp.add_argument("--dsh-url", dest="dsh_url", default=None, help="DSH HTTP 地址（默认 PG_AGENT_DSH_URL 或 http://127.0.0.1:27090）")
+    dsh_mcp.add_argument("--dsh-token", dest="dsh_token", default=None, help="DSH API Bearer Token（默认 PG_AGENT_DSH_API_TOKEN）")
+    dsh_mcp.add_argument("--timeout", dest="dsh_client_timeout", type=float, default=None, help="等待 DSH 任务完成超时秒数（默认 PG_AGENT_DSH_CLIENT_TIMEOUT 或 900）")
 
     scan = sub.add_parser("scan", help="本地静态扫描源码 ZIP/目录（内置引擎 + semgrep-core），输出候选发现")
     scan.add_argument("--source", required=True, help="源码 ZIP 或目录")
@@ -407,6 +427,49 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             config.engine = "local"
         return run_server(config, host=args.host, port=args.port, work_dir=args.work_dir,
                           verbose=args.verbose, certfile=args.tls_cert, keyfile=args.tls_key)
+
+    if args.command == "dsh":
+        from .dsh import DshWorker
+        from .dsh_api import run_dsh_server
+
+        raw_urls = list(args.worker_urls or [])
+        env_urls = os.environ.get("PG_AGENT_DSH_WORKERS", "")
+        raw_urls.extend(part.strip() for part in env_urls.split(",") if part.strip())
+        urls = list(dict.fromkeys(url.rstrip("/") for url in raw_urls if url.strip()))
+        if not urls:
+            print("错误：缺少 Agent worker，请使用 --worker URL 或 PG_AGENT_DSH_WORKERS", file=sys.stderr)
+            return 2
+        try:
+            max_tasks = int(args.dsh_max_tasks if args.dsh_max_tasks is not None else (os.environ.get("PG_AGENT_DSH_MAX_TASKS") or 4))
+            task_timeout = float(args.dsh_task_timeout if args.dsh_task_timeout is not None else (os.environ.get("PG_AGENT_DSH_TASK_TIMEOUT") or 600))
+            retries = int(args.dsh_retries if args.dsh_retries is not None else (os.environ.get("PG_AGENT_DSH_RETRIES") or 2))
+            analysis_timeout = float(args.dsh_analysis_timeout if args.dsh_analysis_timeout is not None else (os.environ.get("PG_AGENT_DSH_ANALYSIS_TIMEOUT") or 600))
+        except ValueError:
+            print("错误：DSH 数值参数无效", file=sys.stderr)
+            return 2
+        if max_tasks < 1 or task_timeout <= 0 or retries < 0 or analysis_timeout <= 0:
+            print("错误：DSH 参数越界（max-tasks>=1, timeout>0, retries>=0）", file=sys.stderr)
+            return 2
+        worker_token = args.dsh_worker_token or os.environ.get("PG_AGENT_DSH_WORKER_TOKEN") or None
+        api_token = args.dsh_api_token or os.environ.get("PG_AGENT_DSH_API_TOKEN") or None
+        db_path = args.dsh_db or os.environ.get("PG_AGENT_DSH_DB") or "pg_agent_dsh.sqlite3"
+        workers = [DshWorker(url=url, token=worker_token) for url in urls]
+        return run_dsh_server(workers, host=args.host, port=args.port, db_path=db_path, max_tasks=max_tasks,
+                              task_timeout_seconds=task_timeout, retries=retries, token=api_token,
+                              verbose=args.verbose, analysis_timeout_seconds=analysis_timeout)
+
+    if args.command == "dsh-mcp":
+        from .dsh_api import run_dsh_mcp_stdio
+
+        dsh_url = args.dsh_url or os.environ.get("PG_AGENT_DSH_URL") or "http://127.0.0.1:27090"
+        token = args.dsh_token or os.environ.get("PG_AGENT_DSH_API_TOKEN") or None
+        try:
+            timeout = float(args.dsh_client_timeout if args.dsh_client_timeout is not None else (os.environ.get("PG_AGENT_DSH_CLIENT_TIMEOUT") or 900))
+        except ValueError:
+            print("错误：--timeout 无效", file=sys.stderr)
+            return 2
+        run_dsh_mcp_stdio(dsh_url, token=token, timeout_seconds=timeout)
+        return 0
 
     if args.command == "scan":
         from .scan import scan_source

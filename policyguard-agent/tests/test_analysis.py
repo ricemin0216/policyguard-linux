@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -491,3 +492,38 @@ def test_unmapped_finding_llm_keeps_engine_gates_and_unsupported_contracts(monke
             analyze_policy(confirmed)
     assert unsupported_confirmed.value.code == "UNSUPPORTED_VULNERABILITY"
     assert captured == []
+
+def test_llm_profile_routes_model_and_api_key(monkeypatch):
+    payload = _draft_payload()
+    answer = json.dumps({"explanation": "profile ok"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        base = os.environ["PG_AGENT_LLM_BASE_URL"]
+        monkeypatch.setenv("PG_AGENT_LLM_PROFILES", json.dumps({
+            "fast": {"base_url": base, "model": "profile-model", "api_key_env": "PROFILE_KEY"},
+        }))
+        monkeypatch.setenv("PROFILE_KEY", "profile-secret")
+        monkeypatch.delenv("PG_AGENT_LLM_BASE_URL", raising=False)
+        monkeypatch.delenv("PG_AGENT_LLM_MODEL", raising=False)
+        monkeypatch.delenv("PG_AGENT_ANALYSIS_MODE", raising=False)
+        result = analyze_policy({**payload, "llm_profile": "fast"})
+    assert result["analysis"]["mode"] == "llm-explanation"
+    assert result["analysis"]["model"] == "profile-model"
+    assert captured[0]["json"]["model"] == "profile-model"
+    assert captured[0]["auth"] == "Bearer profile-secret"
+
+
+def test_llm_profile_validation(monkeypatch):
+    payload = _draft_payload()
+    monkeypatch.setenv("PG_AGENT_LLM_PROFILES", json.dumps({
+        "fast": {"base_url": "http://127.0.0.1:9/v1", "model": "m"},
+    }))
+    with pytest.raises(ValueError, match="未知的 llm_profile"):
+        analyze_policy({**payload, "llm_profile": "missing"})
+    with pytest.raises(ValueError, match="llm_profile"):
+        analyze_policy({**payload, "llm_profile": 123})
+    monkeypatch.setenv("PG_AGENT_LLM_PROFILES", "not-json")
+    with pytest.raises(ValueError, match="PG_AGENT_LLM_PROFILES"):
+        analyze_policy({**payload, "llm_profile": "fast"})
+    monkeypatch.setenv("PG_AGENT_LLM_PROFILES", json.dumps({"bad": {"model": "m"}}))
+    with pytest.raises(ValueError, match="base_url"):
+        analyze_policy({**payload, "llm_profile": "bad"})

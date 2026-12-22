@@ -126,6 +126,9 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        request_id = getattr(self, "_request_id", "")
+        if request_id:
+            self.send_header("X-Request-Id", request_id)
         if filename:
             try:
                 filename.encode("ascii")
@@ -229,12 +232,14 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         self._body_consumed = False
+        self._request_id = (self.headers.get("X-Request-Id") or self.headers.get("X-DSH-Task-Id") or "").strip()[:128]
         if not self._preflight("GET"):
             return
         self._dispatch(self._get)
 
     def do_POST(self) -> None:
         self._body_consumed = False
+        self._request_id = (self.headers.get("X-Request-Id") or self.headers.get("X-DSH-Task-Id") or "").strip()[:128]
         if not self._preflight("POST"):
             return
         self._dispatch(self._post)
@@ -351,6 +356,7 @@ class _Handler(BaseHTTPRequestHandler):
             "status": "ok" if health.get("alive") else "error",
             "service": "policyguard-agent",
             "engine": self.state.engine,
+            "instanceId": getattr(self.state.config, "instance_id", ""),
             "scanScheduler": self.state.scan_scheduler.snapshot(),
             **health,
         }
