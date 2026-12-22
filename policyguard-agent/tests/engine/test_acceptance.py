@@ -53,6 +53,17 @@ def test_invalid_regex_with_vulnerability_returns_report_instead_of_crashing():
     assert any(issue.code == "SYNTAX_ERROR" for issue in report.integrity_issues)
 
 
+def test_unknown_rule_type_is_rejected_by_validator():
+    policy = Policy(policy_id="P-type", vuln_id="V", vuln_type="xss", rules=[
+        PolicyRule(rule_id="r1", type="xss_param_sanitize",
+                   conditions=[Condition(field="uri", op="regex", value="^/api/user$")]),
+    ])
+    report = validate_policy(policy)
+    assert not report.integrity_passed
+    assert [(i.rule_id, i.code) for i in report.integrity_issues] == [("r1", "SYNTAX_ERROR")]
+    assert "xss_param_sanitize" in report.integrity_issues[0].message
+
+
 def test_waf_ids_do_not_collide_between_two_generated_policies():
     first = render_modsecurity(generate_policy(_vuln("sql_injection_query.json")))
     second = render_modsecurity(generate_policy(_vuln("sql_injection_body.json")))

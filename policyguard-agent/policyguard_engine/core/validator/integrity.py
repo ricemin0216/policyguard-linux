@@ -5,6 +5,7 @@ import re
 from urllib.parse import urlparse
 
 from policyguard_engine.core.http_body import form_parameters
+from policyguard_engine.core.registry import STRATEGY_TYPES
 
 from policyguard_engine.models.policy import Condition, Policy, PolicyRule
 from policyguard_engine.models.report import IntegrityIssue
@@ -63,6 +64,11 @@ def _check_rule_fields(rule: PolicyRule, issues: list[IntegrityIssue]) -> None:
         issues.append(
             IntegrityIssue(rule_id=rule.rule_id or "<empty>", code="MISSING_FIELD",
                            severity="error", message="规则缺少 rule_id")
+        )
+    if rule.type not in STRATEGY_TYPES:
+        issues.append(
+            IntegrityIssue(rule_id=rule.rule_id, code="SYNTAX_ERROR",
+                           severity="error", message=f"未知策略类型: {rule.type}")
         )
     if not rule.conditions:
         issues.append(

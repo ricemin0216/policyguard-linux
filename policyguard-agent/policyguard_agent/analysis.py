@@ -24,6 +24,7 @@ from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.core.finding_generation import generate_finding
 from policyguard_engine.core.generator import generate_policy
 from policyguard_engine.core.http_scope import scoped_conditions
+from policyguard_engine.core.registry import STRATEGY_TYPES
 from policyguard_engine.core.validator import validate_policy
 from policyguard_engine.models.policy import Policy
 from policyguard_engine.models.vuln import VulnRecord
@@ -149,6 +150,7 @@ def _proposal_valid(policy: Policy, vuln: VulnRecord | None) -> bool:
 
 def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
     baseline_text = json.dumps(baseline.model_dump(mode="json"), ensure_ascii=False)[:12000]
+    strategy_types = " / ".join(STRATEGY_TYPES)
     generic_note = ""
     if facts.get("baseline_kind") == "generic-draft":
         generic_note = (
@@ -163,10 +165,12 @@ def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
         "要求：\n"
         "1) policy 是对基线策略的完整替代提案，必须保持相同的 policy_id/vuln_id/vuln_type/"
         "target_host/target_path/target_method/target_path_pattern；每条规则需包含 rule_id、type、"
-        "conditions、action、priority、ttl_hours、products、stage。\n"
+        "conditions、action、priority、ttl_hours、products、stage；"
+        f"rule.type 仅限内置策略类型：{strategy_types}（不得自造或使用未列出的类型名）。\n"
         "2) conditions.field 仅限 ip / uri / method / param:<名称> / header:<名称> / body / rate / hook；"
         "action 仅限 deny/allow/log/sanitize；products 仅限 waf/rasp/api_gateway。\n"
-        "3) 系统会用规则引擎重新校验：覆盖度、完整性或冲突任一不通过即回退基线策略。\n"
+        "3) 系统会用规则引擎重新校验：覆盖度、完整性或冲突任一不通过即回退基线策略，"
+        "未知的 rule.type 也会被校验门拒绝。\n"
         "4) 若没有把握改进基线策略，可省略 policy 字段，仅返回 explanation，系统会沿用基线策略。\n"
         "5) 若输入事实含 source_context / excerpt / related_locations / summary_trace，"
         "请结合具体代码行与调用链说明策略针对的代码块与效果；不要编造未提供的信息。"

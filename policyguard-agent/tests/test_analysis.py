@@ -329,6 +329,30 @@ def test_llm_proposal_rejected_by_validator_falls_back_to_explanation(monkeypatc
     assert _normalize(result["policy"]) == _normalize(base_policy)
 
 
+def test_llm_proposal_unknown_rule_type_rejected_by_validator(monkeypatch):
+    payload = _confirmed_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    invalid = _proposal(base_policy, "智能体建议：参数净化")
+    invalid["rules"][0]["type"] = "xss_param_sanitize"
+    answer = json.dumps({"explanation": "仅说明：添加参数净化", "policy": invalid}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        result = analyze_policy(payload)
+    analysis = result["analysis"]
+    assert analysis["mode"] == "llm-explanation"
+    assert analysis["policy_source"] == "engine-baseline"
+    assert analysis["valid_rounds"] == 0
+    assert analysis["round_errors"] == ["invalid-policy"]
+    assert analysis["explanation"] == "仅说明：添加参数净化"
+    assert _normalize(result["policy"]) == _normalize(base_policy)
+    prompt = captured[0]["json"]["messages"][0]["content"]
+    assert "rule.type 仅限内置策略类型" in prompt
+    for rule_type in (
+        "block_ip", "block_uri", "param_validate", "header_validate",
+        "rate_limit", "rasp_hook", "response_filter", "allowlist",
+    ):
+        assert rule_type in prompt
+
+
 def test_llm_invalid_json_and_empty_rounds_fall_back(monkeypatch):
     payload = _draft_payload()
     base_policy = analyze_policy(payload)["policy"]
