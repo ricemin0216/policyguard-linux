@@ -283,7 +283,7 @@ $env:PG_AGENT_ENGINE = "local"
 .\run.cmd mcp
 ```
 
-在 harness 的 MCP 配置中指向本目录的 `.venv\Scripts\pg-agent.exe`（`args: ["mcp"]`）并设置 `PG_AGENT_ENGINE=local`、`PG_AGENT_ENGINE_DATA=<引擎数据目录>`；可参考 `examples\mcp.json` 修改路径。共 20 个 MCP 工具（编排 `pg_run`、扫描 `pg_scan_source`、策略 generate/validate/render/export、评估与监控报告等）。
+在 harness 的 MCP 配置中指向本目录的 `.venv\Scripts\pg-agent.exe`（`args: ["mcp"]`）并设置 `PG_AGENT_ENGINE=local`、`PG_AGENT_ENGINE_DATA=<引擎数据目录>`；可参考 `examples\mcp.json` 修改路径。共 21 个 MCP 工具（编排 `pg_run`、扫描 `pg_scan_source`、策略分析 `pg_analyze_policy`、策略 generate/validate/render/export、评估与监控报告等）。
 
 ## 6. 智能体（LLM）分析（可选，本地/内网端点）
 

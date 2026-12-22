@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -113,6 +114,56 @@ def test_mcp_http_batch_errors_and_get_method(tmp_path):
         assert get_response.status_code == 405
         assert get_response.headers.get("allow") == "POST"
         assert "POST" in get_response.json()["message"]
+
+
+def test_mcp_http_sse_response_and_content_negotiation(tmp_path):
+    with _server(tmp_path) as client:
+        headers = {"Accept": "text/event-stream"}
+        response = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 11, "method": "ping"})
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/event-stream")
+        assert response.headers.get("cache-control") == "no-cache"
+        lines = response.text.splitlines()
+        assert lines[0] == "event: message"
+        assert lines[1].startswith("data: ")
+        payload = json.loads(lines[1][len("data: "):])
+        assert payload == {"jsonrpc": "2.0", "id": 11, "result": {}}
+
+        batch = client.post("/mcp", headers=headers, json=[
+            {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+            {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+        ])
+        assert batch.status_code == 200
+        events = [block for block in batch.text.split("\n\n") if block.strip()]
+        assert len(events) == 2
+        assert all(block.startswith("event: message\ndata: ") for block in events)
+        ids = [json.loads(block.split("data: ", 1)[1])["id"] for block in events]
+        assert ids == [1, 2]
+
+        both = client.post(
+            "/mcp", headers={"Accept": "application/json, text/event-stream"},
+            json={"jsonrpc": "2.0", "id": 12, "method": "ping"},
+        )
+        assert both.status_code == 200
+        assert both.headers["content-type"].startswith("application/json")
+        assert both.json()["result"] == {}
+
+        notification = client.post(
+            "/mcp", headers=headers,
+            json={"jsonrpc": "2.0", "method": "notifications/initialized"},
+        )
+        assert notification.status_code == 202
+        assert notification.content == b""
+
+        call = client.post("/mcp", headers=headers, json={
+            "jsonrpc": "2.0", "id": 13, "method": "tools/call",
+            "params": {"name": "pg_strategy_types", "arguments": {}},
+        })
+        assert call.status_code == 200
+        event = call.text.strip().split("\n")
+        tool_result = json.loads(event[1][len("data: "):])["result"]
+        assert tool_result["isError"] is False
+        assert tool_result["structuredContent"]["ok"] is True
 
 
 def test_mcp_http_route_bucket_auth_and_rate_limit(tmp_path):

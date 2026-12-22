@@ -402,10 +402,20 @@ class _Handler(BaseHTTPRequestHandler):
             raise ApiError(400, "a single JSON object is required")
         self._json(200, self.state.client.create_task(project_id, defect))
 
+    def _mcp_sse(self, responses: list[JsonDict]) -> None:
+        body = "".join(
+            "event: message\ndata: " + json.dumps(item, ensure_ascii=False) + "\n\n"
+            for item in responses
+        ).encode("utf-8")
+        self._send(200, body, "text/event-stream; charset=utf-8", headers={"Cache-Control": "no-cache"})
+
     def _mcp(self) -> None:
         from .mcp_server import process_message
 
         payload = self._read_json()
+        accepts_sse = "text/event-stream" in (self.headers.get("Accept") or "").lower() and (
+            "application/json" not in (self.headers.get("Accept") or "").lower()
+        )
         if isinstance(payload, list):
             if not payload:
                 raise ApiError(400, "empty JSON-RPC batch")
@@ -417,7 +427,10 @@ class _Handler(BaseHTTPRequestHandler):
             if not responses:
                 self._send(202, b"", "application/json; charset=utf-8")
                 return
-            self._json(200, responses)
+            if accepts_sse:
+                self._mcp_sse(responses)
+            else:
+                self._json(200, responses)
             return
         if not isinstance(payload, dict):
             raise ApiError(400, "JSON-RPC request must be an object or array")
@@ -425,7 +438,10 @@ class _Handler(BaseHTTPRequestHandler):
         if response is None:
             self._send(202, b"", "application/json; charset=utf-8")
             return
-        self._json(200, response)
+        if accepts_sse:
+            self._mcp_sse([response])
+        else:
+            self._json(200, response)
 
     def _tool(self, name: str) -> None:
         arguments = self._read_json()
