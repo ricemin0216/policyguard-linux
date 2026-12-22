@@ -28,6 +28,9 @@ jobs:
       - name: Type check (mypy strict)
         working-directory: policyguard-agent
         run: .venv/bin/python -m mypy
+      - name: Engine drift check (system vs vendored engine)
+        working-directory: policyguard-agent
+        run: .venv/bin/python scripts/check_engine_drift.py
       - name: Agent tests (includes vendored engine and local scan)
         working-directory: policyguard-agent
         run: .venv/bin/python -m pytest -q

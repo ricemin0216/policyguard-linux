@@ -178,6 +178,8 @@ curl -s -X POST http://127.0.0.1:27100/mcp -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pg_strategy_types","arguments":{}}}'
 ```
 
+**引擎/系统漂移检查（v0.41.0）**：`policyguard_agent/engine_drift.py` 与 `scripts/check_engine_drift.py` 对比系统 `policy-guard-0.5.7/app/` 与 vendored `policyguard_engine/`：`core/registry.py`、`rules/scanning.yml` 与 244 个固化样本做字节/哈希比对；共享模块经 AST 归一化（忽略导入、类型注解、文档字符串、无值注解）后按顶层组件对比，`INTENTIONAL_DRIFT` 登记 37 项有意差异及原因（本地 API 数据目录覆盖、内置样本/规则路径、系统 Agent 委托、引擎热路径优化等），任何未登记漂移使检查失败（退出码 1）。运行：`.venv/bin/python scripts/check_engine_drift.py [--json] [--engine-root DIR] [--app-root DIR]`；CI Linux job 在 mypy 后执行该步骤。同步修正系统端 validator 漂移：`_condition_holds` 空值保护、`_condition_relation` 缺失 CIDR 值/IPv4-IPv6 分支（与引擎一致，避免校验崩溃）。
+
 ## MCP 接入
 
 本机已接入 Qoder Desktop 与 Codex CLI，具体条目、serverId、启动脚本与排错见
@@ -341,6 +343,7 @@ Agent 侧新增 `--instance-id`/`PG_AGENT_INSTANCE_ID`（`/healthz.instanceId`�
 
 ## 已验证
 
+- 2026-12-22 引擎/系统漂移检查与系统 validator 同步（v0.41.0）：新增 `policyguard_agent/engine_drift.py` 与 `scripts/check_engine_drift.py`（`--json`/`--engine-root`/`--app-root`）——对比系统 `policy-guard-0.5.7/app/` 与 vendored `policyguard_engine/`：`registry.py`、`rules/scanning.yml`、244 个固化样本字节/哈希一致；共享模块 AST 归一化（忽略导入/注解/文档字符串/无值 AnnAssign）按顶层组件语义对比，`INTENTIONAL_DRIFT` 登记 37 项有意差异（本地 API 数据目录覆盖、内置样本/规则路径、系统 Agent 委托、引擎热路径优化等）及原因，未登记漂移退出码 1；CI Linux job 在 mypy 后新增 `Engine drift check` 步骤；同步系统 `app/core/validator/integrity.py::_condition_holds` 空值保护与 `conflict.py::_condition_relation` 缺失 CIDR 值/IPv4-IPv6 分支到引擎版本（避免空值覆盖检查与 CIDR 冲突检查崩溃），系统 `tests/test_acceptance.py` +2（空值条件不崩溃、CIDR None 不崩溃）；新增 `tests/test_engine_drift.py` 3 项（真实仓库检查通过、归一化忽略导入/注解/文档字符串、合成资产与未登记语义漂移可检出）。Agent pytest **422 passed, 3 skipped**，mypy strict **81 源文件 0 错误**（Agent 39 + engine 42）；系统 0.5.7 **242 passed, 1 warning**；版本 0.41.0。
 - 2026-12-22 MCP HTTP 接入（v0.40.0）：`pg-agent serve` 新增无状态 HTTP MCP 端点 `POST /mcp`（别名 `POST /api/v1/mcp`）——复用 `McpServer.handle` 新增 `mcp_server.process_message(registry, message)`，请求体支持 JSON-RPC 2.0 单条或批量数组，响应 `initialize`/`ping`/`tools/list`/`tools/call`/`resources/list`/`prompts/list`，通知返回 HTTP 202 空响应；`GET /mcp` 返回 405（`Allow: POST`）；`route_bucket` 将 `/mcp`、`/api/v1/mcp` 归入 `tools` 桶，继承 Bearer 鉴权、HTTP 路由限速、工具权限/速率限制与路径沙箱（越界返回 `PATH_NOT_ALLOWED`）。新增 `tests/test_mcp_http.py` 4 项（initialize/tools/list/tools/call 21 工具/notification 202/别名/缺工具名 -32602/非法 JSON 400；批量含通知与空批量/非对象/未知方法 -32601/非法请求 -32600/GET 405；`route_bucket` + Bearer 401/200 + `tools=1` 限速 429；`pg_plan_binding` 越界 PATH_NOT_ALLOWED）；Agent pytest **419 passed, 3 skipped**，mypy strict **80 源文件 0 错误**（Agent 38 + engine 42），系统 240 passed/1 warning 不变；版本 0.40.0。
 - 2026-12-22 harness/MCP 路径沙箱（v0.39.0）：新增 `policyguard_agent/path_guard.py`（`parse_allowed_roots`/`PathGuard`/`PathNotAllowed`）；`AgentConfig.allowed_roots` 读取 `PG_AGENT_ALLOWED_ROOTS`（os.pathsep 分隔多个根目录），`pg-agent mcp/serve --allowed-roots` 可覆盖；`ToolRegistry.call` 在调用工具前校验所有路径参数（`zip_path`/`source_path`/`vuln_path`/`defects_path`/`description_path`/`package_dir`/`run_dir`/`output_dir`/`dest_dir`/`out_path`/`defects_out`）以及隐式默认目录（`work_dir/packages`、`bindings_fragment.json`、`exports`、`config.output_dir`），解析 `~`/相对路径/`..`/符号链接后必须位于允许根目录内，否则返回 `{"ok": false, "error": {"type": "PathNotAllowed", "code": "PATH_NOT_ALLOWED", ...}}`；未配置时保持原有不受限行为。`pg_monitor`/`pg-agent doctor`/`/healthz` 增加 `pathSandbox: {enabled, allowedRoots}`；`examples/agent.env.example` 增加注释示例。新增 `tests/test_path_guard.py` 5 项（路径解析/前缀与 `..` 绕过拒绝/相对路径、`PG_AGENT_ALLOWED_ROOTS` 与 CLI 参数、允许与越界写、越界读/默认输出/zip 目录越界、未配置保持原行为）。Agent pytest **415 passed, 3 skipped**，mypy strict **80 源文件 0 错误**（Agent 38 + engine 42），系统 240 passed/1 warning 不变；版本 0.39.0。
 - 2026-12-22 LLM 配置自检命令 `pg-agent verify-llm`（v0.38.0）：新增 `policyguard_agent/verify_llm.py` 与 CLI 子命令 `verify-llm [--rounds 1-5] [--case all|supported_xss|unmapped_integer_overflow] [--out FILE] [--json]`——把真实 DeepSeek 复验固化为官方能力：内置有映射 XSS（CookieExample.java:111）与无映射 `integer_overflow`（XByteBuffer.java:288）两个 finding，调用 `analyze_policy` 并断言 LLM 实际响应（`mode` 为 `llm`/`llm-explanation`，`engine-fallback` 记为 `llm-fallback` 失败）、所有策略 `rule.type` 属于 `STRATEGY_TYPES` 白名单（否则 `unknown-rule-type`）、无映射用例 `generic_baseline=true`（否则 `missing-generic-baseline`）；未配置 `PG_AGENT_LLM_BASE_URL/MODEL` 或 `PG_AGENT_ANALYSIS_MODE=engine` 直接报错；输出 JSON 报告（含逐例耗时/mode/source/valid_rounds/stable/round_errors/rule_types/explanation，不含 API Key）与中文文本摘要，全部通过退出码 0、否则 1。新增 `tests/test_verify_llm.py` 6 项（假 OpenAI 兼容端点验证提示词 8 类类型名与 `Authorization` 透传、未知 `rule.type` 被校验门拒绝后仅解释回退基线、HTTP 500 回退 `engine-fallback` 判失败、返回策略含未知类型判失败、配置/rounds/case 校验、CLI 文本/JSON/`--out`/退出码）；真实 `deepseek-flash` 实测 `verify-llm --rounds 1 --json` 退出码 0：`supported_xss` 20.0s `mode=llm` `param_validate`+`rasp_hook` 有效 1/1、`unmapped_integer_overflow` 2.0s `mode=llm-explanation` `block_uri`+`rasp_hook` `generic_baseline=true` 有效 0/1；Agent pytest **410 passed, 3 skipped**，mypy strict **79 源文件 0 错误**（Agent 37 + engine 42），系统 240 passed/1 warning 不变；版本 0.38.0。
@@ -408,6 +411,7 @@ policyguard-agent/
     analysis.py      策略分析核心（系统核心算法委托：0.5.7 基线 + 可选 LLM 提案/解释、多轮多数、校验门与回退）
     verify_llm.py    LLM 配置自检（pg-agent verify-llm：内置 XSS/无映射用例、类型白名单与回退断言）
     path_guard.py    可选路径沙箱（PG_AGENT_ALLOWED_ROOTS / --allowed-roots）
+    engine_drift.py  系统 app/ 与 vendored engine 资产/语义漂移检查
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
@@ -423,8 +427,8 @@ policyguard-agent/
     stub.py          契约兼容的本地测试服务
     demo.py          离线自检
   policyguard_engine/ vendored PolicyGuard 0.5.7 引擎（scanning/generator/validator/renderers/patch_reports + assets）
-  tests/             419 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
-  scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh、verify_analysis_stability.py、compare_static_vs_agent.py
+  tests/             422 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
+  scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh、verify_analysis_stability.py、compare_static_vs_agent.py、check_engine_drift.py
   examples/          示例源码、缺陷集、MCP 配置
   docs/              验收记录、本地引擎与离线部署说明
 ```

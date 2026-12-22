@@ -64,6 +64,32 @@ def test_unknown_rule_type_is_rejected_by_validator():
     assert "xss_param_sanitize" in report.integrity_issues[0].message
 
 
+def test_empty_condition_value_does_not_crash_coverage_check():
+    vuln = _vuln("sql_injection_query.json")
+    policy = Policy(
+        policy_id="P-empty-value", vuln_id=vuln.vuln_id, vuln_type=vuln.vuln_type,
+        target_path_pattern=r".*",
+        rules=[PolicyRule(rule_id="r1", type="block_uri", conditions=[
+            Condition(field="uri", op="regex", value=None),
+            Condition(field="method", op="eq", value="GET"),
+        ])],
+    )
+    report = validate_policy(policy, vuln)
+    assert not report.integrity_passed
+    assert any(issue.code == "MISSING_FIELD" for issue in report.integrity_issues)
+
+
+def test_cidr_condition_with_missing_value_does_not_crash_conflict_check():
+    a = PolicyRule(rule_id="a", type="block_ip", action="deny",
+                   conditions=[Condition(field="ip", op="cidr", value=None)])
+    b = PolicyRule(rule_id="b", type="block_ip", action="allow",
+                   conditions=[Condition(field="ip", op="cidr", value="10.0.0.0/8")])
+    policy = Policy(policy_id="P-cidr-none", vuln_id="V", vuln_type="x", rules=[a, b])
+    report = validate_policy(policy)
+    assert not report.integrity_passed
+    assert isinstance(report.conflict_issues, list)
+
+
 def test_waf_ids_do_not_collide_between_two_generated_policies():
     first = render_modsecurity(generate_policy(_vuln("sql_injection_query.json")))
     second = render_modsecurity(generate_policy(_vuln("sql_injection_body.json")))
