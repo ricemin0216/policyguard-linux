@@ -632,6 +632,13 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _configure_stdio()
+    from .env_file import load_env_file
+
+    try:
+        load_env_file()
+    except ValueError as exc:
+        print(f"环境配置文件错误：{exc}", file=sys.stderr)
+        return 2
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
