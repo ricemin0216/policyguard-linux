@@ -74,5 +74,5 @@ LLM 配置（`PG_AGENT_LLM_*`/`PG_AGENT_LLM_PROFILES`）同样在 worker 启动�
 
 - `tests/test_dsh.py` 7 项：最少负载路由与健康快照；瞬时 503 重试 + `idempotency_key` 去重；终态工具错误不重试；超时 + 取消保持终态；`max_tasks` 并发上限；SQLite `recover()`（RUNNING→FAILED `DSH_RESTARTED`）；HTTP API（鉴权/tools/workers/tasks/cancel 409/未知工具 422/analyze 代理）+ 子进程 MCP 代理（initialize/tools/list/tools/call，v0.35.0 更新：tools/list 返回 21 个工具，含 `pg_analyze_policy`）。
 - Agent 增强测试：`tests/test_analysis.py` +2（profile 路由模型与 API Key、profile 校验）；`tests/test_local_api.py` +2（`X-Request-Id` 回显、`PG_AGENT_INSTANCE_ID`）。
-- 全量：Agent pytest **410 passed, 3 skipped**（v0.38.0）；mypy strict **79 源文件 0 错误**（Agent 37 + vendored engine 42）；系统 0.5.7 240 passed/1 warning。
+- 全量：Agent pytest **415 passed, 3 skipped**（v0.39.0）；mypy strict **80 源文件 0 错误**（Agent 38 + vendored engine 42）；系统 0.5.7 240 passed/1 warning。
 - 真实联调：2 个 Agent worker（agent-a/agent-b）+ DSH 27090 —— `/healthz`、workers 健康快照、20 工具、`pg_strategy_types` 任务 SUCCESS（attempts 1，路由到 agent-b）、`pg_scan_source` Arrow 任务 SUCCESS（21 findings / 2497 filesScanned）、同 `idempotency_key` 返回同一 taskId、已完成任务 cancel=409、`/api/v1/analyze/policy` 代理 200（mode=engine、2 rules）、`dsh-mcp` initialize/tools/list/tools/call 正常。

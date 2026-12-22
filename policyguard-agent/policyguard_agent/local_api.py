@@ -358,6 +358,7 @@ class _Handler(BaseHTTPRequestHandler):
             "engine": self.state.engine,
             "instanceId": getattr(self.state.config, "instance_id", ""),
             "scanScheduler": self.state.scan_scheduler.snapshot(),
+            "pathSandbox": self.state.tools.path_guard.summary(),
             **health,
         }
         self._json(200 if health.get("alive") else 503, payload)

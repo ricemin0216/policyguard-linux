@@ -15,6 +15,7 @@ from policyguard_engine.scanning import discover_core
 
 from . import __version__
 from .client import build_client
+from .path_guard import PathGuard
 from .serve_guard import ServeGuard
 from .tool_policy import ToolPolicy
 from .type_aliases import JsonDict
@@ -130,6 +131,7 @@ def run_checks(config: AgentConfig, check_service: bool = True) -> JsonDict:
         "checks": checks,
         "toolPolicy": ToolPolicy.from_config(config).summary(),
         "servePolicy": ServeGuard.from_config(config).summary(),
+        "pathSandbox": PathGuard.from_config(config.allowed_roots).summary(),
     }
 
 

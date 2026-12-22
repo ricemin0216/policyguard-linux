@@ -12,6 +12,7 @@ from policyguard_engine.paths import engine_root
 from policyguard_engine.scanning import discover_core
 
 from . import __version__
+from .path_guard import PathGuard
 from .serve_guard import ServeGuard
 from .tool_policy import ToolPolicy
 from .type_aliases import JsonDict
@@ -230,4 +231,5 @@ def monitor_snapshot(config: "AgentConfig", client: Any, output_dir: str | Path 
         "approvalMode": getattr(config, "approval", "strict"),
         "toolPolicy": ToolPolicy.from_config(config).summary(),
         "servePolicy": ServeGuard.from_config(config).summary(),
+        "pathSandbox": PathGuard.from_config(config.allowed_roots).summary(),
     }

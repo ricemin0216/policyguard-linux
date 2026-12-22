@@ -39,7 +39,7 @@ def _config(args: argparse.Namespace) -> AgentConfig:
     for name in ("base_url", "token", "timeout", "workers", "poll_initial", "poll_max", "task_timeout", "retries", "approval", "output_dir", "engine", "engine_data_dir",
                  "tool_scopes", "allowed_tools", "denied_tools", "tool_rate_limit", "tool_rate_window", "tool_rate_limits",
                  "serve_token", "instance_id", "http_rate_limit", "http_rate_window", "http_route_limits",
-                 "scan_max_concurrency", "scan_queue_timeout"):
+                 "scan_max_concurrency", "scan_queue_timeout", "allowed_roots"):
         value = getattr(args, name, None)
         if value is not None:
             overrides[name] = value
@@ -154,6 +154,8 @@ def build_parser() -> argparse.ArgumentParser:
     _common(mcp)
     _tool_policy(mcp)
     mcp.add_argument("--mcp-dir", dest="work_dir", help="工具工作目录，默认 PG_AGENT_MCP_DIR 或 pg_agent_mcp")
+    mcp.add_argument("--allowed-roots", dest="allowed_roots",
+                     help="限制工具可访问的本地路径根目录（os.pathsep 分隔；默认不限，也可用 PG_AGENT_ALLOWED_ROOTS）")
 
     serve = sub.add_parser("serve", help="启动本地 HTTP API（默认 127.0.0.1:27100，默认本地引擎）")
     _common(serve)
@@ -162,6 +164,8 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--port", type=int, default=27100, help="监听端口，默认 27100")
     _task_options(serve)
     serve.add_argument("--mcp-dir", dest="work_dir", help="工具/临时文件工作目录，默认 <out>/api")
+    serve.add_argument("--allowed-roots", dest="allowed_roots",
+                       help="限制工具可访问的本地路径根目录（os.pathsep 分隔；默认不限，也可用 PG_AGENT_ALLOWED_ROOTS）")
     serve.add_argument("--verbose", action="store_true", help="输出 HTTP 访问日志")
     serve.add_argument("--api-token", dest="serve_token", help="启用 Bearer 鉴权（除 /healthz 外需 Authorization: Bearer <token>）")
     serve.add_argument("--http-rate-limit", dest="http_rate_limit", type=int, help="HTTP 全局限速：每窗口最大请求数，0 关闭（默认 600）")

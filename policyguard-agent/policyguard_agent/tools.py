@@ -13,6 +13,7 @@ from .config import AgentConfig
 from .errors import PolicyGuardError
 from .models import Defect
 from .package import inspect_package, safe_extract, summary_text
+from .path_guard import PathGuard
 from .tool_policy import ToolPolicy
 from .type_aliases import JsonDict
 
@@ -339,6 +340,12 @@ TOOL_SPECS: list[JsonDict] = [
 ]
 
 
+PATH_ARG_KEYS: frozenset[str] = frozenset({
+    "zip_path", "dest_dir", "package_dir", "out_path", "source_path", "defects_path",
+    "output_dir", "run_dir", "vuln_path", "description_path", "defects_out",
+})
+
+
 class ToolRegistry:
     def __init__(self, config: AgentConfig, work_dir: str | Path | None = None,
                  policy: ToolPolicy | None = None):
@@ -347,6 +354,7 @@ class ToolRegistry:
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.client = build_client(config)
         self.policy = policy or ToolPolicy.from_config(config)
+        self.path_guard = PathGuard.from_config(config.allowed_roots)
 
     def close(self) -> None:
         self.client.close()
@@ -380,6 +388,7 @@ class ToolRegistry:
                 },
             }
         try:
+            self._check_paths(name, arguments)
             data = handler(arguments)
             return {"ok": True, "tool": name, "data": data}
         except PolicyGuardError as exc:
@@ -401,6 +410,25 @@ class ToolRegistry:
             return {"ok": False, "tool": name, "error": error}
         except (FileNotFoundError, OSError) as exc:
             return {"ok": False, "tool": name, "error": {"type": type(exc).__name__, "message": str(exc)}}
+
+    def _check_paths(self, name: str, args: JsonDict) -> None:
+        guard = self.path_guard
+        if not guard.enabled:
+            return
+        for key in PATH_ARG_KEYS:
+            value = args.get(key)
+            if value in (None, ""):
+                continue
+            if isinstance(value, (str, Path)):
+                guard.check(value, label=f"{name}.{key}")
+        if name == "pg_download_package":
+            guard.check(self.work_dir / "packages", label=f"{name}.packages")
+        elif name == "pg_plan_binding" and not args.get("out_path"):
+            guard.check(self.work_dir / "bindings_fragment.json", label=f"{name}.out_path")
+        elif name == "pg_export_policy" and not args.get("out_path"):
+            guard.check(self.work_dir / "exports", label=f"{name}.out_path")
+        elif name in {"pg_run", "pg_monitor", "pg_runs", "pg_run_report"} and not args.get("output_dir"):
+            guard.check(self.config.output_dir, label=f"{name}.output_dir")
 
     # --------------------------------------------------------------- handlers
     def _tool_pg_health(self, args: JsonDict) -> JsonDict:

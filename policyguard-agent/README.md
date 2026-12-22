@@ -169,6 +169,8 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 
 **LLM 配置验证（v0.38.0）**：配置好 `PG_AGENT_LLM_*` 或 `agent.env` 后运行 `pg-agent verify-llm --rounds 1`（加 `--json`/`--out report.json` 保存机器可读报告）。命令内置 `supported_xss` 与 `unmapped_integer_overflow` 两个 finding，逐个调用 `analyze_policy` 并判定：LLM 是否实际参与（`mode` 为 `llm`/`llm-explanation`，`engine-fallback` 判失败）、策略中所有 `rule.type` 是否属于 8 类白名单、无映射用例是否带 `generic_baseline=true`；未配置 LLM 或 `PG_AGENT_ANALYSIS_MODE=engine` 会直接报错。默认轮数沿用 `PG_AGENT_ANALYSIS_ROUNDS`，`--case` 可只跑单个用例；报告不含 API Key。
 
+**路径沙箱（v0.39.0）**：设置 `PG_AGENT_ALLOWED_ROOTS` 或 `pg-agent mcp/serve --allowed-roots`（多个根目录用 `os.pathsep` 分隔：Linux/macOS `:`、Windows `;`）后，工具的文件系统参数（`zip_path`/`source_path`/`vuln_path`/`defects_path`/`description_path`/`package_dir`/`run_dir`/`output_dir`/`dest_dir`/`out_path`/`defects_out`）以及默认输出/读取目录（`work_dir/packages`、`bindings_fragment.json`、`exports`、`config.output_dir`）必须解析在允许根目录内；`~`、相对路径、`..` 与符号链接都会先 `resolve` 再校验，越界返回 `PathNotAllowed`（`code=PATH_NOT_ALLOWED`）。未配置时保持原有不受限行为；`pg_monitor`/`pg-agent doctor`/`/healthz` 返回 `pathSandbox: {enabled, allowedRoots}` 便于核对。启用沙箱时请把 `PG_AGENT_MCP_DIR`、`PG_AGENT_OUTPUT_DIR`、`PG_AGENT_ENGINE_DATA` 也设在允许根目录内（否则默认输出/监控目录会被拒绝）。
+
 ## MCP 接入
 
 本机已接入 Qoder Desktop 与 Codex CLI，具体条目、serverId、启动脚本与排错见
@@ -327,10 +329,12 @@ Agent 侧新增 `--instance-id`/`PG_AGENT_INSTANCE_ID`（`/healthz.instanceId`�
 - **不伪造数据**：`TEMPLATE` 不补目标地址，失败原因原样保留；不宣称漏洞可利用性。
 - **源码按不可信输入处理**：路径归一化、拒绝绝对路径与 `..`；解压防 Zip Slip 与体积炸弹。
 - **最小权限**：不需要 PolicyGuard 账号；只依赖五个对接接口，可选 Token 由反代校验。
+- **路径沙箱（可选，v0.39.0）**：配置 `PG_AGENT_ALLOWED_ROOTS`/`--allowed-roots` 后，MCP/serve 工具只能读写允许根目录内的本地路径（含默认输出目录），越界拒绝 `PATH_NOT_ALLOWED`；未配置时保持向后兼容。
 - **审计**：每条结果保留 taskId、尝试次数、错误码、包路径；运行报告落盘。
 
 ## 已验证
 
+- 2026-12-22 harness/MCP 路径沙箱（v0.39.0）：新增 `policyguard_agent/path_guard.py`（`parse_allowed_roots`/`PathGuard`/`PathNotAllowed`）；`AgentConfig.allowed_roots` 读取 `PG_AGENT_ALLOWED_ROOTS`（os.pathsep 分隔多个根目录），`pg-agent mcp/serve --allowed-roots` 可覆盖；`ToolRegistry.call` 在调用工具前校验所有路径参数（`zip_path`/`source_path`/`vuln_path`/`defects_path`/`description_path`/`package_dir`/`run_dir`/`output_dir`/`dest_dir`/`out_path`/`defects_out`）以及隐式默认目录（`work_dir/packages`、`bindings_fragment.json`、`exports`、`config.output_dir`），解析 `~`/相对路径/`..`/符号链接后必须位于允许根目录内，否则返回 `{"ok": false, "error": {"type": "PathNotAllowed", "code": "PATH_NOT_ALLOWED", ...}}`；未配置时保持原有不受限行为。`pg_monitor`/`pg-agent doctor`/`/healthz` 增加 `pathSandbox: {enabled, allowedRoots}`；`examples/agent.env.example` 增加注释示例。新增 `tests/test_path_guard.py` 5 项（路径解析/前缀与 `..` 绕过拒绝/相对路径、`PG_AGENT_ALLOWED_ROOTS` 与 CLI 参数、允许与越界写、越界读/默认输出/zip 目录越界、未配置保持原行为）。Agent pytest **415 passed, 3 skipped**，mypy strict **80 源文件 0 错误**（Agent 38 + engine 42），系统 240 passed/1 warning 不变；版本 0.39.0。
 - 2026-12-22 LLM 配置自检命令 `pg-agent verify-llm`（v0.38.0）：新增 `policyguard_agent/verify_llm.py` 与 CLI 子命令 `verify-llm [--rounds 1-5] [--case all|supported_xss|unmapped_integer_overflow] [--out FILE] [--json]`——把真实 DeepSeek 复验固化为官方能力：内置有映射 XSS（CookieExample.java:111）与无映射 `integer_overflow`（XByteBuffer.java:288）两个 finding，调用 `analyze_policy` 并断言 LLM 实际响应（`mode` 为 `llm`/`llm-explanation`，`engine-fallback` 记为 `llm-fallback` 失败）、所有策略 `rule.type` 属于 `STRATEGY_TYPES` 白名单（否则 `unknown-rule-type`）、无映射用例 `generic_baseline=true`（否则 `missing-generic-baseline`）；未配置 `PG_AGENT_LLM_BASE_URL/MODEL` 或 `PG_AGENT_ANALYSIS_MODE=engine` 直接报错；输出 JSON 报告（含逐例耗时/mode/source/valid_rounds/stable/round_errors/rule_types/explanation，不含 API Key）与中文文本摘要，全部通过退出码 0、否则 1。新增 `tests/test_verify_llm.py` 6 项（假 OpenAI 兼容端点验证提示词 8 类类型名与 `Authorization` 透传、未知 `rule.type` 被校验门拒绝后仅解释回退基线、HTTP 500 回退 `engine-fallback` 判失败、返回策略含未知类型判失败、配置/rounds/case 校验、CLI 文本/JSON/`--out`/退出码）；真实 `deepseek-flash` 实测 `verify-llm --rounds 1 --json` 退出码 0：`supported_xss` 20.0s `mode=llm` `param_validate`+`rasp_hook` 有效 1/1、`unmapped_integer_overflow` 2.0s `mode=llm-explanation` `block_uri`+`rasp_hook` `generic_baseline=true` 有效 0/1；Agent pytest **410 passed, 3 skipped**，mypy strict **79 源文件 0 错误**（Agent 37 + engine 42），系统 240 passed/1 warning 不变；版本 0.38.0。
 - 2026-12-22 策略类型白名单：提示词约束 + 校验门拦截未知 `rule.type`（v0.37.0）：Agent `analysis.py::_build_prompt` 要求 1 显式限定 `rule.type` 仅限内置 8 类策略类型（`block_ip` / `block_uri` / `param_validate` / `header_validate` / `rate_limit` / `rasp_hook` / `response_filter` / `allowlist`，动态取自 `STRATEGY_TYPES`，不得自造或使用未列出的类型名），要求 3 说明未知 `rule.type` 会被校验门拒绝；Agent 与系统 0.5.7 的 `validator/integrity.py` 新增 `_check_rule_fields` 类型白名单校验（`rule.type not in STRATEGY_TYPES` → `SYNTAX_ERROR` `未知策略类型: <type>`，`validate_policy.integrity_passed=false`），`analysis._proposal_valid` 据此将该轮记为 `invalid-policy` 并回退基线/仅解释，系统委托校验与 `pg_validate_policy` 同步拦截。新增测试：Agent `tests/test_analysis.py` 1 项（LLM 返回 `xss_param_sanitize` 提案被拒 → `llm-explanation`、`valid_rounds=0`、`round_errors=['invalid-policy']`、保留基线，且提示词含 `rule.type 仅限内置策略类型` 与 8 类类型名）、Agent `tests/engine/test_acceptance.py` 1 项与系统 `tests/test_acceptance.py` 1 项（未知类型 → `SYNTAX_ERROR`）。真实 `deepseek-flash` 复验（env 文件配置）：XSS 1 轮 `param_validate`+`rasp_hook`（43.05s，valid 1/1）、3 轮 `param_validate`+`rasp_hook`（86.23s，valid 3/3，agreement 1，stable=false），无映射 `integer_overflow` 1 轮 `block_uri`+`rasp_hook`（5.94s，`generic_baseline=true`），均只含合法类型并通过校验；Agent pytest **404 passed, 3 skipped**，系统 0.5.7 **240 passed, 1 warning**，mypy strict **78 源文件 0 错误**；版本 0.37.0。
 - 2026-12-22 环境配置文件自动加载（v0.36.0）：新增 `policyguard_agent/env_file.py` 并在 `cli.main()` 启动时调用——支持 `PG_AGENT_ENV_FILE` 指定路径或默认文件（Linux/macOS `$XDG_CONFIG_HOME/policyguard/agent.env` 或 `~/.config/policyguard/agent.env`；Windows `%APPDATA%\PolicyGuard\agent.env`）；解析 `KEY=VALUE`（支持注释、`export ` 前缀、单双引号），仅加载 `PG_AGENT_*`/`POLICY_GUARD_*` 与代理变量 `NO_PROXY/HTTP_PROXY/HTTPS_PROXY`（含小写），**不覆盖已有进程环境变量**；POSIX 下文件权限含 group/other 位时向 stderr 警告 `chmod 600`；`PG_AGENT_ENV_FILE` 指向不存在文件时警告跳过，格式错误退出码 2。使用者可将 LLM/代理配置（如 `PG_AGENT_LLM_BASE_URL=https://api.deepseek.com/v1`、`PG_AGENT_LLM_MODEL=deepseek-flash`、`PG_AGENT_LLM_API_KEY`、`PG_AGENT_ANALYSIS_MODE/ROUNDS`、`NO_PROXY`、可选 `HTTPS_PROXY`）写入该文件一次，之后 `pg-agent serve/mcp/dsh/dsh-mcp` 等所有 CLI 与 harness MCP 启动自动加载，无需反复输入 Key；新增 `examples/agent.env.example` 模板；显式环境变量仍优先。新增 `tests/test_env_file.py` 6 项（解析/引号/注释/忽略非白名单/不覆盖已有 env、缺失或禁用文件、非法行/变量名、开放权限警告、`cli.main` 自动加载、XDG 默认路径）；Agent pytest **402 passed, 3 skipped**，mypy strict **78 源文件 0 错误**（Agent 36 + engine 42）；系统 0.5.7 239 passed/1 warning 不变；版本 0.36.0。
@@ -395,6 +399,7 @@ policyguard-agent/
     local_api.py     本地 HTTP API（pg-agent serve：5 契约接口 + /api/v1/run + /api/v1/analyze/policy + tools）
     analysis.py      策略分析核心（系统核心算法委托：0.5.7 基线 + 可选 LLM 提案/解释、多轮多数、校验门与回退）
     verify_llm.py    LLM 配置自检（pg-agent verify-llm：内置 XSS/无映射用例、类型白名单与回退断言）
+    path_guard.py    可选路径沙箱（PG_AGENT_ALLOWED_ROOTS / --allowed-roots）
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
@@ -410,7 +415,7 @@ policyguard-agent/
     stub.py          契约兼容的本地测试服务
     demo.py          离线自检
   policyguard_engine/ vendored PolicyGuard 0.5.7 引擎（scanning/generator/validator/renderers/patch_reports + assets）
-  tests/             410 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
+  tests/             415 项测试（tests/engine/ 为从系统迁移的 107 项纯引擎测试）
   scripts/           并发压测、soak、start-local-policyguard.sh、build_offline_bundle.sh、verify_analysis_stability.py、compare_static_vs_agent.py
   examples/          示例源码、缺陷集、MCP 配置
   docs/              验收记录、本地引擎与离线部署说明
