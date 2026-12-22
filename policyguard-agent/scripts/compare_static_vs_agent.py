@@ -51,9 +51,15 @@ from policyguard_agent.compare import (  # noqa: E402
     render_multi_markdown,
     select_samples,
 )
+from policyguard_agent.env_file import load_env_file  # noqa: E402
 
 
 def main() -> int:
+    try:
+        load_env_file()
+    except ValueError as exc:
+        print(f"环境配置文件错误：{exc}", file=sys.stderr)
+        return 2
     parser = argparse.ArgumentParser(description="Compare static rule-engine baseline and Agent analysis on the same inputs")
     parser.add_argument("--sample", choices=["all", "complex", "concurrency"], default="all",
                         help="Curated sample selection (default all = complex Arrow + concurrency Tomcat)")

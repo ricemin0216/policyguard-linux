@@ -334,7 +334,8 @@ def _engine_analysis(requested: str) -> JsonDict:
 
 def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[str],
                 errors: list[str], rounds: int, model: str, requested: str,
-                generic_baseline: bool = False) -> JsonDict:
+                generic_baseline: bool = False,
+                proposal_explanations: list[str | None] | None = None) -> JsonDict:
     explanation = _pick_explanation(explanations)
     analysis: JsonDict = {
         "engine": "agent",
@@ -348,6 +349,13 @@ def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[st
         analysis["generic_baseline"] = True
     if proposals:
         chosen, agreement = _majority(proposals)
+        chosen_key = _fingerprint(chosen)
+        paired = [
+            paired_explanation
+            for proposal, paired_explanation in zip(proposals, proposal_explanations or [])
+            if paired_explanation and _fingerprint(proposal) == chosen_key
+        ]
+        explanation = _pick_explanation(paired) or explanation
         analysis.update({
             "mode": "llm",
             "policy_source": "llm-majority" if agreement > 1 else "llm-proposal",
@@ -505,6 +513,7 @@ def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
     base_url, model, api_key = llm
     prompt = _build_prompt(_vuln_facts(vuln), baseline)
     proposals: list[Policy] = []
+    proposal_explanations: list[str | None] = []
     explanations: list[str] = []
     errors: list[str] = []
     for _ in range(rounds):
@@ -513,9 +522,11 @@ def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
             explanations.append(explanation)
         if proposal is not None:
             proposals.append(proposal)
+            proposal_explanations.append(explanation)
         if error is not None:
             errors.append(error)
-    return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested)
+    return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
+                       proposal_explanations=proposal_explanations)
 
 
 def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
@@ -555,6 +566,7 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
     base_url, model, api_key = llm
     prompt = _build_prompt(_finding_facts(scan, finding, vuln, source_context, generic_baseline), baseline)
     proposals: list[Policy] = []
+    proposal_explanations: list[str | None] = []
     explanations: list[str] = []
     errors: list[str] = []
     for _ in range(rounds):
@@ -563,10 +575,11 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
             explanations.append(explanation)
         if proposal is not None:
             proposals.append(proposal)
+            proposal_explanations.append(explanation)
         if error is not None:
             errors.append(error)
     return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
-                       generic_baseline=generic_baseline)
+                       generic_baseline=generic_baseline, proposal_explanations=proposal_explanations)
 
 
 def analyze_policy(payload: JsonDict) -> JsonDict:

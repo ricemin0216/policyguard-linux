@@ -282,6 +282,40 @@ def test_compare_project_samples_and_multi_markdown(monkeypatch, tmp_path):
     assert "| **合计** |" in markdown
 
 
+def test_compare_script_loads_agent_env_file(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    env_file = tmp_path / "agent.env"
+    env_file.write_text(
+        "PG_AGENT_LLM_BASE_URL=http://127.0.0.1:9/v1\n"
+        "PG_AGENT_LLM_MODEL=env-model\n"
+        "PG_AGENT_LLM_TIMEOUT_SECONDS=1\n",
+        encoding="utf-8",
+    )
+    env_file.chmod(0o600)
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("PG_AGENT_LLM_")
+        and key not in {"PG_AGENT_ANALYSIS_MODE", "PG_AGENT_ANALYSIS_ROUNDS", "PG_AGENT_ENV_FILE"}
+    }
+    env["PG_AGENT_ENV_FILE"] = str(env_file)
+    out = tmp_path / "report.json"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "compare_static_vs_agent.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "--cases", "sql_injection_query.json", "--rounds", "1", "--out", str(out)],
+        env=env, capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["llm_configured"] is True
+    assert report["model"] == "env-model"
+    assert report["base_url"] == "http://127.0.0.1:9/v1"
+    assert report["results"][0]["agent"]["mode"] == "engine-fallback"
+
+
 def test_curated_compare_samples_manifest_is_valid():
     samples_dir = Path(__file__).resolve().parents[1] / "examples" / "compare_samples"
     samples = load_sample_manifest(samples_dir)
