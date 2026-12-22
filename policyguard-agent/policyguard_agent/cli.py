@@ -218,6 +218,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("strategy-types", help="列出内置策略类型与漏洞类型到策略类型的映射（JSON）")
 
+    verify_llm = sub.add_parser(
+        "verify-llm", help="验证 LLM 配置与策略提案（内置有映射 XSS 与无映射 integer_overflow 用例）"
+    )
+    verify_llm.add_argument("--rounds", type=int, help="LLM 轮数 1-5，默认沿用 PG_AGENT_ANALYSIS_ROUNDS")
+    verify_llm.add_argument(
+        "--case", default="all",
+        help="用例：all、supported_xss 或 unmapped_integer_overflow（默认 all）",
+    )
+    verify_llm.add_argument("--out", help="可选：将完整 JSON 报告写入指定路径")
+    verify_llm.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     generate = sub.add_parser(
         "generate", help="由已确认漏洞生成策略 IR、执行校验并渲染配置（对应 /api/v1/policies/generate）"
     )
@@ -502,6 +513,20 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
 
         print(json.dumps(strategy_types(), ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "verify-llm":
+        from .verify_llm import render_verify_text, verify_llm
+
+        report = verify_llm(rounds=args.rounds, cases=args.case)
+        if args.out:
+            target_path = Path(args.out).expanduser()
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+        else:
+            print(render_verify_text(report))
+        return 0 if report.get("ok") is True else 1
 
     if args.command == "generate":
         from .policies import generate_policy_document
