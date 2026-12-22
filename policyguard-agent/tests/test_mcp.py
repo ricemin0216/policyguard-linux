@@ -29,7 +29,7 @@ def test_initialize_and_tools_list(stub, tmp_path):
         server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         listing = _last(out)
         names = {tool["name"] for tool in listing["result"]["tools"]}
-        assert {"pg_health", "pg_upload_project", "pg_create_task", "pg_download_package", "pg_advise"} <= names
+        assert {"pg_health", "pg_upload_project", "pg_create_task", "pg_download_package", "pg_advise", "pg_analyze_policy"} <= names
     finally:
         registry.close()
 

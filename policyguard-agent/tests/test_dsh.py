@@ -254,6 +254,7 @@ def test_dsh_http_api_and_mcp_proxy(tmp_path):
                 headers = {"Authorization": "Bearer secret-token", "X-Request-Id": "req-dsh-1"}
                 tools = client.get("/api/v1/dsh/tools", headers=headers).json()["tools"]
                 assert any(tool["name"] == "pg_scan_source" for tool in tools)
+                assert any(tool["name"] == "pg_analyze_policy" for tool in tools)
                 workers = client.get("/api/v1/dsh/workers", headers=headers).json()["workers"]
                 assert workers[0]["healthy"] is True
 
@@ -317,6 +318,7 @@ def test_dsh_http_api_and_mcp_proxy(tmp_path):
                 send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
                 listed_tools = read_for(2)["result"]["tools"]
                 assert any(tool["name"] == "pg_scan_source" for tool in listed_tools)
+                assert any(tool["name"] == "pg_analyze_policy" for tool in listed_tools)
                 send({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
                     "name": "pg_scan_source", "arguments": {"source_path": "/tmp/b.zip"}}})
                 called = read_for(3)

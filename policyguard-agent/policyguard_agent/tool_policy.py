@@ -39,6 +39,7 @@ SCOPE_BY_TOOL = {
     "pg_run": "task",
     "pg_plan_binding": "task",
     # outbound optional LLM call
+    "pg_analyze_policy": "llm",
     "pg_advise": "llm",
 }
 

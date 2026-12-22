@@ -1,4 +1,6 @@
 import json
+import os
+from pathlib import Path
 
 from policyguard_agent.config import AgentConfig
 from policyguard_agent.tools import ToolRegistry
@@ -145,3 +147,74 @@ def test_pg_advise_package_dir_uses_inspect_summary(monkeypatch, stub, tmp_path)
         assert "package" in seen and "summary" in seen
     finally:
         registry.close()
+
+def _analyze_policy_args():
+    return {
+        "kind": "finding",
+        "scan": {"project_id": "a" * 20, "target_base_url": "https://demo.internal",
+                 "target_status": "bound", "input_type": "source_scan"},
+        "finding": {"finding_id": "b" * 20, "vuln_type": "xss", "route": "/api/login", "method": "POST"},
+        "override": {}, "ttl_hours": 48,
+    }
+
+
+def test_pg_analyze_policy_tool_engine_and_validation(tmp_path, monkeypatch):
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_MODEL", "PG_AGENT_ANALYSIS_MODE", "PG_AGENT_LLM_PROFILES"):
+        monkeypatch.delenv(key, raising=False)
+    config = AgentConfig(engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "out")
+    registry = ToolRegistry(config, work_dir=tmp_path / "mcp")
+    try:
+        args = _analyze_policy_args()
+        result = registry.call("pg_analyze_policy", args)
+        assert result["ok"] is True
+        data = result["data"]
+        assert data["analysis"]["mode"] == "engine"
+        assert [rule["type"] for rule in data["policy"]["rules"]] == ["block_uri", "rasp_hook"]
+        assert data["policy"]["ttl_hours"] == 48
+
+        bad = registry.call("pg_analyze_policy", {"kind": "finding"})
+        assert bad["ok"] is False and bad["error"]["type"] == "ValueError"
+        bad_profile = registry.call("pg_analyze_policy", {**args, "llm_profile": "missing"})
+        assert bad_profile["ok"] is False and "llm_profile" in bad_profile["error"]["message"]
+
+        vuln_path = Path(__file__).resolve().parents[1] / "tests" / "engine" / "data" / "samples" / "vulns" / "sql_injection_query.json"
+        vuln = json.loads(vuln_path.read_text(encoding="utf-8"))
+        vuln_result = registry.call("pg_analyze_policy", {"kind": "vulnerability", "vuln": vuln})
+        assert vuln_result["ok"] is True
+        assert vuln_result["data"]["policy"]["policy_id"] == "POL-VULN-2026-0001"
+
+        unsupported = {**args, "finding": {**args["finding"], "vuln_type": "integer_overflow"}}
+        failed = registry.call("pg_analyze_policy", unsupported)
+        assert failed["ok"] is False
+        assert failed["error"]["type"] == "AnalysisFailure"
+        assert failed["error"]["code"] == "UNSUPPORTED_VULNERABILITY"
+    finally:
+        registry.close()
+
+
+def test_pg_analyze_policy_tool_with_llm_profile(tmp_path, monkeypatch):
+    from test_analysis import _llm_server
+
+    payload = _analyze_policy_args()
+    answer = json.dumps({"explanation": "工具解释：针对 /api/login 输出编码。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        base = os.environ["PG_AGENT_LLM_BASE_URL"]
+        monkeypatch.setenv("PG_AGENT_LLM_PROFILES", json.dumps({
+            "fast": {"base_url": base, "model": "tool-model"},
+        }))
+        monkeypatch.delenv("PG_AGENT_LLM_BASE_URL", raising=False)
+        monkeypatch.delenv("PG_AGENT_LLM_MODEL", raising=False)
+        monkeypatch.setenv("PG_AGENT_ANALYSIS_MODE", "auto")
+        config = AgentConfig(engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "out")
+        registry = ToolRegistry(config, work_dir=tmp_path / "mcp")
+        try:
+            result = registry.call("pg_analyze_policy", {**payload, "llm_profile": "fast", "rounds": 1})
+            assert result["ok"] is True
+            analysis = result["data"]["analysis"]
+            assert analysis["mode"] == "llm-explanation"
+            assert analysis["model"] == "tool-model"
+            assert analysis["explanation"] == "工具解释：针对 /api/login 输出编码。"
+            assert captured[0]["json"]["model"] == "tool-model"
+            assert captured[0]["auth"] is None
+        finally:
+            registry.close()

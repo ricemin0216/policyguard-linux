@@ -225,6 +225,27 @@ TOOL_SPECS: list[JsonDict] = [
         "inputSchema": _schema({}),
     },
     {
+        "name": "pg_analyze_policy",
+        "description": (
+            "策略分析核心（对应 /api/v1/analyze/policy）：对 finding 或已确认漏洞生成 0.5.7 规则引擎基线策略，"
+            "可选 OpenAI 兼容 LLM 提案/解释/多轮多数（PG_AGENT_LLM_PROFILES 白名单 llm_profile）；"
+            "无策略映射的候选 finding 在 LLM 激活时使用通用 draft 基线；不修改服务端、不自动部署。"
+        ),
+        "inputSchema": _schema(
+            {
+                "kind": {"type": "string", "enum": ["finding", "vulnerability"], "description": "可选；未提供时按 finding/vuln 推断"},
+                "scan": {"type": "object", "description": "finding 模式必填：project_id/target_base_url/target_status/input_type 等"},
+                "finding": {"type": "object", "description": "finding 模式必填：finding_id/vuln_type/file/line/route/method 等（可含 source_context）"},
+                "vuln": {"type": "object", "description": "vulnerability 模式必填：VulnRecord JSON"},
+                "override": {"type": "object", "description": "可选：finding 的 path/method 覆盖"},
+                "ttl_hours": {"type": "integer", "minimum": 1, "maximum": 168, "description": "可选，默认 72"},
+                "source_context": {"type": ["string", "object"], "description": "可选：有界源码片段（字符串或含 code/file/line/start_line/end_line 的对象）"},
+                "rounds": {"type": "integer", "minimum": 1, "maximum": 5, "description": "可选：LLM 轮数 1-5（默认 PG_AGENT_ANALYSIS_ROUNDS）"},
+                "llm_profile": {"type": "string", "minLength": 1, "description": "可选：PG_AGENT_LLM_PROFILES 白名单中的模型配置名"},
+            }
+        ),
+    },
+    {
         "name": "pg_evaluate",
         "description": (
             "对内置固化样本集执行策略生成率与校验准确率评估（只读本地计算，不修改数据、不调用服务）；"
@@ -372,7 +393,13 @@ class ToolRegistry:
                     "retryable": exc.retryable,
                 },
             }
-        except (ValueError, FileNotFoundError, OSError) as exc:
+        except ValueError as exc:
+            error: JsonDict = {"type": type(exc).__name__, "message": str(exc)}
+            code = getattr(exc, "code", None)
+            if isinstance(code, str) and code:
+                error["code"] = code
+            return {"ok": False, "tool": name, "error": error}
+        except (FileNotFoundError, OSError) as exc:
             return {"ok": False, "tool": name, "error": {"type": type(exc).__name__, "message": str(exc)}}
 
     # --------------------------------------------------------------- handlers
@@ -629,6 +656,15 @@ class ToolRegistry:
         from .evaluation import strategy_types
 
         return strategy_types()
+
+    def _tool_pg_analyze_policy(self, args: JsonDict) -> JsonDict:
+        from .analysis import analyze_policy
+
+        payload: JsonDict = {}
+        for key in ("kind", "scan", "finding", "vuln", "override", "ttl_hours", "source_context", "rounds", "llm_profile"):
+            if key in args and args[key] is not None:
+                payload[key] = args[key]
+        return analyze_policy(payload)
 
     def _tool_pg_evaluate(self, args: JsonDict) -> JsonDict:
         from .evaluation import evaluate_samples

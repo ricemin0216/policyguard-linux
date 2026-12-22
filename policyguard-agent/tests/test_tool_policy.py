@@ -100,6 +100,7 @@ def test_readonly_profile_blocks_task_scan_and_llm_tools(tmp_path):
             ("pg_run", "task"),
             ("pg_scan_source", "scan"),
             ("pg_advise", "llm"),
+            ("pg_analyze_policy", "llm"),
         ):
             result = registry.call(tool, {})
             assert result["ok"] is False, tool
