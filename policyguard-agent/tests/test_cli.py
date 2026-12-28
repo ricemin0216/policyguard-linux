@@ -48,3 +48,8 @@ def test_cli_demo_package_includes_visual_report(tmp_path, capsys):
     assert "防护分析报告" in html
     assert "stub-demo" in html
     assert "离线 stub 演示包" in html
+    pdf_path = package / "防护报告.pdf"
+    assert pdf_path.is_file()
+    pdf = pdf_path.read_bytes()
+    assert pdf.startswith(b"%PDF-")
+    assert pdf.rstrip().endswith(b"%%EOF")

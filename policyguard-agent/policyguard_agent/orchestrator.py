@@ -19,7 +19,7 @@ from .config import AgentConfig
 from .errors import PolicyGuardError, TransportError, classify_failure
 from .ledger import Ledger, run_key
 from .models import Defect, RunSummary, TaskOutcome
-from .package import inspect_package, safe_extract
+from .package import augment_package_zip, inspect_package, safe_extract, write_package_pdf
 from .report import write_report
 from .type_aliases import JsonDict
 
@@ -335,12 +335,20 @@ class Orchestrator:
         zip_path = root / "packages" / f"{task_id}.zip"
         report_path = None
         visual_report_path = None
+        visual_report_pdf_path = None
         try:
             self.client.download_package(task_id, zip_path)
+            augment_package_zip(zip_path)
             safe_extract(zip_path, package_dir)
+            try:
+                if not (package_dir / "防护报告.pdf").is_file():
+                    write_package_pdf(package_dir)
+            except Exception as exc:
+                logger.warning("package PDF generation failed for %s: %s", defect.defect_id, exc)
             info = inspect_package(package_dir)
             report_path = info.get("reportPath")
             visual_report_path = info.get("visualReportPath")
+            visual_report_pdf_path = info.get("visualReportPdfPath")
         except Exception as exc:
             logger.warning("package collection failed for %s: %s", defect.defect_id, exc)
             outcome = TaskOutcome(
@@ -372,6 +380,7 @@ class Orchestrator:
             package_dir=str(package_dir),
             report_path=report_path,
             visual_report_path=visual_report_path,
+            visual_report_pdf_path=visual_report_pdf_path,
             attempts=attempts,
             approval_required=approval,
         )

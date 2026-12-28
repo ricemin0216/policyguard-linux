@@ -18,10 +18,10 @@
 | `pg_run` | 批量编排：上传源码、按缺陷清单创建任务、轮询、取包并生成报告（无目标地址时为 TEMPLATE） |
 | `pg_scan_source` | 本地静态扫描源码 ZIP/目录，返回候选发现（`candidate`，可导出 defects 供 `pg_run` 使用；需 semgrep-core） |
 | `pg_upload_project` / `pg_create_task` / `pg_task_status` / `pg_cancel_task` | 单缺陷异步流程：上传源码、创建任务、轮询状态、取消未完成任务 |
-| `pg_download_package` / `pg_inspect_package` / `pg_plan_binding` | 下载并安全解压交付包、只读检查包、生成本地 `bindings.json` 片段（不修改服务端） |
+| `pg_download_package` / `pg_inspect_package` / `pg_plan_binding` | 下载并安全解压交付包（自动补齐 `防护报告.pdf`，Agent 原生 PDF）、只读检查包（返回 `visualReportPath`/`visualReportPdfPath`）、生成本地 `bindings.json` 片段（不修改服务端） |
 | `pg_generate_policy` / `pg_validate_policy` / `pg_render_policy` / `pg_export_policy` | 已确认漏洞/策略 IR 的生成、校验、渲染（modsecurity/apisix/openrasp/abstract）与 Word 报告导出 |
 | `pg_strategy_types` / `pg_evaluate` | 8 类策略类型与漏洞映射；内置 131+113 固化样本评估 |
-| `pg_analyze_policy` | 对 finding/vulnerability 执行策略分析核心：0.5.7 规则引擎基线 + 可选 LLM 提案/解释/多轮多数/校验门/回退（无映射 finding 可用通用 draft 基线；需 LLM 或 `llm_profile`） |
+| `pg_analyze_policy` | 对 finding/vulnerability 执行策略分析核心：0.5.7 规则引擎基线 + 可选 LLM 提案/解释/多轮多数/校验门/回退（无映射 finding 可用通用 draft 基线；需 LLM 或 `llm_profile`）；可选 `visual_report_out`/`pdf_report_out` 写出 PPT 风格 HTML 与 Agent 原生 PDF（结果附 `visualReport`/`visualReportPdf`，可在 harness 内直接打开/下载，无需浏览器打印） |
 | `pg_monitor` / `pg_runs` / `pg_run_report` | 只读监控快照、运行历史列表、单次运行完整报告 |
 | `pg_advise` | 可选调用已配置 OpenAI 兼容 LLM 审核运行摘要/交付包，仅返回提示（`advisoryOnly`） |
 
@@ -46,7 +46,7 @@
    - `FAILED`/`ERROR`：保留 `errorKind`、错误信息与建议；`UNSUPPORTED_*` 等永久失败不要盲目重试，结构化/输入错误提示用户修正。
    - `CANCELED`：记录状态，不当作成功。
 7. **策略分析/模型审核**：
-   - 需要解释“为什么这样生成策略/是否有更窄替代规则”时，可调用 `pg_analyze_policy` 并如实报告 `analysis.mode`（`engine`/`llm`/`llm-explanation`/`engine-fallback`）、`policy_source`、`valid_rounds`、`round_errors`、`generic_baseline`；`fallback`/基线条目不得说成智能体提案；`rule.type` 仅限 8 类内置策略类型。
+   - 需要解释“为什么这样生成策略/是否有更窄替代规则”时，可调用 `pg_analyze_policy` 并如实报告 `analysis.mode`（`engine`/`llm`/`llm-explanation`/`engine-fallback`）、`policy_source`、`valid_rounds`、`round_errors`、`generic_baseline`；`fallback`/基线条目不得说成智能体提案；`rule.type` 仅限 8 类内置策略类型。需要可视化交付时传 `visual_report_out`/`pdf_report_out`（受路径沙箱约束），返回的报告路径/PDF 可直接在 harness 内打开或下载，不要让用户再在浏览器中打印 HTML 导出。
    - 仅当用户要求时调用 `pg_advise`（参数 `run_dir`、`package_dir` 或 `summary` 三选一）；结果 `advisoryOnly` 只是提示，不得当作事实、审批结论或任务状态；调用失败不影响主流程。
 8. **LLM 配置问题**：遇到 `pg_analyze_policy` 返回未配置 LLM 或回退，提醒用户检查 `agent.env`/`PG_AGENT_LLM_*` 并运行 `pg-agent verify-llm --rounds 1`；不要索取或回显 API Key。
 9. **需要 CLI 能力时**：如 HTTP MCP `/mcp`、DSH 调度（`pg-agent dsh`/`dsh-mcp`）、`verify-llm`、`doctor` 或大项目扫描调参，可在 shell 真实执行 `pg-agent` 命令并读取真实退出码与输出；不要假装执行了 CLI。

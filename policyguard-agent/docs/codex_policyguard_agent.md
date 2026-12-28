@@ -21,10 +21,10 @@
 | `pg_run` | 批量编排：上传源码、按缺陷清单创建任务、轮询、取包并生成报告 |
 | `pg_scan_source` | 本地静态扫描源码 ZIP/目录，返回候选发现（`candidate`，可导出 defects 给 `pg_run`；需 semgrep-core） |
 | `pg_upload_project` / `pg_create_task` / `pg_task_status` / `pg_cancel_task` | 单缺陷异步流程：上传、创建、轮询、取消 |
-| `pg_download_package` / `pg_inspect_package` / `pg_plan_binding` | 下载并安全解压交付包、只读检查、生成本地 `bindings.json` 片段 |
+| `pg_download_package` / `pg_inspect_package` / `pg_plan_binding` | 下载并安全解压交付包（自动补齐 `防护报告.pdf`，Agent 原生 PDF）、只读检查（返回 `visualReportPath`/`visualReportPdfPath`）、生成本地 `bindings.json` 片段 |
 | `pg_generate_policy` / `pg_validate_policy` / `pg_render_policy` / `pg_export_policy` | 策略生成、校验、渲染与 Word 报告导出 |
 | `pg_strategy_types` / `pg_evaluate` | 8 类策略类型与漏洞映射；内置固化样本评估 |
-| `pg_analyze_policy` | 策略分析核心：0.5.7 规则引擎基线 + 可选 LLM 提案/解释/多轮多数/校验门/回退（支持 `llm_profile`） |
+| `pg_analyze_policy` | 策略分析核心：0.5.7 规则引擎基线 + 可选 LLM 提案/解释/多轮多数/校验门/回退（支持 `llm_profile`）；可选 `visual_report_out`/`pdf_report_out` 写出 PPT 风格 HTML 与 Agent 原生 PDF（结果附 `visualReport`/`visualReportPdf`，harness 内直接打开/下载，无需浏览器打印） |
 | `pg_monitor` / `pg_runs` / `pg_run_report` | 监控快照、运行历史、单次运行报告 |
 | `pg_advise` | 可选调用 OpenAI 兼容 LLM 审核运行摘要/交付包，仅返回提示（`advisoryOnly`） |
 
@@ -46,7 +46,7 @@
    - `FAILED`/`ERROR`：保留 `errorKind`、错误信息与建议；`UNSUPPORTED_*` 等永久失败不盲目重试，输入/结构错误提示用户修正。
    - `CANCELED`：记录状态，不当作成功。
 7. **策略分析/模型审核**：
-   - 需要说明策略依据/替代规则时可调用 `pg_analyze_policy`，如实报告 `analysis.mode`（`engine`/`llm`/`llm-explanation`/`engine-fallback`）、`policy_source`、`valid_rounds`、`round_errors`、`generic_baseline`；回退/基线条目不得说成智能体提案；`rule.type` 仅限 8 类内置策略类型。
+   - 需要说明策略依据/替代规则时可调用 `pg_analyze_policy`，如实报告 `analysis.mode`（`engine`/`llm`/`llm-explanation`/`engine-fallback`）、`policy_source`、`valid_rounds`、`round_errors`、`generic_baseline`；回退/基线条目不得说成智能体提案；`rule.type` 仅限 8 类内置策略类型。需要可视化交付时传 `visual_report_out`/`pdf_report_out`（受路径沙箱约束），返回的 HTML/PDF 路径可直接在 harness 内打开或下载，不要让用户再在浏览器中打印 HTML 导出。
    - 仅当用户要求时调用 `pg_advise`（`run_dir`、`package_dir` 或 `summary` 三选一）；`advisoryOnly` 只是提示，不得当作事实、审批结论或任务状态。
 8. **需要大规模自动化或 CLI 能力**：可在 shell 中真实执行，例如：
 

@@ -235,7 +235,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     analyze = sub.add_parser(
         "analyze",
-        help="策略分析核心：输出 Harness/智能体思考过程，并生成 PPT 风格可视化分析报告 HTML（对应 /api/v1/analyze/policy）",
+        help="策略分析核心：输出 Harness/智能体思考过程，并生成 PPT 风格可视化分析报告 HTML 与 Agent 原生 PDF（对应 /api/v1/analyze/policy）",
     )
     analyze.add_argument(
         "--input",
@@ -254,6 +254,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="可选：PPT 风格可视化报告 HTML 输出路径（默认与 --out 同名的 .html，否则 exports/防护报告.html）",
     )
     analyze.add_argument("--no-visual-report", action="store_true", help="不生成可视化报告 HTML")
+    analyze.add_argument(
+        "--pdf-report-out", dest="pdf_report_out",
+        help="可选：原生 PDF 报告输出路径（Agent 直接生成，可在 harness 内打开/下载；默认与可视化报告同名的 .pdf，否则 exports/防护报告.pdf）",
+    )
+    analyze.add_argument("--no-pdf-report", action="store_true", help="不生成原生 PDF 报告")
     analyze.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
     generate = sub.add_parser(
@@ -559,7 +564,8 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME
 
         from .analysis import AnalysisFailure, analyze_policy
-        from .analysis_report import analysis_visual_report, render_analysis_text
+        from .analysis_report import analysis_pdf, analysis_visual_report, render_analysis_text
+        from .report_pdf import VISUAL_REPORT_PDF_FILENAME
 
         if bool(args.input) == bool(args.vuln):
             raise ValueError("请提供 --input 或 --vuln（二选一）")
@@ -600,6 +606,17 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             visual_path.parent.mkdir(parents=True, exist_ok=True)
             visual_path.write_text(analysis_visual_report(request_payload, result), encoding="utf-8", newline="\n")
             output["visualReportPath"] = str(visual_path)
+        pdf_path: Path | None = None
+        if not args.no_pdf_report:
+            if args.pdf_report_out:
+                pdf_path = Path(args.pdf_report_out).expanduser()
+            elif visual_path is not None:
+                pdf_path = visual_path.with_suffix(".pdf")
+            else:
+                pdf_path = Path("exports") / VISUAL_REPORT_PDF_FILENAME
+            pdf_path.parent.mkdir(parents=True, exist_ok=True)
+            pdf_path.write_bytes(analysis_pdf(request_payload, result))
+            output["visualReportPdfPath"] = str(pdf_path)
         if args.out:
             target_path = Path(args.out).expanduser()
             target_path.parent.mkdir(parents=True, exist_ok=True)
@@ -609,7 +626,9 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         else:
             print(render_analysis_text(result))
             if visual_path is not None:
-                print(f"可视化报告：{visual_path}（浏览器打开，可打印/导出 PDF）")
+                print(f"可视化报告：{visual_path}（PPT 风格单页 HTML）")
+            if pdf_path is not None:
+                print(f"PDF 报告：{pdf_path}（Agent 原生生成，可在 harness 内直接打开/下载）")
             if args.out:
                 print(f"结果已写入：{args.out}")
         return 0

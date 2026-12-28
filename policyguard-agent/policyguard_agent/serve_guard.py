@@ -45,6 +45,7 @@ def route_bucket(method: str, path: str) -> str:
     if method == "POST" and path in (
         "/api/v1/analyze/policy",
         "/api/v1/analyze/policy/visual-report",
+        "/api/v1/analyze/policy/visual-report.pdf",
         "/api/v1/code/patches",
         "/api/v1/evaluate",
         "/api/v1/policies/export",

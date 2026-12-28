@@ -26,7 +26,7 @@ from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, TextIO, cast
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from policyguard_engine.core import code_workflow
 from policyguard_engine.core.patch_reports import REPORT_FILENAME
@@ -40,17 +40,21 @@ from .local_workflow import (
     WorkflowError,
     finding_artifact,
     finding_visual_report,
+    finding_visual_report_pdf,
     generate_patch,
     list_revisions,
     revision_download,
     revision_report,
     revision_visual_report,
+    revision_visual_report_pdf,
     scan_code,
 )
 from .models import load_defects
 from .multipart import parse_multipart as _parse_multipart
 from .multipart import parse_multipart_lists as _parse_multipart_all
 from .orchestrator import Orchestrator
+from .package import augment_package_zip
+from .report_pdf import PDF_MEDIA_TYPE, VISUAL_REPORT_PDF_FILENAME
 from .scan_scheduler import ScanQueueTimeout, ScanScheduler
 from .serve_guard import ServeGuard
 from .type_aliases import JsonDict
@@ -278,6 +282,7 @@ class _Handler(BaseHTTPRequestHandler):
             if action == "package":
                 dest = self.state.work_dir / "packages" / f"{task_id}.zip"
                 self.state.client.download_package(task_id, dest)
+                augment_package_zip(dest)
                 self._send(200, dest.read_bytes(), "application/zip")
                 return
         if self._get_code(parts):
@@ -304,12 +309,20 @@ class _Handler(BaseHTTPRequestHandler):
             html = revision_visual_report(project_id, revision)
             self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
             return True
-        if len(parts) == 10 and parts[7] == "findings" and parts[9] in ("report", "download", "visual-report"):
+        if len(parts) == 8 and parts[7] == "visual-report.pdf":
+            self._send_pdf(revision_visual_report_pdf(project_id, revision))
+            return True
+        if len(parts) == 10 and parts[7] == "findings" and parts[9] in (
+            "report", "download", "visual-report", "visual-report.pdf"
+        ):
             finding_id = unquote(parts[8])
             artifact = parts[9]
             if artifact == "visual-report":
                 html = finding_visual_report(project_id, revision, finding_id)
                 self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
+                return True
+            if artifact == "visual-report.pdf":
+                self._send_pdf(finding_visual_report_pdf(project_id, revision, finding_id))
                 return True
             path = finding_artifact(project_id, revision, finding_id, artifact)
             if artifact == "report":
@@ -322,6 +335,18 @@ class _Handler(BaseHTTPRequestHandler):
     def _visual_headers(self) -> dict[str, str]:
         return {"Content-Disposition":
                 "inline; filename=\"visual-report.html\"; filename*=UTF-8''" + quote(VISUAL_REPORT_FILENAME)}
+
+    def _download_requested(self) -> bool:
+        values = parse_qs(urlparse(self.path).query).get("download") or []
+        return any(value.strip().lower() in {"1", "true", "yes", "on"} for value in values)
+
+    def _send_pdf(self, content: bytes) -> None:
+        kind = "attachment" if self._download_requested() else "inline"
+        disposition = (
+            f'{kind}; filename="visual-report.pdf"; '
+            f"filename*=UTF-8''{quote(VISUAL_REPORT_PDF_FILENAME)}"
+        )
+        self._send(200, content, PDF_MEDIA_TYPE, headers={"Content-Disposition": disposition})
 
     def _post(self) -> None:
         path = urlparse(self.path).path.rstrip("/") or "/"
@@ -348,6 +373,9 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/v1/analyze/policy/visual-report":
             self._analyze_policy_visual()
+            return
+        if path == "/api/v1/analyze/policy/visual-report.pdf":
+            self._analyze_policy_visual_pdf()
             return
         if path == "/api/v1/evaluate":
             from .evaluation import evaluate_samples
@@ -529,6 +557,22 @@ class _Handler(BaseHTTPRequestHandler):
             raise ApiError(422, str(exc)) from exc
         html = analysis_visual_report(payload, result)
         self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
+
+    def _analyze_policy_visual_pdf(self) -> None:
+        from .analysis import AnalysisFailure, analyze_policy
+        from .analysis_report import analysis_pdf
+
+        payload = self._read_json()
+        if not isinstance(payload, dict):
+            raise ApiError(422, "a JSON object is required")
+        try:
+            result = analyze_policy(payload)
+        except AnalysisFailure as exc:
+            self._json(422, {"message": exc.message, "code": exc.code})
+            return
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        self._send_pdf(analysis_pdf(payload, result))
 
     def _policies_export(self) -> None:
         from .policies import DOCX_MEDIA_TYPE, build_policy_docx

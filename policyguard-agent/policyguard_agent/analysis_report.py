@@ -173,8 +173,7 @@ def analysis_item(payload: JsonDict, result: JsonDict) -> tuple[JsonDict, str]:
     return _finding_item(payload, result)
 
 
-def analysis_visual_report(payload: JsonDict, result: JsonDict) -> str:
-    """Render one analyze result as the self-contained printable PPT-style HTML report."""
+def _analysis_wrapper(payload: JsonDict, result: JsonDict) -> JsonDict:
     item, project_name = analysis_item(payload, result)
     analysis = _as_dict(result.get("analysis"))
     warnings = [
@@ -193,9 +192,9 @@ def analysis_visual_report(payload: JsonDict, result: JsonDict) -> str:
         )
     warnings.append(
         "部署前需在目标产品验证配置加载、实际拦截效果与正常业务影响；"
-        "HTML 可在浏览器中打印/另存为 PDF。"
+        "可视化报告同时提供 HTML 与 Agent 原生生成的 PDF，可在 harness 内直接打开或下载，无需浏览器打印。"
     )
-    wrapper: JsonDict = {
+    return {
         "project_name": project_name,
         "revision": _ANALYSIS_REVISION,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -204,7 +203,18 @@ def analysis_visual_report(payload: JsonDict, result: JsonDict) -> str:
         "warnings": warnings,
         "combined_validation": item.get("validation") or {},
     }
-    return visual_report_html(wrapper)
+
+
+def analysis_visual_report(payload: JsonDict, result: JsonDict) -> str:
+    """Render one analyze result as the self-contained printable PPT-style HTML report."""
+    return visual_report_html(_analysis_wrapper(payload, result))
+
+
+def analysis_pdf(payload: JsonDict, result: JsonDict) -> bytes:
+    """Render one analyze result as a native PDF (same slide content as the HTML report)."""
+    from .report_pdf import visual_report_pdf
+
+    return visual_report_pdf(_analysis_wrapper(payload, result))
 
 
 def _clip_line(value: object, limit: int = 320) -> str:

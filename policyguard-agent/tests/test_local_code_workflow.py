@@ -253,6 +253,52 @@ def test_visual_report_endpoints_serve_html_and_legacy_fallback(api):
     assert missing_revision.status_code == 404
 
 
+def test_visual_report_pdf_endpoints_open_download_and_legacy_fallback(api):
+    client, tmp_path = api
+    scan = _scan_source(client, tmp_path).json()
+    generation = scan["generation"]
+    revision = generation["revision"]
+    project_id = scan["project_id"]
+    item = generation["policies"][0]
+    base = f"/api/v1/code/projects/{project_id}/revisions/{revision}"
+    assert generation["visual_report_pdf_url"] == base + "/visual-report.pdf"
+    assert item["visual_report_pdf_url"] == base + f"/findings/{item['finding_id']}/visual-report.pdf"
+
+    folder = tmp_path / "engine" / "projects" / project_id
+    assert (folder / f"{revision}.pdf").is_file()
+    assert (folder / revision / f"{item['finding_id']}.pdf").is_file()
+
+    opened = client.get(generation["visual_report_pdf_url"])
+    assert opened.status_code == 200
+    assert opened.headers["content-type"] == "application/pdf"
+    disposition = opened.headers["content-disposition"]
+    assert disposition.startswith('inline; filename="visual-report.pdf"')
+    assert "filename*=UTF-8''%E9%98%B2%E6%8A%A4%E6%8A%A5%E5%91%8A.pdf" in disposition
+    assert opened.content.startswith(b"%PDF-")
+
+    download = client.get(generation["visual_report_pdf_url"] + "?download=1")
+    assert download.status_code == 200
+    assert download.headers["content-disposition"].startswith('attachment; filename="visual-report.pdf"')
+    assert download.content.startswith(b"%PDF-")
+
+    finding_pdf = client.get(item["visual_report_pdf_url"])
+    assert finding_pdf.status_code == 200
+    assert finding_pdf.headers["content-type"] == "application/pdf"
+    assert finding_pdf.content.startswith(b"%PDF-")
+
+    (folder / f"{revision}.pdf").unlink()
+    (folder / revision / f"{item['finding_id']}.pdf").unlink()
+    legacy = client.get(generation["visual_report_pdf_url"])
+    assert legacy.status_code == 200 and legacy.content.startswith(b"%PDF-")
+    legacy_finding = client.get(item["visual_report_pdf_url"])
+    assert legacy_finding.status_code == 200 and legacy_finding.content.startswith(b"%PDF-")
+
+    assert client.get(base + "/findings/" + "x" * 20 + "/visual-report.pdf").status_code == 404
+    assert client.get(base + "/findings/bad.id/visual-report.pdf").status_code == 422
+    missing = client.get(f"/api/v1/code/projects/{project_id}/revisions/r0009-deadbeef/visual-report.pdf")
+    assert missing.status_code == 404
+
+
 def test_revision_policies_include_thinking_and_visual_report(api):
     client, tmp_path = api
     scan = _scan_source(client, tmp_path).json()

@@ -40,9 +40,26 @@ def test_analysis_visual_report_vulnerability_engine_mode():
     for needle in (
         "防护分析报告", "策略分析", "VULN-2026-0001", "POL-VULN-2026-0001",
         "思考过程", "Harness 编排 4 步", "智能体 · 规则基线", "规则基线（未调用 LLM）",
-        "未附带源码上下文", "单条策略分析结果", "打印 / 导出 PDF",
+        "未附带源码上下文", "单条策略分析结果", "打印 / 导出 PDF", "Agent 原生生成的 PDF",
     ):
         assert needle in html, needle
+
+
+def test_analysis_pdf_native_output():
+    from policyguard_agent.analysis_report import analysis_pdf
+
+    payload = {"kind": "vulnerability", "vuln": _vuln()}
+    result = analyze_policy(payload)
+    content = analysis_pdf(payload, result)
+    assert content.startswith(b"%PDF-")
+    assert content.rstrip().endswith(b"%%EOF")
+    assert len(content) > 8000
+
+    finding_payload = _finding_payload()
+    finding_result = analyze_policy(finding_payload)
+    finding_pdf = analysis_pdf(finding_payload, finding_result)
+    assert finding_pdf.startswith(b"%PDF-")
+    assert len(finding_pdf) > 8000
 
 
 def test_analysis_visual_report_finding_with_source_context():
@@ -141,18 +158,23 @@ def test_cli_analyze_vuln_writes_json_and_visual_html(tmp_path, capsys):
     assert main(["analyze", "--vuln", str(VULN_SAMPLE), "--out", str(out)]) == 0
     stdout = capsys.readouterr().out
     html_path = out.with_suffix(".html")
+    pdf_path = out.with_suffix(".pdf")
     assert "策略编号：POL-VULN-2026-0001 规则数：5" in stdout
     assert "分析模式：规则基线（未调用 LLM）（engine）" in stdout
     assert "思考过程（Harness 编排 4 步 · 智能体推理 0 步）：" in stdout
     assert "1. [Harness] 接收分析请求" in stdout
     assert f"可视化报告：{html_path}" in stdout
+    assert f"PDF 报告：{pdf_path}" in stdout
     assert f"结果已写入：{out}" in stdout
     output = json.loads(out.read_text(encoding="utf-8"))
     assert output["visualReportPath"] == str(html_path)
-    assert set(output) == {"policy", "analysis", "visualReportPath"}
+    assert output["visualReportPdfPath"] == str(pdf_path)
+    assert set(output) == {"policy", "analysis", "visualReportPath", "visualReportPdfPath"}
     assert output["analysis"]["mode"] == "engine"
     html = html_path.read_text(encoding="utf-8")
     assert "思考过程" in html and "智能体 · 规则基线" in html and "POL-VULN-2026-0001" in html
+    pdf = pdf_path.read_bytes()
+    assert pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF")
 
 
 def test_cli_analyze_finding_input_with_source_context_and_json(tmp_path, capsys):
@@ -172,22 +194,55 @@ def test_cli_analyze_finding_input_with_source_context_and_json(tmp_path, capsys
     assert output["analysis"]["mode"] == "engine"
     assert output["policy"]["ttl_hours"] == 48
     assert output["visualReportPath"] == str(visual)
+    pdf_path = visual.with_suffix(".pdf")
+    assert output["visualReportPdfPath"] == str(pdf_path)
     html = visual.read_text(encoding="utf-8")
     assert "db.execute(user)" in html and "命中行" in html and "思考过程" in html
+    assert pdf_path.read_bytes().startswith(b"%PDF-")
 
 
 def test_cli_analyze_default_visual_report_and_no_visual_flag(tmp_path, capsys, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    assert main(["analyze", "--vuln", str(VULN_SAMPLE), "--no-visual-report"]) == 0
-    assert "可视化报告：" not in capsys.readouterr().out
+    assert main(["analyze", "--vuln", str(VULN_SAMPLE), "--no-visual-report", "--no-pdf-report"]) == 0
+    stdout = capsys.readouterr().out
+    assert "可视化报告：" not in stdout and "PDF 报告：" not in stdout
     assert not (tmp_path / "exports").exists()
+
+    assert main(["analyze", "--vuln", str(VULN_SAMPLE), "--no-visual-report"]) == 0
+    stdout = capsys.readouterr().out
+    default_pdf = tmp_path / "exports" / "防护报告.pdf"
+    assert default_pdf.is_file() and default_pdf.read_bytes().startswith(b"%PDF-")
+    assert "可视化报告：" not in stdout
+    assert f"PDF 报告：{Path('exports') / '防护报告.pdf'}" in stdout
+    assert not (tmp_path / "exports" / "防护报告.html").exists()
 
     assert main(["analyze", "--vuln", str(VULN_SAMPLE)]) == 0
     stdout = capsys.readouterr().out
     default_html = tmp_path / "exports" / "防护报告.html"
     assert default_html.is_file()
+    assert default_pdf.is_file()
     assert f"可视化报告：{Path('exports') / '防护报告.html'}" in stdout
+    assert f"PDF 报告：{Path('exports') / '防护报告.pdf'}" in stdout
     assert "思考过程" in default_html.read_text(encoding="utf-8")
+
+
+def test_cli_analyze_custom_pdf_path_and_no_pdf_flag(tmp_path, capsys, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    custom = tmp_path / "out" / "vuln-report.pdf"
+    assert main([
+        "analyze", "--vuln", str(VULN_SAMPLE), "--pdf-report-out", str(custom), "--no-visual-report",
+    ]) == 0
+    stdout = capsys.readouterr().out
+    assert f"PDF 报告：{custom}" in stdout
+    assert custom.is_file() and custom.read_bytes().startswith(b"%PDF-")
+    assert not (tmp_path / "exports").exists()
+
+    out = tmp_path / "only.json"
+    assert main(["analyze", "--vuln", str(VULN_SAMPLE), "--out", str(out), "--no-pdf-report"]) == 0
+    output = json.loads(out.read_text(encoding="utf-8"))
+    assert "visualReportPdfPath" not in output
+    assert output["visualReportPath"] == str(out.with_suffix(".html"))
+    assert not out.with_suffix(".pdf").exists()
 
 
 def test_cli_analyze_errors(tmp_path, capsys):
@@ -210,6 +265,6 @@ def test_cli_analyze_errors(tmp_path, capsys):
     payload["finding"] = {**payload["finding"], "vuln_type": "integer_overflow"}
     unsupported = tmp_path / "unsupported.json"
     unsupported.write_text(json.dumps(payload), encoding="utf-8")
-    assert main(["analyze", "--input", str(unsupported), "--no-visual-report"]) == 1
+    assert main(["analyze", "--input", str(unsupported), "--no-visual-report", "--no-pdf-report"]) == 1
     err = capsys.readouterr().err
     assert "分析失败：UNSUPPORTED_VULNERABILITY" in err

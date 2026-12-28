@@ -23,6 +23,7 @@ from policyguard_engine.models.integration import IntegrationError
 from policyguard_engine.scanning import discover_core
 
 from .errors import PolicyGuardError
+from .package import augment_package_zip
 from .type_aliases import JsonDict
 
 if TYPE_CHECKING:
@@ -118,6 +119,7 @@ class LocalEngineClient:
         tmp = dest.with_suffix(dest.suffix + ".part")
         shutil.copyfile(source, tmp)
         tmp.replace(dest)
+        augment_package_zip(dest)
         return dest
 
     def cancel_task(self, task_id: str) -> JsonDict:

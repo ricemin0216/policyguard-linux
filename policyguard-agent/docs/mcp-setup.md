@@ -138,9 +138,9 @@ curl -s -N -X POST http://127.0.0.1:27100/mcp \
 | --- | --- |
 | 服务/监控 | `pg_health`、`pg_monitor`、`pg_runs`、`pg_run_report` |
 | 批量编排/扫描 | `pg_run`（批量上传-创建-轮询-取包-报告）、`pg_scan_source`（本地静态扫描，候选发现） |
-| 单缺陷流程 | `pg_upload_project`、`pg_create_task`、`pg_task_status`、`pg_cancel_task`、`pg_download_package`、`pg_inspect_package`、`pg_plan_binding` |
+| 单缺陷流程 | `pg_upload_project`、`pg_create_task`、`pg_task_status`、`pg_cancel_task`、`pg_download_package`（自动补齐 `防护报告.pdf`）、`pg_inspect_package`（返回 `visualReportPath`/`visualReportPdfPath`）、`pg_plan_binding` |
 | 策略能力 | `pg_generate_policy`、`pg_validate_policy`、`pg_render_policy`、`pg_export_policy`、`pg_strategy_types`、`pg_evaluate` |
-| 策略分析/LLM | `pg_analyze_policy`（0.5.7 基线 + 可选 LLM 提案/解释/多轮/回退）、`pg_advise`（可选 LLM 审核摘要/交付包，`advisoryOnly`） |
+| 策略分析/LLM | `pg_analyze_policy`（0.5.7 基线 + 可选 LLM 提案/解释/多轮/回退；`visual_report_out`/`pdf_report_out` 写出 PPT 风格 HTML 与 Agent 原生 PDF，harness 内直接打开/下载，无需浏览器打印）、`pg_advise`（可选 LLM 审核摘要/交付包，`advisoryOnly`） |
 
 只生成临时防护配置与报告，不自动部署；`TEMPLATE` 表示缺少 target 地址/路由，`AWAITING_APPROVAL` 需人工审批；静态扫描结果为 `candidate`，不代表漏洞已确认或代码安全。
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -12,10 +13,12 @@ from .client import build_client
 from .config import AgentConfig
 from .errors import PolicyGuardError
 from .models import Defect
-from .package import inspect_package, safe_extract, summary_text
+from .package import augment_package_zip, inspect_package, safe_extract, summary_text, write_package_pdf
 from .path_guard import PathGuard
 from .tool_policy import ToolPolicy
 from .type_aliases import JsonDict
+
+logger = logging.getLogger(__name__)
 
 
 DEFECT_SCHEMA = {
@@ -231,7 +234,8 @@ TOOL_SPECS: list[JsonDict] = [
             "策略分析核心（对应 /api/v1/analyze/policy）：对 finding 或已确认漏洞生成 0.5.7 规则引擎基线策略，"
             "返回 analysis.thinking（Harness 编排 + 智能体推理过程）；可选 OpenAI 兼容 LLM 提案/解释/多轮多数"
             "（PG_AGENT_LLM_PROFILES 白名单 llm_profile）；无策略映射的候选 finding 在 LLM 激活时使用通用 draft 基线；"
-            "提供 visual_report_out 时写出 PPT 风格可视化分析报告 HTML（可打印/导出 PDF）；不修改服务端、不自动部署。"
+            "提供 visual_report_out / pdf_report_out 时分别写出 PPT 风格可视化分析报告 HTML 与 Agent 原生 PDF"
+            "（直接在 harness 内打开/下载，无需浏览器打印）；不修改服务端、不自动部署。"
         ),
         "inputSchema": _schema(
             {
@@ -244,7 +248,8 @@ TOOL_SPECS: list[JsonDict] = [
                 "source_context": {"type": ["string", "object"], "description": "可选：有界源码片段（字符串或含 code/file/line/start_line/end_line 的对象）"},
                 "rounds": {"type": "integer", "minimum": 1, "maximum": 5, "description": "可选：LLM 轮数 1-5（默认 PG_AGENT_ANALYSIS_ROUNDS）"},
                 "llm_profile": {"type": "string", "minLength": 1, "description": "可选：PG_AGENT_LLM_PROFILES 白名单中的模型配置名"},
-                "visual_report_out": {"type": "string", "minLength": 1, "description": "可选：PPT 风格可视化分析报告（HTML，可打印/导出 PDF）输出路径"},
+                "visual_report_out": {"type": "string", "minLength": 1, "description": "可选：PPT 风格可视化分析报告（HTML）输出路径"},
+                "pdf_report_out": {"type": "string", "minLength": 1, "description": "可选：Agent 原生 PDF 报告输出路径（可直接在 harness 内打开/下载）"},
             }
         ),
     },
@@ -346,6 +351,7 @@ PATH_ARG_KEYS: frozenset[str] = frozenset({
     "zip_path", "dest_dir", "package_dir", "out_path", "source_path", "defects_path",
     "output_dir", "run_dir", "vuln_path", "description_path", "defects_out",
     "visual_report_out",
+    "pdf_report_out",
 })
 
 
@@ -461,7 +467,13 @@ class ToolRegistry:
         dest = Path(args.get("dest_dir") or self.work_dir / "packages" / task_id)
         zip_path = self.work_dir / "packages" / f"{task_id}.zip"
         self.client.download_package(task_id, zip_path)
+        augment_package_zip(zip_path)
         safe_extract(zip_path, dest)
+        try:
+            if not (dest / "防护报告.pdf").is_file():
+                write_package_pdf(dest)
+        except Exception as exc:
+            logger.warning("package PDF generation failed for %s: %s", task_id, exc)
         info = inspect_package(dest)
         return {
             "task": status,
@@ -692,7 +704,8 @@ class ToolRegistry:
         from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME
 
         from .analysis import analyze_policy
-        from .analysis_report import analysis_visual_report
+        from .analysis_report import analysis_pdf, analysis_visual_report
+        from .report_pdf import PDF_MEDIA_TYPE, VISUAL_REPORT_PDF_FILENAME
 
         payload: JsonDict = {}
         for key in ("kind", "scan", "finding", "vuln", "override", "ttl_hours", "source_context", "rounds", "llm_profile"):
@@ -709,6 +722,18 @@ class ToolRegistry:
                 "path": str(target),
                 "bytes": len(html.encode("utf-8")),
                 "filename": VISUAL_REPORT_FILENAME,
+            }
+        pdf_out = args.get("pdf_report_out")
+        if isinstance(pdf_out, str) and pdf_out.strip():
+            target = Path(pdf_out).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            content = analysis_pdf(payload, result)
+            target.write_bytes(content)
+            result["visualReportPdf"] = {
+                "path": str(target),
+                "bytes": len(content),
+                "filename": VISUAL_REPORT_PDF_FILENAME,
+                "mediaType": PDF_MEDIA_TYPE,
             }
         return result
 

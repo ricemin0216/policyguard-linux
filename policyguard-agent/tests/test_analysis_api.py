@@ -139,6 +139,46 @@ def test_analyze_visual_report_endpoint_serves_html(api):
     assert limited is not None and limited["bucket"] == "generate"
 
 
+def test_analyze_visual_report_pdf_endpoint_open_and_download(api):
+    response = api.post(
+        "/api/v1/analyze/policy/visual-report.pdf", json={"kind": "vulnerability", "vuln": _vuln()}
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "application/pdf"
+    disposition = response.headers["content-disposition"]
+    assert disposition.startswith('inline; filename="visual-report.pdf"')
+    assert "filename*=UTF-8''%E9%98%B2%E6%8A%A4%E6%8A%A5%E5%91%8A.pdf" in disposition
+    assert response.content.startswith(b"%PDF-")
+
+    download = api.post(
+        "/api/v1/analyze/policy/visual-report.pdf?download=1",
+        json={"kind": "vulnerability", "vuln": _vuln()},
+    )
+    assert download.status_code == 200
+    assert download.headers["content-disposition"].startswith('attachment; filename="visual-report.pdf"')
+    assert download.content.startswith(b"%PDF-")
+
+    finding = api.post("/api/v1/analyze/policy/visual-report.pdf", json=_finding_request())
+    assert finding.status_code == 200, finding.text
+    assert finding.headers["content-type"] == "application/pdf"
+    assert finding.content.startswith(b"%PDF-")
+
+    missing = api.post("/api/v1/analyze/policy/visual-report.pdf", json={"kind": "finding"})
+    assert missing.status_code == 422
+    assert "scan" in missing.json()["message"]
+
+    unsupported = _finding_request()
+    unsupported["finding"]["vuln_type"] = "not_supported"
+    failure = api.post("/api/v1/analyze/policy/visual-report.pdf", json=unsupported)
+    assert failure.status_code == 422
+    assert failure.json()["code"] == "UNSUPPORTED_VULNERABILITY"
+
+    guard = ServeGuard(token="secret", rate_limit=100, route_limits={"generate": 1})
+    assert guard.check_rate("POST", "/api/v1/analyze/policy/visual-report.pdf") is None
+    limited = guard.check_rate("POST", "/api/v1/analyze/policy/visual-report.pdf")
+    assert limited is not None and limited["bucket"] == "generate"
+
+
 def test_analyze_visual_report_endpoint_errors(api):
     non_object = api.post("/api/v1/analyze/policy/visual-report", json=["not", "object"])
     assert non_object.status_code == 422

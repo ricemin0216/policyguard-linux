@@ -121,6 +121,12 @@ def test_tool_registry_sandbox_blocks_outside_reads_and_default_dirs(stub, tmp_p
         assert denied_visual["ok"] is False
         assert denied_visual["error"]["code"] == "PATH_NOT_ALLOWED"
         assert not (outside / "visual-report.html").exists()
+        denied_pdf = registry.call("pg_analyze_policy", {
+            "kind": "finding", "pdf_report_out": str(outside / "visual-report.pdf"),
+        })
+        assert denied_pdf["ok"] is False
+        assert denied_pdf["error"]["code"] == "PATH_NOT_ALLOWED"
+        assert not (outside / "visual-report.pdf").exists()
     finally:
         registry.close()
     outside_work = ToolRegistry(config, work_dir=outside / "mcp")

@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME, visual_report_html
 
 from .multipart import parse_multipart
+from .report_pdf import VISUAL_REPORT_PDF_FILENAME, visual_report_pdf
 from .type_aliases import JsonDict
 
 
@@ -146,7 +147,7 @@ class StubState:
             return _build_package(defect, template)
 
 
-def _stub_visual_report(defect: JsonDict, template: bool) -> str:
+def _stub_visual_result(defect: JsonDict, template: bool) -> JsonDict:
     finding_id = str(defect.get("defectId") or "DEFECT")
     finding: JsonDict = {
         "finding_id": finding_id,
@@ -173,7 +174,7 @@ def _stub_visual_report(defect: JsonDict, template: bool) -> str:
         "rendered": {},
         "product_results": {},
     }
-    result: JsonDict = {
+    return {
         "project_name": f"{finding['file']}:{finding.get('line') or '?'}",
         "revision": "stub-demo",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -182,7 +183,10 @@ def _stub_visual_report(defect: JsonDict, template: bool) -> str:
         "warnings": ["离线 stub 演示包：仅用于验证 Agent 完整流程与报告展示，不代表真实规则引擎生成的防护策略。"],
         "combined_validation": validation,
     }
-    return visual_report_html(result)
+
+
+def _stub_visual_report(defect: JsonDict, template: bool) -> str:
+    return visual_report_html(_stub_visual_result(defect, template))
 
 
 def _build_package(defect: JsonDict, template: bool) -> bytes:
@@ -199,7 +203,9 @@ def _build_package(defect: JsonDict, template: bool) -> bytes:
             "结构完整性校验通过；本报告不证明实际拦截效果，加载前需人工验证业务范围。",
         ]
         archive.writestr("防护报告.md", "\n".join(report))
-        archive.writestr(VISUAL_REPORT_FILENAME, _stub_visual_report(defect, template))
+        stub_result = _stub_visual_result(defect, template)
+        archive.writestr(VISUAL_REPORT_FILENAME, visual_report_html(stub_result))
+        archive.writestr(VISUAL_REPORT_PDF_FILENAME, visual_report_pdf(stub_result))
         manifest = {
             "packageVersion": "stub-1",
             "defectId": defect.get("defectId"),

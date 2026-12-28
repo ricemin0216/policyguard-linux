@@ -98,15 +98,27 @@ def test_local_engine_package_includes_thinking_visual_report(assets, tmp_path):
     html = visual_html.read_text(encoding="utf-8")
     assert "防护分析报告" in html
     assert "思考过程" in html and "智能体 · 规则基线" in html
+    visual_pdf = package / "防护报告.pdf"
+    assert visual_pdf.is_file()
+    pdf_bytes = visual_pdf.read_bytes()
+    assert pdf_bytes.startswith(b"%PDF-")
+    assert pdf_bytes.rstrip().endswith(b"%%EOF")
+    assert outcome.to_dict()["visualReportPdfPath"] == str(visual_pdf)
+    summary_json = json.loads((Path(summary.run_dir) / "run_summary.json").read_text(encoding="utf-8"))
+    entry = next(item for item in summary_json["outcomes"] if item["defectId"] == "D-OK-001")
+    assert entry["visualReportPdfPath"] == str(visual_pdf)
     report = (package / "防护报告.md").read_text(encoding="utf-8")
     assert "思考过程（Harness 编排 + 智能体推理）" in report
     assert "1. [Harness] 接收分析请求" in report
     assert "规则基线" in report
     info = inspect_package(package)
     assert info["visualReportPath"] == str(visual_html)
-    assert "可视化报告" in summary_text(info)
+    assert info["visualReportPdfPath"] == str(visual_pdf)
+    text = summary_text(info)
+    assert "可视化报告" in text and "PDF 报告" in text and "防护报告.pdf" in text
     run_summary = (Path(summary.run_dir) / "run_summary.md").read_text(encoding="utf-8")
     assert "可视化报告" in run_summary and "防护报告.html" in run_summary
+    assert "原生 PDF 报告" in run_summary and "防护报告.pdf" in run_summary
 
 
 def test_local_engine_with_bindings_stops_at_approval_gate(assets, tmp_path):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -14,6 +15,8 @@ from .type_aliases import JsonDict
 MAX_TOTAL_BYTES = 256 * 1024 * 1024
 MAX_MEMBERS = 5000
 REPORT_EXCERPT_CHARS = 4000
+
+logger = logging.getLogger(__name__)
 
 
 class PackageError(ValueError):
@@ -110,6 +113,8 @@ def _detect_products(root: Path, manifest: object) -> list[str]:
 
 
 def inspect_package(package_dir: str | Path) -> JsonDict:
+    from .report_pdf import VISUAL_REPORT_PDF_FILENAME
+
     root = Path(package_dir)
     if not root.is_dir():
         raise PackageError(f"package directory not found: {root}")
@@ -129,6 +134,7 @@ def inspect_package(package_dir: str | Path) -> JsonDict:
             manifest = None
     report_path = _find_one(root, ("防护报告.md",), "*.md")
     visual_report_path = _find_one(root, (VISUAL_REPORT_FILENAME, "visual-report.html"), "*.html")
+    visual_report_pdf_path = _find_one(root, (VISUAL_REPORT_PDF_FILENAME, "visual-report.pdf"), "*.pdf")
     instructions_path = _find_one(
         root, ("临时防护配置使用说明.txt", "使用说明.txt", "README.txt"), "*使用说明*.txt"
     )
@@ -143,11 +149,103 @@ def inspect_package(package_dir: str | Path) -> JsonDict:
         "reportPath": str(report_path) if report_path else None,
         "reportExcerpt": report_text,
         "visualReportPath": str(visual_report_path) if visual_report_path else None,
+        "visualReportPdfPath": str(visual_report_pdf_path) if visual_report_pdf_path else None,
         "instructionsPath": str(instructions_path) if instructions_path else None,
         "templateFiles": templates,
         "products": _detect_products(root, manifest),
         "deployableHint": not templates,
     }
+
+
+def _report_data_from(manifest: JsonDict, policies: list[object]) -> JsonDict | None:
+    entries = [item for item in policies if isinstance(item, dict)]
+    if not entries:
+        return None
+    data: JsonDict = {key: value for key, value in manifest.items() if key not in {"漏洞信息", "验证说明"}}
+    raw_warnings = manifest.get("验证说明")
+    data["warnings"] = [str(note) for note in raw_warnings] if isinstance(raw_warnings, list) else []
+    data["policies"] = entries
+    data["findings_count"] = len(entries)
+    return data
+
+
+def package_visual_report_data(package_dir: str | Path) -> JsonDict | None:
+    """Rebuild the visual-report input from an extracted package (manifest + policies)."""
+    root = Path(package_dir)
+    manifest_path = _find_one(root, ("配置包清单.json", "清单.json", "manifest.json"), "*清单*.json")
+    policies_path = _find_one(root, ("防护策略.json",))
+    if manifest_path is None or policies_path is None:
+        return None
+    try:
+        manifest = json.loads(_read_text(manifest_path))
+        policies = json.loads(_read_text(policies_path))
+    except (ValueError, OSError):
+        return None
+    if not isinstance(manifest, dict) or not isinstance(policies, list):
+        return None
+    return _report_data_from(manifest, policies)
+
+
+def write_package_pdf(package_dir: str | Path) -> Path | None:
+    """Write ``防护报告.pdf`` (native Agent PDF) into an extracted package directory."""
+    data = package_visual_report_data(package_dir)
+    if data is None:
+        return None
+    from .report_pdf import VISUAL_REPORT_PDF_FILENAME, visual_report_pdf
+
+    target = Path(package_dir) / VISUAL_REPORT_PDF_FILENAME
+    target.write_bytes(visual_report_pdf(data))
+    return target
+
+
+def augment_package_zip(zip_path: str | Path) -> bool:
+    """Add ``防护报告.pdf`` to a package ZIP that has manifest+policies but no native PDF."""
+    from .report_pdf import VISUAL_REPORT_PDF_FILENAME, visual_report_pdf
+
+    source = Path(zip_path)
+    if not source.is_file():
+        return False
+    try:
+        with zipfile.ZipFile(source) as archive:
+            names = archive.namelist()
+            if VISUAL_REPORT_PDF_FILENAME in names:
+                return False
+            manifest_name = next(
+                (name for name in names if PurePosixPath(name).name in ("配置包清单.json", "清单.json", "manifest.json")),
+                None,
+            )
+            policies_name = next(
+                (name for name in names if PurePosixPath(name).name == "防护策略.json"), None
+            )
+            if manifest_name is None or policies_name is None:
+                return False
+            manifest = json.loads(archive.read(manifest_name).decode("utf-8-sig"))
+            policies = json.loads(archive.read(policies_name).decode("utf-8-sig"))
+            entries = [(info, archive.read(info)) for info in archive.infolist()]
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+        return False
+    if not isinstance(manifest, dict) or not isinstance(policies, list):
+        return False
+    data = _report_data_from(manifest, policies)
+    if data is None:
+        return False
+    try:
+        content = visual_report_pdf(data)
+    except Exception as exc:
+        logger.warning("package PDF render failed for %s: %s", source, exc)
+        return False
+    temporary = source.with_suffix(source.suffix + ".pdf.tmp")
+    try:
+        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
+            for info, payload in entries:
+                archive.writestr(info, payload)
+            archive.writestr(VISUAL_REPORT_PDF_FILENAME, content)
+        temporary.replace(source)
+    except OSError as exc:
+        temporary.unlink(missing_ok=True)
+        logger.warning("package PDF append failed for %s: %s", source, exc)
+        return False
+    return True
 
 
 def summary_text(info: JsonDict) -> str:
@@ -158,7 +256,9 @@ def summary_text(info: JsonDict) -> str:
         f"待绑定模板: {len(info['templateFiles'])} 个",
     ]
     if info.get("visualReportPath"):
-        lines.append(f"可视化报告: {info['visualReportPath']}（PPT 风格 HTML，可打印/导出 PDF）")
+        lines.append(f"可视化报告: {info['visualReportPath']}（PPT 风格 HTML）")
+    if info.get("visualReportPdfPath"):
+        lines.append(f"PDF 报告: {info['visualReportPdfPath']}（Agent 原生 PDF，可在 harness 内直接打开/下载）")
     if info.get("reportExcerpt"):
         lines.append("报告摘要:")
         lines.append(info["reportExcerpt"][:1200])

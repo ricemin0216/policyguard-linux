@@ -1,6 +1,6 @@
 [project]
 name = "policyguard-agent"
-version = "0.45.0"
+version = "0.46.0"
 description = "Standalone PolicyGuard agent runtime: MCP tools, local engine, and PolicyGuard integration API client"
 requires-python = ">=3.11"
 dependencies = [
@@ -8,6 +8,7 @@ dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
     "python-docx>=1.1",
+    "reportlab>=4.2",
 ]
 
 [project.optional-dependencies]

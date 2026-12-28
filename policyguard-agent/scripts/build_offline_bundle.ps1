@@ -50,8 +50,8 @@ Write-Host "[1/4] building policyguard-agent wheel ($version)"
 & $py -m pip wheel --quiet --no-deps --wheel-dir $wheels $Root
 if ($LASTEXITCODE -ne 0) { throw "pip wheel failed" }
 
-Write-Host "[2/4] downloading runtime dependency wheels (httpx, pydantic, pyyaml, python-docx + transitives)"
-& $py -m pip download --quiet --only-binary=:all: --dest $wheels "httpx>=0.27" "pydantic>=2.7" "pyyaml>=6.0" "python-docx>=1.1"
+Write-Host "[2/4] downloading runtime dependency wheels (httpx, pydantic, pyyaml, python-docx, reportlab + transitives)"
+& $py -m pip download --quiet --only-binary=:all: --dest $wheels "httpx>=0.27" "pydantic>=2.7" "pyyaml>=6.0" "python-docx>=1.1" "reportlab>=4.2"
 if ($LASTEXITCODE -ne 0) { throw "pip download failed" }
 
 Write-Host "[3/4] bundling semgrep-core"
@@ -236,6 +236,11 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 # 只读检查交付包
 .\run.cmd inspect runs\<run_dir>\packages\<defectId>
 
+# 策略分析（终端展示思考过程），默认生成可视化 HTML 与 Agent 原生 PDF（harness 内直接打开/下载，无需浏览器打印）
+$vulnSample = (& .\.venv\Scripts\python.exe -c "from policyguard_engine.paths import engine_root; print(engine_root() / 'assets' / 'samples' / 'vulns' / 'sql_injection_query.json')").Trim()
+.\run.cmd analyze --vuln $vulnSample --out analysis.json
+# → analysis.html、analysis.pdf、analysis.json（--pdf-report-out FILE 指定 PDF 路径；--no-pdf-report / --no-visual-report 分别关闭）
+
 # 本地静态扫描（使用包内 semgrep-core 与规则；结果为候选发现）
 .\run.cmd scan --source examples\demo_project\source.zip --out scan.json
 
@@ -265,7 +270,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 - 默认仅监听 `127.0.0.1:27100`，默认本地引擎，无出站网络调用。`/healthz` 不鉴权；启用 `--api-token` 后其余请求需 `Authorization: Bearer <TOKEN>`。
 - 可选 `--tls-cert` / `--tls-key` 直接启用 HTTPS；也可置于 TLS 反向代理后。HTTP 层支持 `--http-rate-limit`、`--http-rate-window` 与 `--http-route-limits`（桶：`run,scan,generate,task,tools,read`）。
-- 关键端点：`GET /healthz`、`POST /api/v1/run`、`POST /api/v1/scan`、`POST /api/v1/analyze/policy`（系统核心算法委托）、`/api/v1/code/*`（扫描→修订工作流）、`/api/v1/policies/generate|validate|export`、`/api/v1/tools`、`/api/v1/tools/{name}`；五个对接接口 `/api/v1/project/upload`、`/api/v1/task/{projectId}/create` 等保持 0.5.7 契约。
+- 关键端点：`GET /healthz`、`POST /api/v1/run`、`POST /api/v1/scan`、`POST /api/v1/analyze/policy`（系统核心算法委托）、`POST /api/v1/analyze/policy/visual-report` 与 `/visual-report.pdf`（PPT 风格 HTML 与 Agent 原生 PDF 报告，harness 内直接打开/下载，`?download=1` 为附件）、`/api/v1/code/*`（扫描→修订工作流）、`/api/v1/policies/generate|validate|export`、`/api/v1/tools`、`/api/v1/tools/{name}`；五个对接接口 `/api/v1/project/upload`、`/api/v1/task/{projectId}/create` 等保持 0.5.7 契约。
 - 自测示例（不需要网络）：
 
 ```powershell

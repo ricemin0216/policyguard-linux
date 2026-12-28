@@ -179,6 +179,7 @@ class TaskOutcome:
     package_dir: str | None = None
     report_path: str | None = None
     visual_report_path: str | None = None
+    visual_report_pdf_path: str | None = None
     attempts: int = 0
     error_message: str = ""
     error_kind: str = ""
@@ -203,6 +204,7 @@ class TaskOutcome:
             "packageDir": self.package_dir,
             "reportPath": self.report_path,
             "visualReportPath": self.visual_report_path,
+            "visualReportPdfPath": self.visual_report_pdf_path,
             "attempts": self.attempts,
             "error": self.error_message,
             "errorKind": self.error_kind,
@@ -226,6 +228,7 @@ class TaskOutcome:
             package_dir=data.get("packageDir"),
             report_path=data.get("reportPath"),
             visual_report_path=data.get("visualReportPath"),
+            visual_report_pdf_path=data.get("visualReportPdfPath"),
             attempts=int(data.get("attempts") or 0),
             error_message=data.get("error") or "",
             error_kind=data.get("errorKind") or "",

@@ -251,3 +251,33 @@ def test_pg_analyze_policy_tool_writes_visual_report(tmp_path, monkeypatch):
         assert data["analysis"]["thinking"][0]["stage"] == "input"
     finally:
         registry.close()
+
+
+def test_pg_analyze_policy_tool_writes_native_pdf(tmp_path, monkeypatch):
+    from policyguard_agent.tools import PATH_ARG_KEYS
+
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_MODEL", "PG_AGENT_ANALYSIS_MODE", "PG_AGENT_LLM_PROFILES"):
+        monkeypatch.delenv(key, raising=False)
+    assert "pdf_report_out" in PATH_ARG_KEYS
+    config = AgentConfig(engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "out")
+    registry = ToolRegistry(config, work_dir=tmp_path / "mcp")
+    try:
+        specs = {spec["name"]: spec for spec in registry.specs()}
+        spec = specs["pg_analyze_policy"]
+        assert "pdf_report_out" in spec["inputSchema"]["properties"]
+        assert "pdf_report_out" in spec["description"]
+        args = _analyze_policy_args()
+        out_path = tmp_path / "reports" / "xss.pdf"
+        result = registry.call("pg_analyze_policy", {**args, "pdf_report_out": str(out_path)})
+        assert result["ok"] is True
+        data = result["data"]
+        pdf = data["visualReportPdf"]
+        assert pdf["path"] == str(out_path)
+        assert pdf["filename"] == "防护报告.pdf"
+        assert pdf["mediaType"] == "application/pdf"
+        content = out_path.read_bytes()
+        assert content.startswith(b"%PDF-")
+        assert pdf["bytes"] == len(content)
+        assert "visualReport" not in data
+    finally:
+        registry.close()

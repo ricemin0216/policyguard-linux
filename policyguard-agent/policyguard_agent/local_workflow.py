@@ -7,6 +7,7 @@ Ported from PolicyGuard 0.5.7 ``app/api/routes_code.py`` to the vendored engine'
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -31,6 +32,8 @@ from policyguard_engine.models.vuln import VulnRecord
 
 from .type_aliases import JsonDict
 
+logger = logging.getLogger(__name__)
+
 
 class WorkflowError(Exception):
     def __init__(self, status: int, message: str, code: str | None = None):
@@ -38,6 +41,54 @@ class WorkflowError(Exception):
         self.status = status
         self.message = message
         self.code = code
+
+
+def _attach_pdf_links(created: JsonDict) -> None:
+    project_id = created.get("project_id")
+    revision = created.get("revision")
+    if not isinstance(project_id, str) or not isinstance(revision, str):
+        return
+    base = f"/api/v1/code/projects/{project_id}/revisions/{revision}"
+    created["visual_report_pdf_url"] = base + "/visual-report.pdf"
+    for item in created.get("policies", []):
+        if isinstance(item, dict) and isinstance(item.get("finding_id"), str):
+            item["visual_report_pdf_url"] = f"{base}/findings/{item['finding_id']}/visual-report.pdf"
+
+
+def _write_revision_pdfs(project_id: str, revision: str) -> None:
+    from .report_pdf import visual_report_pdf
+
+    archive = revision_archive(project_id, revision)
+    marker = archive.with_suffix(".json")
+    if not marker.is_file():
+        return
+    data: JsonDict = json.loads(marker.read_text(encoding="utf-8"))
+    assets = archive.with_suffix("")
+    assets.mkdir(parents=True, exist_ok=True)
+    archive.with_suffix(".pdf").write_bytes(visual_report_pdf(data))
+    for entry in data.get("policies", []):
+        if not isinstance(entry, dict):
+            continue
+        finding_id = entry.get("finding_id")
+        if isinstance(finding_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
+            (assets / (finding_id + ".pdf")).write_bytes(visual_report_pdf(data, entry))
+
+
+def _persist_revision_pdfs(project_id: str, revision: str) -> None:
+    try:
+        _write_revision_pdfs(project_id, revision)
+    except Exception as exc:
+        # HTML reports and revision metadata are already committed; native PDF is additive.
+        logger.warning("visual report PDF generation failed for %s/%s: %s", project_id, revision, exc)
+
+
+def _finalize_revision(created: JsonDict) -> JsonDict:
+    _attach_pdf_links(created)
+    project_id = created.get("project_id")
+    revision = created.get("revision")
+    if isinstance(project_id, str) and isinstance(revision, str):
+        _persist_revision_pdfs(project_id, revision)
+    return created
 
 
 def _enrich_policies(overrides: dict[str, JsonDict], ttl: int) -> Callable[[JsonDict, list[JsonDict]], list[JsonDict]]:
@@ -126,10 +177,10 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
         saved: JsonDict = save_scan(project_name, target, result)
         if saved["findings"] and auto_generate:
             try:
-                saved["generation"] = create_revision(
+                saved["generation"] = _finalize_revision(create_revision(
                     saved, [finding["finding_id"] for finding in saved["findings"]], {}, 72, None,
                     _enrich_policies({}, 72),
-                )
+                ))
             except OSError:
                 saved["generation_error"] = {
                     "code": "STORAGE_ERROR",
@@ -192,8 +243,8 @@ def generate_patch(payload: JsonDict) -> JsonDict:
                         VulnRecord.model_validate(finding["vuln"]), scan["target_base_url"]
                     ).model_dump(mode="json")
                     finding["target_status"] = scan["target_status"]
-        created: JsonDict = create_revision(scan, selected, overrides, ttl, existing_revision,
-                                            _enrich_policies(overrides, ttl))
+        created: JsonDict = _finalize_revision(create_revision(scan, selected, overrides, ttl, existing_revision,
+                                                               _enrich_policies(overrides, ttl)))
         return created
     except FileExistsError as exc:
         raise WorkflowError(409, str(exc)) from exc
@@ -293,14 +344,61 @@ def finding_visual_report(project_id: str, revision: str, finding_id: str) -> st
     return _visual_report_html(project_id, revision, finding_id)
 
 
+def _visual_report_pdf(project_id: str, revision: str, finding_id: str | None) -> bytes:
+    from .report_pdf import visual_report_pdf
+
+    try:
+        archive: Path = revision_archive(project_id, revision)
+    except ValueError as exc:
+        raise WorkflowError(422, str(exc)) from exc
+    marker = archive.with_suffix(".json")
+    if not marker.is_file():
+        raise WorkflowError(404, "版本尚未完成")
+    path: Path
+    if finding_id is None:
+        path = archive.with_suffix(".pdf")
+    else:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
+            raise WorkflowError(422, "无效缺陷标识")
+        path = archive.with_suffix("") / (finding_id + ".pdf")
+    if path.is_file():
+        return path.read_bytes()
+    # Revisions written before native PDF existed: render on demand from persisted JSON.
+    data: JsonDict = json.loads(marker.read_text(encoding="utf-8"))
+    item: JsonDict | None = None
+    if finding_id is not None:
+        item = next((entry for entry in data.get("policies", []) if entry.get("finding_id") == finding_id), None)
+        if item is None:
+            raise WorkflowError(404, "未生成该产物或记录不存在")
+    content = visual_report_pdf(data, item)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    except OSError:
+        pass
+    return content
+
+
+def revision_visual_report_pdf(project_id: str, revision: str) -> bytes:
+    """Port of ``GET .../revisions/{revision}/visual-report.pdf`` (native PDF, legacy fallback)."""
+    return _visual_report_pdf(project_id, revision, None)
+
+
+def finding_visual_report_pdf(project_id: str, revision: str, finding_id: str) -> bytes:
+    """Port of ``GET .../revisions/{revision}/findings/{finding_id}/visual-report.pdf``."""
+    return _visual_report_pdf(project_id, revision, finding_id)
+
+
 __all__ = [
     "WorkflowError",
     "finding_artifact",
     "finding_visual_report",
+    "finding_visual_report_pdf",
     "generate_patch",
     "list_revisions",
     "revision_download",
     "revision_report",
     "revision_visual_report",
+    "revision_visual_report_pdf",
     "scan_code",
 ]
