@@ -5,6 +5,21 @@ from policyguard_agent.demo import build_demo_assets
 from policyguard_agent.stub import start_stub, stop_stub
 
 
+@pytest.fixture(autouse=True)
+def _isolate_agent_env(monkeypatch):
+    """Keep tests offline: never inherit the user's env file or LLM settings."""
+    for key in (
+        "PG_AGENT_LLM_BASE_URL",
+        "PG_AGENT_LLM_MODEL",
+        "PG_AGENT_LLM_API_KEY",
+        "PG_AGENT_LLM_PROFILES",
+        "PG_AGENT_ANALYSIS_MODE",
+        "PG_AGENT_ANALYSIS_ROUNDS",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("PG_AGENT_ENV_FILE", "")
+
+
 @pytest.fixture
 def stub():
     server, base_url, _thread = start_stub()

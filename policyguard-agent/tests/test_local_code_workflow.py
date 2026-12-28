@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import zipfile
 from pathlib import Path
 
@@ -250,3 +251,51 @@ def test_visual_report_endpoints_serve_html_and_legacy_fallback(api):
     assert client.get(base + "/findings/" + item["finding_id"] + "/other").status_code == 404
     missing_revision = client.get(f"/api/v1/code/projects/{project_id}/revisions/r0009-deadbeef/visual-report")
     assert missing_revision.status_code == 404
+
+
+def test_revision_policies_include_thinking_and_visual_report(api):
+    client, tmp_path = api
+    scan = _scan_source(client, tmp_path).json()
+    generation = scan["generation"]
+    item = generation["policies"][0]
+    analysis = item["strategy_analysis"]
+    assert analysis["engine"] == "agent" and analysis["used"] is True
+    assert analysis["mode"] == "engine"
+    assert analysis["policy_source"] == "engine-baseline"
+    assert [step["stage"] for step in analysis["thinking"]] == ["input", "facts", "baseline", "decide"]
+    assert all(step["actor"] == "harness" for step in analysis["thinking"])
+    assert item["generation_status"] in {"template", "success"}
+    assert item["validation"]["integrity_passed"] is True
+
+    revision_html = client.get(generation["visual_report_url"]).text
+    assert "思考过程" in revision_html
+    assert "Harness 编排 4 步" in revision_html
+    assert "智能体 · 规则基线" in revision_html
+    finding_html = client.get(item["visual_report_url"]).text
+    assert "思考过程" in finding_html and "源码节选" in finding_html
+
+    download = client.get(generation["download_url"])
+    assert download.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(download.content)) as archive:
+        html = archive.read("防护报告.html").decode("utf-8")
+    assert "思考过程" in html and "智能体 · 规则基线" in html
+
+
+def test_workflow_llm_explanation_shows_agent_thinking(api, monkeypatch):
+    from test_analysis import _llm_server
+
+    client, tmp_path = api
+    answer = json.dumps({"explanation": "智能体复核：建议同时保留 RASP 兜底。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]) as captured:
+        response = _scan_source(client, tmp_path)
+    assert response.status_code == 200, response.text
+    scan = response.json()
+    policies = scan["generation"]["policies"]
+    assert policies and len(captured) == len(policies)
+    analysis = policies[0]["strategy_analysis"]
+    assert analysis["mode"] == "llm-explanation"
+    assert analysis["model"] == "test-model"
+    assert analysis["explanation"] == "智能体复核：建议同时保留 RASP 兜底。"
+    assert {step["actor"] for step in analysis["thinking"]} == {"harness", "agent"}
+    html = client.get(scan["generation"]["visual_report_url"]).text
+    assert "智能体 · LLM 解释" in html and "智能体复核" in html

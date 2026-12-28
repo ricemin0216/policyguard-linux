@@ -12,9 +12,12 @@ import threading
 import time
 import uuid
 import zipfile
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import cast
 from urllib.parse import urlparse
+
+from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME, visual_report_html
 
 from .multipart import parse_multipart
 from .type_aliases import JsonDict
@@ -143,6 +146,45 @@ class StubState:
             return _build_package(defect, template)
 
 
+def _stub_visual_report(defect: JsonDict, template: bool) -> str:
+    finding_id = str(defect.get("defectId") or "DEFECT")
+    finding: JsonDict = {
+        "finding_id": finding_id,
+        "file": defect.get("filePath") or "unknown",
+        "line": defect.get("lineNum"),
+        "vuln_type": str(defect.get("ruleName") or ""),
+        "severity": defect.get("severity"),
+        "message": defect.get("ruleName"),
+        "rule_id": defect.get("cweId") or defect.get("ruleName"),
+    }
+    validation: JsonDict = {
+        "policy_id": finding_id, "integrity_passed": True, "conflict_free": True,
+        "integrity_issues": [], "conflict_issues": [],
+    }
+    item: JsonDict = {
+        "finding_id": finding_id,
+        "finding": finding,
+        "vulnerability_status": "candidate",
+        "generation_status": "template" if template else "success",
+        "deployable": not template,
+        "missing_fields": ["target_base_url"] if template else [],
+        "policy": {},
+        "validation": validation,
+        "rendered": {},
+        "product_results": {},
+    }
+    result: JsonDict = {
+        "project_name": f"{finding['file']}:{finding.get('line') or '?'}",
+        "revision": "stub-demo",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "findings_count": 1,
+        "policies": [item],
+        "warnings": ["离线 stub 演示包：仅用于验证 Agent 完整流程与报告展示，不代表真实规则引擎生成的防护策略。"],
+        "combined_validation": validation,
+    }
+    return visual_report_html(result)
+
+
 def _build_package(defect: JsonDict, template: bool) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -157,6 +199,7 @@ def _build_package(defect: JsonDict, template: bool) -> bytes:
             "结构完整性校验通过；本报告不证明实际拦截效果，加载前需人工验证业务范围。",
         ]
         archive.writestr("防护报告.md", "\n".join(report))
+        archive.writestr(VISUAL_REPORT_FILENAME, _stub_visual_report(defect, template))
         manifest = {
             "packageVersion": "stub-1",
             "defectId": defect.get("defectId"),

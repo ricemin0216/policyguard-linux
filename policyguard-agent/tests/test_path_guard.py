@@ -115,6 +115,12 @@ def test_tool_registry_sandbox_blocks_outside_reads_and_default_dirs(stub, tmp_p
         })
         assert denied_export["ok"] is False
         assert denied_export["error"]["code"] == "PATH_NOT_ALLOWED"
+        denied_visual = registry.call("pg_analyze_policy", {
+            "kind": "finding", "visual_report_out": str(outside / "visual-report.html"),
+        })
+        assert denied_visual["ok"] is False
+        assert denied_visual["error"]["code"] == "PATH_NOT_ALLOWED"
+        assert not (outside / "visual-report.html").exists()
     finally:
         registry.close()
     outside_work = ToolRegistry(config, work_dir=outside / "mcp")

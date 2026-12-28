@@ -218,3 +218,36 @@ def test_pg_analyze_policy_tool_with_llm_profile(tmp_path, monkeypatch):
             assert captured[0]["auth"] is None
         finally:
             registry.close()
+
+
+def test_pg_analyze_policy_tool_writes_visual_report(tmp_path, monkeypatch):
+    from policyguard_agent.tools import PATH_ARG_KEYS
+
+    for key in ("PG_AGENT_LLM_BASE_URL", "PG_AGENT_LLM_MODEL", "PG_AGENT_ANALYSIS_MODE", "PG_AGENT_LLM_PROFILES"):
+        monkeypatch.delenv(key, raising=False)
+    assert "visual_report_out" in PATH_ARG_KEYS
+    config = AgentConfig(engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "out")
+    registry = ToolRegistry(config, work_dir=tmp_path / "mcp")
+    try:
+        specs = {spec["name"]: spec for spec in registry.specs()}
+        properties = specs["pg_analyze_policy"]["inputSchema"]["properties"]
+        assert "visual_report_out" in properties
+
+        args = _analyze_policy_args()
+        plain = registry.call("pg_analyze_policy", args)
+        assert plain["ok"] is True and "visualReport" not in plain["data"]
+
+        out_path = tmp_path / "reports" / "xss.html"
+        result = registry.call("pg_analyze_policy", {**args, "visual_report_out": str(out_path)})
+        assert result["ok"] is True
+        data = result["data"]
+        visual = data["visualReport"]
+        assert visual["path"] == str(out_path)
+        assert visual["filename"] == "防护报告.html"
+        html = out_path.read_text(encoding="utf-8")
+        assert visual["bytes"] == len(html.encode("utf-8"))
+        assert "思考过程" in html and "智能体 · 规则基线" in html
+        assert "/api/login" in html
+        assert data["analysis"]["thinking"][0]["stage"] == "input"
+    finally:
+        registry.close()

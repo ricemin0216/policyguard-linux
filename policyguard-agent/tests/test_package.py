@@ -31,3 +31,16 @@ def test_inspect_package_finds_report_and_manifest(tmp_path):
     assert info["templateFiles"] == ["templates/modsecurity.template.txt"]
     assert info["deployableHint"] is False
     assert "防护报告" in info["reportExcerpt"]
+    assert info["visualReportPath"] is None
+
+
+def test_inspect_package_reports_visual_report(tmp_path):
+    root = tmp_path / "pkg"
+    root.mkdir()
+    (root / "防护报告.md").write_text("# 防护报告\n内容", encoding="utf-8")
+    visual = root / "防护报告.html"
+    visual.write_text("<!doctype html><html></html>", encoding="utf-8")
+    info = inspect_package(root)
+    assert info["visualReportPath"] == str(visual)
+    visual.unlink()
+    assert inspect_package(root)["visualReportPath"] is None

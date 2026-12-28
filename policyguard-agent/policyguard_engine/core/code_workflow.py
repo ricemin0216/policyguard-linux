@@ -14,6 +14,7 @@ import sys
 import threading
 import uuid
 import zipfile
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse, urlunparse
@@ -427,7 +428,8 @@ def protection_history(project_id: str) -> list[JsonDict]:
     return records
 
 
-def create_revision(scan: JsonDict, selected: list[str], overrides: dict[str, JsonDict], ttl: int, existing_revision: str | None) -> JsonDict:
+def create_revision(scan: JsonDict, selected: list[str], overrides: dict[str, JsonDict], ttl: int, existing_revision: str | None,
+                    finalize: Callable[[JsonDict, list[JsonDict]], list[JsonDict]] | None = None) -> JsonDict:
     available = {f["finding_id"]: f for f in scan["findings"]}
     if not selected or any(identifier not in available for identifier in selected):
         raise ValueError("请选择本次扫描中的有效发现")
@@ -446,6 +448,8 @@ def create_revision(scan: JsonDict, selected: list[str], overrides: dict[str, Js
     from policyguard_engine.core.finding_generation import generate_finding
     for identifier in dict.fromkeys(selected):
         policies.append(generate_finding(scan, available[identifier], overrides.get(identifier, {}), ttl))
+    if finalize is not None:
+        policies = finalize(scan, policies)
     valid_policies = [item for item in policies if item["generation_status"] != "failed"]
     combined_validation = _combined_validation(valid_policies)
     if not combined_validation["conflict_free"]:

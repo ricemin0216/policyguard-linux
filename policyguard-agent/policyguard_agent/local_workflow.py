@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -37,6 +38,21 @@ class WorkflowError(Exception):
         self.status = status
         self.message = message
         self.code = code
+
+
+def _enrich_policies(overrides: dict[str, JsonDict], ttl: int) -> Callable[[JsonDict, list[JsonDict]], list[JsonDict]]:
+    """Attach agent strategy analysis/thinking to each generated revision item."""
+    def finalize(scan: JsonDict, policies: list[JsonDict]) -> list[JsonDict]:
+        from .analysis import enrich_finding_item
+
+        for item in policies:
+            finding = item.get("finding")
+            finding_id = item.get("finding_id")
+            if isinstance(finding, dict) and isinstance(finding_id, str):
+                enrich_finding_item(scan, finding, item, overrides.get(finding_id, {}), ttl)
+        return policies
+
+    return finalize
 
 
 def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] | None = None,
@@ -111,7 +127,8 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
         if saved["findings"] and auto_generate:
             try:
                 saved["generation"] = create_revision(
-                    saved, [finding["finding_id"] for finding in saved["findings"]], {}, 72, None
+                    saved, [finding["finding_id"] for finding in saved["findings"]], {}, 72, None,
+                    _enrich_policies({}, 72),
                 )
             except OSError:
                 saved["generation_error"] = {
@@ -175,7 +192,8 @@ def generate_patch(payload: JsonDict) -> JsonDict:
                         VulnRecord.model_validate(finding["vuln"]), scan["target_base_url"]
                     ).model_dump(mode="json")
                     finding["target_status"] = scan["target_status"]
-        created: JsonDict = create_revision(scan, selected, overrides, ttl, existing_revision)
+        created: JsonDict = create_revision(scan, selected, overrides, ttl, existing_revision,
+                                            _enrich_policies(overrides, ttl))
         return created
     except FileExistsError as exc:
         raise WorkflowError(409, str(exc)) from exc

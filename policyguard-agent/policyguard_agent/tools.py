@@ -229,8 +229,9 @@ TOOL_SPECS: list[JsonDict] = [
         "name": "pg_analyze_policy",
         "description": (
             "策略分析核心（对应 /api/v1/analyze/policy）：对 finding 或已确认漏洞生成 0.5.7 规则引擎基线策略，"
-            "可选 OpenAI 兼容 LLM 提案/解释/多轮多数（PG_AGENT_LLM_PROFILES 白名单 llm_profile）；"
-            "无策略映射的候选 finding 在 LLM 激活时使用通用 draft 基线；不修改服务端、不自动部署。"
+            "返回 analysis.thinking（Harness 编排 + 智能体推理过程）；可选 OpenAI 兼容 LLM 提案/解释/多轮多数"
+            "（PG_AGENT_LLM_PROFILES 白名单 llm_profile）；无策略映射的候选 finding 在 LLM 激活时使用通用 draft 基线；"
+            "提供 visual_report_out 时写出 PPT 风格可视化分析报告 HTML（可打印/导出 PDF）；不修改服务端、不自动部署。"
         ),
         "inputSchema": _schema(
             {
@@ -243,6 +244,7 @@ TOOL_SPECS: list[JsonDict] = [
                 "source_context": {"type": ["string", "object"], "description": "可选：有界源码片段（字符串或含 code/file/line/start_line/end_line 的对象）"},
                 "rounds": {"type": "integer", "minimum": 1, "maximum": 5, "description": "可选：LLM 轮数 1-5（默认 PG_AGENT_ANALYSIS_ROUNDS）"},
                 "llm_profile": {"type": "string", "minLength": 1, "description": "可选：PG_AGENT_LLM_PROFILES 白名单中的模型配置名"},
+                "visual_report_out": {"type": "string", "minLength": 1, "description": "可选：PPT 风格可视化分析报告（HTML，可打印/导出 PDF）输出路径"},
             }
         ),
     },
@@ -343,6 +345,7 @@ TOOL_SPECS: list[JsonDict] = [
 PATH_ARG_KEYS: frozenset[str] = frozenset({
     "zip_path", "dest_dir", "package_dir", "out_path", "source_path", "defects_path",
     "output_dir", "run_dir", "vuln_path", "description_path", "defects_out",
+    "visual_report_out",
 })
 
 
@@ -686,13 +689,28 @@ class ToolRegistry:
         return strategy_types()
 
     def _tool_pg_analyze_policy(self, args: JsonDict) -> JsonDict:
+        from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME
+
         from .analysis import analyze_policy
+        from .analysis_report import analysis_visual_report
 
         payload: JsonDict = {}
         for key in ("kind", "scan", "finding", "vuln", "override", "ttl_hours", "source_context", "rounds", "llm_profile"):
             if key in args and args[key] is not None:
                 payload[key] = args[key]
-        return analyze_policy(payload)
+        result = analyze_policy(payload)
+        visual_out = args.get("visual_report_out")
+        if isinstance(visual_out, str) and visual_out.strip():
+            target = Path(visual_out).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            html = analysis_visual_report(payload, result)
+            target.write_text(html, encoding="utf-8", newline="\n")
+            result["visualReport"] = {
+                "path": str(target),
+                "bytes": len(html.encode("utf-8")),
+                "filename": VISUAL_REPORT_FILENAME,
+            }
+        return result
 
     def _tool_pg_evaluate(self, args: JsonDict) -> JsonDict:
         from .evaluation import evaluate_samples

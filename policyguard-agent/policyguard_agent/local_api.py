@@ -346,6 +346,9 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/api/v1/analyze/policy":
             self._analyze_policy()
             return
+        if path == "/api/v1/analyze/policy/visual-report":
+            self._analyze_policy_visual()
+            return
         if path == "/api/v1/evaluate":
             from .evaluation import evaluate_samples
 
@@ -509,6 +512,23 @@ class _Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             raise ApiError(422, str(exc)) from exc
         self._json(200, result)
+
+    def _analyze_policy_visual(self) -> None:
+        from .analysis import AnalysisFailure, analyze_policy
+        from .analysis_report import analysis_visual_report
+
+        payload = self._read_json()
+        if not isinstance(payload, dict):
+            raise ApiError(422, "a JSON object is required")
+        try:
+            result = analyze_policy(payload)
+        except AnalysisFailure as exc:
+            self._json(422, {"message": exc.message, "code": exc.code})
+            return
+        except ValueError as exc:
+            raise ApiError(422, str(exc)) from exc
+        html = analysis_visual_report(payload, result)
+        self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
 
     def _policies_export(self) -> None:
         from .policies import DOCX_MEDIA_TYPE, build_policy_docx

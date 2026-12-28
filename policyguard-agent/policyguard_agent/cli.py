@@ -233,6 +233,29 @@ def build_parser() -> argparse.ArgumentParser:
     verify_llm.add_argument("--out", help="可选：将完整 JSON 报告写入指定路径")
     verify_llm.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
+    analyze = sub.add_parser(
+        "analyze",
+        help="策略分析核心：输出 Harness/智能体思考过程，并生成 PPT 风格可视化分析报告 HTML（对应 /api/v1/analyze/policy）",
+    )
+    analyze.add_argument(
+        "--input",
+        help="分析请求 JSON 文件（/api/v1/analyze/policy 请求体：kind/scan/finding/vuln/override/ttl_hours/source_context/rounds/llm_profile）",
+    )
+    analyze.add_argument("--vuln", help="已确认漏洞 VulnRecord JSON 文件（快捷方式，等价于 kind=vulnerability；与 --input 二选一）")
+    analyze.add_argument("--source-context", dest="source_context",
+                         help="可选：源码上下文文件（纯文本，或含 code/file/start_line/end_line 的 JSON 对象）")
+    analyze.add_argument("--rounds", type=int, help="LLM 轮数 1-5（默认沿用 PG_AGENT_ANALYSIS_ROUNDS）")
+    analyze.add_argument("--ttl-hours", dest="ttl_hours", type=int, help="可选：策略有效期（小时），默认 72")
+    analyze.add_argument("--llm-profile", dest="llm_profile",
+                         help="可选：PG_AGENT_LLM_PROFILES 白名单中的模型配置名")
+    analyze.add_argument("--out", help="可选：完整分析结果 JSON 输出路径")
+    analyze.add_argument(
+        "--visual-report-out", dest="visual_report_out",
+        help="可选：PPT 风格可视化报告 HTML 输出路径（默认与 --out 同名的 .html，否则 exports/防护报告.html）",
+    )
+    analyze.add_argument("--no-visual-report", action="store_true", help="不生成可视化报告 HTML")
+    analyze.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     generate = sub.add_parser(
         "generate", help="由已确认漏洞生成策略 IR、执行校验并渲染配置（对应 /api/v1/policies/generate）"
     )
@@ -531,6 +554,65 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         else:
             print(render_verify_text(report))
         return 0 if report.get("ok") is True else 1
+
+    if args.command == "analyze":
+        from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME
+
+        from .analysis import AnalysisFailure, analyze_policy
+        from .analysis_report import analysis_visual_report, render_analysis_text
+
+        if bool(args.input) == bool(args.vuln):
+            raise ValueError("请提供 --input 或 --vuln（二选一）")
+        if args.input:
+            loaded = _read_json(args.input)
+            if not isinstance(loaded, dict):
+                raise ValueError("分析请求 JSON 必须是对象")
+            request_payload: JsonDict = dict(loaded)
+        else:
+            request_payload = {"kind": "vulnerability", "vuln": _read_json(args.vuln)}
+        if args.source_context:
+            raw = Path(args.source_context).expanduser().read_text(encoding="utf-8")
+            try:
+                parsed: object = json.loads(raw)
+            except ValueError:
+                parsed = raw
+            request_payload["source_context"] = parsed
+        if args.rounds is not None:
+            request_payload["rounds"] = args.rounds
+        if args.ttl_hours is not None:
+            request_payload["ttl_hours"] = args.ttl_hours
+        if args.llm_profile:
+            request_payload["llm_profile"] = args.llm_profile
+        try:
+            result = analyze_policy(request_payload)
+        except AnalysisFailure as exc:
+            print(f"分析失败：{exc.code} — {exc.message}", file=sys.stderr)
+            return 1
+        output: JsonDict = dict(result)
+        visual_path: Path | None = None
+        if not args.no_visual_report:
+            if args.visual_report_out:
+                visual_path = Path(args.visual_report_out).expanduser()
+            elif args.out:
+                visual_path = Path(args.out).expanduser().with_suffix(".html")
+            else:
+                visual_path = Path("exports") / VISUAL_REPORT_FILENAME
+            visual_path.parent.mkdir(parents=True, exist_ok=True)
+            visual_path.write_text(analysis_visual_report(request_payload, result), encoding="utf-8", newline="\n")
+            output["visualReportPath"] = str(visual_path)
+        if args.out:
+            target_path = Path(args.out).expanduser()
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.json:
+            print(json.dumps(output, ensure_ascii=False, indent=2))
+        else:
+            print(render_analysis_text(result))
+            if visual_path is not None:
+                print(f"可视化报告：{visual_path}（浏览器打开，可打印/导出 PDF）")
+            if args.out:
+                print(f"结果已写入：{args.out}")
+        return 0
 
     if args.command == "generate":
         from .policies import generate_policy_document

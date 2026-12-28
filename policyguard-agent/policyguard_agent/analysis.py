@@ -23,12 +23,15 @@ import httpx
 
 from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.core.finding_generation import generate_finding
+from policyguard_engine.core.finding_labels import finding_information
 from policyguard_engine.core.generator import generate_policy
-from policyguard_engine.core.http_scope import scoped_conditions
+from policyguard_engine.core.http_scope import scoped_conditions, separate_covered_alternatives
 from policyguard_engine.core.registry import STRATEGY_TYPES
+from policyguard_engine.core.target_binding import resolve_target
 from policyguard_engine.core.validator import validate_policy
 from policyguard_engine.models.policy import Policy
 from policyguard_engine.models.vuln import VulnRecord
+from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
 
 from .type_aliases import JsonDict
 
@@ -849,3 +852,99 @@ def analyze_policy(payload: JsonDict) -> JsonDict:
     if kind == "vulnerability":
         return _analyze_vulnerability(payload, rounds, requested, active_llm)
     return _analyze_finding(payload, rounds, requested, active_llm)
+
+
+def _fallback_analysis(base_failed: bool, code: str, message: str) -> JsonDict:
+    return {
+        "engine": "agent", "used": False,
+        "fallback": "none" if base_failed else "builtin",
+        "error": {"code": code, "message": message},
+    }
+
+
+def enrich_finding_item(scan: JsonDict, finding: JsonDict, item: JsonDict,
+                        override: JsonDict | None = None, ttl: int = 72) -> JsonDict:
+    """Attach agent analysis/thinking to one engine finding item in place.
+
+    Runs the same core as ``/api/v1/analyze/policy``. The analyzed policy replaces
+    the engine baseline when the LLM proposed one (``mode=llm``) or when the baseline
+    itself failed (unmapped finding recovered via the generic draft baseline). Any
+    failure keeps the baseline and records an explicit fallback entry.
+    """
+    override = override if isinstance(override, dict) else {}
+    baseline_failed = item.get("generation_status") == "failed"
+    try:
+        result = analyze_policy({
+            "kind": "finding", "scan": scan, "finding": finding,
+            "override": override, "ttl_hours": ttl,
+        })
+    except AnalysisFailure as exc:
+        item["strategy_analysis"] = _fallback_analysis(baseline_failed, exc.code, exc.message)
+        return item
+    except Exception as exc:  # defensive: enrichment must never break generation
+        item["strategy_analysis"] = _fallback_analysis(
+            baseline_failed, "ANALYSIS_ERROR", f"{type(exc).__name__}: {exc}"
+        )
+        return item
+    analysis: JsonDict = result["analysis"] if isinstance(result.get("analysis"), dict) else {}
+    item["strategy_analysis"] = {"engine": "agent", "used": True, **analysis}
+    if not baseline_failed and str(analysis.get("mode") or "engine") != "llm":
+        return item
+    return _adopt_analyzed_policy(scan, finding, item, override, result, baseline_failed)
+
+
+def _adopt_analyzed_policy(scan: JsonDict, finding: JsonDict, item: JsonDict, override: JsonDict,
+                           result: JsonDict, baseline_failed: bool) -> JsonDict:
+    try:
+        policy = Policy.model_validate(result["policy"])
+    except Exception:
+        item["strategy_analysis"] = _fallback_analysis(
+            baseline_failed, "INVALID_ANALYZED_POLICY", "智能体返回的策略不符合 Policy IR 结构"
+        )
+        return item
+    for rule in policy.rules:
+        rule.conditions = scoped_conditions(rule.conditions, policy.target_path_pattern, policy.target_method)
+    confirmed = bool(finding.get("vuln")) or scan.get("input_type") == "vulnerability_json"
+    vuln = _finding_vuln(scan, finding, policy) if confirmed else None
+    path = override.get("path") or finding.get("route")
+    _, scope = resolve_target(str(scan.get("target_base_url") or ""))
+    scope = str(finding.get("target_status") or scan.get("target_status") or scope)
+    missing = ["target_base_url"] if scope == "placeholder" else []
+    if not path:
+        missing.append("target_path")
+    alternatives = separate_covered_alternatives(policy)
+    validation = validate_policy(policy, vuln)
+    item.update(policy=policy.model_dump(mode="json"), validation=validation.model_dump(mode="json"),
+                missing_fields=missing, alternative_rules=alternatives)
+    labels = finding_information(item)
+    item.update(vulnerability_label=labels["漏洞类型"], severity_label=labels["漏洞严重等级"])
+    if not validation.integrity_passed or not validation.conflict_free:
+        item.update(generation_status="failed", deployable=False, download_url=None,
+                    error={"code": "VALIDATION_FAILED", "message": "策略完整性或冲突校验未通过，详见报告"})
+        return item
+    rendered: JsonDict = {name: render_policy(policy, name) for name in SUPPORTED_RENDERERS}
+    item["rendered"] = rendered
+    modsecurity = rendered.get("modsecurity")
+    apisix = rendered.get("apisix")
+    openrasp = rendered.get("openrasp")
+    available = {
+        "modsecurity": isinstance(modsecurity, str)
+        and any(line.startswith("SecRule ") for line in modsecurity.splitlines()),
+        "apisix": isinstance(apisix, dict) and bool(apisix.get("plugins")),
+        "openrasp": isinstance(openrasp, dict) and bool(openrasp.get("plugin_source")),
+    }
+    item["product_results"] = {
+        name: {
+            "status": "generated" if exists else "unsupported",
+            "message": ("已生成模板" if missing else "已生成配置") if exists
+            else "该产品未生成有效配置，请参考渲染说明或选用其他支持的产品",
+        }
+        for name, exists in available.items()
+    }
+    if not any(available.values()):
+        item.update(generation_status="failed", deployable=False, download_url=None,
+                    error={"code": "NO_EFFECTIVE_CONFIGURATION", "message": "各目标产品均未产生有效防护配置"})
+        return item
+    item.pop("error", None)
+    item.update(generation_status="template" if missing else "success", deployable=not missing)
+    return item

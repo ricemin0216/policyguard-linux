@@ -178,6 +178,7 @@ class TaskOutcome:
     products: list[JsonDict] = field(default_factory=list)
     package_dir: str | None = None
     report_path: str | None = None
+    visual_report_path: str | None = None
     attempts: int = 0
     error_message: str = ""
     error_kind: str = ""
@@ -201,6 +202,7 @@ class TaskOutcome:
             "products": self.products,
             "packageDir": self.package_dir,
             "reportPath": self.report_path,
+            "visualReportPath": self.visual_report_path,
             "attempts": self.attempts,
             "error": self.error_message,
             "errorKind": self.error_kind,
@@ -223,6 +225,7 @@ class TaskOutcome:
             products=list(data.get("products") or []),
             package_dir=data.get("packageDir"),
             report_path=data.get("reportPath"),
+            visual_report_path=data.get("visualReportPath"),
             attempts=int(data.get("attempts") or 0),
             error_message=data.get("error") or "",
             error_kind=data.get("errorKind") or "",

@@ -334,11 +334,13 @@ class Orchestrator:
         package_dir = root / "packages" / defect.defect_id
         zip_path = root / "packages" / f"{task_id}.zip"
         report_path = None
+        visual_report_path = None
         try:
             self.client.download_package(task_id, zip_path)
             safe_extract(zip_path, package_dir)
             info = inspect_package(package_dir)
             report_path = info.get("reportPath")
+            visual_report_path = info.get("visualReportPath")
         except Exception as exc:
             logger.warning("package collection failed for %s: %s", defect.defect_id, exc)
             outcome = TaskOutcome(
@@ -369,6 +371,7 @@ class Orchestrator:
             products=products,
             package_dir=str(package_dir),
             report_path=report_path,
+            visual_report_path=visual_report_path,
             attempts=attempts,
             approval_required=approval,
         )

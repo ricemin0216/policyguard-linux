@@ -7,6 +7,8 @@ import shutil
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME
+
 from .type_aliases import JsonDict
 
 MAX_TOTAL_BYTES = 256 * 1024 * 1024
@@ -126,6 +128,7 @@ def inspect_package(package_dir: str | Path) -> JsonDict:
         except (ValueError, OSError):
             manifest = None
     report_path = _find_one(root, ("防护报告.md",), "*.md")
+    visual_report_path = _find_one(root, (VISUAL_REPORT_FILENAME, "visual-report.html"), "*.html")
     instructions_path = _find_one(
         root, ("临时防护配置使用说明.txt", "使用说明.txt", "README.txt"), "*使用说明*.txt"
     )
@@ -139,6 +142,7 @@ def inspect_package(package_dir: str | Path) -> JsonDict:
         "manifest": manifest,
         "reportPath": str(report_path) if report_path else None,
         "reportExcerpt": report_text,
+        "visualReportPath": str(visual_report_path) if visual_report_path else None,
         "instructionsPath": str(instructions_path) if instructions_path else None,
         "templateFiles": templates,
         "products": _detect_products(root, manifest),
@@ -153,6 +157,8 @@ def summary_text(info: JsonDict) -> str:
         f"产品: {', '.join(info['products']) or '未识别'}",
         f"待绑定模板: {len(info['templateFiles'])} 个",
     ]
+    if info.get("visualReportPath"):
+        lines.append(f"可视化报告: {info['visualReportPath']}（PPT 风格 HTML，可打印/导出 PDF）")
     if info.get("reportExcerpt"):
         lines.append("报告摘要:")
         lines.append(info["reportExcerpt"][:1200])

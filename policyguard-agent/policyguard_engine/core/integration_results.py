@@ -28,7 +28,7 @@ def public_result(item: JsonDict) -> JsonDict:
                          for name, value in item['product_results'].items()]}
 
 
-def execute_task(store: Any, task_id: str, token: str) -> None:
+def execute_task(store: Any, task_id: str, token: str, prepare: Any = None) -> None:
     task = store.task(task_id)
     if task['status'] != 'RUNNING' or task['run_token'] != token:
         return
@@ -37,6 +37,8 @@ def execute_task(store: Any, task_id: str, token: str) -> None:
     try:
         scan, finding = adapt_defect(store, task)
         item = generate_finding(scan, finding, {}, 72)
+        if prepare is not None:
+            item = prepare(scan, finding, item)
         if item['generation_status'] == 'failed':
             raise TaskFailure(item['error']['code'] + ': ' + item['error']['message'])
         private = {**scan, 'revision': task_id, 'created_at': datetime.now(timezone.utc).isoformat(),

@@ -36,3 +36,15 @@ def test_cli_run_single_defect(stub, assets, tmp_path):
     data = json.loads(summaries[0].read_text(encoding="utf-8"))
     assert data["counts"]["total"] == 1
     assert data["outcomes"][0]["status"] == "AWAITING_APPROVAL"
+
+
+def test_cli_demo_package_includes_visual_report(tmp_path, capsys):
+    assert main(["demo", "--out", str(tmp_path / "demo")]) == 0
+    capsys.readouterr()
+    package = tmp_path / "demo" / "run" / "packages" / "D-OK-001"
+    html_path = package / "防护报告.html"
+    assert html_path.is_file()
+    html = html_path.read_text(encoding="utf-8")
+    assert "防护分析报告" in html
+    assert "stub-demo" in html
+    assert "离线 stub 演示包" in html

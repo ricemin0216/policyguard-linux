@@ -12,6 +12,7 @@ from policyguard_agent.demo import build_demo_assets
 from policyguard_agent.local_engine import LocalEngineClient
 from policyguard_agent.models import load_defects
 from policyguard_agent.orchestrator import Orchestrator
+from policyguard_agent.package import inspect_package, summary_text
 from policyguard_agent.tools import ToolRegistry
 from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.paths import engine_root
@@ -79,6 +80,33 @@ def test_local_engine_run_demo_end_to_end(assets, tmp_path):
     assert (package / "临时防护配置使用说明.txt").is_file()
     assert summary.config["engine"] == "local"
     assert Path(summary.run_dir, "run_summary.json").is_file()
+
+
+def test_local_engine_package_includes_thinking_visual_report(assets, tmp_path):
+    zip_path, defects_path = assets
+    defects = load_defects(defects_path)
+    orchestrator = Orchestrator(_local_config(tmp_path))
+    try:
+        summary = orchestrator.run("P-VISUAL", zip_path, defects, run_dir=tmp_path / "run")
+    finally:
+        orchestrator.close()
+    outcome = {item.defect.defect_id: item for item in summary.outcomes}["D-OK-001"]
+    package = Path(outcome.package_dir)
+    visual_html = package / "防护报告.html"
+    assert visual_html.is_file()
+    assert outcome.to_dict()["visualReportPath"] == str(visual_html)
+    html = visual_html.read_text(encoding="utf-8")
+    assert "防护分析报告" in html
+    assert "思考过程" in html and "智能体 · 规则基线" in html
+    report = (package / "防护报告.md").read_text(encoding="utf-8")
+    assert "思考过程（Harness 编排 + 智能体推理）" in report
+    assert "1. [Harness] 接收分析请求" in report
+    assert "规则基线" in report
+    info = inspect_package(package)
+    assert info["visualReportPath"] == str(visual_html)
+    assert "可视化报告" in summary_text(info)
+    run_summary = (Path(summary.run_dir) / "run_summary.md").read_text(encoding="utf-8")
+    assert "可视化报告" in run_summary and "防护报告.html" in run_summary
 
 
 def test_local_engine_with_bindings_stops_at_approval_gate(assets, tmp_path):

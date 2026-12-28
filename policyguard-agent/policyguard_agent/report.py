@@ -119,6 +119,7 @@ def write_report(summary: RunSummary, run_dir: str | Path, advisor_note: str | N
         f"- 机器可读结果：`{json_path.name}`",
         "- 幂等账本：`ledger.sqlite`",
         "- 交付包：`packages/<defectId>/`（每条成功任务）",
+        "- 可视化报告：`packages/<defectId>/防护报告.html`（PPT 风格单页 HTML，含思考过程，浏览器打开可打印/导出 PDF）",
         "",
         "## 安全声明",
         "",

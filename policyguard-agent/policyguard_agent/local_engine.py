@@ -128,6 +128,12 @@ class LocalEngineClient:
         return {"taskId": task_id, "status": "CANCELED"}
 
     # -------------------------------------------------------------- internal
+    @staticmethod
+    def _prepare(scan: JsonDict, finding: JsonDict, item: JsonDict) -> JsonDict:
+        from .analysis import enrich_finding_item
+
+        return enrich_finding_item(scan, finding, item, {}, 72)
+
     def _drain(self) -> None:
         """Claim and execute pending tasks until the queue is empty."""
         while True:
@@ -137,7 +143,7 @@ class LocalEngineClient:
                 return
             task_id, token = claimed
             try:
-                execute_task(self.store, task_id, token)
+                execute_task(self.store, task_id, token, prepare=self._prepare)
             except Exception as exc:  # execute_task records TaskFailure itself
                 logger.exception("local engine task %s failed unexpectedly", task_id)
                 try:

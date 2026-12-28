@@ -412,7 +412,8 @@ def protection_history(project_id: str) -> list[dict]:
     return records
 
 
-def create_revision(scan: dict, selected: list[str], overrides: dict, ttl: int, existing_revision: str | None) -> dict:
+def create_revision(scan: dict, selected: list[str], overrides: dict, ttl: int, existing_revision: str | None,
+                    finalize=None) -> dict:
     available = {f["finding_id"]: f for f in scan["findings"]}
     if not selected or any(identifier not in available for identifier in selected):
         raise ValueError("请选择本次扫描中的有效发现")
@@ -430,6 +431,8 @@ def create_revision(scan: dict, selected: list[str], overrides: dict, ttl: int, 
     from app.core.finding_generation import generate_finding
     for identifier in dict.fromkeys(selected):
         policies.append(generate_finding(scan, available[identifier], overrides.get(identifier, {}), ttl))
+    if finalize is not None:
+        policies = finalize(scan, policies)
     valid_policies = [item for item in policies if item["generation_status"] != "failed"]
     combined_validation = _combined_validation(valid_policies)
     if not combined_validation["conflict_free"]:

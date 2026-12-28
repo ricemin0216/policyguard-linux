@@ -114,6 +114,53 @@ def test_analyze_route_auth_and_rate_bucket(api):
     assert limited["limit"] == 1
 
 
+def test_analyze_visual_report_endpoint_serves_html(api):
+    response = api.post("/api/v1/analyze/policy/visual-report", json={"kind": "vulnerability", "vuln": _vuln()})
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "text/html; charset=utf-8"
+    disposition = response.headers["content-disposition"]
+    assert disposition.startswith('inline; filename="visual-report.html"')
+    assert "filename*=UTF-8''%E9%98%B2%E6%8A%A4%E6%8A%A5%E5%91%8A.html" in disposition
+    html = response.text
+    assert html.lstrip().lower().startswith("<!doctype html>")
+    for needle in (
+        "防护分析报告", "思考过程", "Harness 编排 4 步", "智能体 · 规则基线",
+        "POL-VULN-2026-0001", "打印 / 导出 PDF",
+    ):
+        assert needle in html, needle
+
+    finding = api.post("/api/v1/analyze/policy/visual-report", json=_finding_request())
+    assert finding.status_code == 200, finding.text
+    assert "未附带源码上下文" in finding.text
+
+    guard = ServeGuard(token="secret", rate_limit=100, route_limits={"generate": 1})
+    assert guard.check_rate("POST", "/api/v1/analyze/policy/visual-report") is None
+    limited = guard.check_rate("POST", "/api/v1/analyze/policy/visual-report")
+    assert limited is not None and limited["bucket"] == "generate"
+
+
+def test_analyze_visual_report_endpoint_errors(api):
+    non_object = api.post("/api/v1/analyze/policy/visual-report", json=["not", "object"])
+    assert non_object.status_code == 422
+    assert "JSON object" in non_object.json()["message"]
+
+    missing = api.post("/api/v1/analyze/policy/visual-report", json={"kind": "finding"})
+    assert missing.status_code == 422
+    assert "scan" in missing.json()["message"]
+
+    bad_rounds = api.post("/api/v1/analyze/policy/visual-report", json={**_finding_request(), "rounds": 9})
+    assert bad_rounds.status_code == 422
+    assert "rounds" in bad_rounds.json()["message"]
+
+    unsupported = _finding_request()
+    unsupported["finding"]["vuln_type"] = "not_supported"
+    failure = api.post("/api/v1/analyze/policy/visual-report", json=unsupported)
+    assert failure.status_code == 422
+    body = failure.json()
+    assert body["code"] == "UNSUPPORTED_VULNERABILITY"
+    assert "暂无可用的策略生成映射" in body["message"]
+
+
 def test_analyze_endpoint_unmapped_finding_uses_generic_draft_baseline_with_llm(api, monkeypatch):
     from test_analysis import _llm_server
 
