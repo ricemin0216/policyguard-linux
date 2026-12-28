@@ -81,7 +81,7 @@ def no_llm_env(monkeypatch):
 
 @contextmanager
 def _llm_server(monkeypatch, responses: list[object]) -> Iterator[list[dict[str, Any]]]:
-    """Fake OpenAI-compatible endpoint; each response is a str (content) or int (HTTP status)."""
+    """Fake OpenAI-compatible endpoint; each response is a str (content), dict (message) or int (status)."""
     captured: list[dict[str, Any]] = []
     state = {"index": 0}
 
@@ -102,8 +102,9 @@ def _llm_server(monkeypatch, responses: list[object]) -> Iterator[list[dict[str,
                 self.send_response(reply)
                 self.end_headers()
                 return
+            message = dict(reply) if isinstance(reply, dict) else {"content": reply}
             payload = json.dumps(
-                {"choices": [{"message": {"content": reply}}]}, ensure_ascii=False
+                {"choices": [{"message": message}]}, ensure_ascii=False
             ).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -570,3 +571,153 @@ def test_llm_profile_validation(monkeypatch):
     monkeypatch.setenv("PG_AGENT_LLM_PROFILES", json.dumps({"bad": {"model": "m"}}))
     with pytest.raises(ValueError, match="base_url"):
         analyze_policy({**payload, "llm_profile": "bad"})
+
+
+def _thinking(result: dict) -> list[dict[str, Any]]:
+    thinking = result["analysis"]["thinking"]
+    assert isinstance(thinking, list) and thinking
+    return thinking
+
+
+def test_thinking_trace_engine_mode_records_harness_steps(monkeypatch):
+    result = analyze_policy(_draft_payload())
+    thinking = _thinking(result)
+    assert [step["stage"] for step in thinking] == ["input", "facts", "baseline", "decide"]
+    assert all(step["actor"] == "harness" for step in thinking)
+    assert thinking[0]["title"] == "接收分析请求"
+    assert "代码发现 app.py:7" in thinking[0]["detail"]
+    assert "finding_id=" + "b" * 20 in thinking[0]["detail"]
+    assert thinking[0]["status"] == "info"
+    assert "未提供源码上下文" in thinking[1]["detail"]
+    assert thinking[2]["title"] == "生成规则引擎基线"
+    assert "policy_id=" in thinking[2]["detail"]
+    assert thinking[3]["title"] == "采用规则引擎基线"
+    assert thinking[3]["status"] == "info"
+    assert "未检测到可用 LLM 配置" in thinking[3]["detail"]
+
+    monkeypatch.setenv("PG_AGENT_ANALYSIS_MODE", "engine")
+    pointing = _thinking(analyze_policy(_draft_payload()))
+    assert "分析模式为 engine，未启用 LLM" in pointing[-1]["detail"]
+
+
+def test_thinking_trace_vulnerability_kind_and_source_context(monkeypatch):
+    by_vuln = _thinking(analyze_policy({"kind": "vulnerability", "vuln": _vuln()}))
+    assert [step["stage"] for step in by_vuln] == ["input", "facts", "baseline", "decide"]
+    assert "VULN-2026-0001" in by_vuln[0]["detail"]
+    assert "CWE" in by_vuln[1]["detail"]
+    assert by_vuln[2]["detail"].startswith("规则引擎按漏洞类型映射生成基线策略")
+
+    payload = _draft_payload()
+    payload["source_context"] = {
+        "file": "app.py", "line": 7, "start_line": 4, "end_line": 10,
+        "code": "   7: db.execute(user_input)",
+    }
+    facts = _thinking(analyze_policy(payload))[1]
+    assert facts["stage"] == "facts"
+    assert "源码上下文：app.py 行 4-10" in facts["detail"]
+    assert "定位第 7 行" in facts["detail"]
+
+
+def test_thinking_trace_llm_rounds_validate_and_decide(monkeypatch):
+    payload = _confirmed_payload()
+    base_policy = analyze_policy(payload)["policy"]
+    proposal = _proposal(base_policy, "智能体复核：多轮思考")
+    answer = json.dumps({"explanation": "提案说明：保持基线条件并补充复核备注。", "policy": proposal}, ensure_ascii=False)
+    reply = {"content": answer, "reasoning_content": "先比对基线规则与参数条件，再决定是否收窄。"}
+    with _llm_server(monkeypatch, [reply]) as captured:
+        result = analyze_policy({**payload, "rounds": 2})
+    assert len(captured) == 2
+    thinking = _thinking(result)
+    assert [step["stage"] for step in thinking] == [
+        "input", "facts", "baseline", "prompt", "round", "validate", "round", "validate", "decide",
+    ]
+    assert [step["actor"] for step in thinking] == [
+        "harness", "harness", "harness", "harness", "agent", "harness", "agent", "harness", "harness",
+    ]
+    prompt_step = thinking[3]
+    assert prompt_step["title"] == "构造智能体提示词"
+    assert prompt_step["status"] == "info"
+    assert "rule.type 白名单" in prompt_step["detail"]
+    assert prompt_step["output"] and "基线策略" in prompt_step["output"]
+    for round_no, agent_index, gate_index in ((1, 4, 5), (2, 6, 7)):
+        agent_step = thinking[agent_index]
+        assert agent_step["title"] == f"第 {round_no} 轮 · 模型 test-model"
+        assert agent_step["round"] == round_no
+        assert agent_step["model"] == "test-model"
+        assert isinstance(agent_step["duration_ms"], int) and agent_step["duration_ms"] >= 0
+        assert agent_step["status"] == "ok"
+        assert "有效提案" in agent_step["detail"]
+        assert agent_step["output"].startswith(answer[:40])
+        assert len(agent_step["output"]) <= 400
+        assert agent_step["reasoning"] == reply["reasoning_content"]
+        gate = thinking[gate_index]
+        assert gate["title"] == f"第 {round_no} 轮 · 校验门"
+        assert gate["actor"] == "harness" and gate["round"] == round_no
+        assert gate["status"] == "ok"
+        assert "采纳本轮提案" in gate["detail"]
+    decide = thinking[-1]
+    assert decide["title"] == "多轮多数决策"
+    assert decide["status"] == "ok"
+    assert "2 轮中 2 轮通过校验，2 轮提案一致" in decide["detail"]
+    assert "达到严格过半" in decide["detail"]
+    assert "LLM 多轮多数" in decide["detail"]
+
+
+def test_thinking_trace_explanation_only_round(monkeypatch):
+    payload = _draft_payload()
+    answer = json.dumps({"explanation": "静态候选：建议先隔离 /api/login"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]):
+        result = analyze_policy(payload)
+    assert result["analysis"]["mode"] == "llm-explanation"
+    thinking = _thinking(result)
+    agent_step, gate = thinking[4], thinking[5]
+    assert agent_step["status"] == "ok"
+    assert "仅返回策略解释" in agent_step["detail"]
+    assert gate["status"] == "info"
+    assert "仅提取解释文本" in gate["detail"]
+    assert thinking[-1]["title"] == "沿用基线并采纳解释"
+    assert thinking[-1]["status"] == "info"
+
+
+def test_thinking_trace_failed_rounds_and_fallback_decide(monkeypatch):
+    payload = _draft_payload()
+    with _llm_server(monkeypatch, ["not-json-at-all", 500]) as captured:
+        result = analyze_policy({**payload, "rounds": 2})
+    assert len(captured) == 2
+    analysis = result["analysis"]
+    assert analysis["mode"] == "engine-fallback"
+    assert analysis["fallback_reason"] == "invalid-proposals"
+    assert analysis["round_errors"] == ["invalid-json", "llm-error"]
+    thinking = _thinking(result)
+    assert [step["stage"] for step in thinking] == [
+        "input", "facts", "baseline", "prompt", "round", "validate", "round", "validate", "decide",
+    ]
+    first_agent, first_gate, second_agent, second_gate = thinking[4:8]
+    assert first_agent["status"] == "warn"
+    assert first_agent["error"] == "invalid-json"
+    assert "不是有效 JSON" in first_agent["detail"]
+    assert first_agent["output"] == "not-json-at-all"
+    assert first_gate["status"] == "warn"
+    assert first_gate["error"] == "invalid-json"
+    assert "本轮作废：模型输出无法解析为 JSON 对象" in first_gate["detail"]
+    assert second_agent["status"] == "error"
+    assert second_agent["error"] == "llm-error"
+    assert "output" not in second_agent and "reasoning" not in second_agent
+    assert second_gate["status"] == "error"
+    assert "本轮作废：模型调用失败，未获得响应" in second_gate["detail"]
+    decide = thinking[-1]
+    assert decide["title"] == "回退规则引擎基线"
+    assert decide["status"] == "warn"
+    assert "invalid-proposals" in decide["detail"]
+
+
+def test_thinking_trace_generic_draft_baseline_warns(monkeypatch):
+    payload = _unmapped_payload()
+    answer = json.dumps({"explanation": "通用 draft 基线仅做路由隔离。"}, ensure_ascii=False)
+    with _llm_server(monkeypatch, [answer]):
+        result = analyze_policy(payload)
+    baseline_step = _thinking(result)[2]
+    assert baseline_step["title"] == "生成通用 draft 隔离基线"
+    assert baseline_step["status"] == "warn"
+    assert "并非类型专用防护" in baseline_step["detail"]
+    assert "block_uri" in baseline_step["detail"] and "rasp_hook" in baseline_step["detail"]

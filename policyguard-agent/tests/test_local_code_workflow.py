@@ -204,3 +204,49 @@ def test_scan_validation_errors(api):
         "/api/v1/code/projects/" + "0" * 20 + "/revisions/r0001-deadbeef/download"
     )
     assert bad_revision.status_code == 404
+
+
+def test_visual_report_endpoints_serve_html_and_legacy_fallback(api):
+    client, tmp_path = api
+    scan = _scan_source(client, tmp_path).json()
+    generation = scan["generation"]
+    revision = generation["revision"]
+    project_id = scan["project_id"]
+    item = generation["policies"][0]
+    base = f"/api/v1/code/projects/{project_id}/revisions/{revision}"
+    assert generation["visual_report_url"] == base + "/visual-report"
+    assert item["visual_report_url"] == base + f"/findings/{item['finding_id']}/visual-report"
+
+    revision_html = client.get(generation["visual_report_url"])
+    assert revision_html.status_code == 200
+    assert revision_html.headers["content-type"] == "text/html; charset=utf-8"
+    disposition = revision_html.headers["content-disposition"]
+    assert disposition.startswith('inline; filename="visual-report.html"')
+    assert "filename*=UTF-8''%E9%98%B2%E6%8A%A4%E6%8A%A5%E5%91%8A.html" in disposition
+    assert revision_html.text.startswith("<!doctype html>")
+    assert "防护分析报告" in revision_html.text
+    assert "综合分析结果" in revision_html.text
+
+    finding_html = client.get(item["visual_report_url"])
+    assert finding_html.status_code == 200
+    assert finding_html.headers["content-type"] == "text/html; charset=utf-8"
+    assert "源码节选" in finding_html.text
+
+    folder = tmp_path / "engine" / "projects" / project_id
+    revision_file = folder / f"{revision}.html"
+    finding_file = folder / revision / f"{item['finding_id']}.html"
+    assert revision_file.is_file() and finding_file.is_file()
+    revision_file.unlink()
+    finding_file.unlink()
+    legacy_revision = client.get(generation["visual_report_url"])
+    assert legacy_revision.status_code == 200
+    assert legacy_revision.text.startswith("<!doctype html>")
+    legacy_finding = client.get(item["visual_report_url"])
+    assert legacy_finding.status_code == 200
+    assert "源码节选" in legacy_finding.text
+
+    assert client.get(base + "/findings/" + "x" * 20 + "/visual-report").status_code == 404
+    assert client.get(base + "/findings/bad.id/visual-report").status_code == 422
+    assert client.get(base + "/findings/" + item["finding_id"] + "/other").status_code == 404
+    missing_revision = client.get(f"/api/v1/code/projects/{project_id}/revisions/r0009-deadbeef/visual-report")
+    assert missing_revision.status_code == 404

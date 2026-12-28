@@ -66,6 +66,9 @@ def test_analyze_endpoint_vulnerability_and_finding(api):
     assert vuln_body["analysis"]["engine"] == "agent"
     assert vuln_body["analysis"]["engine_version"] == "0.5.7"
     assert vuln_body["analysis"]["policy_source"] == "engine-baseline"
+    thinking = vuln_body["analysis"]["thinking"]
+    assert [step["stage"] for step in thinking] == ["input", "facts", "baseline", "decide"]
+    assert all(step["actor"] == "harness" for step in thinking)
 
     payload = _finding_request()
     response = api.post("/api/v1/analyze/policy", json=payload)

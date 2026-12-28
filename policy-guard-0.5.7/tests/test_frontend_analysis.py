@@ -89,3 +89,115 @@ def test_css_styles_for_engine_markers_and_analysis_block():
         ".history-analysis .analysis-explanation",
     ):
         assert selector in css, selector
+
+
+def test_index_contains_visual_report_section():
+    html = _read("index.html")
+    for token in (
+        'id="visual-report-section"',
+        'id="visual-report"',
+        'id="visual-report-actions"',
+        'id="visual-report-frame"',
+        "可视化防护报告（PPT 风格 · 可打印为 PDF）",
+        'class="visual-report-frame"',
+        'title="可视化防护报告"',
+    ):
+        assert token in html, token
+    assert html.index('id="policy-details"') < html.index('id="visual-report-section"') < html.index('id="markdown-report-section"')
+
+
+def test_app_js_renders_thinking_trace_and_visual_report():
+    js = _read("app.js")
+    for token in (
+        "thinkingSteps",
+        "thinkingCounts",
+        "thinkingTrace",
+        "thinking-trace",
+        "thinking-summary",
+        "thinking-title",
+        "thinking-counts",
+        "thinking-steps",
+        "thinking-step",
+        "thinking-step-head",
+        "thinking-actor",
+        "thinking-step-title",
+        "thinking-meta",
+        "thinking-status",
+        "thinking-detail",
+        "thinking-excerpt-label",
+        "thinking-output",
+        "thinking-reasoning",
+        "模型推理节选",
+        "输出节选",
+        "思考过程（Harness 编排 + 智能体推理）",
+        "#### 思考过程（Harness 编排 + 智能体推理）",
+        "analysis-thinking",
+        "思考过程：",
+        "renderVisualReport",
+        "visualRequest",
+        "visual-report-section",
+        "visual-report-actions",
+        "visual-report-frame",
+        "srcdoc",
+        'responseType: "text"',
+        "visual_report_url",
+        "下载可视化报告",
+        "可视化防护报告",
+        "打印 / 导出 PDF",
+        "重新加载可视化报告",
+        "window.print",
+    ):
+        assert token in js, token
+    for label in ("Harness", "智能体", "完成", "警告", "失败", "提示"):
+        assert label in js, label
+
+
+def test_thinking_labels_stay_in_sync_with_report_and_analysis():
+    js = _read("app.js")
+    reports = (ROOT / "app" / "core" / "patch_reports.py").read_text(encoding="utf-8")
+    assert 'THINKING_ACTOR_LABELS = {"harness": "Harness", "agent": "智能体"}' in reports
+    assert 'THINKING_STATUS_LABELS = {"ok": "完成", "warn": "警告", "error": "失败", "info": "提示"}' in reports
+    assert "Harness 编排 + 智能体推理" in reports
+    assert 'const THINKING_ACTOR_LABELS = { harness: "Harness", agent: "智能体" };' in js
+    assert 'const THINKING_STATUS_LABELS = { ok: "完成", warn: "警告", error: "失败", info: "提示" };' in js
+    analysis_path = ROOT.parent / "policyguard-agent" / "policyguard_agent" / "analysis.py"
+    if analysis_path.is_file():
+        source = analysis_path.read_text(encoding="utf-8")
+        for actor in ('"harness"', '"agent"'):
+            assert actor in source, actor
+
+
+def test_css_styles_for_thinking_trace_and_visual_report():
+    css = _read("app.css")
+    for selector in (
+        ".history-analysis .analysis-thinking",
+        ".thinking-trace",
+        ".thinking-summary",
+        ".thinking-title",
+        ".thinking-counts",
+        ".thinking-steps",
+        ".thinking-step",
+        ".thinking-step.agent",
+        ".thinking-step.warn",
+        ".thinking-step.error",
+        ".thinking-step-head",
+        ".thinking-actor",
+        ".thinking-actor.agent",
+        ".thinking-step-title",
+        ".thinking-meta",
+        ".thinking-status",
+        ".thinking-status.info",
+        ".thinking-status.warn",
+        ".thinking-status.error",
+        ".thinking-detail",
+        ".thinking-excerpt-label",
+        ".thinking-output",
+        ".thinking-reasoning",
+        ".thinking-reasoning pre",
+        ".thinking-reasoning summary",
+        ".visual-report",
+        ".visual-report-actions",
+        ".visual-report .visual-status",
+        ".visual-report-frame",
+    ):
+        assert selector in css, selector

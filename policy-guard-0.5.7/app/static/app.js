@@ -2,7 +2,7 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { file: null, files: [], descriptionFile: null, scan: null, patch: null, busy: false, rows: new Map(), projectKey: "", currentStep: 1, csrfToken: "", reportRequest: 0 };
+  const state = { file: null, files: [], descriptionFile: null, scan: null, patch: null, busy: false, rows: new Map(), projectKey: "", currentStep: 1, csrfToken: "", reportRequest: 0, visualRequest: 0 };
   const methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "*"];
   const PRODUCT_INFO = {
     modsecurity: { label: "WAF · ModSecurity", short: "WAF", extension: "conf", description: "请求进入应用前的 SecRule 检查；配置带目标 Host 限定，到期后需人工撤除。" },
@@ -33,6 +33,8 @@
   const FALLBACK_REASON_LABELS = {
     "llm-error": "LLM 调用失败", "invalid-proposals": "LLM 提案未通过校验",
   };
+  const THINKING_ACTOR_LABELS = { harness: "Harness", agent: "智能体" };
+  const THINKING_STATUS_LABELS = { ok: "完成", warn: "警告", error: "失败", info: "提示" };
 
   try {
     const saved = JSON.parse(localStorage.getItem("policyGuardProject") || "{}");
@@ -89,6 +91,56 @@
     node.title = info.title;
   }
 
+  function thinkingSteps(analysis) {
+    if (!analysis || typeof analysis !== "object" || !Array.isArray(analysis.thinking)) return [];
+    return analysis.thinking.filter((step) => step && typeof step === "object");
+  }
+
+  function thinkingCounts(steps) {
+    const harness = steps.filter((step) => step.actor === "harness").length;
+    return { harness, agent: steps.length - harness, label: `Harness ${harness} 步 · 智能体 ${steps.length - harness} 步` };
+  }
+
+  function thinkingTrace(analysis) {
+    const steps = thinkingSteps(analysis);
+    if (!steps.length) return null;
+    const box = element("details", "thinking-trace");
+    box.open = true;
+    const summary = element("summary", "thinking-summary");
+    summary.append(element("span", "thinking-title", "思考过程（Harness 编排 + 智能体推理）"),
+      element("span", "thinking-counts", thinkingCounts(steps).label));
+    box.append(summary);
+    const list = element("ol", "thinking-steps");
+    steps.forEach((step) => {
+      const actor = step.actor === "agent" ? "agent" : "harness";
+      const status = typeof step.status === "string" ? step.status : "";
+      const item = element("li", `thinking-step ${actor}${status ? ` ${status}` : ""}`);
+      const head = element("div", "thinking-step-head");
+      head.append(element("span", `thinking-actor ${actor}`, THINKING_ACTOR_LABELS[actor] || "Harness"),
+        element("strong", "thinking-step-title", String(step.title || "步骤")));
+      const meta = [];
+      if (step.model) meta.push(`模型 ${step.model}`);
+      if (typeof step.duration_ms === "number" && step.duration_ms >= 0) meta.push(`${Math.round(step.duration_ms)} ms`);
+      if (meta.length) head.append(element("span", "thinking-meta", meta.join(" · ")));
+      const statusLabel = THINKING_STATUS_LABELS[status] || status;
+      if (statusLabel) head.append(element("span", `thinking-status ${status || "info"}`, statusLabel));
+      item.append(head);
+      const detail = typeof step.detail === "string" ? step.detail.trim() : "";
+      if (detail) item.append(element("p", "thinking-detail", detail));
+      if (typeof step.output === "string" && step.output.trim()) {
+        item.append(element("span", "thinking-excerpt-label", "输出节选"), element("pre", "thinking-output", step.output));
+      }
+      if (typeof step.reasoning === "string" && step.reasoning.trim()) {
+        const reasoning = element("details", "thinking-reasoning");
+        reasoning.append(element("summary", "", "模型推理节选"), element("pre", "", step.reasoning));
+        item.append(reasoning);
+      }
+      list.append(item);
+    });
+    box.append(list);
+    return box;
+  }
+
   function analysisBlock(item) {
     const analysis = item && item.strategy_analysis;
     if (!analysis || typeof analysis !== "object") return null;
@@ -121,6 +173,8 @@
       explanation.append(element("span", "", "策略解释"), element("p", "", analysis.explanation.trim()));
       box.append(explanation);
     }
+    const trace = thinkingTrace(analysis);
+    if (trace) box.append(trace);
     return box;
   }
 
@@ -183,6 +237,8 @@
       note.title = text;
       cell.append(note);
     }
+    const steps = thinkingSteps(record.strategy_analysis);
+    if (steps.length) cell.append(element("small", "analysis-thinking", `思考过程：${thinkingCounts(steps).label}`));
     return cell;
   }
 
@@ -861,6 +917,25 @@
         if (analysis.error && typeof analysis.error === "object") lines.push(`- 回退错误：${analysis.error.code || "ERROR"} — ${analysis.error.message || ""}`);
         if (Array.isArray(analysis.round_errors) && analysis.round_errors.length) lines.push(`- 逐轮问题：${analysis.round_errors.join("、")}`);
         if (typeof analysis.explanation === "string" && analysis.explanation.trim()) lines.push(`- 策略解释：${analysis.explanation.trim()}`);
+        const steps = thinkingSteps(analysis);
+        if (steps.length) {
+          lines.push("", "#### 思考过程（Harness 编排 + 智能体推理）", "");
+          steps.forEach((step, stepIndex) => {
+            const actor = THINKING_ACTOR_LABELS[step.actor] || step.actor || "步骤";
+            let meta = THINKING_STATUS_LABELS[step.status] || "";
+            if (typeof step.duration_ms === "number" && step.duration_ms >= 0) {
+              meta = meta ? `${meta}，${Math.round(step.duration_ms)} ms` : `${Math.round(step.duration_ms)} ms`;
+            }
+            let line = `${stepIndex + 1}. [${actor}] ${step.title || "步骤"}${meta ? `（${meta}）` : ""}`;
+            const detail = typeof step.detail === "string" ? step.detail.replace(/\s+/g, " ").trim() : "";
+            if (detail) line += ` — ${detail}`;
+            lines.push(line);
+            for (const [key, label] of [["output", "输出节选"], ["reasoning", "推理节选"]]) {
+              const value = typeof step[key] === "string" ? step[key].replace(/\s+/g, " ").trim() : "";
+              if (value) lines.push(`   - ${label}：${value.length > 320 ? `${value.slice(0, 319)}…` : value}`);
+            }
+          });
+        }
         lines.push("");
       }
       const issues = [...(report.integrity_issues || []), ...(report.conflict_issues || [])];
@@ -933,6 +1008,52 @@
     }
   }
 
+  async function renderVisualReport(patch) {
+    const container = $("visual-report");
+    const actions = $("visual-report-actions");
+    const frame = $("visual-report-frame");
+    const visualRequest = ++state.visualRequest;
+    actions.replaceChildren();
+    container.querySelectorAll(".visual-status").forEach((node) => node.remove());
+    frame.hidden = true;
+    frame.removeAttribute("srcdoc");
+    $("visual-report-section").open = true;
+    const loading = element("p", "muted visual-status", "正在加载可视化防护报告…");
+    loading.setAttribute("role", "status");
+    const link = downloadUrl(patch.visual_report_url);
+    if (!link) {
+      loading.textContent = "当前结果未提供可视化防护报告地址。";
+      container.insertBefore(loading, frame);
+      return;
+    }
+    const download = element("a", "button secondary", "下载可视化报告.html");
+    download.href = link;
+    download.download = "";
+    const print = button("打印 / 导出 PDF", "button primary", () => {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch { window.print(); }
+    });
+    print.disabled = true;
+    actions.append(download, print);
+    container.insertBefore(loading, frame);
+    try {
+      // Preview exactly the same self-contained HTML that the download and ZIP contain.
+      const html = await request(link, { responseType: "text" });
+      if (visualRequest !== state.visualRequest) return;
+      frame.srcdoc = html;
+      frame.hidden = false;
+      loading.remove();
+      print.disabled = false;
+    } catch (error) {
+      if (visualRequest !== state.visualRequest) return;
+      loading.textContent = `可视化防护报告暂时无法加载：${error.message}`;
+      loading.setAttribute("role", "alert");
+      actions.append(button("重新加载可视化报告", "button secondary", () => renderVisualReport(patch)));
+    }
+  }
+
   function renderHistory(records, revisions) {
     const container = $("history-content");
     container.replaceChildren();
@@ -978,6 +1099,8 @@
       if (url) { const link = element("a", "", "下载"); link.href = url; link.download = ""; download.append(link); }
       const reportUrl = downloadUrl(record.report_url);
       if (reportUrl) { const report = element("a", "", "下载报告"); report.href = reportUrl; report.download = ""; download.append(report); }
+      const visualUrl = downloadUrl(record.visual_report_url);
+      if (visualUrl) { const visual = element("a", "", "可视化报告"); visual.href = visualUrl; visual.download = ""; download.append(visual); }
       if (record.error) protectionStatus.append(element("small", "", record.error.message));
       row.append(revision, vuln, route, measures, historyAnalysisCell(record), protectionStatus, download);
       body.append(row);
@@ -1016,7 +1139,7 @@
       row.append(engineBadge);
       if (item.error) row.append(element("p", "", `${item.error.code}：${item.error.message}`));
       if (item.missing_fields?.length) row.append(element("p", "", `待补充：${item.missing_fields.join("、")}`));
-      for (const [key, label] of [["download_url", "下载该缺陷配置包"], ["report_url", "下载防护报告"]]) {
+      for (const [key, label] of [["download_url", "下载该缺陷配置包"], ["report_url", "下载防护报告"], ["visual_report_url", "下载可视化报告"]]) {
         const url = downloadUrl(item[key]);
         if (url) { const link = element("a", "button secondary", label); link.href = url; link.download = ""; row.append(link); }
       }
@@ -1037,6 +1160,7 @@
     if (url) $("download-button").href = url;
     $("created-at").textContent = `生成于 ${dateLabel(patch.created_at) || "当前时间"}`;
     renderPolicyDetails(policies, patch.combined_validation);
+    renderVisualReport(patch);
     renderMarkdownReport(patch);
     $("patch-section").hidden = false;
     if (patch.project_id) loadHistory(patch.project_id);

@@ -368,3 +368,58 @@ def test_json_target_override_rebinds_record(source_client):
     })
     assert response.status_code == 200
     assert response.json()["findings"][0]["vuln"]["target"]["port"] == 9999
+
+
+def test_visual_report_endpoints_serve_html_and_legacy_fallback(source_client, tmp_path):
+    client, _ = source_client
+    scan = _upload(client).json()
+    finding = scan["findings"][0]
+    patch_response = client.post("/api/v1/code/patches", json={
+        "scan_id": scan["scan_id"], "selected_finding_ids": [finding["finding_id"]],
+    })
+    assert patch_response.status_code == 200
+    patch = patch_response.json()
+    item = patch["policies"][0]
+    base = f"/api/v1/code/projects/{scan['project_id']}/revisions/{patch['revision']}"
+    assert patch["visual_report_url"] == base + "/visual-report"
+    assert item["visual_report_url"] == base + f"/findings/{finding['finding_id']}/visual-report"
+
+    revision_html = client.get(patch["visual_report_url"])
+    assert revision_html.status_code == 200
+    assert revision_html.headers["content-type"] == "text/html; charset=utf-8"
+    disposition = revision_html.headers["content-disposition"]
+    assert disposition.startswith('inline; filename="visual-report.html"')
+    assert "filename*=UTF-8''%E9%98%B2%E6%8A%A4%E6%8A%A5%E5%91%8A.html" in disposition
+    assert revision_html.text.startswith("<!doctype html>")
+    assert "防护分析报告" in revision_html.text
+    assert "综合分析结果" in revision_html.text
+    assert "防护策略（Policy IR）" in revision_html.text
+
+    finding_html = client.get(item["visual_report_url"])
+    assert finding_html.status_code == 200
+    assert finding_html.headers["content-type"] == "text/html; charset=utf-8"
+    assert "源码节选" in finding_html.text
+    assert "问题位置" in finding_html.text
+
+    folder = tmp_path / "state" / "projects" / scan["project_id"]
+    revision_file = folder / f"{patch['revision']}.html"
+    finding_file = folder / patch["revision"] / f"{finding['finding_id']}.html"
+    assert revision_file.is_file() and finding_file.is_file()
+    revision_file.unlink()
+    finding_file.unlink()
+    legacy_revision = client.get(patch["visual_report_url"])
+    assert legacy_revision.status_code == 200
+    assert legacy_revision.text.startswith("<!doctype html>")
+    assert "防护策略（Policy IR）" in legacy_revision.text
+    legacy_finding = client.get(item["visual_report_url"])
+    assert legacy_finding.status_code == 200
+    assert "源码节选" in legacy_finding.text
+
+    missing = client.get(base + "/findings/" + "x" * 20 + "/visual-report")
+    assert missing.status_code == 404
+    invalid = client.get(base + "/findings/bad.id/visual-report")
+    assert invalid.status_code == 422
+    other = client.get(base + "/findings/" + finding["finding_id"] + "/other")
+    assert other.status_code == 404
+    pending = client.get(f"/api/v1/code/projects/{scan['project_id']}/revisions/r0009-deadbeef/visual-report")
+    assert pending.status_code == 404

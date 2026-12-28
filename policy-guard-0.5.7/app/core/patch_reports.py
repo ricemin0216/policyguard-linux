@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import shutil
 from app.core.deployment_instructions import DEPLOYMENT_STEPS, package_inventory
 from app.core.finding_labels import finding_information, information_lines
+from app.core.visual_report import VISUAL_REPORT_FILENAME, visual_report_html
 
 
 REPORT_TITLE = "防护报告"
@@ -40,6 +41,44 @@ FALLBACK_REASON_LABELS = {
     "llm-error": "LLM 调用失败",
     "invalid-proposals": "LLM 提案未通过校验",
 }
+THINKING_ACTOR_LABELS = {"harness": "Harness", "agent": "智能体"}
+THINKING_STATUS_LABELS = {"ok": "完成", "warn": "警告", "error": "失败", "info": "提示"}
+
+
+def _thinking_lines(analysis: dict) -> list[str]:
+    """Render the optional ``thinking`` trace (Harness orchestration + agent rounds)."""
+    thinking = analysis.get("thinking")
+    if not isinstance(thinking, list) or not thinking:
+        return []
+    lines = ["", "#### 思考过程（Harness 编排 + 智能体推理）", ""]
+    index = 0
+    for raw in thinking:
+        if not isinstance(raw, dict):
+            continue
+        index += 1
+        actor = THINKING_ACTOR_LABELS.get(str(raw.get("actor") or ""), str(raw.get("actor") or "步骤"))
+        status = THINKING_STATUS_LABELS.get(str(raw.get("status") or ""), "")
+        duration = raw.get("duration_ms")
+        meta = status
+        if isinstance(duration, int) and not isinstance(duration, bool) and duration >= 0:
+            meta = f"{meta}，{duration} ms" if meta else f"{duration} ms"
+        line = f"{index}. [{actor}] {raw.get('title') or '步骤'}"
+        if meta:
+            line += f"（{meta}）"
+        detail = " ".join(str(raw.get("detail") or "").split())
+        if detail:
+            line += f" — {detail}"
+        lines.append(line)
+        for key, label in (("output", "输出节选"), ("reasoning", "推理节选")):
+            value = raw.get(key)
+            if isinstance(value, str) and value.strip():
+                excerpt = " ".join(value.split())
+                if len(excerpt) > 320:
+                    excerpt = excerpt[:319] + "…"
+                lines.append(f"   - {label}：{excerpt}")
+    if not index:
+        return []
+    return lines
 
 
 def strategy_analysis_lines(analysis: dict) -> list[str]:
@@ -78,6 +117,7 @@ def strategy_analysis_lines(analysis: dict) -> list[str]:
     explanation = analysis.get("explanation")
     if isinstance(explanation, str) and explanation.strip():
         lines.append(f"- 策略解释：{' '.join(explanation.split())}")
+    lines.extend(_thinking_lines(analysis))
     return lines
 
 
@@ -166,6 +206,7 @@ def write_archive(path: Path, result: dict) -> None:
                 archive.writestr("rasp/" + rasp["plugin_filename"], rasp["plugin_source"])
         archive.writestr(README_FILENAME, instructions_text(result))
         archive.writestr(REPORT_FILENAME, markdown_report(result))
+        archive.writestr(VISUAL_REPORT_FILENAME, visual_report_html({**result, "policies": policies}))
 
 
 def write_revision_files(folder: Path, result: dict) -> None:
@@ -173,8 +214,10 @@ def write_revision_files(folder: Path, result: dict) -> None:
 
     base = f"/api/v1/code/projects/{result['project_id']}/revisions/{result['revision']}"
     result["report_url"] = base + "/report"
+    result["visual_report_url"] = base + "/visual-report"
     for item in result["policies"]:
         item["report_url"] = base + f"/findings/{item['finding_id']}/report"
+        item["visual_report_url"] = base + f"/findings/{item['finding_id']}/visual-report"
         item["download_url"] = (base + f"/findings/{item['finding_id']}/download"
                                 if item["generation_status"] != "failed" else None)
     valid = [item for item in result["policies"] if item["generation_status"] != "failed"]
@@ -190,6 +233,8 @@ def write_revision_files(folder: Path, result: dict) -> None:
                 single = {**result, "policies": [item], "findings_count": 1}
                 report = assets / (item["finding_id"] + ".md")
                 report.write_text(markdown_report(single), encoding="utf-8", newline="\n")
+                visual = assets / (item["finding_id"] + ".html")
+                visual.write_text(visual_report_html(single), encoding="utf-8", newline="\n")
                 if item["generation_status"] == "failed":
                     continue
                 try:
@@ -199,6 +244,7 @@ def write_revision_files(folder: Path, result: dict) -> None:
                     item.update(generation_status="failed", download_url=None, deployable=False,
                                 error={"code": "EXPORT_FAILED", "message": "该缺陷压缩包导出失败，请重试"})
                     report.write_text(markdown_report(single), encoding="utf-8", newline="\n")
+                    visual.write_text(visual_report_html(single), encoding="utf-8", newline="\n")
             result["summary"] = {s: sum(p["generation_status"] == s for p in result["policies"])
                                  for s in ("success", "template", "failed")}
             valid = [p for p in result["policies"] if p["generation_status"] != "failed"]
@@ -213,6 +259,8 @@ def write_revision_files(folder: Path, result: dict) -> None:
                     result["warnings"].append("批次合并包导出失败，请使用单条缺陷的下载入口")
             (staging / (result["revision"] + ".md")).write_text(
                 markdown_report(result), encoding="utf-8", newline="\n")
+            (staging / (result["revision"] + ".html")).write_text(
+                visual_report_html(result), encoding="utf-8", newline="\n")
             # Publish metadata last. Download endpoints require this commit marker.
             for path in staging.iterdir():
                 destination = folder / path.name

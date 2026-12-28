@@ -30,6 +30,7 @@ from urllib.parse import quote, unquote, urlparse
 
 from policyguard_engine.core import code_workflow
 from policyguard_engine.core.patch_reports import REPORT_FILENAME
+from policyguard_engine.core.visual_report import VISUAL_REPORT_FILENAME
 from policyguard_engine.scanning import ScannerError
 
 from .config import AgentConfig
@@ -38,10 +39,12 @@ from .logging_setup import configure_logging
 from .local_workflow import (
     WorkflowError,
     finding_artifact,
+    finding_visual_report,
     generate_patch,
     list_revisions,
     revision_download,
     revision_report,
+    revision_visual_report,
     scan_code,
 )
 from .models import load_defects
@@ -297,9 +300,17 @@ class _Handler(BaseHTTPRequestHandler):
             path = revision_report(project_id, revision)
             self._send(200, path.read_bytes(), "text/markdown; charset=utf-8", filename=REPORT_FILENAME)
             return True
-        if len(parts) == 10 and parts[7] == "findings" and parts[9] in ("report", "download"):
+        if len(parts) == 8 and parts[7] == "visual-report":
+            html = revision_visual_report(project_id, revision)
+            self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
+            return True
+        if len(parts) == 10 and parts[7] == "findings" and parts[9] in ("report", "download", "visual-report"):
             finding_id = unquote(parts[8])
             artifact = parts[9]
+            if artifact == "visual-report":
+                html = finding_visual_report(project_id, revision, finding_id)
+                self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
+                return True
             path = finding_artifact(project_id, revision, finding_id, artifact)
             if artifact == "report":
                 self._send(200, path.read_bytes(), "text/markdown; charset=utf-8", filename=REPORT_FILENAME)
@@ -307,6 +318,10 @@ class _Handler(BaseHTTPRequestHandler):
                 self._send(200, path.read_bytes(), "application/zip", filename=path.name)
             return True
         return False
+
+    def _visual_headers(self) -> dict[str, str]:
+        return {"Content-Disposition":
+                "inline; filename=\"visual-report.html\"; filename*=UTF-8''" + quote(VISUAL_REPORT_FILENAME)}
 
     def _post(self) -> None:
         path = urlparse(self.path).path.rstrip("/") or "/"

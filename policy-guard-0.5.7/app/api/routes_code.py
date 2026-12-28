@@ -4,10 +4,11 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from app.core.patch_reports import REPORT_FILENAME
+from app.core.visual_report import VISUAL_REPORT_FILENAME, visual_report_html
 
 from app.core.code_workflow import (MAX_DESCRIPTION, MAX_UPLOAD, create_revision,
                                     parse_description, parse_vulnerability_json, protection_history, read_scan,
@@ -196,8 +197,50 @@ def download_report(project_id: str, revision: str):
     return FileResponse(path, media_type="text/markdown; charset=utf-8", filename=REPORT_FILENAME)
 
 
+def _visual_report_html(project_id: str, revision: str, finding_id: str | None) -> str:
+    import json
+    import re
+    try:
+        archive = revision_archive(project_id, revision)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    marker = archive.with_suffix(".json")
+    if not marker.is_file():
+        raise HTTPException(404, "版本尚未完成")
+    path: Path
+    if finding_id is None:
+        path = archive.with_suffix(".html")
+    else:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
+            raise HTTPException(422, "无效缺陷标识")
+        path = archive.with_suffix("") / (finding_id + ".html")
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    # Revisions written before the visual report existed: render on demand from persisted JSON.
+    data = json.loads(marker.read_text(encoding="utf-8"))
+    item = None
+    if finding_id is not None:
+        item = next((entry for entry in data.get("policies", []) if entry.get("finding_id") == finding_id), None)
+        if item is None:
+            raise HTTPException(404, "未生成该产物或记录不存在")
+    return visual_report_html(data, item)
+
+
+def _visual_headers() -> dict[str, str]:
+    from urllib.parse import quote
+    return {"Content-Disposition":
+            "inline; filename=\"visual-report.html\"; filename*=UTF-8''" + quote(VISUAL_REPORT_FILENAME)}
+
+
+@router.get("/projects/{project_id}/revisions/{revision}/visual-report")
+def download_visual_report(project_id: str, revision: str) -> HTMLResponse:
+    return HTMLResponse(_visual_report_html(project_id, revision, None), headers=_visual_headers())
+
+
 @router.get("/projects/{project_id}/revisions/{revision}/findings/{finding_id}/{artifact}")
 def download_finding(project_id: str, revision: str, finding_id: str, artifact: str):
+    if artifact == "visual-report":
+        return HTMLResponse(_visual_report_html(project_id, revision, finding_id), headers=_visual_headers())
     if artifact not in {"report", "download"}:
         raise HTTPException(404, "产物不存在")
     try:

@@ -25,6 +25,7 @@ from policyguard_engine.core.code_workflow import (
 )
 from policyguard_engine.core.target_binding import bind_vulnerability, resolve_target
 from policyguard_engine.core.upload_contract import unpack_batch, validate_description
+from policyguard_engine.core.visual_report import visual_report_html
 from policyguard_engine.models.vuln import VulnRecord
 
 from .type_aliases import JsonDict
@@ -237,12 +238,51 @@ def finding_artifact(project_id: str, revision: str, finding_id: str, artifact: 
     return _asset(project_id, revision, finding_id, ".md" if artifact == "report" else ".zip")
 
 
+def _visual_report_html(project_id: str, revision: str, finding_id: str | None) -> str:
+    try:
+        archive: Path = revision_archive(project_id, revision)
+    except ValueError as exc:
+        raise WorkflowError(422, str(exc)) from exc
+    marker = archive.with_suffix(".json")
+    if not marker.is_file():
+        raise WorkflowError(404, "版本尚未完成")
+    path: Path
+    if finding_id is None:
+        path = archive.with_suffix(".html")
+    else:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
+            raise WorkflowError(422, "无效缺陷标识")
+        path = archive.with_suffix("") / (finding_id + ".html")
+    if path.is_file():
+        return path.read_text(encoding="utf-8")
+    # Revisions written before the visual report existed: render on demand from persisted JSON.
+    data: JsonDict = json.loads(marker.read_text(encoding="utf-8"))
+    item: JsonDict | None = None
+    if finding_id is not None:
+        item = next((entry for entry in data.get("policies", []) if entry.get("finding_id") == finding_id), None)
+        if item is None:
+            raise WorkflowError(404, "未生成该产物或记录不存在")
+    return visual_report_html(data, item)
+
+
+def revision_visual_report(project_id: str, revision: str) -> str:
+    """Port of ``GET .../revisions/{revision}/visual-report`` (HTML with legacy fallback)."""
+    return _visual_report_html(project_id, revision, None)
+
+
+def finding_visual_report(project_id: str, revision: str, finding_id: str) -> str:
+    """Port of ``GET .../revisions/{revision}/findings/{finding_id}/visual-report``."""
+    return _visual_report_html(project_id, revision, finding_id)
+
+
 __all__ = [
     "WorkflowError",
     "finding_artifact",
+    "finding_visual_report",
     "generate_patch",
     "list_revisions",
     "revision_download",
     "revision_report",
+    "revision_visual_report",
     "scan_code",
 ]

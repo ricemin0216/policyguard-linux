@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from collections import Counter
 from urllib.parse import urlparse, urlunparse
 
@@ -32,8 +33,18 @@ from policyguard_engine.models.vuln import VulnRecord
 from .type_aliases import JsonDict
 
 MAX_ROUNDS = 5
+MAX_THINKING_STEPS = 24
+_OUTPUT_CLIP = 400
+_REASONING_CLIP = 1200
+_DETAIL_CLIP = 420
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
 _LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+ROUND_ERROR_DETAILS = {
+    "llm-error": "模型调用失败，未获得响应",
+    "invalid-json": "模型输出无法解析为 JSON 对象",
+    "empty-response": "模型既未给出策略提案，也未给出解释",
+    "invalid-policy": "提案未通过结构、完整性或冲突校验门",
+}
 
 
 class AnalysisFailure(ValueError):
@@ -180,7 +191,8 @@ def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
     )
 
 
-def _llm_chat(base_url: str, model: str, api_key: str | None, prompt: str) -> str:
+def _llm_chat(base_url: str, model: str, api_key: str | None, prompt: str) -> tuple[str, str | None]:
+    """Call the OpenAI-compatible chat endpoint; return ``(content, reasoning)``."""
     url = base_url.rstrip("/")
     if not url.endswith("/chat/completions"):
         url += "/chat/completions"
@@ -204,12 +216,20 @@ def _llm_chat(base_url: str, model: str, api_key: str | None, prompt: str) -> st
     except Exception as exc:
         raise RuntimeError(f"{type(exc).__name__}: {exc}") from exc
     try:
-        content = data["choices"][0]["message"]["content"]
+        message = data["choices"][0]["message"]
+        content = message["content"]
     except (KeyError, IndexError, TypeError) as exc:
         raise RuntimeError("LLM 响应缺少 choices[0].message.content") from exc
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("LLM 响应内容为空")
-    return content
+    reasoning: str | None = None
+    if isinstance(message, dict):
+        for key in ("reasoning_content", "reasoning"):
+            raw_reasoning = message.get(key)
+            if isinstance(raw_reasoning, str) and raw_reasoning.strip():
+                reasoning = raw_reasoning.strip()
+                break
+    return content, reasoning
 
 
 def _extract_json(text: str) -> JsonDict | None:
@@ -257,32 +277,71 @@ def _extract_json(text: str) -> JsonDict | None:
 def _propose_round(
     base_url: str, model: str, api_key: str | None, prompt: str,
     baseline: Policy, vuln: VulnRecord | None,
-) -> tuple[Policy | None, str | None, str | None]:
-    """Return ``(valid_policy, explanation, error_code)`` for one LLM round."""
+) -> tuple[Policy | None, str | None, str | None, JsonDict]:
+    """Return ``(valid_policy, explanation, error_code, trace)`` for one LLM round."""
+    started = time.monotonic()
     try:
-        text = _llm_chat(base_url, model, api_key, prompt)
-    except Exception:
-        return None, None, "llm-error"
+        text, reasoning = _llm_chat(base_url, model, api_key, prompt)
+    except Exception as exc:
+        return None, None, "llm-error", {
+            "kind": "error", "status": "error", "error": "llm-error",
+            "duration_ms": _elapsed_ms(started),
+            "summary": f"模型调用失败：{type(exc).__name__}",
+            "output": None, "reasoning": None,
+        }
+    duration_ms = _elapsed_ms(started)
+    base_trace: JsonDict = {
+        "duration_ms": duration_ms,
+        "output": _clip(text, _OUTPUT_CLIP, keep_lines=True),
+        "reasoning": _clip(reasoning, _REASONING_CLIP, keep_lines=True) if reasoning else None,
+    }
     data = _extract_json(text)
     if data is None:
-        return None, None, "invalid-json"
+        return None, None, "invalid-json", {
+            **base_trace, "kind": "error", "status": "warn", "error": "invalid-json",
+            "summary": f"模型输出不是有效 JSON（{len(text)} 字符）",
+        }
     raw_explanation = data.get("explanation")
     explanation: str | None = None
     if isinstance(raw_explanation, str) and raw_explanation.strip():
         explanation = raw_explanation.strip()[:1000]
     raw_policy = data.get("policy")
     if raw_policy is None:
-        return None, explanation, None if explanation else "empty-response"
+        if explanation is None:
+            return None, None, "empty-response", {
+                **base_trace, "kind": "error", "status": "warn", "error": "empty-response",
+                "summary": "响应 JSON 缺少 policy 与 explanation 字段",
+            }
+        return None, explanation, None, {
+            **base_trace, "kind": "explanation", "status": "ok", "error": None,
+            "summary": f"仅返回策略解释（{len(explanation)} 字），未提供 policy 提案",
+        }
     if not isinstance(raw_policy, dict):
-        return None, explanation, "invalid-policy"
+        return None, explanation, "invalid-policy", {
+            **base_trace, "kind": "error", "status": "warn", "error": "invalid-policy",
+            "summary": "policy 字段不是 JSON 对象",
+        }
     try:
         proposal = Policy.model_validate(raw_policy)
     except Exception:
-        return None, explanation, "invalid-policy"
+        return None, explanation, "invalid-policy", {
+            **base_trace, "kind": "error", "status": "warn", "error": "invalid-policy",
+            "summary": "policy 字段不符合 Policy IR 结构",
+        }
     proposal = _align_to_baseline(proposal, baseline)
     if not _proposal_valid(proposal, vuln):
-        return None, explanation, "invalid-policy"
-    return proposal, explanation, None
+        return None, explanation, "invalid-policy", {
+            **base_trace, "kind": "error", "status": "warn", "error": "invalid-policy",
+            "summary": "提案未通过完整性或冲突校验",
+        }
+    types = "、".join(dict.fromkeys(rule.type for rule in proposal.rules))
+    actions = "、".join(dict.fromkeys(rule.action for rule in proposal.rules))
+    summary = f"有效提案：{len(proposal.rules)} 条规则（{types}），动作 {actions}"
+    if explanation:
+        summary += f"；附解释 {len(explanation)} 字"
+    return proposal, explanation, None, {
+        **base_trace, "kind": "proposal", "status": "ok", "error": None, "summary": summary,
+    }
 
 
 def _pick_explanation(items: list[str]) -> str | None:
@@ -314,7 +373,125 @@ def _majority(policies: list[Policy]) -> tuple[Policy, int]:
     return first[winner], best
 
 
-def _engine_analysis(requested: str) -> JsonDict:
+def _elapsed_ms(started: float) -> int:
+    return int(round((time.monotonic() - started) * 1000))
+
+
+def _clip(value: object, limit: int, *, keep_lines: bool = False) -> str:
+    text = str(value or "")
+    if keep_lines:
+        text = "\n".join(line.rstrip() for line in text.strip().splitlines())
+    else:
+        text = " ".join(text.split())
+    if len(text) > limit:
+        return text[: limit - 1] + "…"
+    return text
+
+
+def _thinking_step(actor: str, stage: str, title: str, detail: str, *,
+                   status: str = "ok", round_no: int | None = None,
+                   model: str | None = None, duration_ms: int | None = None,
+                   error: str | None = None, output: str | None = None,
+                   reasoning: str | None = None) -> JsonDict:
+    step: JsonDict = {
+        "actor": actor, "stage": stage, "title": title,
+        "detail": _clip(detail, _DETAIL_CLIP), "status": status,
+    }
+    if round_no is not None:
+        step["round"] = round_no
+    if model:
+        step["model"] = model
+    if duration_ms is not None:
+        step["duration_ms"] = duration_ms
+    if error:
+        step["error"] = error
+    if output:
+        step["output"] = output
+    if reasoning:
+        step["reasoning"] = reasoning
+    return step
+
+
+def _baseline_step(baseline: Policy, source: str) -> JsonDict:
+    types = "、".join(dict.fromkeys(rule.type for rule in baseline.rules)) or "无"
+    detail = (f"{source}：policy_id={baseline.policy_id}，接口 {baseline.target_method or '*'} "
+              f"{baseline.target_path or '待补充'}，{len(baseline.rules)} 条规则（{types}），"
+              f"TTL {baseline.ttl_hours} 小时")
+    return _thinking_step("harness", "baseline", "生成规则引擎基线", detail)
+
+
+def _finding_facts_step(scan: JsonDict, finding: JsonDict, source_context: JsonDict | None,
+                        generic_baseline: bool) -> JsonDict:
+    parts: list[str] = []
+    if source_context:
+        code = str(source_context.get("code") or "")
+        lines = len(code.splitlines())
+        span = ""
+        if source_context.get("start_line") and source_context.get("end_line"):
+            span = (f"{source_context.get('file') or finding.get('file') or ''} "
+                    f"行 {source_context['start_line']}-{source_context['end_line']}，")
+        parts.append(f"源码上下文：{span}{lines} 行，定位第 {finding.get('line') or '?'} 行")
+    else:
+        parts.append("未提供源码上下文，仅使用发现元数据与接口信息")
+    related = finding.get("related_locations")
+    if isinstance(related, list) and related:
+        parts.append(f"关联位置 {len(related)} 处")
+    trace = finding.get("summary_trace")
+    if isinstance(trace, list) and trace:
+        parts.append(f"静态调用链 {len(trace)} 步")
+    if finding.get("vuln") or scan.get("input_type") == "vulnerability_json":
+        parts.append("附带已确认漏洞记录与 PoC 请求")
+    if generic_baseline:
+        parts.append("漏洞类型无专门策略映射 → 启用通用 draft 隔离基线")
+    return _thinking_step("harness", "facts", "整理输入事实", "；".join(parts))
+
+
+def _prompt_step(facts: JsonDict, prompt: str) -> JsonDict:
+    facts_text = json.dumps(facts, ensure_ascii=False)
+    detail = (f"注入输入事实（{len(facts_text)} 字符，字段 {'、'.join(facts.keys())}）与规则引擎基线策略；"
+              f"约束只输出 JSON、rule.type 白名单 {len(STRATEGY_TYPES)} 类；"
+              f"提示词共 {len(prompt)} 字符")
+    return _thinking_step("harness", "prompt", "构造智能体提示词", detail, status="info",
+                          output=_clip(prompt, _OUTPUT_CLIP, keep_lines=True))
+
+
+def _round_steps(round_no: int, model: str, trace: JsonDict) -> list[JsonDict]:
+    kind = str(trace.get("kind") or "error")
+    error = trace.get("error")
+    duration = trace.get("duration_ms")
+    agent = _thinking_step(
+        "agent", "round", f"第 {round_no} 轮 · 模型 {model}",
+        str(trace.get("summary") or ""), status=str(trace.get("status") or "warn"),
+        round_no=round_no, model=model,
+        duration_ms=duration if isinstance(duration, int) else None,
+        error=str(error) if error else None,
+        output=trace.get("output") or None,
+        reasoning=trace.get("reasoning") or None,
+    )
+    if kind == "proposal":
+        detail = "对齐基线身份、接口范围与 TTL；完整性校验通过且未发现规则冲突 → 采纳本轮提案"
+        status = "ok"
+    elif kind == "explanation":
+        detail = "未提供 policy → 不替换基线，仅提取解释文本"
+        status = "info"
+    else:
+        detail = "本轮作废：" + ROUND_ERROR_DETAILS.get(str(error or ""), str(error or "未知问题"))
+        status = "error" if error == "llm-error" else "warn"
+    harness = _thinking_step(
+        "harness", "validate", f"第 {round_no} 轮 · 校验门", detail, status=status,
+        round_no=round_no, error=str(error) if error else None,
+    )
+    return [agent, harness]
+
+
+def _engine_analysis(requested: str, thinking: list[JsonDict]) -> JsonDict:
+    reason = ("分析模式为 engine，未启用 LLM" if requested == "engine"
+              else "未检测到可用 LLM 配置（PG_AGENT_LLM_BASE_URL / PG_AGENT_LLM_MODEL 或 llm_profile）")
+    decision = _thinking_step(
+        "harness", "decide", "采用规则引擎基线",
+        f"{reason} → Harness 跳过智能体多轮推理，直接采用规则引擎基线并返回确定性结果",
+        status="info",
+    )
     return {
         "engine": "agent",
         "engine_version": ENGINE_VERSION,
@@ -329,12 +506,13 @@ def _engine_analysis(requested: str) -> JsonDict:
         "explanation": None,
         "fallback_reason": None,
         "round_errors": None,
+        "thinking": [*thinking, decision][:MAX_THINKING_STEPS],
     }
 
 
 def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[str],
                 errors: list[str], rounds: int, model: str, requested: str,
-                generic_baseline: bool = False,
+                thinking: list[JsonDict], generic_baseline: bool = False,
                 proposal_explanations: list[str | None] | None = None) -> JsonDict:
     explanation = _pick_explanation(explanations)
     analysis: JsonDict = {
@@ -356,15 +534,26 @@ def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[st
             if paired_explanation and _fingerprint(proposal) == chosen_key
         ]
         explanation = _pick_explanation(paired) or explanation
+        stable = agreement * 2 > rounds
+        source = "llm-majority" if agreement > 1 else "llm-proposal"
         analysis.update({
             "mode": "llm",
-            "policy_source": "llm-majority" if agreement > 1 else "llm-proposal",
+            "policy_source": source,
             "valid_rounds": len(proposals),
             "agreement": agreement,
-            "stable": agreement * 2 > rounds,
+            "stable": stable,
             "explanation": explanation,
             "fallback_reason": None,
         })
+        decision = _thinking_step(
+            "harness", "decide", "多轮多数决策",
+            f"{rounds} 轮中 {len(proposals)} 轮通过校验，{agreement} 轮提案一致"
+            f"（{'达到' if stable else '未达'}严格过半）→ 采用"
+            f"{'LLM 多轮多数' if source == 'llm-majority' else '有效 LLM 提案'}；"
+            f"身份、接口范围与 TTL 以系统基线为准",
+            status="ok",
+        )
+        analysis["thinking"] = [*thinking, decision][:MAX_THINKING_STEPS]
         return {"policy": chosen.model_dump(mode="json"), "analysis": analysis}
     if explanation is not None:
         analysis.update({
@@ -376,6 +565,13 @@ def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[st
             "explanation": explanation,
             "fallback_reason": None,
         })
+        decision = _thinking_step(
+            "harness", "decide", "沿用基线并采纳解释",
+            f"{rounds} 轮中无有效策略提案，但提取到 {len(explanations)} 份策略解释 → "
+            f"策略沿用规则引擎基线（llm-explanation）",
+            status="info",
+        )
+        analysis["thinking"] = [*thinking, decision][:MAX_THINKING_STEPS]
         return {"policy": baseline.model_dump(mode="json"), "analysis": analysis}
     reason = "llm-error" if errors and all(code == "llm-error" for code in errors) else "invalid-proposals"
     analysis.update({
@@ -387,6 +583,13 @@ def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[st
         "explanation": None,
         "fallback_reason": reason,
     })
+    failure = "多轮 LLM 调用均失败（llm-error）" if reason == "llm-error" else "LLM 提案均未通过校验门"
+    decision = _thinking_step(
+        "harness", "decide", "回退规则引擎基线",
+        f"{failure} → 回退规则引擎基线（{reason}），保证返回确定性可部署结果",
+        status="warn",
+    )
+    analysis["thinking"] = [*thinking, decision][:MAX_THINKING_STEPS]
     return {"policy": baseline.model_dump(mode="json"), "analysis": analysis}
 
 
@@ -508,16 +711,34 @@ def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
     except Exception as exc:
         raise ValueError("vuln 字段不完整或类型不正确") from exc
     baseline = generate_policy(vuln)
+    thinking: list[JsonDict] = [
+        _thinking_step(
+            "harness", "input", "接收分析请求",
+            f"分析对象：已确认漏洞 {vuln.vuln_id}（{vuln.vuln_type}，{vuln.poc.method.upper()} "
+            f"{urlparse(vuln.poc.uri).path or '/'}）；请求模式 {requested}，LLM 轮数 {rounds}",
+            status="info",
+        ),
+        _thinking_step(
+            "harness", "facts", "整理输入事实",
+            f"提取漏洞描述（{len(vuln.description or '')} 字符）、PoC 请求"
+            f"（{vuln.poc.method.upper()} {urlparse(vuln.poc.uri).path or '/'}）与复现条件；"
+            f"CWE {vuln.cwe or '未提供'}",
+        ),
+        _baseline_step(baseline, "规则引擎按漏洞类型映射生成基线策略"),
+    ]
     if llm is None:
-        return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested)}
+        return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested, thinking)}
     base_url, model, api_key = llm
-    prompt = _build_prompt(_vuln_facts(vuln), baseline)
+    facts = _vuln_facts(vuln)
+    prompt = _build_prompt(facts, baseline)
+    thinking.append(_prompt_step(facts, prompt))
     proposals: list[Policy] = []
     proposal_explanations: list[str | None] = []
     explanations: list[str] = []
     errors: list[str] = []
-    for _ in range(rounds):
-        proposal, explanation, error = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+    for round_no in range(1, rounds + 1):
+        proposal, explanation, error, trace = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+        thinking.extend(_round_steps(round_no, model, trace))
         if explanation is not None:
             explanations.append(explanation)
         if proposal is not None:
@@ -526,7 +747,7 @@ def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
         if error is not None:
             errors.append(error)
     return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
-                       proposal_explanations=proposal_explanations)
+                       thinking, proposal_explanations=proposal_explanations)
 
 
 def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
@@ -560,17 +781,42 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
             raise AnalysisFailure(code, str(error.get("message") or "策略基线生成失败"))
     else:
         baseline = Policy.model_validate(baseline_item["policy"])
+    thinking: list[JsonDict] = [
+        _thinking_step(
+            "harness", "input", "接收分析请求",
+            f"分析对象：代码发现 {finding.get('file') or '未知文件'}:{finding.get('line') or '?'}"
+            f"（{finding.get('vuln_type') or '未分类'}，接口 {finding.get('method') or '*'} "
+            f"{finding.get('route') or '未指定'}，finding_id={finding.get('finding_id') or '—'}）；"
+            f"请求模式 {requested}，LLM 轮数 {rounds}",
+            status="info",
+        ),
+        _finding_facts_step(scan, finding, source_context, generic_baseline),
+    ]
+    if generic_baseline:
+        types = "、".join(dict.fromkeys(rule.type for rule in baseline.rules))
+        thinking.append(_thinking_step(
+            "harness", "baseline", "生成通用 draft 隔离基线",
+            f"该漏洞类型无专门策略映射 → 构造通用 draft 隔离基线（policy_id={baseline.policy_id}，"
+            f"接口 {baseline.target_method or '*'} {baseline.target_path or '待补充'}，规则 {types}），"
+            f"仅路由隔离 + RASP 检测点，并非类型专用防护",
+            status="warn",
+        ))
+    else:
+        thinking.append(_baseline_step(baseline, "规则引擎按漏洞类型映射生成基线策略"))
     if llm is None:
-        return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested)}
+        return {"policy": baseline.model_dump(mode="json"), "analysis": _engine_analysis(requested, thinking)}
     vuln = _finding_vuln(scan, finding, baseline)
     base_url, model, api_key = llm
-    prompt = _build_prompt(_finding_facts(scan, finding, vuln, source_context, generic_baseline), baseline)
+    facts = _finding_facts(scan, finding, vuln, source_context, generic_baseline)
+    prompt = _build_prompt(facts, baseline)
+    thinking.append(_prompt_step(facts, prompt))
     proposals: list[Policy] = []
     proposal_explanations: list[str | None] = []
     explanations: list[str] = []
     errors: list[str] = []
-    for _ in range(rounds):
-        proposal, explanation, error = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+    for round_no in range(1, rounds + 1):
+        proposal, explanation, error, trace = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+        thinking.extend(_round_steps(round_no, model, trace))
         if explanation is not None:
             explanations.append(explanation)
         if proposal is not None:
@@ -579,7 +825,7 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
         if error is not None:
             errors.append(error)
     return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
-                       generic_baseline=generic_baseline, proposal_explanations=proposal_explanations)
+                       thinking, generic_baseline=generic_baseline, proposal_explanations=proposal_explanations)
 
 
 def analyze_policy(payload: JsonDict) -> JsonDict:
