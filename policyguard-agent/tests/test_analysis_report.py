@@ -186,7 +186,7 @@ def test_cli_analyze_default_visual_report_and_no_visual_flag(tmp_path, capsys, 
     stdout = capsys.readouterr().out
     default_html = tmp_path / "exports" / "防护报告.html"
     assert default_html.is_file()
-    assert "可视化报告：exports/防护报告.html" in stdout
+    assert f"可视化报告：{Path('exports') / '防护报告.html'}" in stdout
     assert "思考过程" in default_html.read_text(encoding="utf-8")
 
 
