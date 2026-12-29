@@ -4,7 +4,7 @@
 
 PolicyGuard 0.5.7（临时防护策略生成工具）及其 Agent 的 Linux 化交付仓库：Agent 内置 0.5.7 引擎，
 可完全脱离原系统在本机 / 离线机器上运行（CLI、本地 HTTP API、MCP stdio），并提供 Linux / Windows / macOS 离线包。
-当前 Agent 版本 **v0.46.0**（三平台离线包见 GitHub Releases）。
+当前 Agent 版本 **v0.47.0**（三平台离线包见 GitHub Releases）。
 
 ## 目录
 
