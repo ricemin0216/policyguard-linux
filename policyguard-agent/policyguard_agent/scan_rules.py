@@ -26,6 +26,91 @@ from .type_aliases import JsonDict
 EXTENSION_ENV_VARS = ("PG_AGENT_EXTENSION_RULES", "POLICY_GUARD_EXTENSION_RULES")
 _DISABLED_VALUES = {"0", "false", "no", "off"}
 
+# Additional sanitizers for vendored base rules. They are merged in memory at
+# scan time so the base ruleset asset stays byte-identical to the system copy.
+BASE_SANITIZER_OVERLAYS: dict[str, list[JsonDict]] = {
+    "policy-guard.java.xss": [
+        {"pattern-either": [
+            {"pattern": "HTMLFilter.filter(...)"},
+            {"pattern": "org.apache.catalina.filters.HTMLFilter.filter(...)"},
+            {"pattern": "ESAPI.encoder().encodeForHTML(...)"},
+            {"pattern": "ESAPI.encoder().encodeForHTMLAttribute(...)"},
+            {"pattern": "Encode.forHtmlContent(...)"},
+            {"pattern": "Encode.forHtmlAttribute(...)"},
+            {"pattern": "org.owasp.encoder.Encode.forHtmlContent(...)"},
+            {"pattern": "org.owasp.encoder.Encode.forHtmlAttribute(...)"},
+        ]}
+    ],
+    "policy-guard.java.xss.script_context": [
+        {"pattern-either": [
+            {"pattern": "Encode.forJavaScript(...)"},
+            {"pattern": "org.owasp.encoder.Encode.forJavaScript(...)"},
+            {"pattern": "ESAPI.encoder().encodeForJavaScript(...)"},
+        ]}
+    ],
+    "policy-guard.java.path_traversal": [
+        {"pattern-either": [
+            {"pattern": "FilenameUtils.getName(...)"},
+            {"pattern": "org.apache.commons.io.FilenameUtils.getName(...)"},
+        ]}
+    ],
+    "policy-guard.javascript.xss": [
+        {"pattern-either": [
+            {"pattern": "DOMPurify.sanitize(...)"},
+            {"pattern": "dompurify.sanitize(...)"},
+            {"pattern": "sanitizeHtml(...)"},
+            {"pattern": "filterXSS(...)"},
+            {"pattern": "he.encode(...)"},
+            {"pattern": "_.escape(...)"},
+            {"pattern": "lodash.escape(...)"},
+        ]}
+    ],
+    "policy-guard.javascript.path_traversal": [
+        {"pattern-either": [
+            {"pattern": "path.basename(...)"},
+            {"pattern": "path.win32.basename(...)"},
+            {"pattern": "path.posix.basename(...)"},
+        ]}
+    ],
+    "policy-guard.python.xss": [
+        {"pattern-either": [
+            {"pattern": "markupsafe.escape(...)"},
+            {"pattern": "Markup.escape(...)"},
+            {"pattern": "bleach.clean(...)"},
+        ]}
+    ],
+    "policy-guard.python.path_traversal": [
+        {"pattern-either": [
+            {"pattern": "os.path.basename(...)"},
+            {"pattern": "posixpath.basename(...)"},
+            {"pattern": "werkzeug.utils.secure_filename(...)"},
+        ]}
+    ],
+    "policy-guard.python.rce": [
+        {"pattern-either": [
+            {"pattern": "shlex.quote(...)"},
+            {"pattern": "pipes.quote(...)"},
+        ]}
+    ],
+    "policy-guard.php.path_traversal": [
+        {"pattern": "basename(...)"},
+    ],
+    "policy-guard.csharp.xss": [
+        {"pattern-either": [
+            {"pattern": "HttpUtility.HtmlEncode(...)"},
+            {"pattern": "System.Web.HttpUtility.HtmlEncode(...)"},
+            {"pattern": "WebUtility.HtmlEncode(...)"},
+            {"pattern": "System.Net.WebUtility.HtmlEncode(...)"},
+        ]}
+    ],
+    "policy-guard.csharp.path_traversal": [
+        {"pattern-either": [
+            {"pattern": "Path.GetFileName(...)"},
+            {"pattern": "System.IO.Path.GetFileName(...)"},
+        ]}
+    ],
+}
+
 
 def extension_rules_path() -> Path | None:
     """Bundled extension ruleset file, or None when not installed."""
@@ -65,9 +150,34 @@ def _load_rules(path: Path) -> list[JsonDict]:
     return rules
 
 
+def _apply_sanitizer_overlays(rule: JsonDict) -> JsonDict:
+    overlays = BASE_SANITIZER_OVERLAYS.get(str(rule.get("id")))
+    if not overlays:
+        return rule
+    existing = rule.get("pattern-sanitizers")
+    sanitizers: list[Any] = list(existing) if isinstance(existing, list) else []
+    serialized = {json.dumps(item, sort_keys=True) for item in sanitizers}
+    changed = False
+    for overlay in overlays:
+        key = json.dumps(overlay, sort_keys=True)
+        if key not in serialized:
+            sanitizers.append(overlay)
+            serialized.add(key)
+            changed = True
+    if not changed:
+        return rule
+    updated = dict(rule)
+    updated["pattern-sanitizers"] = sanitizers
+    return updated
+
+
 def merge_rules(base_rules: list[JsonDict], extension_rules: list[JsonDict]) -> list[JsonDict]:
-    """Append extension rules whose ids do not collide with the base ruleset."""
-    merged = list(base_rules)
+    """Append extension rules whose ids do not collide with the base ruleset.
+
+    Base rules with registered overlays get extra sanitizers attached; input
+    rule dicts are never mutated.
+    """
+    merged = [_apply_sanitizer_overlays(rule) for rule in base_rules]
     seen = {str(rule["id"]) for rule in merged}
     for rule in extension_rules:
         rule_id = str(rule["id"])

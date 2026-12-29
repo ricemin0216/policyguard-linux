@@ -237,12 +237,13 @@ def _python_route(source: str, line: int, tree: ast.AST | None = None) -> JsonDi
     return {}
 
 
-def _route_hint(source: str, language: str, line: int, tree: ast.AST | None = None) -> JsonDict:
+def _route_hint(source: str, language: str, line: int, tree: ast.AST | None = None,
+                lines: list[str] | None = None) -> JsonDict:
     if language == "python":
         return _python_route(source, line, tree)
     # Conservative hints only: frontend routing, mount points, class-level
     # prefixes and deployment rewriting still require user verification.
-    before = source.splitlines()[:line]
+    before = (lines if lines is not None else source.splitlines())[:line]
     if language in {"javascript", "typescript"}:
         for index in range(len(before) - 1, max(-1, len(before) - 100), -1):
             match = re.search(r"\b(?:app|router)\.(get|post|put|patch|delete|head|options)\s*\(\s*['\"](/[^'\"]*)['\"]", before[index])
@@ -288,9 +289,21 @@ def _description_source_file(value: str, sources: dict[str, str]) -> str | None:
 def _apply_description_hints(description: JsonDict | None, findings: list[JsonDict],
                              sources: dict[str, str], warnings: list[str],
                              max_findings: int = 0, diagnostics: JsonDict | None = None,
-                             trees: dict[str, ast.Module] | None = None) -> JsonDict | None:
+                             trees: dict[str, ast.Module] | None = None,
+                             lines_cache: dict[str, list[str]] | None = None) -> JsonDict | None:
     if not description:
         return None
+
+    def _lines(name: str) -> list[str]:
+        if lines_cache is not None:
+            cached = lines_cache.get(name)
+            if cached is not None:
+                return cached
+        lines = sources[name].splitlines()
+        if lines_cache is not None:
+            lines_cache[name] = lines
+        return lines
+
     hints: list[JsonDict] = []
     seen_hints: set[tuple[str, int, str]] = set()
     for raw_line in description.get("text", "").splitlines():
@@ -302,7 +315,7 @@ def _apply_description_hints(description: JsonDict | None, findings: list[JsonDi
             continue
         file = _description_source_file(location.group("file"), sources)
         line = int(location.group("line"))
-        if not file or not 0 < line <= len(sources[file].splitlines()):
+        if not file or not 0 < line <= len(_lines(file)):
             continue
         key = (file, line, kind)
         if key not in seen_hints:
@@ -334,15 +347,16 @@ def _apply_description_hints(description: JsonDict | None, findings: list[JsonDi
             break
         source = sources[hint["file"]]
         language = EXTENSIONS[Path(hint["file"]).suffix.lower()]
+        lines = _lines(hint["file"])
         new_finding: JsonDict = {
             "rule_id": f"description.hint.{hint['vuln_type']}", **hint, "language": language,
             "message": "代码说明文件提示此处可能存在漏洞；请结合源码数据流和业务语义人工核对。",
             "severity": "medium", "confidence": "low", "status": "candidate", "cwe": None,
             "description_hint": True, "detection_source": "description",
-            "excerpt": source.splitlines()[hint["line"] - 1][:300],
+            "excerpt": lines[hint["line"] - 1][:300] if 0 < hint["line"] <= len(lines) else "",
         }
         new_finding.update(_route_hint(source, language, hint["line"],
-                                       trees.get(hint["file"]) if trees is not None else None))
+                                       trees.get(hint["file"]) if trees is not None else None, lines))
         findings.append(new_finding)
         existing.add(key)
         added += 1
@@ -396,17 +410,25 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
     sources: dict[str, str] = {}
     trees: dict[str, ast.Module] = {}
     skipped_tests = 0
-    for path in sorted(root.rglob("*")):
-        relative = path.relative_to(root)
-        if any(part in EXCLUDED_PARTS for part in relative.parts) or path.is_symlink() or not path.is_file():
+    candidates: list[tuple[Path, Path]] = []
+    for current, dirnames, filenames in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        dirnames[:] = sorted(name for name in dirnames
+                             if name not in EXCLUDED_PARTS
+                             and not (current_path / name).is_symlink())
+        for filename in filenames:
+            path = current_path / filename
+            candidates.append((path.relative_to(root), path))
+    for relative, path in sorted(candidates, key=lambda item: item[0]):
+        if path.is_symlink() or not path.is_file():
             continue
         language = EXTENSIONS.get(path.suffix.lower())
         if not language:
             continue
+        if any(part in EXCLUDED_PARTS for part in relative.parts):
+            continue
         if not include_tests and _is_test_relative(relative):
             skipped_tests += 1
-            continue
-        if not path.resolve().is_relative_to(root):
             continue
         name = relative.as_posix()
         size = path.stat().st_size
@@ -461,6 +483,14 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
     if remaining <= 0:
         raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试")
     analysis_result: dict[str, Any] = {}
+    lines_cache: dict[str, list[str]] = {}
+
+    def _lines_of(name: str) -> list[str]:
+        cached = lines_cache.get(name)
+        if cached is None:
+            cached = sources[name].splitlines()
+            lines_cache[name] = cached
+        return cached
 
     def _analyze() -> None:
         try:
@@ -558,13 +588,14 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
             continue
         seen.add(key)
         source = sources[file]
+        lines = _lines_of(file)
         finding: JsonDict = {"rule_id": rule_id, "file": file, "line": line,
                    "language": language, "vuln_type": meta["vuln_type"],
                    "message": messages[rule_id], "severity": "high",
                    "confidence": meta["confidence"], "status": "candidate",
                    "detection_source": "semgrep", "cwe": meta.get("cwe"),
-                   "excerpt": (source.splitlines()[line - 1] if 0 < line <= len(source.splitlines()) else "")[:300]}
-        finding.update(_route_hint(source, language, line, trees.get(file)))
+                   "excerpt": (lines[line - 1] if 0 < line <= len(lines) else "")[:300]}
+        finding.update(_route_hint(source, language, line, trees.get(file), lines))
         findings.append(finding)
         if max_findings and len(findings) >= max_findings:
             limit_reached = True
@@ -590,7 +621,8 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
         key = (finding["vuln_type"], finding["file"], finding["line"])
         call_file = finding.pop("summary_call_file")
         call_line = finding.pop("summary_call_line")
-        finding.update(_route_hint(sources[call_file], finding["language"], call_line, trees.get(call_file)))
+        finding.update(_route_hint(sources[call_file], finding["language"], call_line,
+                                   trees.get(call_file), _lines_of(call_file)))
         existing = by_location.get(key)
         if existing:
             existing["summary_confirmed"] = True
@@ -602,7 +634,7 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
         findings.append(finding)
         by_location[key] = finding
     description_assistance = _apply_description_hints(
-        description, findings, sources, warnings, max_findings, diagnostics, trees)
+        description, findings, sources, warnings, max_findings, diagnostics, trees, lines_cache)
     warnings.append("静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全")
     if any(f.get("route") for f in findings):
         warnings.append("路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径")

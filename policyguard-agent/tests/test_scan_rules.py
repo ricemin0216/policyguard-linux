@@ -9,6 +9,7 @@ import pytest
 
 from policyguard_agent.scan import scan_source
 from policyguard_agent.scan_rules import (
+    BASE_SANITIZER_OVERLAYS,
     agent_rule_path,
     extension_enabled,
     extension_rules_path,
@@ -224,6 +225,83 @@ BASE_ONLY_HITS = [
     ("index.php", 2, "deserialization", "policy-guard.php.category.deserialization"),
 ]
 
+WRITER_JAVA = """import javax.servlet.http.*;
+class Writer {
+    void handle(HttpServletRequest request, HttpServletResponse response, Part part) throws Exception {
+        response.getWriter().write(request.getParameter("msg"));
+        part.write(request.getParameter("path"));
+    }
+}
+"""
+
+HTMLFILTER_JAVA = """import javax.servlet.http.*;
+import org.apache.catalina.filters.HTMLFilter;
+
+class View {
+    void safe(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        response.setContentType("text/html");
+        String q = request.getParameter("q");
+        response.getWriter().println(HTMLFilter.filter(q));
+    }
+    void unsafe(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        response.setContentType("text/html");
+        String q = request.getParameter("q");
+        response.getWriter().println(q);
+    }
+}
+"""
+
+SANITIZED_SOURCES = {
+    "ldap_upload.py": """import ldap, os, uuid
+from flask import request
+from werkzeug.utils import secure_filename
+
+def search(conn):
+    return conn.search_s("ou=users", ldap.SCOPE_SUBTREE, "(uid=" + ldap.filter.escape_filter_chars(request.args["u"]) + ")")
+
+def upload(f):
+    f.save(os.path.join("/uploads", secure_filename(f.filename)))
+
+def upload2(f):
+    f.save("/uploads/" + str(uuid.uuid4()))
+""",
+    "LdapUpload.java": """import javax.servlet.http.*;
+import java.net.URLEncoder;
+import java.util.UUID;
+import org.apache.commons.io.FilenameUtils;
+import org.springframework.ldap.support.LdapEncoder;
+
+class LdapUpload {
+    void handle(HttpServletRequest request, HttpServletResponse response, Part part) throws Exception {
+        response.setHeader("X-User", URLEncoder.encode(request.getParameter("user"), "UTF-8"));
+        ldapCtx.search("ou=users", "(&(uid=" + LdapEncoder.filterEncode(request.getParameter("u")) + "))", controls);
+        part.write(FilenameUtils.getName(request.getParameter("path")));
+        String name = UUID.randomUUID().toString();
+        part.write(name);
+        part.write(request.getParameter("path"));
+    }
+}
+""",
+    "sanitize.js": """const mongoose = require("mongoose");
+app.get("/users", (req, res) => {
+    db.collection("users").find({ _id: parseInt(req.query.id) });
+    res.setHeader("X-User", encodeURIComponent(req.query.user));
+});
+""",
+    "sanitize.php": """<?php
+header("X-User: " . urlencode($_GET["u"]));
+$name = basename($_FILES["f"]["name"]);
+move_uploaded_file($_FILES["f"]["tmp_name"], "/uploads/" . $name);
+setcookie("prefs", htmlspecialchars($_COOKIE["p"]));
+""",
+    "main.go": """package main
+import ("net/http"; "net/url")
+func handler(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("X-User", url.QueryEscape(r.URL.Query().Get("u")))
+}
+""",
+}
+
 
 def _extension_rules() -> list[dict]:
     path = extension_rules_path()
@@ -253,6 +331,20 @@ def _has_focus(entry: object, metavar: str = "$QUERY") -> bool:
     if isinstance(entry, list):
         return any(_has_focus(item, metavar) for item in entry)
     return False
+
+
+def _patterns(entry: object) -> set[str]:
+    found: set[str] = set()
+    if isinstance(entry, dict):
+        for key, value in entry.items():
+            if key == "pattern" and isinstance(value, str):
+                found.add(value)
+            else:
+                found |= _patterns(value)
+    elif isinstance(entry, list):
+        for item in entry:
+            found |= _patterns(item)
+    return found
 
 
 def test_extension_rules_asset_is_valid():
@@ -296,6 +388,38 @@ def test_merge_rules_keeps_base_on_duplicate_ids():
     merged = merge_rules(base, extra)
     assert [rule["id"] for rule in merged] == ["a", "b", "c"]
     assert next(rule for rule in merged if rule["id"] == "b")["message"] == "base"
+
+
+def test_sanitizer_overlays_target_existing_base_rules():
+    base_ids = {rule["id"] for rule in _base_rules()}
+    assert BASE_SANITIZER_OVERLAYS
+    assert set(BASE_SANITIZER_OVERLAYS) <= base_ids
+    for rule_id, overlays in BASE_SANITIZER_OVERLAYS.items():
+        assert overlays, rule_id
+        for overlay in overlays:
+            assert _patterns(overlay), rule_id
+
+
+def test_merge_rules_applies_sanitizer_overlays_without_mutating_inputs():
+    base = [{"id": "policy-guard.java.xss", "message": "base"},
+            {"id": "policy-guard.java.deserialization", "message": "other"}]
+    original = json.loads(json.dumps(base))
+    merged = merge_rules(base, [])
+    assert base == original
+    expected = _patterns(BASE_SANITIZER_OVERLAYS["policy-guard.java.xss"])
+    assert expected <= _patterns(merged[0].get("pattern-sanitizers"))
+    assert "pattern-sanitizers" not in merged[1]
+    again = merge_rules(merged, [])
+    assert again[0]["pattern-sanitizers"] == merged[0]["pattern-sanitizers"]
+
+    existing = [{"id": "policy-guard.java.xss", "pattern-sanitizers": [{"pattern": "custom(x)"}]}]
+    merged_existing = merge_rules(existing, [])
+    assert _patterns(merged_existing[0]["pattern-sanitizers"]) == expected | {"custom(x)"}
+    assert existing[0]["pattern-sanitizers"] == [{"pattern": "custom(x)"}]
+
+    preset = [{"id": "policy-guard.java.xss",
+               "pattern-sanitizers": list(BASE_SANITIZER_OVERLAYS["policy-guard.java.xss"])}]
+    assert merge_rules(preset, [])[0]["pattern-sanitizers"] == BASE_SANITIZER_OVERLAYS["policy-guard.java.xss"]
 
 
 def test_agent_rule_path_merges_base_and_extension(monkeypatch):
@@ -363,6 +487,54 @@ def test_extension_rules_detect_new_types_and_toggle_off(tmp_path, monkeypatch):
     )
     assert base_hits == BASE_ONLY_HITS
     assert all(finding["detection_source"] != "semgrep" for finding in base_only["findings"])
+
+
+@requires_engine
+def test_java_file_upload_requires_part_typed_sink(tmp_path, monkeypatch):
+    monkeypatch.delenv("PG_AGENT_EXTENSION_RULES", raising=False)
+    monkeypatch.delenv("POLICY_GUARD_EXTENSION_RULES", raising=False)
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "Writer.java").write_text(WRITER_JAVA, encoding="utf-8")
+    result = scan_source(source)
+    assert result["status"] == "completed"
+    assert [(f["file"], f["line"], f["vuln_type"], f["rule_id"]) for f in result["findings"]] == [
+        ("Writer.java", 5, "file_upload", "policy-guard.java.file_upload")
+    ]
+
+
+@requires_engine
+def test_extension_sanitizers_suppress_reviewed_false_positives(tmp_path, monkeypatch):
+    monkeypatch.delenv("PG_AGENT_EXTENSION_RULES", raising=False)
+    monkeypatch.delenv("POLICY_GUARD_EXTENSION_RULES", raising=False)
+    source = tmp_path / "src"
+    source.mkdir()
+    for name, text in SANITIZED_SOURCES.items():
+        (source / name).write_text(text, encoding="utf-8")
+    result = scan_source(source)
+    assert result["status"] == "completed"
+    assert result["files_scanned"] == 5
+    assert [(f["file"], f["line"], f["vuln_type"]) for f in result["findings"]] == [
+        ("LdapUpload.java", 14, "file_upload")
+    ]
+
+
+@requires_engine
+def test_base_htmlfilter_overlay_sanitizes_xss_when_extensions_enabled(tmp_path, monkeypatch):
+    monkeypatch.delenv("PG_AGENT_EXTENSION_RULES", raising=False)
+    monkeypatch.delenv("POLICY_GUARD_EXTENSION_RULES", raising=False)
+    source = tmp_path / "src"
+    source.mkdir()
+    (source / "View.java").write_text(HTMLFILTER_JAVA, encoding="utf-8")
+    enabled = scan_source(source)
+    assert [(f["file"], f["line"], f["vuln_type"]) for f in enabled["findings"]] == [
+        ("View.java", 13, "xss")
+    ]
+    monkeypatch.setenv("PG_AGENT_EXTENSION_RULES", "0")
+    base_only = scan_source(source)
+    assert [(f["file"], f["line"], f["vuln_type"]) for f in base_only["findings"]] == [
+        ("View.java", 8, "xss"), ("View.java", 13, "xss")
+    ]
 
 
 def test_new_vuln_types_generate_protection_policies():

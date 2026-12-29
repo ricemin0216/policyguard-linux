@@ -374,7 +374,31 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "escape_filter_chars(...)"
+            },
+            {
+              "pattern": "ldap.filter.escape_filter_chars(...)"
+            },
+            {
+              "pattern": "escape_rdn(...)"
+            },
+            {
+              "pattern": "ldap.filter.escape_rdn(...)"
+            },
+            {
+              "pattern": "escape_dn_chars(...)"
+            },
+            {
+              "pattern": "ldap.dn.escape_dn_chars(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.python.file_upload",
@@ -427,7 +451,31 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "secure_filename(...)"
+            },
+            {
+              "pattern": "werkzeug.utils.secure_filename(...)"
+            },
+            {
+              "pattern": "os.path.basename(...)"
+            },
+            {
+              "pattern": "uuid.uuid4(...)"
+            },
+            {
+              "pattern": "secrets.token_hex(...)"
+            },
+            {
+              "pattern": "secrets.token_urlsafe(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.java.open_redirect",
@@ -650,7 +698,31 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "URLEncoder.encode(...)"
+            },
+            {
+              "pattern": "java.net.URLEncoder.encode(...)"
+            },
+            {
+              "pattern": "Encode.forJava(...)"
+            },
+            {
+              "pattern": "org.owasp.encoder.Encode.forJava(...)"
+            },
+            {
+              "pattern": "StringEscapeUtils.escapeJava(...)"
+            },
+            {
+              "pattern": "org.apache.commons.text.StringEscapeUtils.escapeJava(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.java.ssti",
@@ -809,7 +881,25 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "LdapEncoder.filterEncode(...)"
+            },
+            {
+              "pattern": "LdapEncoder.nameEncode(...)"
+            },
+            {
+              "pattern": "org.springframework.ldap.support.LdapEncoder.filterEncode(...)"
+            },
+            {
+              "pattern": "org.springframework.ldap.support.LdapEncoder.nameEncode(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.java.file_upload",
@@ -846,7 +936,7 @@
                   "pattern": "$FILE.transferTo($QUERY, ...)"
                 },
                 {
-                  "pattern": "$PART.write($QUERY)"
+                  "pattern": "(javax.servlet.http.Part $PART).write($QUERY)"
                 }
               ]
             },
@@ -862,7 +952,22 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "FilenameUtils.getName(...)"
+            },
+            {
+              "pattern": "org.apache.commons.io.FilenameUtils.getName(...)"
+            },
+            {
+              "pattern": "UUID.randomUUID().toString()"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.javascript.nosql_injection",
@@ -934,7 +1039,31 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "parseInt(...)"
+            },
+            {
+              "pattern": "parseFloat(...)"
+            },
+            {
+              "pattern": "Number(...)"
+            },
+            {
+              "pattern": "Number.parseInt(...)"
+            },
+            {
+              "pattern": "isMongoId(...)"
+            },
+            {
+              "pattern": "mongoose.isValidObjectId(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.javascript.prototype_pollution",
@@ -1126,7 +1255,22 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "encodeURIComponent(...)"
+            },
+            {
+              "pattern": "encodeURI(...)"
+            },
+            {
+              "pattern": "querystring.escape(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.javascript.open_redirect",
@@ -1443,7 +1587,22 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "urlencode(...)"
+            },
+            {
+              "pattern": "rawurlencode(...)"
+            },
+            {
+              "pattern": "htmlspecialchars(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.php.file_upload",
@@ -1484,7 +1643,31 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "basename(...)"
+            },
+            {
+              "pattern": "md5(...)"
+            },
+            {
+              "pattern": "sha1(...)"
+            },
+            {
+              "pattern": "uniqid(...)"
+            },
+            {
+              "pattern": "bin2hex(...)"
+            },
+            {
+              "pattern": "random_bytes(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.go.crlf_injection",
@@ -1540,7 +1723,16 @@
         "confidence": "medium",
         "status": "candidate",
         "ruleset_version": "0.47.0"
-      }
+      },
+      "pattern-sanitizers": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "url.QueryEscape(...)"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "policy-guard.go.open_redirect",

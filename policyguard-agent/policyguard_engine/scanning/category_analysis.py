@@ -161,49 +161,34 @@ def _python_findings(file: str, source: str, tree: ast.AST | None = None) -> lis
     return findings
 
 
-def _matching_brace(source: str, opening: int) -> int | None:
-    depth = 0
-    quote = ""
-    escaped = False
-    line_comment = False
-    block_comment = False
-    index = opening
-    while index < len(source):
-        char = source[index]
-        pair = source[index:index + 2]
-        if line_comment:
-            if char == "\n":
-                line_comment = False
-        elif block_comment:
-            if pair == "*/":
-                block_comment = False
-                index += 1
-        elif quote:
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == quote:
-                quote = ""
-        elif pair == "//":
-            line_comment = True
-            index += 1
-        elif pair == "/*":
-            block_comment = True
-            index += 1
-        elif char in {'"', "'", "`"}:
-            quote = char
-        elif char == "{":
-            depth += 1
-        elif char == "}":
-            depth -= 1
-            if depth == 0:
-                return index
-        index += 1
-    return None
+_SOURCE_NOISE = re.compile(
+    r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`',
+    re.S,
+)
+_LANGUAGE_BY_SUFFIX = {".py": "python", ".js": "javascript", ".jsx": "javascript",
+                       ".ts": "typescript", ".tsx": "typescript", ".java": "java", ".c": "c",
+                       ".go": "go", ".php": "php", ".phtml": "php"}
+
+
+def _mask_source(source: str) -> str:
+    return _SOURCE_NOISE.sub(lambda match: " " * len(match.group(0)), source)
+
+
+def _brace_pairs(source: str) -> dict[int, int]:
+    masked = _mask_source(source)
+    pairs: dict[int, int] = {}
+    stack: list[int] = []
+    for match in re.finditer(r"[{}]", masked):
+        index = match.start()
+        if masked[index] == "{":
+            stack.append(index)
+        elif stack:
+            pairs[stack.pop()] = index
+    return pairs
 
 
 def _blocks(source: str, pattern: str) -> list[tuple[str, int, int, str]]:
+    pairs = _brace_pairs(source)
     blocks = []
     for match in re.finditer(pattern, source, re.M):
         opening = source.find("{", match.start(), match.end() + 1)
@@ -211,7 +196,7 @@ def _blocks(source: str, pattern: str) -> list[tuple[str, int, int, str]]:
             opening = source.find("{", match.end(), match.end() + 240)
         if opening < 0:
             continue
-        closing = _matching_brace(source, opening)
+        closing = pairs.get(opening)
         if closing is not None:
             blocks.append((match.group(1), opening, closing, source[opening + 1:closing]))
     return blocks
@@ -254,7 +239,10 @@ def _java_findings(file: str, source: str) -> list[JsonDict]:
     methods = _blocks(source, r"(?m)^\s*(?:public\s+|private\s+|protected\s+)?(?:static\s+)?[\w<>\[\]]+\s+(\w+)\s*\([^;{}]*\)\s*(?:throws\s+[\w., ]+)?\{")
     for name, opening, _, block in methods:
         if re.search(r"size|count|capacity|length|total|buffer|packet", name, re.I) and "Integer.MAX_VALUE" not in block:
-            arithmetic = r"(?:\breturn\s+[\w.]+\s*[+*]\s*[\w.]+\s*;|\b(?:[\w<>\[\]]+\s+)?\w+\s*=\s*[\w.]+\s*[+*]\s*[\w.]+\s*;)"
+            arithmetic = (
+                r"(?:\breturn\s+[A-Za-z_][\w.]*\s*[+*]\s*[A-Za-z_][\w.]*\s*;"
+                r"|\b(?:[\w<>\[\]]+\s+)?\w+\s*=\s*[A-Za-z_][\w.]*\s*[+*]\s*[A-Za-z_][\w.]*\s*;)"
+            )
             for match in re.finditer(arithmetic, block):
                 findings.append(_finding(file, _line(source, opening + 1 + match.start()), "java", "integer_overflow", source))
         tenant_names = set(re.findall(r"\b(\w+)\s*=\s*request\.getParameter\(['\"]tenant['\"]\)", block))
@@ -332,9 +320,7 @@ def find_category_findings(sources: dict[str, str], deadline: float,
     for file, source in sorted(sources.items()):
         if time.monotonic() > deadline:
             raise TimeoutError
-        language = {".py": "python", ".js": "javascript", ".jsx": "javascript",
-                    ".ts": "typescript", ".tsx": "typescript", ".java": "java", ".c": "c",
-                    ".go": "go", ".php": "php", ".phtml": "php"}.get(Path(file).suffix.lower())
+        language = _LANGUAGE_BY_SUFFIX.get(Path(file).suffix.lower())
         if language is None:
             continue
         analyzer = analyzers.get(language)
