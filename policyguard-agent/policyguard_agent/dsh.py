@@ -11,7 +11,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 from urllib.parse import quote, urlparse
 
 import httpx
@@ -48,6 +47,22 @@ def _http_client(url: str, timeout: float) -> httpx.Client:
     return httpx.Client(timeout=timeout, trust_env=host not in {"127.0.0.1", "localhost", "::1"})
 
 
+def _post_worker(worker: DshWorker, url: str, payload: JsonDict, request_id: str | None,
+                 timeout: float) -> httpx.Response:
+    headers = dict(worker.headers)
+    if request_id:
+        headers["X-Request-Id"] = request_id
+    with _http_client(worker.url, timeout) as client:
+        return client.post(url, json=payload, headers=headers)
+
+
+def _response_body(response: httpx.Response) -> object:
+    try:
+        return response.json()
+    except ValueError:
+        return {"message": response.text[:300]}
+
+
 def worker_health(worker: DshWorker, timeout: float = 3.0) -> JsonDict:
     try:
         with _http_client(worker.url, timeout) as client:
@@ -74,40 +89,24 @@ def worker_health(worker: DshWorker, timeout: float = 3.0) -> JsonDict:
 
 def worker_call_tool(worker: DshWorker, tool: str, arguments: JsonDict, request_id: str | None,
                      timeout: float) -> tuple[int, object]:
-    headers = dict(worker.headers)
-    if request_id:
-        headers["X-Request-Id"] = request_id
     url = f"{worker.url.rstrip('/')}/api/v1/tools/{quote(tool, safe='')}"
     try:
-        with _http_client(worker.url, timeout) as client:
-            response = client.post(url, json=arguments, headers=headers)
+        response = _post_worker(worker, url, arguments, request_id, timeout)
     except httpx.TimeoutException as exc:
         raise DshWorkerError(f"worker timeout: {type(exc).__name__}") from exc
     except Exception as exc:  # noqa: BLE001 - transport failures are retryable
         raise DshWorkerError(f"worker unavailable: {type(exc).__name__}: {exc}") from exc
-    try:
-        body: object = response.json()
-    except ValueError:
-        body = {"message": response.text[:300]}
-    return response.status_code, body
+    return response.status_code, _response_body(response)
 
 
 def worker_post_json(worker: DshWorker, path: str, payload: JsonDict, request_id: str | None,
                      timeout: float) -> tuple[int, object, dict[str, str]]:
-    headers = dict(worker.headers)
-    if request_id:
-        headers["X-Request-Id"] = request_id
     url = worker.url.rstrip("/") + "/" + path.lstrip("/")
     try:
-        with _http_client(worker.url, timeout) as client:
-            response = client.post(url, json=payload, headers=headers)
+        response = _post_worker(worker, url, payload, request_id, timeout)
     except Exception as exc:  # noqa: BLE001 - transport failures are retryable by caller
         raise DshWorkerError(f"worker unavailable: {type(exc).__name__}: {exc}") from exc
-    try:
-        body: object = response.json()
-    except ValueError:
-        body = {"message": response.text[:300]}
-    return response.status_code, body, dict(response.headers)
+    return response.status_code, _response_body(response), dict(response.headers)
 
 
 class DshWorkerRouter:

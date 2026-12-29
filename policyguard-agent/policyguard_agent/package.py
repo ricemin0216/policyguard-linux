@@ -74,19 +74,20 @@ def _read_text(path: Path, limit: int | None = None) -> str:
     return text if limit is None else text[:limit]
 
 
-def _find_one(root: Path, names: tuple[str, ...], pattern: str | None = None) -> Path | None:
+def _find_one(root: Path, names: tuple[str, ...], pattern: str | None = None,
+              listing: list[Path] | None = None) -> Path | None:
     for name in names:
         candidate = root / name
         if candidate.is_file():
             return candidate
     if pattern:
-        matches = sorted(root.rglob(pattern))
+        matches = sorted(root.rglob(pattern)) if listing is None else [path for path in listing if path.match(pattern)]
         if matches:
             return matches[0]
     return None
 
 
-def _detect_products(root: Path, manifest: object) -> list[str]:
+def _detect_products(root: Path, manifest: object, listing: list[Path] | None = None) -> list[str]:
     products: set[str] = set()
     if isinstance(manifest, dict):
         raw = manifest.get("products") or manifest.get("产品")
@@ -98,9 +99,8 @@ def _detect_products(root: Path, manifest: object) -> list[str]:
                         products.add(str(name))
                 elif item:
                     products.add(str(item))
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
+    files = [path for path in root.rglob("*") if path.is_file()] if listing is None else listing
+    for path in files:
         parts = {part.lower() for part in path.relative_to(root).parts[:-1]}
         name = path.name.lower()
         if "waf" in parts or "modsecurity" in name:
@@ -118,27 +118,28 @@ def inspect_package(package_dir: str | Path) -> JsonDict:
     root = Path(package_dir)
     if not root.is_dir():
         raise PackageError(f"package directory not found: {root}")
+    entries = sorted(root.rglob("*"))
+    files_listing = [path for path in entries if path.is_file()]
     files = []
     total_size = 0
-    for path in sorted(root.rglob("*")):
-        if path.is_file():
-            size = path.stat().st_size
-            total_size += size
-            files.append({"path": path.relative_to(root).as_posix(), "size": size})
-    manifest_path = _find_one(root, ("配置包清单.json", "清单.json", "manifest.json"), "*清单*.json")
+    for path in files_listing:
+        size = path.stat().st_size
+        total_size += size
+        files.append({"path": path.relative_to(root).as_posix(), "size": size})
+    manifest_path = _find_one(root, ("配置包清单.json", "清单.json", "manifest.json"), "*清单*.json", entries)
     manifest = None
     if manifest_path:
         try:
             manifest = json.loads(_read_text(manifest_path))
         except (ValueError, OSError):
             manifest = None
-    report_path = _find_one(root, ("防护报告.md",), "*.md")
-    visual_report_path = _find_one(root, (VISUAL_REPORT_FILENAME, "visual-report.html"), "*.html")
-    visual_report_pdf_path = _find_one(root, (VISUAL_REPORT_PDF_FILENAME, "visual-report.pdf"), "*.pdf")
+    report_path = _find_one(root, ("防护报告.md",), "*.md", entries)
+    visual_report_path = _find_one(root, (VISUAL_REPORT_FILENAME, "visual-report.html"), "*.html", entries)
+    visual_report_pdf_path = _find_one(root, (VISUAL_REPORT_PDF_FILENAME, "visual-report.pdf"), "*.pdf", entries)
     instructions_path = _find_one(
-        root, ("临时防护配置使用说明.txt", "使用说明.txt", "README.txt"), "*使用说明*.txt"
+        root, ("临时防护配置使用说明.txt", "使用说明.txt", "README.txt"), "*使用说明*.txt", entries
     )
-    templates = sorted(str(p.relative_to(root).as_posix()) for p in root.rglob("*.template.txt"))
+    templates = sorted(str(p.relative_to(root).as_posix()) for p in entries if p.match("*.template.txt"))
     report_text = _read_text(report_path, REPORT_EXCERPT_CHARS) if report_path else ""
     return {
         "packageDir": str(root),
@@ -152,7 +153,7 @@ def inspect_package(package_dir: str | Path) -> JsonDict:
         "visualReportPdfPath": str(visual_report_pdf_path) if visual_report_pdf_path else None,
         "instructionsPath": str(instructions_path) if instructions_path else None,
         "templateFiles": templates,
-        "products": _detect_products(root, manifest),
+        "products": _detect_products(root, manifest, files_listing),
         "deployableHint": not templates,
     }
 

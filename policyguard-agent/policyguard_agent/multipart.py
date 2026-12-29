@@ -5,10 +5,14 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+_BOUNDARY_RE = re.compile(r'boundary=(?:"([^"]+)"|([^;]+))')
+_NAME_RE = re.compile(r'name="([^"]*)"')
+_FILENAME_RE = re.compile(r'filename="([^"]*)"')
+
 
 def iter_parts(content_type: str, body: bytes) -> Iterator[tuple[str, str | None, bytes]]:
     """Yield (field_name, filename_or_None, data) per part; repeated names are preserved."""
-    match = re.search(r'boundary=(?:"([^"]+)"|([^;]+))', content_type or "")
+    match = _BOUNDARY_RE.search(content_type or "")
     if not match:
         raise ValueError("missing multipart boundary")
     boundary = (match.group(1) or match.group(2)).strip().encode("utf-8")
@@ -31,8 +35,8 @@ def iter_parts(content_type: str, body: bytes) -> Iterator[tuple[str, str | None
                 key, value = line.split(b":", 1)
                 headers[key.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
         disposition = headers.get("content-disposition", "")
-        name = re.search(r'name="([^"]*)"', disposition)
-        filename = re.search(r'filename="([^"]*)"', disposition)
+        name = _NAME_RE.search(disposition)
+        filename = _FILENAME_RE.search(disposition)
         if not name:
             continue
         yield name.group(1), (filename.group(1) if filename else None), data

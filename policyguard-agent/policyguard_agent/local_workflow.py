@@ -34,6 +34,7 @@ from .scan_rules import agent_rule_path
 from .type_aliases import JsonDict
 
 logger = logging.getLogger(__name__)
+_FINDING_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,80}")
 
 
 class WorkflowError(Exception):
@@ -71,7 +72,7 @@ def _write_revision_pdfs(project_id: str, revision: str) -> None:
         if not isinstance(entry, dict):
             continue
         finding_id = entry.get("finding_id")
-        if isinstance(finding_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
+        if isinstance(finding_id, str) and _FINDING_ID_RE.fullmatch(finding_id):
             (assets / (finding_id + ".pdf")).write_bytes(visual_report_pdf(data, entry))
 
 
@@ -150,19 +151,19 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
             result = {"engine": "confirmed-vulnerability-json", "findings": [], "warnings": []}
             target = ""
             target_status = "placeholder"
+        origin = resolve_target(target_base_url)[0] if target_base_url else ""
         for filename, vuln in records:
             member = vulnerability_json_scan(vuln, filename)
             if target_base_url:
-                origin, _ = resolve_target(target_base_url)
                 vuln = bind_vulnerability(vuln, origin)
                 member = vulnerability_json_scan(vuln, filename)
             for finding in member["findings"]:
                 finding["vuln"] = member["vuln"]
             result["findings"].extend(member["findings"])
             result["warnings"].extend(member["warnings"])
+            resolved_target, member_status = resolve_target(member["target_base_url"])
             if not target:
-                target, target_status = resolve_target(member["target_base_url"])
-            _, member_status = resolve_target(member["target_base_url"])
+                target, target_status = resolved_target, member_status
             for finding in member["findings"]:
                 finding["target_status"] = member_status
         if records and not sources:
@@ -264,12 +265,42 @@ def list_revisions(project_id: str) -> JsonDict:
         raise WorkflowError(422, str(exc)) from exc
 
 
-def revision_download(project_id: str, revision: str) -> Path:
-    """Port of ``GET /api/v1/code/projects/{project_id}/revisions/{revision}/download``."""
+def _revision_archive(project_id: str, revision: str) -> Path:
     try:
-        path: Path = revision_archive(project_id, revision)
+        return revision_archive(project_id, revision)
     except ValueError as exc:
         raise WorkflowError(422, str(exc)) from exc
+
+
+def _completed_revision(project_id: str, revision: str) -> tuple[Path, Path]:
+    archive = _revision_archive(project_id, revision)
+    marker = archive.with_suffix(".json")
+    if not marker.is_file():
+        raise WorkflowError(404, "版本尚未完成")
+    return archive, marker
+
+
+def _artifact_path(archive: Path, finding_id: str | None, suffix: str) -> Path:
+    if finding_id is None:
+        return archive.with_suffix(suffix)
+    if not _FINDING_ID_RE.fullmatch(finding_id):
+        raise WorkflowError(422, "无效缺陷标识")
+    return archive.with_suffix("") / (finding_id + suffix)
+
+
+def _revision_data(marker: Path, finding_id: str | None) -> tuple[JsonDict, JsonDict | None]:
+    data: JsonDict = json.loads(marker.read_text(encoding="utf-8"))
+    item: JsonDict | None = None
+    if finding_id is not None:
+        item = next((entry for entry in data.get("policies", []) if entry.get("finding_id") == finding_id), None)
+        if item is None:
+            raise WorkflowError(404, "未生成该产物或记录不存在")
+    return data, item
+
+
+def revision_download(project_id: str, revision: str) -> Path:
+    """Port of ``GET /api/v1/code/projects/{project_id}/revisions/{revision}/download``."""
+    path = _revision_archive(project_id, revision)
     marker = path.with_suffix(".json")
     if not marker.is_file() or not json.loads(marker.read_text(encoding="utf-8")).get("download_url"):
         raise WorkflowError(404, "本次未生成可下载的合并配置包")
@@ -279,19 +310,8 @@ def revision_download(project_id: str, revision: str) -> Path:
 
 
 def _asset(project_id: str, revision: str, finding_id: str | None, suffix: str) -> Path:
-    try:
-        archive: Path = revision_archive(project_id, revision)
-    except ValueError as exc:
-        raise WorkflowError(422, str(exc)) from exc
-    if not archive.with_suffix(".json").is_file():
-        raise WorkflowError(404, "版本尚未完成")
-    path: Path
-    if finding_id is None:
-        path = archive.with_suffix(suffix)
-    else:
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
-            raise WorkflowError(422, "无效缺陷标识")
-        path = archive.with_suffix("") / (finding_id + suffix)
+    archive, _marker = _completed_revision(project_id, revision)
+    path = _artifact_path(archive, finding_id, suffix)
     if not path.is_file():
         raise WorkflowError(404, "未生成该产物或记录不存在")
     return path
@@ -310,29 +330,12 @@ def finding_artifact(project_id: str, revision: str, finding_id: str, artifact: 
 
 
 def _visual_report_html(project_id: str, revision: str, finding_id: str | None) -> str:
-    try:
-        archive: Path = revision_archive(project_id, revision)
-    except ValueError as exc:
-        raise WorkflowError(422, str(exc)) from exc
-    marker = archive.with_suffix(".json")
-    if not marker.is_file():
-        raise WorkflowError(404, "版本尚未完成")
-    path: Path
-    if finding_id is None:
-        path = archive.with_suffix(".html")
-    else:
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
-            raise WorkflowError(422, "无效缺陷标识")
-        path = archive.with_suffix("") / (finding_id + ".html")
+    archive, marker = _completed_revision(project_id, revision)
+    path = _artifact_path(archive, finding_id, ".html")
     if path.is_file():
         return path.read_text(encoding="utf-8")
     # Revisions written before the visual report existed: render on demand from persisted JSON.
-    data: JsonDict = json.loads(marker.read_text(encoding="utf-8"))
-    item: JsonDict | None = None
-    if finding_id is not None:
-        item = next((entry for entry in data.get("policies", []) if entry.get("finding_id") == finding_id), None)
-        if item is None:
-            raise WorkflowError(404, "未生成该产物或记录不存在")
+    data, item = _revision_data(marker, finding_id)
     return visual_report_html(data, item)
 
 
@@ -349,29 +352,12 @@ def finding_visual_report(project_id: str, revision: str, finding_id: str) -> st
 def _visual_report_pdf(project_id: str, revision: str, finding_id: str | None) -> bytes:
     from .report_pdf import visual_report_pdf
 
-    try:
-        archive: Path = revision_archive(project_id, revision)
-    except ValueError as exc:
-        raise WorkflowError(422, str(exc)) from exc
-    marker = archive.with_suffix(".json")
-    if not marker.is_file():
-        raise WorkflowError(404, "版本尚未完成")
-    path: Path
-    if finding_id is None:
-        path = archive.with_suffix(".pdf")
-    else:
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", finding_id):
-            raise WorkflowError(422, "无效缺陷标识")
-        path = archive.with_suffix("") / (finding_id + ".pdf")
+    archive, marker = _completed_revision(project_id, revision)
+    path = _artifact_path(archive, finding_id, ".pdf")
     if path.is_file():
         return path.read_bytes()
     # Revisions written before native PDF existed: render on demand from persisted JSON.
-    data: JsonDict = json.loads(marker.read_text(encoding="utf-8"))
-    item: JsonDict | None = None
-    if finding_id is not None:
-        item = next((entry for entry in data.get("policies", []) if entry.get("finding_id") == finding_id), None)
-        if item is None:
-            raise WorkflowError(404, "未生成该产物或记录不存在")
+    data, item = _revision_data(marker, finding_id)
     content = visual_report_pdf(data, item)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)

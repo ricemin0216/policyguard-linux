@@ -24,9 +24,8 @@ from policyguard_engine.core.validator import validate_policy
 from policyguard_engine.core.visual_report import visual_report_html
 from policyguard_engine.models.policy import Policy
 from policyguard_engine.models.vuln import VulnRecord
-from policyguard_engine.renderers import SUPPORTED_RENDERERS, render_policy
 
-from .analysis import _finding_vuln, _normalize_source_context
+from .analysis import _finding_vuln, _normalize_source_context, render_products
 from .type_aliases import JsonDict
 
 _ANALYSIS_REVISION = "策略分析"
@@ -69,26 +68,10 @@ def _finalize_item(item: JsonDict, policy: Policy, vuln: VulnRecord | None, miss
     if not validation.integrity_passed or not validation.conflict_free:
         item["error"] = {"code": "VALIDATION_FAILED", "message": "策略完整性或冲突校验未通过，详见报告"}
         return item
-    rendered: JsonDict = {name: render_policy(policy, name) for name in SUPPORTED_RENDERERS}
+    rendered, product_results = render_products(policy, missing)
     item["rendered"] = rendered
-    modsecurity = rendered.get("modsecurity")
-    apisix = rendered.get("apisix")
-    openrasp = rendered.get("openrasp")
-    available = {
-        "modsecurity": isinstance(modsecurity, str)
-        and any(line.startswith("SecRule ") for line in modsecurity.splitlines()),
-        "apisix": isinstance(apisix, dict) and bool(apisix.get("plugins")),
-        "openrasp": isinstance(openrasp, dict) and bool(openrasp.get("plugin_source")),
-    }
-    item["product_results"] = {
-        name: {
-            "status": "generated" if exists else "unsupported",
-            "message": ("已生成模板" if missing else "已生成配置") if exists
-            else "该产品未生成有效配置，请参考渲染说明或选用其他支持的产品",
-        }
-        for name, exists in available.items()
-    }
-    if not any(available.values()):
+    item["product_results"] = product_results
+    if not any(entry["status"] == "generated" for entry in product_results.values()):
         item["error"] = {"code": "NO_EFFECTIVE_CONFIGURATION", "message": "各目标产品均未产生有效防护配置"}
         return item
     item.pop("error", None)

@@ -19,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import threading
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape as _xml_escape
@@ -210,6 +211,7 @@ def _ensure_fonts() -> tuple[str, str]:
         return _FONT_PAIR
 
 
+@lru_cache(maxsize=None)
 def _color(value: str) -> Any:
     from reportlab.lib import colors
 

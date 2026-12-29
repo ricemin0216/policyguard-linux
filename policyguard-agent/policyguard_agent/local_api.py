@@ -203,9 +203,16 @@ class _Handler(BaseHTTPRequestHandler):
             self._error(500, f"{type(exc).__name__}: {exc}")
 
     # -------------------------------------------------------------- routes
+    def _prepare(self, method: str) -> bool:
+        self._body_consumed = False
+        self._request_id = (self.headers.get("X-Request-Id") or self.headers.get("X-DSH-Task-Id") or "").strip()[:128]
+        self._parsed = urlparse(self.path)
+        self._request_path = self._parsed.path.rstrip("/") or "/"
+        return self._preflight(method)
+
     def _preflight(self, method: str) -> bool:
         """Apply HTTP bearer auth and route-bucket rate limiting before dispatch."""
-        path = urlparse(self.path).path.rstrip("/") or "/"
+        path = self._request_path
         guard = self.state.guard
         if not guard.authorized(self.headers.get("Authorization"), path):
             logger.warning("unauthorized request: %s %s from %s", method, path, self.client_address[0])
@@ -239,21 +246,17 @@ class _Handler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self) -> None:
-        self._body_consumed = False
-        self._request_id = (self.headers.get("X-Request-Id") or self.headers.get("X-DSH-Task-Id") or "").strip()[:128]
-        if not self._preflight("GET"):
+        if not self._prepare("GET"):
             return
         self._dispatch(self._get)
 
     def do_POST(self) -> None:
-        self._body_consumed = False
-        self._request_id = (self.headers.get("X-Request-Id") or self.headers.get("X-DSH-Task-Id") or "").strip()[:128]
-        if not self._preflight("POST"):
+        if not self._prepare("POST"):
             return
         self._dispatch(self._post)
 
     def _get(self) -> None:
-        path = urlparse(self.path).path.rstrip("/") or "/"
+        path = self._request_path
         if path == "/healthz":
             self._health()
             return
@@ -337,7 +340,7 @@ class _Handler(BaseHTTPRequestHandler):
                 "inline; filename=\"visual-report.html\"; filename*=UTF-8''" + quote(VISUAL_REPORT_FILENAME)}
 
     def _download_requested(self) -> bool:
-        values = parse_qs(urlparse(self.path).query).get("download") or []
+        values = parse_qs(self._parsed.query).get("download") or []
         return any(value.strip().lower() in {"1", "true", "yes", "on"} for value in values)
 
     def _send_pdf(self, content: bytes) -> None:
@@ -349,7 +352,7 @@ class _Handler(BaseHTTPRequestHandler):
         self._send(200, content, PDF_MEDIA_TYPE, headers={"Content-Disposition": disposition})
 
     def _post(self) -> None:
-        path = urlparse(self.path).path.rstrip("/") or "/"
+        path = self._request_path
         if path in ("/mcp", "/api/v1/mcp"):
             self._mcp()
             return
@@ -526,7 +529,7 @@ class _Handler(BaseHTTPRequestHandler):
         payload = self._read_json()
         self._json(200, generate_patch(payload))
 
-    def _analyze_policy(self) -> None:
+    def _read_analysis(self) -> tuple[JsonDict, JsonDict] | None:
         from .analysis import AnalysisFailure, analyze_policy
 
         payload = self._read_json()
@@ -536,42 +539,35 @@ class _Handler(BaseHTTPRequestHandler):
             result = analyze_policy(payload)
         except AnalysisFailure as exc:
             self._json(422, {"message": exc.message, "code": exc.code})
-            return
+            return None
         except ValueError as exc:
             raise ApiError(422, str(exc)) from exc
+        return payload, result
+
+    def _analyze_policy(self) -> None:
+        prepared = self._read_analysis()
+        if prepared is None:
+            return
+        _payload, result = prepared
         self._json(200, result)
 
     def _analyze_policy_visual(self) -> None:
-        from .analysis import AnalysisFailure, analyze_policy
         from .analysis_report import analysis_visual_report
 
-        payload = self._read_json()
-        if not isinstance(payload, dict):
-            raise ApiError(422, "a JSON object is required")
-        try:
-            result = analyze_policy(payload)
-        except AnalysisFailure as exc:
-            self._json(422, {"message": exc.message, "code": exc.code})
+        prepared = self._read_analysis()
+        if prepared is None:
             return
-        except ValueError as exc:
-            raise ApiError(422, str(exc)) from exc
+        payload, result = prepared
         html = analysis_visual_report(payload, result)
         self._send(200, html.encode("utf-8"), "text/html; charset=utf-8", headers=self._visual_headers())
 
     def _analyze_policy_visual_pdf(self) -> None:
-        from .analysis import AnalysisFailure, analyze_policy
         from .analysis_report import analysis_pdf
 
-        payload = self._read_json()
-        if not isinstance(payload, dict):
-            raise ApiError(422, "a JSON object is required")
-        try:
-            result = analyze_policy(payload)
-        except AnalysisFailure as exc:
-            self._json(422, {"message": exc.message, "code": exc.code})
+        prepared = self._read_analysis()
+        if prepared is None:
             return
-        except ValueError as exc:
-            raise ApiError(422, str(exc)) from exc
+        payload, result = prepared
         self._send_pdf(analysis_pdf(payload, result))
 
     def _policies_export(self) -> None:

@@ -38,27 +38,32 @@ def _secret_values() -> list[str]:
     return values
 
 
-def redact(text: object) -> str:
-    """Mask configured secret values and Bearer tokens in a log message."""
+def _redact_with(text: object, secrets: list[str]) -> str:
     result = str(text)
-    for secret in sorted(_secret_values(), key=len, reverse=True):
+    for secret in secrets:
         result = result.replace(secret, "***")
     return _BEARER_RE.sub(lambda match: match.group(1) + "***", result)
 
 
-def _redact_value(value: object) -> object:
-    return redact(value) if isinstance(value, str) else value
+def redact(text: object) -> str:
+    """Mask configured secret values and Bearer tokens in a log message."""
+    return _redact_with(text, sorted(_secret_values(), key=len, reverse=True))
+
+
+def _redact_value(value: object, secrets: list[str]) -> object:
+    return _redact_with(value, secrets) if isinstance(value, str) else value
 
 
 class _RedactingFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
+        secrets = sorted(_secret_values(), key=len, reverse=True)
         if isinstance(record.msg, str):
-            record.msg = redact(record.msg)
+            record.msg = _redact_with(record.msg, secrets)
         if record.args:
             if isinstance(record.args, dict):
-                record.args = {key: _redact_value(value) for key, value in record.args.items()}
+                record.args = {key: _redact_value(value, secrets) for key, value in record.args.items()}
             else:
-                record.args = tuple(_redact_value(item) for item in record.args)
+                record.args = tuple(_redact_value(item, secrets) for item in record.args)
         return True
 
 

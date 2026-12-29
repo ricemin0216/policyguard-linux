@@ -9,6 +9,7 @@ multi-round agreement and explanations, and can be rendered as JSON/Markdown.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -77,31 +78,42 @@ def _context_from_lines(file: str, line: int, lines: list[str]) -> JsonDict | No
     return {"file": file, "line": line, "start_line": start, "end_line": last, "code": "\n".join(kept)}
 
 
-def context_from_zip(zip_path: str | Path, file: str, line: int) -> JsonDict | None:
-    """Read a bounded source window for ``file:line`` from a source ZIP."""
+def _zip_infos(archive: zipfile.ZipFile) -> dict[PurePosixPath, zipfile.ZipInfo]:
+    return {
+        PurePosixPath(info.filename.replace("\\", "/").lstrip("./")): info
+        for info in archive.infolist()
+        if not info.is_dir()
+    }
+
+
+def _context_from_archive(archive: zipfile.ZipFile, infos: dict[PurePosixPath, zipfile.ZipInfo],
+                          file: str, line: int) -> JsonDict | None:
     normalized = PurePosixPath(file.replace("\\", "/"))
     if normalized.is_absolute() or ".." in normalized.parts:
         return None
     try:
-        with zipfile.ZipFile(Path(zip_path)) as archive:
-            infos = {
-                PurePosixPath(info.filename.replace("\\", "/").lstrip("./")): info
-                for info in archive.infolist()
-                if not info.is_dir()
-            }
-            info = infos.get(normalized)
-            if info is None:
-                suffix = "/" + str(normalized)
-                info = next((candidate for name, candidate in infos.items() if str(name).endswith(suffix)), None)
-            if info is None or info.file_size > MAX_SOURCE_BYTES:
-                return None
-            raw = archive.read(info)
+        info = infos.get(normalized)
+        if info is None:
+            suffix = "/" + str(normalized)
+            info = next((candidate for name, candidate in infos.items() if str(name).endswith(suffix)), None)
+        if info is None or info.file_size > MAX_SOURCE_BYTES:
+            return None
+        raw = archive.read(info)
         if len(raw) > MAX_SOURCE_BYTES:
             return None
         lines = raw.decode("utf-8-sig").splitlines()
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile):
         return None
     return _context_from_lines(file, line, lines)
+
+
+def context_from_zip(zip_path: str | Path, file: str, line: int) -> JsonDict | None:
+    """Read a bounded source window for ``file:line`` from a source ZIP."""
+    try:
+        with zipfile.ZipFile(Path(zip_path)) as archive:
+            return _context_from_archive(archive, _zip_infos(archive), file, line)
+    except (OSError, ValueError, zipfile.BadZipFile):
+        return None
 
 
 def build_confirmed_payload(samples_dir: Path, filename: str, case_id: str) -> Case:
@@ -180,27 +192,39 @@ def project_cases(zip_path: str | Path, target_base_url: str = "https://demo.int
     findings = list(raw_findings) if include_unsupported else supported
     project_id = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:20]
     cases: list[Case] = []
-    for index, raw_finding in enumerate(findings, 1):
-        finding: JsonDict = dict(raw_finding)
-        rule_id = str(finding.get("rule_id") or finding.get("vuln_type") or "finding")
-        identity = f"{finding.get('file')}:{finding.get('line')}:{rule_id}"
-        finding["finding_id"] = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:20]
-        finding.setdefault("status", "candidate")
+    with contextlib.ExitStack() as stack:
+        archive: zipfile.ZipFile | None
+        infos: dict[PurePosixPath, zipfile.ZipInfo]
         try:
-            line = int(finding.get("line") or 0)
-        except (TypeError, ValueError):
-            line = 0
-        context = context_from_zip(path, str(finding.get("file") or ""), line)
-        if context:
-            finding["source_context"] = context
-        scan: JsonDict = {
-            "project_id": project_id,
-            "target_base_url": target_base_url,
-            "target_status": "bound" if target_base_url else "placeholder",
-            "input_type": "source_scan",
-        }
-        payload: JsonDict = {"kind": "finding", "scan": scan, "finding": finding, "override": {}, "ttl_hours": 72}
-        cases.append((f"scan-{index:03d}-{finding.get('vuln_type', 'finding')}", "draft", payload))
+            archive = stack.enter_context(zipfile.ZipFile(path))
+            infos = _zip_infos(archive)
+        except (OSError, ValueError, zipfile.BadZipFile):
+            archive = None
+            infos = {}
+        for index, raw_finding in enumerate(findings, 1):
+            finding: JsonDict = dict(raw_finding)
+            rule_id = str(finding.get("rule_id") or finding.get("vuln_type") or "finding")
+            identity = f"{finding.get('file')}:{finding.get('line')}:{rule_id}"
+            finding["finding_id"] = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:20]
+            finding.setdefault("status", "candidate")
+            try:
+                line = int(finding.get("line") or 0)
+            except (TypeError, ValueError):
+                line = 0
+            context = (
+                _context_from_archive(archive, infos, str(finding.get("file") or ""), line)
+                if archive is not None else None
+            )
+            if context:
+                finding["source_context"] = context
+            scan: JsonDict = {
+                "project_id": project_id,
+                "target_base_url": target_base_url,
+                "target_status": "bound" if target_base_url else "placeholder",
+                "input_type": "source_scan",
+            }
+            payload: JsonDict = {"kind": "finding", "scan": scan, "finding": finding, "override": {}, "ttl_hours": 72}
+            cases.append((f"scan-{index:03d}-{finding.get('vuln_type', 'finding')}", "draft", payload))
     info: JsonDict = {
         "path": str(path),
         "engine": result.get("engine"),
@@ -306,13 +330,16 @@ def _agent_run(payload: JsonDict, rounds: int) -> tuple[JsonDict, JsonDict]:
     return summary, policy
 
 
-def _rule_diff(baseline_policy: JsonDict, proposed_policy: JsonDict) -> JsonDict:
+def _rule_diff(baseline_policy: JsonDict, proposed_policy: JsonDict,
+               baseline_fingerprint: str | None = None, proposed_fingerprint: str | None = None) -> JsonDict:
     base_rules = {str(rule.get("rule_id")): rule for rule in baseline_policy.get("rules", [])}
     new_rules = {str(rule.get("rule_id")): rule for rule in proposed_policy.get("rules", [])}
     changed = [rule_id for rule_id in sorted(set(base_rules) | set(new_rules))
                if base_rules.get(rule_id) != new_rules.get(rule_id)]
+    base_fp = baseline_fingerprint if baseline_fingerprint is not None else _fingerprint(baseline_policy)
+    new_fp = proposed_fingerprint if proposed_fingerprint is not None else _fingerprint(proposed_policy)
     return {
-        "same_as_baseline": _fingerprint(baseline_policy) == _fingerprint(proposed_policy),
+        "same_as_baseline": base_fp == new_fp,
         "baseline_rules": len(base_rules),
         "proposed_rules": len(new_rules),
         "changed_rule_ids": changed,
@@ -399,7 +426,11 @@ def compare_payloads(cases: list[Case], *, rounds: int = 3, project_info: JsonDi
     for case_id, kind, payload in cases:
         static_summary, baseline_policy = _static_run(payload)
         agent_summary, agent_policy = _agent_run(payload, rounds)
-        agent_summary["diff"] = _rule_diff(baseline_policy, agent_policy)
+        agent_summary["diff"] = _rule_diff(
+            baseline_policy, agent_policy,
+            baseline_fingerprint=static_summary.get("fingerprint"),
+            proposed_fingerprint=agent_summary.get("fingerprint"),
+        )
         results.append({
             "case": case_id,
             "kind": kind,

@@ -448,8 +448,9 @@ class ToolRegistry:
 
     def _tool_pg_create_task(self, args: JsonDict) -> JsonDict:
         defect = Defect.from_mapping(args["defect"])
-        response = self.client.create_task(args["project_id"], defect.to_payload())
-        response["defect"] = defect.to_payload()
+        payload = defect.to_payload()
+        response = self.client.create_task(args["project_id"], payload)
+        response["defect"] = payload
         return response
 
     def _tool_pg_task_status(self, args: JsonDict) -> JsonDict:

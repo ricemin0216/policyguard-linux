@@ -162,6 +162,29 @@ def _proposal_valid(policy: Policy, vuln: VulnRecord | None) -> bool:
     return report.integrity_passed and report.conflict_free
 
 
+def render_products(policy: Policy, missing: list[str]) -> tuple[JsonDict, JsonDict]:
+    """Render all supported products and mark which ones produced valid config."""
+    rendered: JsonDict = {name: render_policy(policy, name) for name in SUPPORTED_RENDERERS}
+    modsecurity = rendered.get("modsecurity")
+    apisix = rendered.get("apisix")
+    openrasp = rendered.get("openrasp")
+    available = {
+        "modsecurity": isinstance(modsecurity, str)
+        and any(line.startswith("SecRule ") for line in modsecurity.splitlines()),
+        "apisix": isinstance(apisix, dict) and bool(apisix.get("plugins")),
+        "openrasp": isinstance(openrasp, dict) and bool(openrasp.get("plugin_source")),
+    }
+    product_results: JsonDict = {
+        name: {
+            "status": "generated" if exists else "unsupported",
+            "message": ("已生成模板" if missing else "已生成配置") if exists
+            else "该产品未生成有效配置，请参考渲染说明或选用其他支持的产品",
+        }
+        for name, exists in available.items()
+    }
+    return rendered, product_results
+
+
 def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
     baseline_text = json.dumps(baseline.model_dump(mode="json"), ensure_ascii=False)[:12000]
     strategy_types = " / ".join(STRATEGY_TYPES)
@@ -360,12 +383,14 @@ def _fingerprint(policy: Policy) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def _majority(policies: list[Policy]) -> tuple[Policy, int]:
+def _majority(policies: list[Policy]) -> tuple[Policy, int, str, list[str]]:
     counts: dict[str, int] = {}
     first: dict[str, Policy] = {}
     order: list[str] = []
+    keys: list[str] = []
     for policy in policies:
         key = _fingerprint(policy)
+        keys.append(key)
         if key not in counts:
             counts[key] = 0
             first[key] = policy
@@ -373,7 +398,7 @@ def _majority(policies: list[Policy]) -> tuple[Policy, int]:
         counts[key] += 1
     best = max(counts.values())
     winner = next(key for key in order if counts[key] == best)
-    return first[winner], best
+    return first[winner], best, winner, keys
 
 
 def _elapsed_ms(started: float) -> int:
@@ -529,12 +554,11 @@ def _llm_result(baseline: Policy, proposals: list[Policy], explanations: list[st
     if generic_baseline:
         analysis["generic_baseline"] = True
     if proposals:
-        chosen, agreement = _majority(proposals)
-        chosen_key = _fingerprint(chosen)
+        chosen, agreement, chosen_key, keys = _majority(proposals)
         paired = [
             paired_explanation
-            for proposal, paired_explanation in zip(proposals, proposal_explanations or [])
-            if paired_explanation and _fingerprint(proposal) == chosen_key
+            for key, paired_explanation in zip(keys, proposal_explanations or [])
+            if paired_explanation and key == chosen_key
         ]
         explanation = _pick_explanation(paired) or explanation
         stable = agreement * 2 > rounds
@@ -704,6 +728,26 @@ def _generic_draft_baseline(scan: JsonDict, finding: JsonDict, override: JsonDic
     return policy
 
 
+def _run_rounds(base_url: str, model: str, api_key: str | None, prompt: str,
+                baseline: Policy, vuln: VulnRecord | None, rounds: int,
+                thinking: list[JsonDict]) -> tuple[list[Policy], list[str | None], list[str], list[str]]:
+    proposals: list[Policy] = []
+    proposal_explanations: list[str | None] = []
+    explanations: list[str] = []
+    errors: list[str] = []
+    for round_no in range(1, rounds + 1):
+        proposal, explanation, error, trace = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+        thinking.extend(_round_steps(round_no, model, trace))
+        if explanation is not None:
+            explanations.append(explanation)
+        if proposal is not None:
+            proposals.append(proposal)
+            proposal_explanations.append(explanation)
+        if error is not None:
+            errors.append(error)
+    return proposals, proposal_explanations, explanations, errors
+
+
 def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
                            llm: tuple[str, str, str | None] | None) -> JsonDict:
     raw = payload.get("vuln")
@@ -735,20 +779,9 @@ def _analyze_vulnerability(payload: JsonDict, rounds: int, requested: str,
     facts = _vuln_facts(vuln)
     prompt = _build_prompt(facts, baseline)
     thinking.append(_prompt_step(facts, prompt))
-    proposals: list[Policy] = []
-    proposal_explanations: list[str | None] = []
-    explanations: list[str] = []
-    errors: list[str] = []
-    for round_no in range(1, rounds + 1):
-        proposal, explanation, error, trace = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
-        thinking.extend(_round_steps(round_no, model, trace))
-        if explanation is not None:
-            explanations.append(explanation)
-        if proposal is not None:
-            proposals.append(proposal)
-            proposal_explanations.append(explanation)
-        if error is not None:
-            errors.append(error)
+    proposals, proposal_explanations, explanations, errors = _run_rounds(
+        base_url, model, api_key, prompt, baseline, vuln, rounds, thinking
+    )
     return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
                        thinking, proposal_explanations=proposal_explanations)
 
@@ -813,20 +846,9 @@ def _analyze_finding(payload: JsonDict, rounds: int, requested: str,
     facts = _finding_facts(scan, finding, vuln, source_context, generic_baseline)
     prompt = _build_prompt(facts, baseline)
     thinking.append(_prompt_step(facts, prompt))
-    proposals: list[Policy] = []
-    proposal_explanations: list[str | None] = []
-    explanations: list[str] = []
-    errors: list[str] = []
-    for round_no in range(1, rounds + 1):
-        proposal, explanation, error, trace = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
-        thinking.extend(_round_steps(round_no, model, trace))
-        if explanation is not None:
-            explanations.append(explanation)
-        if proposal is not None:
-            proposals.append(proposal)
-            proposal_explanations.append(explanation)
-        if error is not None:
-            errors.append(error)
+    proposals, proposal_explanations, explanations, errors = _run_rounds(
+        base_url, model, api_key, prompt, baseline, vuln, rounds, thinking
+    )
     return _llm_result(baseline, proposals, explanations, errors, rounds, model, requested,
                        thinking, generic_baseline=generic_baseline, proposal_explanations=proposal_explanations)
 
@@ -922,26 +944,10 @@ def _adopt_analyzed_policy(scan: JsonDict, finding: JsonDict, item: JsonDict, ov
         item.update(generation_status="failed", deployable=False, download_url=None,
                     error={"code": "VALIDATION_FAILED", "message": "策略完整性或冲突校验未通过，详见报告"})
         return item
-    rendered: JsonDict = {name: render_policy(policy, name) for name in SUPPORTED_RENDERERS}
+    rendered, product_results = render_products(policy, missing)
     item["rendered"] = rendered
-    modsecurity = rendered.get("modsecurity")
-    apisix = rendered.get("apisix")
-    openrasp = rendered.get("openrasp")
-    available = {
-        "modsecurity": isinstance(modsecurity, str)
-        and any(line.startswith("SecRule ") for line in modsecurity.splitlines()),
-        "apisix": isinstance(apisix, dict) and bool(apisix.get("plugins")),
-        "openrasp": isinstance(openrasp, dict) and bool(openrasp.get("plugin_source")),
-    }
-    item["product_results"] = {
-        name: {
-            "status": "generated" if exists else "unsupported",
-            "message": ("已生成模板" if missing else "已生成配置") if exists
-            else "该产品未生成有效配置，请参考渲染说明或选用其他支持的产品",
-        }
-        for name, exists in available.items()
-    }
-    if not any(available.values()):
+    item["product_results"] = product_results
+    if not any(entry["status"] == "generated" for entry in product_results.values()):
         item.update(generation_status="failed", deployable=False, download_url=None,
                     error={"code": "NO_EFFECTIVE_CONFIGURATION", "message": "各目标产品均未产生有效防护配置"})
         return item

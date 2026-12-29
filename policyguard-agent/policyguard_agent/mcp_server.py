@@ -6,7 +6,6 @@ stdio, or use the built-in `pg-agent run` orchestrator.
 
 from __future__ import annotations
 
-import io
 import json
 import logging
 import os
@@ -25,6 +24,14 @@ logger = logging.getLogger(__name__)
 PROTOCOL_VERSION = "2024-11-05"
 
 
+def _result_payload(request_id: object, result: JsonDict) -> JsonDict:
+    return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+
+def _error_payload(request_id: object, code: int, message: str) -> JsonDict:
+    return {"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}}
+
+
 class McpServer:
     def __init__(self, registry: ToolRegistry, stdin: TextIO | None = None, stdout: TextIO | None = None) -> None:
         self.registry = registry
@@ -36,22 +43,23 @@ class McpServer:
         self.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
         self.stdout.flush()
 
-    def respond(self, request_id: object, result: JsonDict) -> None:
-        self.send({"jsonrpc": "2.0", "id": request_id, "result": result})
-
     def error(self, request_id: object, code: int, message: str) -> None:
-        self.send({"jsonrpc": "2.0", "id": request_id, "error": {"code": code, "message": message}})
+        self.send(_error_payload(request_id, code, message))
 
     # ------------------------------------------------------------ dispatch
     def handle(self, message: object) -> None:
+        payload = self._handle_message(message)
+        if payload is not None:
+            self.send(payload)
+
+    def _handle_message(self, message: object) -> JsonDict | None:
         if not isinstance(message, dict):
-            self.error(None, -32600, "invalid request")
-            return
+            return _error_payload(None, -32600, "invalid request")
         method = message.get("method")
         request_id = message.get("id")
         is_notification = "id" not in message
         if method == "initialize":
-            self.respond(
+            return _result_payload(
                 request_id,
                 {
                     "protocolVersion": PROTOCOL_VERSION,
@@ -66,21 +74,20 @@ class McpServer:
                     ),
                 },
             )
-        elif method in ("notifications/initialized", "initialized", "notifications/cancelled"):
-            return
-        elif method == "ping":
-            self.respond(request_id, {})
-        elif method == "tools/list":
-            self.respond(request_id, {"tools": self.registry.specs()})
-        elif method == "tools/call":
+        if method in ("notifications/initialized", "initialized", "notifications/cancelled"):
+            return None
+        if method == "ping":
+            return _result_payload(request_id, {})
+        if method == "tools/list":
+            return _result_payload(request_id, {"tools": self.registry.specs()})
+        if method == "tools/call":
             params = message.get("params") or {}
             name = params.get("name")
             arguments = params.get("arguments") or {}
             if not name:
-                self.error(request_id, -32602, "missing tool name")
-                return
+                return _error_payload(request_id, -32602, "missing tool name")
             result = self.registry.call(name, arguments)
-            self.respond(
+            return _result_payload(
                 request_id,
                 {
                     "content": [
@@ -90,13 +97,12 @@ class McpServer:
                     "isError": not result.get("ok", False),
                 },
             )
-        elif method in ("resources/list", "prompts/list"):
+        if method in ("resources/list", "prompts/list"):
             key = "resources" if method == "resources/list" else "prompts"
-            self.respond(request_id, {key: []})
-        elif is_notification:
-            return
-        else:
-            self.error(request_id, -32601, f"method not found: {method}")
+            return _result_payload(request_id, {key: []})
+        if is_notification:
+            return None
+        return _error_payload(request_id, -32601, f"method not found: {method}")
 
     def serve(self) -> None:
         for line in self.stdin:
@@ -119,28 +125,14 @@ class McpServer:
 
 def process_message(registry: ToolRegistry, message: object) -> JsonDict | None:
     """Handle one JSON-RPC message without stdio; returns the response or None for notifications."""
-    stream = io.StringIO()
-    server = McpServer(registry, stdin=io.StringIO(), stdout=stream)
     try:
-        server.handle(message)
+        return McpServer(registry)._handle_message(message)
     except Exception as exc:  # keep HTTP requests isolated
         logger.exception("policyguard-agent mcp request failed")
         request_id = message.get("id") if isinstance(message, dict) else None
         if request_id is None:
             return None
-        return {
-            "jsonrpc": "2.0",
-            "id": request_id,
-            "error": {"code": -32603, "message": f"internal error: {exc}"},
-        }
-    lines = [line for line in stream.getvalue().splitlines() if line.strip()]
-    if not lines:
-        return None
-    try:
-        payload: object = json.loads(lines[-1])
-    except json.JSONDecodeError:
-        return None
-    return payload if isinstance(payload, dict) else None
+        return _error_payload(request_id, -32603, f"internal error: {exc}")
 
 
 def run_stdio(config: AgentConfig | None = None, work_dir: str | Path | None = None) -> None:

@@ -45,7 +45,7 @@ class PolicyGuardClient:
     def _message(response: httpx.Response) -> str:
         try:
             body = response.json()
-        except (ValueError, json.JSONDecodeError):
+        except ValueError:
             text = (response.text or "").strip()
             return text[:500] or response.reason_phrase
         if isinstance(body, dict):
@@ -63,7 +63,7 @@ class PolicyGuardClient:
     def _safe_json(response: httpx.Response) -> Any:
         try:
             return response.json()
-        except (ValueError, json.JSONDecodeError):
+        except ValueError:
             return None
 
     def _get(self, path: str, *, retries: int = 2) -> httpx.Response:

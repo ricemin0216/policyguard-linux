@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import sys
 import threading
@@ -10,8 +11,6 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import TextIO, cast
 from urllib.parse import parse_qs, quote, urlparse
-
-import httpx
 
 from . import __version__
 from .dsh import (
@@ -78,7 +77,7 @@ class _DshHandler(BaseHTTPRequestHandler):
         if not token or path == "/healthz":
             return True
         header = self.headers.get("Authorization", "")
-        return header == f"Bearer {token}"
+        return hmac.compare_digest(header.encode("utf-8"), f"Bearer {token}".encode("utf-8"))
 
     def do_GET(self) -> None:
         self._request_id = (self.headers.get("X-Request-Id") or "").strip()[:128]
@@ -288,21 +287,20 @@ class DshMcpProxy:
             headers["X-Request-Id"] = request_id
         return headers
 
-    def _get(self, path: str) -> tuple[int, object]:
+    def _request(self, method: str, path: str, payload: JsonDict | None = None,
+                 request_id: str | None = None) -> tuple[int, object]:
         with _http_client(self.dsh_url, self.timeout_seconds) as client:
-            response = client.get(self.dsh_url + path, headers=self._headers())
+            response = client.request(method, self.dsh_url + path, json=payload, headers=self._headers(request_id))
         try:
             return response.status_code, response.json()
         except ValueError:
             return response.status_code, {"message": response.text[:300]}
 
+    def _get(self, path: str) -> tuple[int, object]:
+        return self._request("GET", path)
+
     def _post(self, path: str, payload: JsonDict, request_id: str | None = None) -> tuple[int, object]:
-        with _http_client(self.dsh_url, self.timeout_seconds) as client:
-            response = client.post(self.dsh_url + path, json=payload, headers=self._headers(request_id))
-        try:
-            return response.status_code, response.json()
-        except ValueError:
-            return response.status_code, {"message": response.text[:300]}
+        return self._request("POST", path, payload, request_id)
 
     def _call_tool(self, request_id: object, name: str, arguments: JsonDict) -> None:
         tool_result: JsonDict
