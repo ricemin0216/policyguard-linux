@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防护分析报告 · CookieExample.java:111 · 策略分析</title>
+<style>
+
+:root{color-scheme:light;--ink:#162338;--muted:#5f6f85;--line:#d9e3f0;--blue:#2856d9;--card:#fff;--agent:#1f7a5c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#e9eef6;color:var(--ink);font:12px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.report{max-width:1180px;margin:0 auto;padding:24px 20px 32px}
+.print-button{position:fixed;top:14px;right:16px;z-index:10;padding:7px 14px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 4px 14px rgba(40,86,217,.3)}
+.report-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{margin:0 0 3px;color:var(--blue);font-size:10px;font-weight:700;letter-spacing:1px}
+.report-header h1{margin:0;font-size:22px;line-height:1.3;letter-spacing:-.3px}
+.revision{margin-left:10px;font-size:12px;font-weight:600;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.meta{margin:4px 0 0;color:var(--muted);font-size:11px}
+.badge-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;background:#eef2f7;color:#5d6c81}
+.badge.agent{background:#e7f1ff;color:#2358b0}
+.badge.builtin{background:#eef2f7;color:#5d6c81}
+.badge.fallback,.badge.warn,.badge.status-template{background:#fff3df;color:#93600d}
+.badge.ok,.badge.status-success{background:#e6f5ec;color:#23684a}
+.badge.error,.badge.status-failed{background:#ffecee;color:#a92935}
+.slide{background:#f7f9fd;border:1px solid #d7e2f0;border-radius:14px;padding:14px;margin-bottom:16px;box-shadow:0 6px 18px rgba(41,70,101,.07)}
+.slide-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.slide-index{padding:2px 8px;border-radius:6px;background:#e3ecfb;color:#2856b5;font-size:10px;font-weight:700}
+.slide-title{margin:0;font-size:15px;line-height:1.4}
+.severity{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:5px;font-size:10px;font-weight:700;vertical-align:1px}
+.severity.sev-critical,.severity.sev-high{background:#ffecee;color:#ad3944}
+.severity.sev-medium{background:#fff3df;color:#93600d}
+.severity.sev-low{background:#e9f1ff;color:#3968ad}
+.severity.sev-info{background:#eef2f7;color:#5a6a7f}
+.slide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0}
+.width-2{grid-column:1/-1}
+.card h2{margin:0;font-size:12.5px;color:#1f3656}
+.card h3{margin:0;font-size:12px;color:#1f3656}
+.card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.card-sub{display:block;margin-top:2px;color:var(--muted);font-size:10px;font-weight:500;overflow-wrap:anywhere}
+.card-note{margin:0 0 7px;color:var(--muted);font-size:10.5px;overflow-wrap:anywhere}
+.code-block{padding:8px 0;border:1px solid #dde6f1;border-radius:8px;background:#f6f9fc;overflow:hidden}
+.code-line{display:flex;align-items:baseline;gap:8px;padding:0 9px;font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#2c3e55;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-line .ln{flex:0 0 30px;text-align:right;color:#93a1b4;user-select:none}
+.code-line code{flex:1 1 auto;min-width:0;font:inherit}
+.code-line.hit{background:#fff0f1;box-shadow:inset 3px 0 0 #d64553}
+.code-line.sink{background:#fff8e8;box-shadow:inset 3px 0 0 #d19a2c}
+.line-tag{flex:0 0 auto;padding:0 5px;border-radius:4px;font:9px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-weight:700}
+.hit-tag{background:#f8d7db;color:#a92935}
+.sink-tag{background:#f6e3bd;color:#83530d}
+.fact-list{margin:8px 0 0;padding-left:16px;font-size:11px;color:#3d516b}
+.fact-list li{margin:2px 0;overflow-wrap:anywhere}
+.fact-list code,.poc-box code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.fact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:6px 0 8px}
+.fact{padding:6px 8px;border:1px solid #e3eaf4;border-radius:7px;background:#f8fafd}
+.fact span{display:block;color:var(--muted);font-size:9.5px}
+.fact strong{display:block;font-size:10.5px;color:#2b415f;overflow-wrap:anywhere}
+.explanation{margin:7px 0;padding:8px 10px;border:1px dashed #c9d8ef;border-radius:8px;background:#f5f9ff}
+.explanation span{display:block;margin-bottom:2px;color:#4d6a96;font-size:9.5px;font-weight:700}
+.explanation p{margin:0;font-size:11px;line-height:1.7;color:#2b415f;white-space:pre-wrap;overflow-wrap:anywhere}
+.thinking-block{margin-top:9px}
+.thinking-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px;color:#35578c}
+.thinking-head span{color:var(--muted);font-size:10px;font-weight:500}
+.thinking-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.thinking-step{padding:6px 8px;border:1px solid #e1e9f3;border-left:3px solid #8fa8dc;border-radius:6px;background:#f8fafd}
+.thinking-step.agent{border-left-color:var(--agent);background:#f5fbf8}
+.thinking-step.warn{border-left-color:#d19a2c;background:#fffaf1}
+.thinking-step.error{border-left-color:#c04552;background:#fff6f6}
+.thinking-step-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.actor{display:inline-flex;padding:0 6px;border-radius:20px;font-size:9px;font-weight:700;background:#e7eefb;color:#2856b5}
+.actor.agent{background:#e1f3e9;color:#22684a}
+.thinking-step-head strong{font-size:10.5px;color:#2b415f}
+.step-meta{color:#7b8798;font-size:9.5px}
+.step-status{margin-left:auto;font-size:9.5px;font-weight:700;color:#55708f}
+.step-status.ok{color:#28613f}
+.step-status.warn{color:#93600d}
+.step-status.error{color:#a92935}
+.step-detail{margin:3px 0 0;font-size:10.5px;line-height:1.6;color:#41546f;overflow-wrap:anywhere}
+.step-output{margin:4px 0 0;padding:6px 7px;border:1px solid #e1e8f0;border-radius:5px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;font:9.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#35506c;max-height:140px;overflow:auto}
+.step-reasoning{margin:4px 0 0;font-size:9.5px}
+.step-reasoning summary{cursor:pointer;color:#315b9d;font-weight:600}
+.step-reasoning pre{margin:4px 0 0;padding:6px 7px;border:1px solid #e1e8f0;border-radius:5px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;font:9.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#4c5f78;max-height:180px;overflow:auto}
+.empty-note{padding:8px 10px;border-radius:7px;background:#f3f6fa;color:var(--muted);font-size:10.5px}
+.notice{margin-top:7px;padding:7px 9px;border-radius:7px;font-size:10.5px;line-height:1.65;overflow-wrap:anywhere}
+.notice.ok{background:#eaf7ef;color:#28613f}
+.notice.warn{background:#fff5e6;color:#83530d}
+.notice.error{background:#ffecee;color:#a92935}
+.notice.info{background:#edf4ff;color:#315b9d}
+.flow-line{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px}
+.flow-label{flex:0 0 auto;padding:1px 7px;border-radius:5px;background:#e3ecfb;color:#2856b5;font-size:10px;font-weight:700}
+.flow-steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.flow-step{padding:1px 6px;border:1px solid #d8e3f2;border-radius:5px;background:#f8fbff;font-size:10px;color:#2c4666;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.flow-arrow{color:#7f93ad;font-weight:700}
+.related-list{list-style:none;margin:0 0 7px;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.related-list li{display:flex;align-items:center;gap:5px;font-size:10px}
+.role-chip{padding:1px 6px;border-radius:5px;background:#fff3df;color:#83530d;font-size:9.5px;font-weight:700}
+.poc-box{padding:8px 10px;border:1px solid #dde6f1;border-radius:8px;background:#f8fafd}
+.sub-head{margin-bottom:4px;color:#4d6a96;font-size:10px;font-weight:700}
+.poc-row{display:flex;gap:8px;margin:2px 0;font-size:10.5px;overflow-wrap:anywhere}
+.poc-row>span:first-child{flex:0 0 66px;color:var(--muted);font-weight:600}
+.poc-row code{font-size:10px;color:#2c4666;white-space:pre-wrap;overflow-wrap:anywhere}
+.products-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.product-card{display:flex;flex-direction:column}
+.product-rules{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:5px}
+.product-rules li{padding:6px 8px;border:1px solid #e3eaf4;border-radius:7px;background:#f8fafd}
+.rule-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rule-line strong{font-size:10px;overflow-wrap:anywhere}
+.rule-cond{margin-top:3px;font:9.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#4c5f78;overflow-wrap:anywhere}
+.type-chip{display:inline-flex;padding:1px 6px;border-radius:5px;background:#e7f1ff;color:#2358b0;font-size:9.5px;font-weight:700;white-space:nowrap}
+.action-chip{display:inline-flex;padding:1px 6px;border-radius:5px;font-size:9.5px;font-weight:700;white-space:nowrap;background:#eef2f7;color:#50617a}
+.action-chip.deny{background:#ffecee;color:#a92935}
+.action-chip.allow{background:#eaf7ef;color:#28613f}
+.action-chip.sanitize{background:#fff3df;color:#83530d}
+.config-excerpt{margin:4px 0 0;padding:7px 8px;border:1px solid #dde6f1;border-radius:7px;background:#f6f9fc;white-space:pre-wrap;overflow-wrap:anywhere;font:9.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;color:#2c4666;max-height:168px;overflow:auto}
+.note-list{margin:0 0 5px;padding-left:15px;font-size:10px;color:#3d516b}
+.rules-table{width:100%;border-collapse:collapse;font-size:10px}
+.rules-table th{padding:5px 6px;text-align:left;background:#f1f5fb;color:var(--muted);font-size:9.5px;font-weight:700}
+.rules-table td{padding:5px 6px;border-top:1px solid #e6ecf4;vertical-align:top;overflow-wrap:anywhere}
+.rules-table td code{font:9.5px ui-monospace,SFMono-Regular,Consolas,monospace;color:#2c4666}
+.rules-table th.col-priority,.rules-table td.col-priority{white-space:nowrap;text-align:right}
+.raw-code{display:block;margin-top:1px;color:#8a97a8;font:9px ui-monospace,SFMono-Regular,Consolas,monospace}
+.issue-list{margin:6px 0 0;padding-left:16px;font-size:10px;color:#8c5223}
+.compare-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compare-card.baseline{border-top:3px solid #8fa4c4}
+.compare-card.agent{border-top:3px solid var(--agent)}
+.error-card{border-color:#f0c6cd;background:#fff8f8}
+.report-footer{margin-top:12px;color:#7d8a9d;font-size:10px;text-align:center}
+.warnings-card{margin-bottom:12px}
+@media(max-width:760px){.slide-grid,.products-row,.compare-row{grid-template-columns:1fr}}
+@media print{
+@page{size:A4 landscape;margin:9mm}
+body{background:#fff;font-size:9.5pt}
+.report{max-width:none;padding:0}
+.no-print{display:none!important}
+.slide{background:#fff;box-shadow:none;border-color:#cfd9e8;break-inside:avoid;page-break-inside:avoid;page-break-after:always;margin-bottom:0}
+.slide:last-of-type{page-break-after:auto}
+.card{break-inside:avoid;page-break-inside:avoid}
+.step-output,.step-reasoning pre,.config-excerpt{max-height:none;overflow:visible}
+}
+
+</style>
+</head>
+<body>
+<button class="print-button no-print" type="button" onclick="window.print()">打印 / 导出 PDF</button>
+<main class="report">
+<header class="report-header"><div><p class="eyebrow">临时防护策略生成工具 · 防护分析报告</p><h1>CookieExample.java:111<span class="revision">策略分析</span></h1><p class="meta">生成时间 2026-12-29T02:11:38.053850+00:00 · 共 1 项发现 · 漏洞类型 跨站脚本</p></div><div class="badge-row"><span class="badge status-success">已生成配置</span><span class="badge ok">组合完整性通过</span><span class="badge ok">组合无冲突</span></div></header>
+<article class="slide">
+<div class="slide-head">
+<span class="slide-index">发现 1/1</span>
+<h2 class="slide-title">CookieExample.java:111 · 跨站脚本 <span class="severity sev-high">高危</span></h2>
+<span class="badge status-success">已生成配置</span>
+<span class="badge agent">智能体 · LLM 提案</span>
+</div>
+<div class="slide-grid">
+<section class="card source-card">
+<h2>源码节选<span class="card-sub">CookieExample.java:111 · 跨站脚本 · 高危</span></h2>
+<p class="card-note">代码块 CookieExample.java: 111（行 108-114，保留原行号；…为省略）</p>
+<div class="code-block"><div class="code-line"><span class="ln">108</span><code>String name = request.getParameter(&quot;name&quot;);</code></div><div class="code-line hit"><span class="ln">111</span><code>out.print(name);</code><span class="line-tag hit-tag">命中行</span></div></div>
+<ul class="fact-list"><li><strong>问题描述：</strong>外部请求数据未经 HTML 编码写入响应</li><li><strong>问题位置：</strong><code>CookieExample.java:111</code></li><li><strong>受影响接口：</strong><code>POST /api/login</code></li></ul>
+</section>
+<section class="card analysis-card">
+<div class="card-heading"><h2>综合分析结果</h2><span class="badge agent">智能体 · LLM 提案</span></div>
+<p class="card-note">模型 deepseek-flash；3 轮（有效 3，一致 1）；来源 LLM 提案</p>
+<div class="fact-grid"><div class="fact"><span>分析模式</span><strong>LLM 策略提案</strong></div><div class="fact"><span>策略来源</span><strong>LLM 提案</strong></div><div class="fact"><span>模型</span><strong>deepseek-flash</strong></div><div class="fact"><span>多轮结果</span><strong>3 轮 · 有效 3 · 一致 1 · 未达严格过半</strong></div></div>
+<div class="explanation"><span>策略解释</span><p>针对 CookieExample.java 第108行读取 request.getParameter(&quot;name&quot;)、第111行 out.print(name) 的未编码输出（POST /api/login）。以参数校验阻断 name 中的 HTML/JS 元字符，并对该路由响应做 sanitize，预期缓解 XSS 且避免整路由下线。边界：未基于真实 PoC/污点验证，编码器兼容性与绕过需在测试环境确认。</p></div>
+<div class="thinking-block"><div class="thinking-head"><strong>思考过程</strong><span>Harness 编排 8 步 · 智能体推理 3 步</span></div><ol class="thinking-list"><li class="thinking-step harness info"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>接收分析请求</strong><span class="step-meta"></span><span class="step-status info">提示</span></div><p class="step-detail">分析对象：代码发现 CookieExample.java:111（xss，接口 POST /api/login，finding_id=bbbbbbbbbbbbbbbbbbbb）；请求模式 auto，LLM 轮数 3</p></li><li class="thinking-step harness ok"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>整理输入事实</strong><span class="step-meta"></span><span class="step-status ok">完成</span></div><p class="step-detail">源码上下文：CookieExample.java 行 108-114，2 行，定位第 111 行</p></li><li class="thinking-step harness ok"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>生成规则引擎基线</strong><span class="step-meta"></span><span class="step-status ok">完成</span></div><p class="step-detail">规则引擎按漏洞类型映射生成基线策略：policy_id=CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb，接口 POST /api/login，2 条规则（block_uri、rasp_hook），TTL 48 小时</p></li><li class="thinking-step harness info"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>构造智能体提示词</strong><span class="step-meta"></span><span class="step-status info">提示</span></div><p class="step-detail">注入输入事实（551 字符，字段 kind、project_id、target_base_url、target_status、input_type、finding、source_context）与规则引擎基线策略；约束只输出 JSON、rule.type 白名单 8 类；提示词共 2610 字符</p><pre class="step-output">你是 PolicyGuard 的临时防护策略分析智能体。请基于给定事实与规则引擎基线策略，只输出一个 JSON 对象（不要输出 JSON 以外的文字），格式：
+{&quot;explanation&quot;: &quot;中文说明（不超过260字）：策略针对的代码块/位置（优先引用事实中的源码上下文/行号与关键代码，其次接口路由）、核心规则如何阻断或缓解及预期效果，以及验证边界。&quot;, &quot;policy&quot;: {完整 Policy IR 对象}}
+要求：
+1) policy 是对基线策略的完整替代提案，必须保持相同的 policy_id/vuln_id/vuln_type/target_host/target_path/target_method/target_path_pattern；每条规则需包含 rule_id、type、conditions、action、priority、ttl_hours、products、s…</pre></li><li class="thinking-step agent ok"><div class="thinking-step-head"><span class="actor agent">智能体</span><strong>第 1 轮 · 模型 deepseek-flash</strong><span class="step-meta">deepseek-flash · 8464 ms</span><span class="step-status ok">完成</span></div><p class="step-detail">有效提案：2 条规则（param_validate、response_filter），动作 deny、sanitize；附解释 205 字</p><pre class="step-output">{&quot;explanation&quot;:&quot;针对 CookieExample.java 第108行读取 request.getParameter(\&quot;name\&quot;)、第111行 out.print(name) 的未编码输出（POST /api/login）。以参数校验阻断 name 中的 HTML/JS 元字符，并对该路由响应做 sanitize，预期缓解 XSS 且避免整路由下线。边界：未基于真实 PoC/污点验证，编码器兼容性与绕过需在测试环境确认。&quot;,&quot;policy&quot;:{&quot;policy_id&quot;:&quot;CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb&quot;,&quot;vuln_id&quot;:&quot;bbbbbbbbbbbbbbbbbbbb&quot;,&quot;vuln_type&quot;:&quot;xss&quot;,&quot;target_host&quot;:&quot;demo.internal&quot;,&quot;target_path&quot;:&quot;/api/lo…</pre><details class="step-reasoning"><summary>模型推理节选</summary><pre>We need answer JSON only. Need assess whether improve baseline. Facts: source line 108 getParameter name, line 111 out.print(name), route /api/login POST. XSS. Baseline blocks entire URI and RASP all hooks (too broad). Could propose param_validate or response_filter? Need preserve fields same. Need complete replacement. Requirements rule types valid. Conditions fields restricted. For XSS, could block specific param? Actually external request data unencoded into response. We can use param_validate on name likely deny malicious? But param_validate conditions with param:name. What op supports? Not restricted explicitly except field. We can use regex maybe. Or response_filter to sanitize? Need infer accepted ops? They show eq regex. likely okay. Need ensure coverage. Could use block_uri? Maybe keep route isolation? But better targeted: param_validate on param:name with regex detecting HTML/JS metachar? However XSS may occur via any content, or HTML encoding needed. A param_validate deny on `&lt;` or `&gt;` or `&quot;` etc on name can break legitimate? Login name. But core issue output encoding, not input validation alone. response_filter could sanitize response? Conditions fields only include ur…</pre></details></li><li class="thinking-step harness ok"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>第 1 轮 · 校验门</strong><span class="step-meta"></span><span class="step-status ok">完成</span></div><p class="step-detail">对齐基线身份、接口范围与 TTL；完整性校验通过且未发现规则冲突 → 采纳本轮提案</p></li><li class="thinking-step agent ok"><div class="thinking-step-head"><span class="actor agent">智能体</span><strong>第 2 轮 · 模型 deepseek-flash</strong><span class="step-meta">deepseek-flash · 9739 ms</span><span class="step-status ok">完成</span></div><p class="step-detail">有效提案：1 条规则（param_validate），动作 sanitize；附解释 281 字</p><pre class="step-output">{&quot;explanation&quot;:&quot;针对 CookieExample.java:108 读取 request.getParameter(\&quot;name\&quot;)、111 行 out.print(name) 未 HTML 编码写入响应；路由 POST /api/login。将基线整路由阻断替换为对参数 name 的入口清洗：仅当 POST /api/login 且 param:name 非空时由 WAF/API 网关执行 sanitize（HTML 编码/中和），保留其他流量并阻断 XSS 注入链。边界：基于静态源码与路由，未复现 PoC，未覆盖非 name 参数或编码绕过，需验证清洗语义及业务兼容性。&quot;,&quot;policy&quot;:{&quot;policy_id&quot;:&quot;CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb&quot;,&quot;vuln_id&quot;:&quot;bbbbbbbbbbbbbbbb…</pre><details class="step-reasoning"><summary>模型推理节选</summary><pre>We need answer JSON only. Need decide policy replacement or omit. Need analyze. Finding XSS at CookieExample.java line 111 out.print(name) where name request param unencoded. Baseline blocks entire URI POST /api/login via block_uri deny and rasp_hook deny any sink. Better targeted rules? Need preserve all fields. Need include full policy IR. We can replace baseline with less disruptive: param_validate on param:name sanitize? Allowed action sanitize. Conditions field param:name. Could use waf/api_gateway stage request. Also response_filter maybe action sanitize? Need rule type constraints. Need ensure coverage/completeness/conflict. We have route /api/login POST, source code exact sink. Could include param_validate for name with action sanitize, products waf/api_gateway, stage request. But does param_validate action sanitize imply HTML encoding? Maybe. Also rasp_hook targeted at sink/out.print? hook conditions allowed field hook. action deny or sanitize maybe. Need avoid conflict with block_uri? We can keep block_uri? If param_validate sanitize and block_uri deny conflict? Deny route still supersedes, no need. We as replacement can use targeted param_validate plus rasp_hook? Need r…</pre></details></li><li class="thinking-step harness ok"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>第 2 轮 · 校验门</strong><span class="step-meta"></span><span class="step-status ok">完成</span></div><p class="step-detail">对齐基线身份、接口范围与 TTL；完整性校验通过且未发现规则冲突 → 采纳本轮提案</p></li><li class="thinking-step agent ok"><div class="thinking-step-head"><span class="actor agent">智能体</span><strong>第 3 轮 · 模型 deepseek-flash</strong><span class="step-meta">deepseek-flash · 11765 ms</span><span class="step-status ok">完成</span></div><p class="step-detail">有效提案：1 条规则（param_validate），动作 deny；附解释 294 字</p><pre class="step-output">{&quot;explanation&quot;:&quot;策略针对 CookieExample.java 第108-111行：`String name = request.getParameter(\&quot;name\&quot;); out.print(name);`，对应 POST /api/login 反射型 XSS 风险。将基线的整路由封禁改为请求阶段参数校验：对 `param:name` 中 `&lt;`、`&gt;`、引号、脚本/事件关键字等模式直接 deny，由 WAF/API 网关在到达 `out.print` 前阻断，降低业务中断。验证边界：正则可能漏过编码、变形或其他参数/输出点，需用真实 PoC 回归并观察访问日志；若发现绕过再收紧或回退路由隔离。&quot;,&quot;policy&quot;:{&quot;policy_id&quot;:&quot;CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb&quot;,&quot;vuln_id&quot;:&quot;bbb…</pre><details class="step-reasoning"><summary>模型推理节选</summary><pre>We need answer only JSON. Need decide policy full replacement or omit. Need improve baseline? Finding: XSS in Java source line 111 out.print(name), name from request.getParameter(&quot;name&quot;). Route /api/login POST. Baseline blocks entire route and rasp hook any sink (very broad). We can propose more targeted: param_validate on param:name to sanitize or deny dangerous HTML? Need use allowed fields/op? Conditions field only; op not explicitly restricted in prompt, baseline uses regex/eq. Allowed action deny/allow/log/sanitize. Rule type param_validate. We need keep same IDs etc. Need complete replacement. Could keep route block? The prompt says policy complete replacement. Better targeted rules: 1) param_validate on POST /api/login param name with regex for safe characters? action sanitize or deny? For XSS prevention, param_validate could deny if contains HTML/script chars (&lt; &gt; quotes etc). But unknown business. Could use action sanitize perhaps. 2) rasp_hook specifically hook maybe output? hook field only op regex .+ cannot target method? Could use hook regex maybe &quot;print|write|out\\.print&quot; but hook field likely arbitrary hook name. Avoid unverifiable? Could include rasp_hook to deny a…</pre></details></li><li class="thinking-step harness ok"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>第 3 轮 · 校验门</strong><span class="step-meta"></span><span class="step-status ok">完成</span></div><p class="step-detail">对齐基线身份、接口范围与 TTL；完整性校验通过且未发现规则冲突 → 采纳本轮提案</p></li><li class="thinking-step harness ok"><div class="thinking-step-head"><span class="actor harness">Harness</span><strong>多轮多数决策</strong><span class="step-meta"></span><span class="step-status ok">完成</span></div><p class="step-detail">3 轮中 3 轮通过校验，1 轮提案一致（未达严格过半）→ 采用有效 LLM 提案；身份、接口范围与 TTL 以系统基线为准</p></li></ol></div>
+</section>
+<section class="card width-2 propagation-card">
+<h2>问题传播路径与 PoC</h2>
+<div class="empty-note">静态候选发现：未提供调用链与已确认 PoC；请结合代码上下文与接口重放进行人工核对。</div>
+</section>
+<div class="products-row"><section class="card product-card">
+<div class="card-heading"><h3>WAF · ModSecurity<span class="card-sub">请求入口拦截（SecRule）</span></h3><span class="badge neutral">规则 2 条</span></div>
+<ul class="product-rules"><li><div class="rule-line"><strong>CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-param-name-validate</strong><span class="type-chip">参数校验</span><span class="action-chip deny">拦截 deny</span></div><div class="rule-cond">uri regex ^/api/login$ 且 method eq POST 且 param:name regex [&lt;&gt;&quot;&#x27;]|(?i:javascript:|onerror\s*=|onload\s*=)</div></li><li><div class="rule-line"><strong>CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-response-sanitize</strong><span class="type-chip">响应处理</span><span class="action-chip sanitize">净化 sanitize</span></div><div class="rule-cond">uri regex ^/api/login$ 且 method eq POST</div></li></ul>
+<div class="sub-head">ModSecurity 规则节选</div><pre class="config-excerpt">SecRule REQUEST_HEADERS:Host &quot;@rx (?i)^demo\.internal(?::[0-9]+)?$&quot; &quot;id:626629600,phase:2,deny,status:403,chain,msg:&#x27;阻断 name 参数中的典型 HTML/JS 注入元字符；保留正常登录请求&#x27;&quot;
+SecRule REQUEST_URI &quot;@rx ^/api/login(?:\?.*)?$&quot; &quot;chain&quot;
+SecRule REQUEST_METHOD &quot;@streq POST&quot; &quot;chain&quot;
+SecRule ARGS:name &quot;@rx [&lt;&gt;\&quot;&#x27;]|(?i:javascript:|onerror\s*=|onload\s*=)&quot; &quot;t:none&quot;</pre>
+</section>
+<section class="card product-card">
+<div class="card-heading"><h3>API 网关 · APISIX<span class="card-sub">路由层隔离（插件 JSON）</span></h3><span class="badge neutral">规则 2 条</span></div>
+<ul class="product-rules"><li><div class="rule-line"><strong>CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-param-name-validate</strong><span class="type-chip">参数校验</span><span class="action-chip deny">拦截 deny</span></div><div class="rule-cond">uri regex ^/api/login$ 且 method eq POST 且 param:name regex [&lt;&gt;&quot;&#x27;]|(?i:javascript:|onerror\s*=|onload\s*=)</div></li><li><div class="rule-line"><strong>CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-response-sanitize</strong><span class="type-chip">响应处理</span><span class="action-chip sanitize">净化 sanitize</span></div><div class="rule-cond">uri regex ^/api/login$ 且 method eq POST</div></li></ul>
+<div class="sub-head">APISIX 路由插件节选</div><pre class="config-excerpt">{
+  &quot;product&quot;: &quot;apisix&quot;,
+  &quot;route&quot;: {
+    &quot;hosts&quot;: [
+      &quot;demo.internal&quot;
+    ],
+    &quot;uri&quot;: &quot;/*&quot;,
+    &quot;vars&quot;: [
+      [
+        &quot;uri&quot;,
+        &quot;~~&quot;,
+        &quot;^/api/login$&quot;
+      ]
+    ],
+    &quot;methods&quot;: [
+      &quot;POST&quot;
+    ]
+  },
+  &quot;plugins&quot;: {
+    &quot;response-rewrite&quot;: {
+      &quot;status_code&quot;: 503,
+      &quot;body&quot;: &quot;This resource is temporarily unavailable while a security issue is being fixed.&quot;,
+      &quot;headers&quot;: {
+        &quot;set&quot;: {
+          &quot;Content-Type&quot;: &quot;text/plain; charset=utf-8&quot;
+        }
+      }
+    }
+  },
+  &quot;expires_at_utc&quot;: &quot;2026-12-31T02:11:08.083042+00:00&quot;,
+  &quot;notes&quot;: [
+    &quot;CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-param-name-validate（param_validate）：网关无原生参数内容校验插件，建议由 WAF 承担或使用 serverless-pre-function 自定义&quot;,
+    &quot;响应替换会暂停目标资源，作为临时隔离方案；上下文转义仍须在应用中修复&quot;,
+    &quot;到期或修复后需撤除临时路由插件配置&quot;
+  ]
+}</pre>
+</section>
+<section class="card product-card">
+<div class="card-heading"><h3>RASP · OpenRASP<span class="card-sub">运行时检测点（JS 插件）</span></h3><span class="badge neutral">规则 0 条</span></div>
+<ul class="note-list"><li>algorithm_config 仅为兼容摘要；请将 plugin_source 保存为 plugin_filename 指定的独立插件文件，不要直接覆盖 official.js</li><li>插件在到期后自动返回 ignore；仍应在漏洞修复后删除该临时文件</li><li>已对生成脚本做语法和模拟回调测试；实际 agent 的版本、框架 hook 覆盖率需在目标应用验证</li></ul>
+</section></div>
+<section class="card width-2 rules-card">
+<div class="card-heading"><h2>防护策略（Policy IR）</h2><div class="badge-row"><span class="badge ok">完整性通过</span><span class="badge ok">未发现规则冲突</span></div></div>
+<p class="card-note">策略标识 CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb · 目标 demo.internal · 接口 POST /api/login · 有效期 48 小时 · 2 条规则</p>
+<table class="rules-table"><thead><tr><th>规则 ID</th><th>类型</th><th>条件</th><th>动作</th><th>适用产品</th><th>阶段</th><th class="col-priority">优先级</th><th>备注</th></tr></thead><tbody><tr><td><code>CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-param-name-validate</code></td><td><span class="type-chip">参数校验</span><span class="raw-code">param_validate</span></td><td>uri regex ^/api/login$ 且 method eq POST 且 param:name regex [&lt;&gt;&quot;&#x27;]|(?i:javascript:|onerror\s*=|onload\s*=)</td><td>拦截 deny</td><td>WAF / API 网关</td><td>请求阶段</td><td class="col-priority">100</td><td>阻断 name 参数中的典型 HTML/JS 注入元字符；保留正常登录请求</td></tr><tr><td><code>CODE-aaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbb-response-sanitize</code></td><td><span class="type-chip">响应处理</span><span class="raw-code">response_filter</span></td><td>uri regex ^/api/login$ 且 method eq POST</td><td>净化 sanitize</td><td>WAF / API 网关</td><td>响应阶段</td><td class="col-priority">90</td><td>对登录响应中的未编码外部输入进行输出净化，缓解反射型 XSS</td></tr></tbody></table>
+</section>
+<div class="compare-row"><section class="card compare-card baseline">
+<h2>规则引擎基线（0.5.7）</h2>
+<ul class="fact-list"><li><strong>确定性基线：</strong>跨站脚本 → 2 条规则（参数校验、响应处理）</li><li><strong>作为约束：</strong>身份、接口范围与 TTL 由基线锁定，智能体提案也需对齐后再通过校验门</li></ul>
+<div class="notice ok">基线策略来自漏洞类型映射规则，已通过完整性与冲突校验。</div>
+</section>
+<section class="card compare-card agent">
+<h2>智能体分析（Harness + LLM）</h2>
+<p class="card-note">分析模式 LLM 策略提案 · 模型 deepseek-flash · 3 轮 / 有效 3 / 一致 1 / 未达严格过半 · 策略来源 LLM 提案</p>
+<div class="explanation"><span>结论解释</span><p>针对 CookieExample.java 第108行读取 request.getParameter(&quot;name&quot;)、第111行 out.print(name) 的未编码输出（POST /api/login）。以参数校验阻断 name 中的 HTML/JS 元字符，并对该路由响应做 sanitize，预期缓解 XSS 且避免整路由下线。边界：未基于真实 PoC/污点验证，编码器兼容性与绕过需在测试环境确认。</p></div>
+<p class="card-note">思考过程：Harness 编排 8 步 · 智能体推理 3 步</p>
+</section></div>
+</div></article>
+<section class="card width-2 warnings-card"><h2>使用提醒与验证边界</h2><ul class="fact-list"><li>本报告为单条策略分析结果（/api/v1/analyze/policy 或 pg-agent analyze）：不创建任务、不修改服务端数据，也不自动下发任何设备。</li><li>部署前需在目标产品验证配置加载、实际拦截效果与正常业务影响；可视化报告同时提供 HTML 与 Agent 原生生成的 PDF，可在 harness 内直接打开或下载，无需浏览器打印。</li></ul></section>
+<footer class="report-footer">本报告由临时防护策略生成工具在本地生成，可在浏览器中“打印 → 另存为 PDF”。部署前应验证产品兼容性、漏洞拦截效果和正常业务影响。</footer>
+</main>
+</body>
+</html>
