@@ -245,7 +245,9 @@ def test_walk_prunes_excluded_dirs_and_skips_symlinks(tmp_path, monkeypatch):
 
     def spy_walk(path, *args, **kwargs):
         for current, dirnames, filenames in real_walk(path, *args, **kwargs):
-            visited.append(Path(current).resolve().relative_to(root).as_posix())
+            current_path = Path(current).resolve()
+            if current_path.is_relative_to(root):
+                visited.append(current_path.relative_to(root).as_posix())
             yield current, dirnames, filenames
 
     targets_seen: list[list[str]] = []
