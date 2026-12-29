@@ -49,12 +49,17 @@ INTENTIONAL_DRIFT: dict[str, str] = {
     "scanning/category_analysis.py:Assign:_PYTHON_SENSITIVE_LOG": "engine precompiled regex",
     "scanning/category_analysis.py:FunctionDef:_python_findings": "engine Python hot-path optimization",
     "scanning/category_analysis.py:FunctionDef:_request_names": "engine typing/AnnAssign hardening",
+    "scanning/category_analysis.py:FunctionDef:find_category_findings": "engine shared AST tree cache",
     "scanning/python_summary.py:FunctionDef:_evaluate": "engine AST None-key/typing hardening",
+    "scanning/python_summary.py:FunctionDef:_function_info": "engine shared AST tree cache",
     "scanning/python_summary.py:FunctionDef:_statements": "engine AnnAssign missing-value guard",
+    "scanning/python_summary.py:FunctionDef:find_summary_findings": "engine shared AST tree cache",
     "scanning/scanner.py:FunctionDef:_apply_description_hints": "engine tuple[str,int,str] coercion",
     "scanning/scanner.py:FunctionDef:_core_environment": "engine bundled cacert path",
+    "scanning/scanner.py:FunctionDef:_python_route": "engine shared AST tree cache",
+    "scanning/scanner.py:FunctionDef:_route_hint": "engine shared AST tree cache",
     "scanning/scanner.py:FunctionDef:discover_core": "engine bundled/PATH semgrep-core discovery",
-    "scanning/scanner.py:FunctionDef:scan_directory": "engine bundled rules path / JsonDict typing",
+    "scanning/scanner.py:FunctionDef:scan_directory": "engine bundled rules path / JsonDict typing / JSON rules + overlapped analysis",
     "exporters/__init__.py:Assign:__all__": "engine package export",
 }
 

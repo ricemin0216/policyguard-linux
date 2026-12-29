@@ -31,6 +31,9 @@ build-backend = "setuptools.build_meta"
 include = ["policyguard_agent*", "policyguard_engine*"]
 
 [tool.setuptools.package-data]
+policyguard_agent = [
+    "assets/rules/*.yml",
+]
 policyguard_engine = [
     "assets/*.pem",
     "assets/rules/*.yml",

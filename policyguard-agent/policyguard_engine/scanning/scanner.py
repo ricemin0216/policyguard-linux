@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -204,11 +205,12 @@ def _core_environment() -> dict[str, str]:
     return env
 
 
-def _python_route(source: str, line: int) -> JsonDict:
-    try:
-        tree = ast.parse(source)
-    except (SyntaxError, ValueError):
-        return {}
+def _python_route(source: str, line: int, tree: ast.AST | None = None) -> JsonDict:
+    if tree is None:
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError):
+            return {}
     functions = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
                  and n.lineno <= line <= (n.end_lineno or n.lineno)]
     for function in sorted(functions, key=lambda n: (n.end_lineno or n.lineno) - n.lineno):
@@ -235,9 +237,9 @@ def _python_route(source: str, line: int) -> JsonDict:
     return {}
 
 
-def _route_hint(source: str, language: str, line: int) -> JsonDict:
+def _route_hint(source: str, language: str, line: int, tree: ast.AST | None = None) -> JsonDict:
     if language == "python":
-        return _python_route(source, line)
+        return _python_route(source, line, tree)
     # Conservative hints only: frontend routing, mount points, class-level
     # prefixes and deployment rewriting still require user verification.
     before = source.splitlines()[:line]
@@ -285,7 +287,8 @@ def _description_source_file(value: str, sources: dict[str, str]) -> str | None:
 
 def _apply_description_hints(description: JsonDict | None, findings: list[JsonDict],
                              sources: dict[str, str], warnings: list[str],
-                             max_findings: int = 0, diagnostics: JsonDict | None = None) -> JsonDict | None:
+                             max_findings: int = 0, diagnostics: JsonDict | None = None,
+                             trees: dict[str, ast.Module] | None = None) -> JsonDict | None:
     if not description:
         return None
     hints: list[JsonDict] = []
@@ -338,7 +341,8 @@ def _apply_description_hints(description: JsonDict | None, findings: list[JsonDi
             "description_hint": True, "detection_source": "description",
             "excerpt": source.splitlines()[hint["line"] - 1][:300],
         }
-        new_finding.update(_route_hint(source, language, hint["line"]))
+        new_finding.update(_route_hint(source, language, hint["line"],
+                                       trees.get(hint["file"]) if trees is not None else None))
         findings.append(new_finding)
         existing.add(key)
         added += 1
@@ -369,7 +373,12 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
     if core is None:
         raise ScannerError("engine_unavailable", "Semgrep 本地扫描引擎未安装或未随程序打包")
     try:
-        base_rules = yaml.safe_load(rule_path.read_text(encoding="utf-8"))["rules"]
+        raw_rules = rule_path.read_text(encoding="utf-8")
+        try:
+            loaded_rules: Any = json.loads(raw_rules)
+        except ValueError:
+            loaded_rules = yaml.safe_load(raw_rules)
+        base_rules: list[JsonDict] = loaded_rules["rules"]
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
         raise ScannerError("rules_unavailable", "本地扫描规则无法读取") from exc
     rules = base_rules + build_rules(base_rules)
@@ -380,11 +389,12 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
     if len(rules) > len(base_rules):
         temporary_rules = tempfile.TemporaryDirectory(prefix="policy-guard-scan-")
         engine_rule_path = Path(temporary_rules.name) / "rules.yml"
-        engine_rule_path.write_text(yaml.safe_dump({"rules": rules}, allow_unicode=True), encoding="utf-8")
+        engine_rule_path.write_text(json.dumps({"rules": rules}, ensure_ascii=False), encoding="utf-8")
     analysis_matches: list[JsonDict] = []
     warnings: list[str] = []
     grouped: dict[str, list[Path]] = {}
     sources: dict[str, str] = {}
+    trees: dict[str, ast.Module] = {}
     skipped_tests = 0
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
@@ -398,26 +408,28 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
             continue
         if not path.resolve().is_relative_to(root):
             continue
-        if path.stat().st_size > max_file_bytes:
+        name = relative.as_posix()
+        size = path.stat().st_size
+        if size > max_file_bytes:
             limit_mb = max_file_bytes / (1024 * 1024)
-            warnings.append(f"{relative.as_posix()}：超过 {limit_mb:g} MiB，未扫描")
-            _add_issue(diagnostics, "skipped_large_file", relative.as_posix(),
-                       f"size={path.stat().st_size} > max_file_bytes={max_file_bytes}")
+            warnings.append(f"{name}：超过 {limit_mb:g} MiB，未扫描")
+            _add_issue(diagnostics, "skipped_large_file", name, f"size={size} > max_file_bytes={max_file_bytes}")
             continue
         try:
-            sources[relative.as_posix()] = path.read_text(encoding="utf-8-sig")
+            text = path.read_text(encoding="utf-8-sig")
         except (UnicodeError, OSError) as exc:
-            warnings.append(f"{relative.as_posix()}：无法按 UTF-8 读取，未扫描")
-            _add_issue(diagnostics, "skipped_unreadable", relative.as_posix(), f"{type(exc).__name__}: {exc}")
+            warnings.append(f"{name}：无法按 UTF-8 读取，未扫描")
+            _add_issue(diagnostics, "skipped_unreadable", name, f"{type(exc).__name__}: {exc}")
             continue
+        sources[name] = text
         if language == "python":
             try:
-                ast.parse(sources[relative.as_posix()])
+                trees[name] = ast.parse(text)
             except (SyntaxError, ValueError) as exc:
                 # Semgrep's recovery parser may still scan a broken Python
                 # file without emitting a parser error. Surface that case.
-                warnings.append(f"{relative.as_posix()}：扫描不完整，Python 语法解析失败")
-                _add_issue(diagnostics, "python_parse_error", relative.as_posix(), str(exc)[:200])
+                warnings.append(f"{name}：扫描不完整，Python 语法解析失败")
+                _add_issue(diagnostics, "python_parse_error", name, str(exc)[:200])
         grouped.setdefault(language, []).append(relative)
     if not grouped:
         if skipped_tests:
@@ -448,6 +460,17 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试")
+    analysis_result: dict[str, Any] = {}
+
+    def _analyze() -> None:
+        try:
+            analysis_result["findings"] = (find_summary_findings(sources, deadline, trees),
+                                           find_category_findings(sources, deadline, trees))
+        except BaseException as exc:
+            analysis_result["error"] = exc
+
+    analysis_worker = threading.Thread(target=_analyze, name="policy-guard-analysis", daemon=True)
+    analysis_worker.start()
     with tempfile.TemporaryDirectory(prefix="policy-guard-targets-") as targets_dir:
         targets_path = Path(targets_dir) / "targets.json"
         targets_path.write_text(json.dumps(targets, ensure_ascii=False), encoding="utf-8")
@@ -460,18 +483,23 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
                                     timeout=remaining,
                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except subprocess.TimeoutExpired as exc:
+            analysis_worker.join()
             raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试") from exc
         except OSError as exc:
+            analysis_worker.join()
             raise ScannerError("engine_start_failed", "无法启动本地扫描引擎") from exc
     try:
         payload = json.loads(result.stdout)
     except (ValueError, TypeError) as exc:
+        analysis_worker.join()
         raise ScannerError("invalid_engine_output", "扫描引擎未返回有效 JSON 结果") from exc
     if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
+        analysis_worker.join()
         raise ScannerError("invalid_engine_output", "扫描引擎结果结构无效")
     version = payload.get("version", version)
     errors = payload.get("errors", [])
     if any(e.get("error_type") == "Fatal error" for e in errors) or (result.returncode != 0 and not errors):
+        analysis_worker.join()
         raise ScannerError("scan_failed", "扫描引擎执行失败，请检查本地规则或扫描环境")
     for error in errors[:20]:
         warnings.append("扫描不完整：" + str(error.get("error_type", "解析错误")))
@@ -536,7 +564,7 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
                    "confidence": meta["confidence"], "status": "candidate",
                    "detection_source": "semgrep", "cwe": meta.get("cwe"),
                    "excerpt": (source.splitlines()[line - 1] if 0 < line <= len(source.splitlines()) else "")[:300]}
-        finding.update(_route_hint(source, language, line))
+        finding.update(_route_hint(source, language, line, trees.get(file)))
         findings.append(finding)
         if max_findings and len(findings) >= max_findings:
             limit_reached = True
@@ -549,17 +577,20 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
         _add_issue(diagnostics, "analysis_matches_truncated", None, "analysis_matches limit 4000")
     if temporary_rules:
         temporary_rules.cleanup()
-    try:
-        summary_findings = (find_summary_findings(sources, deadline) + connect_findings(analysis_matches, sources)
-                            + find_category_findings(sources, deadline))
-    except TimeoutError as exc:
-        raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试") from exc
+    analysis_worker.join()
+    analysis_error = analysis_result.get("error")
+    if isinstance(analysis_error, TimeoutError):
+        raise ScannerError("scan_timeout", "扫描超时；请缩小代码包后重试") from analysis_error
+    if isinstance(analysis_error, BaseException):
+        raise analysis_error
+    summary_findings, category_findings = analysis_result["findings"]
+    summary_findings = summary_findings + connect_findings(analysis_matches, sources) + category_findings
     by_location: dict[tuple[Any, ...], JsonDict] = {(item["vuln_type"], item["file"], item["line"]): item for item in findings}
     for finding in summary_findings:
         key = (finding["vuln_type"], finding["file"], finding["line"])
         call_file = finding.pop("summary_call_file")
         call_line = finding.pop("summary_call_line")
-        finding.update(_route_hint(sources[call_file], finding["language"], call_line))
+        finding.update(_route_hint(sources[call_file], finding["language"], call_line, trees.get(call_file)))
         existing = by_location.get(key)
         if existing:
             existing["summary_confirmed"] = True
@@ -571,7 +602,7 @@ def scan_directory(root: Path, description: JsonDict | None = None, rule_path: P
         findings.append(finding)
         by_location[key] = finding
     description_assistance = _apply_description_hints(
-        description, findings, sources, warnings, max_findings, diagnostics)
+        description, findings, sources, warnings, max_findings, diagnostics, trees)
     warnings.append("静态扫描结果为候选漏洞，未执行目标应用或确认可利用性；未发现问题不代表代码安全")
     if any(f.get("route") for f in findings):
         warnings.append("路由为静态注解提示，需核对路由挂载前缀、反向代理与实际部署路径")

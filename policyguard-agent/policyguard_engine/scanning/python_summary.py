@@ -70,11 +70,13 @@ def _module_name(file: str) -> str:
     return ".".join(path.parts)
 
 
-def _function_info(file: str, source: str, module_files: dict[str, str]) -> list[FunctionInfo]:
-    try:
-        tree = ast.parse(source)
-    except (SyntaxError, ValueError):
-        return []
+def _function_info(file: str, source: str, module_files: dict[str, str],
+                   tree: ast.Module | None = None) -> list[FunctionInfo]:
+    if tree is None:
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError):
+            return []
     module = _module_name(file)
     imported_names: dict[str, tuple[str, str]] = {}
     imported_modules: dict[str, str] = {}
@@ -253,10 +255,13 @@ def _events(info: FunctionInfo, summaries: dict[tuple[str, str], list[Summary]],
     return events
 
 
-def find_summary_findings(sources: dict[str, str], deadline: float) -> list[JsonDict]:
+def find_summary_findings(sources: dict[str, str], deadline: float,
+                          trees: dict[str, ast.Module] | None = None) -> list[JsonDict]:
     python_sources = {file: source for file, source in sources.items() if file.endswith(".py")}
     module_files = {_module_name(file): file for file in python_sources}
-    functions = [info for file, source in python_sources.items() for info in _function_info(file, source, module_files)]
+    functions = [info for file, source in python_sources.items()
+                 for info in _function_info(file, source, module_files,
+                                            trees.get(file) if trees is not None else None)]
     summaries: dict[tuple[str, str], list[Summary]] = {}
     known: set[tuple[str, str, int, str, int]] = set()
     for _ in range(8):

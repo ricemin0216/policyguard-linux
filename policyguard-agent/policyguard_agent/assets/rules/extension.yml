@@ -1,0 +1,1599 @@
+{
+  "rules": [
+    {
+      "id": "policy-guard.python.ssti",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据作为模板源码进入渲染引擎；请使用固定模板文件并将数据作为上下文变量传入。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "render_template_string($QUERY, ...)"
+                },
+                {
+                  "pattern": "Template($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        },
+        {
+          "patterns": [
+            {
+              "pattern": "$ENGINE.from_string($QUERY)"
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$ENGINE",
+                "regex": "(?i).*(env|engine|jinja|template).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssti",
+        "cwe": "CWE-1336",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.xxe",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据进入 XML 解析器；请禁用外部实体解析（resolve_entities=False）并限制 DTD。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "etree.fromstring($QUERY, ...)"
+                },
+                {
+                  "pattern": "etree.parse($QUERY, ...)"
+                },
+                {
+                  "pattern": "etree.XML($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xxe",
+        "cwe": "CWE-611",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.deserialization",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据进入可构造对象的反序列化器；请改用 JSON 等数据格式或安全加载器（如 yaml.safe_load）。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "pickle.loads($QUERY, ...)"
+                },
+                {
+                  "pattern": "pickle.load($QUERY, ...)"
+                },
+                {
+                  "pattern": "marshal.loads($QUERY, ...)"
+                },
+                {
+                  "pattern": "jsonpickle.decode($QUERY, ...)"
+                },
+                {
+                  "pattern": "yaml.load($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "pattern-not": "yaml.load($QUERY, Loader=yaml.SafeLoader)"
+            },
+            {
+              "pattern-not": "yaml.load($QUERY, Loader=yaml.CSafeLoader)"
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "deserialization",
+        "cwe": "CWE-502",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.open_redirect",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据直接作为重定向目标；请校验目标为站内白名单路径。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "redirect($QUERY, ...)"
+                },
+                {
+                  "pattern": "HttpResponseRedirect($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "open_redirect",
+        "cwe": "CWE-601",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.xpath_injection",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据拼接进 XPath 表达式；请使用变量绑定或参数化查询。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$TREE.xpath($QUERY, ...)"
+                },
+                {
+                  "pattern": "etree.XPath($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xpath_injection",
+        "cwe": "CWE-643",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.ldap_injection",
+      "languages": [
+        "python"
+      ],
+      "message": "外部请求数据拼接进 LDAP 查询过滤器；请对过滤器值进行转义（如 ldap.filter.escape_filter_chars）。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$CONN.search_s($BASE, $SCOPE, $QUERY, ...)"
+                },
+                {
+                  "pattern": "$CONN.search($BASE, $QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$CONN",
+                "regex": "(?i).*(ldap|conn|directory).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ldap_injection",
+        "cwe": "CWE-90",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.file_upload",
+      "languages": [
+        "python"
+      ],
+      "message": "上传文件的保存路径使用请求可控内容且未校验；请生成随机文件名并限制扩展名与目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "request.$FIELD.get(...)"
+            },
+            {
+              "pattern": "request.$FIELD[$KEY]"
+            },
+            {
+              "pattern": "request.get_json(...)"
+            },
+            {
+              "pattern": "request.json"
+            },
+            {
+              "pattern": "request.data"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$FILE.save($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "file_upload",
+        "cwe": "CWE-434",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.open_redirect",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据直接作为重定向目标；请校验目标为站内白名单路径。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$RESP.sendRedirect($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "open_redirect",
+        "cwe": "CWE-601",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.xxe",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据进入 XML 解析器；请禁用 DTD 和外部实体（如 disallow-doctype-decl / FEATURE_SECURE_PROCESSING）。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$FACTORY.newDocumentBuilder().parse($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        },
+        {
+          "patterns": [
+            {
+              "pattern": "$PARSER.parse($QUERY, ...)"
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$PARSER",
+                "regex": "(?i).*(xml|parser|sax|builder|factory).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        },
+        {
+          "patterns": [
+            {
+              "pattern": "$BUILDER.parse($QUERY, ...)"
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$BUILDER",
+                "regex": "(?i).*(xml|builder|sax|parser|factory).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xxe",
+        "cwe": "CWE-611",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.deserialization",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据进入 Java 反序列化构造；请改用数据格式（JSON）或白名单反序列化过滤器。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            },
+            {
+              "pattern": "$REQ.getInputStream()"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "new ObjectInputStream($QUERY)"
+                },
+                {
+                  "pattern": "new java.io.ObjectInputStream($QUERY)"
+                },
+                {
+                  "pattern": "new XMLDecoder($QUERY, ...)"
+                },
+                {
+                  "pattern": "new java.beans.XMLDecoder($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "deserialization",
+        "cwe": "CWE-502",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.crlf_injection",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据写入响应头；请拒绝换行符或对头部值进行编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$RESP.setHeader($NAME, $QUERY)"
+                },
+                {
+                  "pattern": "$RESP.addHeader($NAME, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "crlf_injection",
+        "cwe": "CWE-113",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.ssti",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据作为表达式或模板进入模板引擎；请使用固定模板并将数据作为上下文传入。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$PARSER.parseExpression($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        },
+        {
+          "patterns": [
+            {
+              "pattern": "$ENGINE.process($QUERY, ...)"
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$ENGINE",
+                "regex": "(?i).*(template|engine|freemarker|velocity|thymeleaf).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssti",
+        "cwe": "CWE-1336",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.xpath_injection",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据拼接进 XPath 表达式；请使用 XPath 变量或预编译表达式。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$XP.evaluate($QUERY, ...)"
+                },
+                {
+                  "pattern": "$XP.compile($QUERY)"
+                }
+              ]
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$XP",
+                "regex": "(?i).*(xpath|xp|expr).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xpath_injection",
+        "cwe": "CWE-643",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.ldap_injection",
+      "languages": [
+        "java"
+      ],
+      "message": "外部请求数据拼接进 LDAP 查询过滤器；请转义过滤器特殊字符。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern": "$CTX.search($BASE, $QUERY, ...)"
+            },
+            {
+              "metavariable-regex": {
+                "metavariable": "$CTX",
+                "regex": "(?i).*(ldap|ctx|context|directory|dir|conn).*"
+              }
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ldap_injection",
+        "cwe": "CWE-90",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.file_upload",
+      "languages": [
+        "java"
+      ],
+      "message": "上传文件的保存路径使用请求可控的文件名；请生成随机文件名并限制扩展名与目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.getParameter(...)"
+            },
+            {
+              "pattern": "$REQ.getHeader(...)"
+            },
+            {
+              "pattern": "$FILE.getOriginalFilename()"
+            },
+            {
+              "pattern": "$FILE.getSubmittedFileName()"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$FILE.transferTo($QUERY, ...)"
+                },
+                {
+                  "pattern": "$PART.write($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "file_upload",
+        "cwe": "CWE-434",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.nosql_injection",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据直接作为 NoSQL 查询条件；请校验并仅提取白名单字段与标量类型。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$DB.find($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.findOne($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.findOneAndUpdate($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.findOneAndDelete($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.deleteOne($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.deleteMany($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.updateOne($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.updateMany($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DB.replaceOne($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "nosql_injection",
+        "cwe": "CWE-943",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.prototype_pollution",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求对象被深合并到目标对象，可能污染原型链；请过滤 __proto__/constructor/prototype 键或使用无原型对象。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "_.merge($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "lodash.merge($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "_.mergeWith($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "lodash.mergeWith($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "_.set($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "lodash.set($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "_.defaultsDeep($TARGET, $QUERY, ...)"
+                },
+                {
+                  "pattern": "$.extend(true, $TARGET, $QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "prototype_pollution",
+        "cwe": "CWE-1321",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.ssti",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据作为模板源码进入渲染引擎；请使用固定模板文件并将数据作为上下文变量传入。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "ejs.render($QUERY, ...)"
+                },
+                {
+                  "pattern": "ejs.compile($QUERY, ...)"
+                },
+                {
+                  "pattern": "Handlebars.compile($QUERY, ...)"
+                },
+                {
+                  "pattern": "handlebars.compile($QUERY, ...)"
+                },
+                {
+                  "pattern": "nunjucks.renderString($QUERY, ...)"
+                },
+                {
+                  "pattern": "pug.compile($QUERY, ...)"
+                },
+                {
+                  "pattern": "pug.render($QUERY, ...)"
+                },
+                {
+                  "pattern": "_.template($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "ssti",
+        "cwe": "CWE-1336",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.crlf_injection",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据写入响应头；请拒绝换行符或对头部值进行编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$RES.setHeader($NAME, $QUERY)"
+                },
+                {
+                  "pattern": "$RES.set($NAME, $QUERY)"
+                },
+                {
+                  "pattern": "$RES.header($NAME, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "crlf_injection",
+        "cwe": "CWE-113",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.open_redirect",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据直接作为重定向目标；请校验目标为站内白名单路径。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$RES.redirect($QUERY, ...)"
+                },
+                {
+                  "pattern": "$RES.location($QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "open_redirect",
+        "cwe": "CWE-601",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.xxe",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "外部请求数据进入 XML 解析器；请禁用外部实体与 DTD 解析。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$REQ.query"
+            },
+            {
+              "pattern": "$REQ.body"
+            },
+            {
+              "pattern": "$REQ.params"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "libxmljs.parseXml($QUERY, ...)"
+                },
+                {
+                  "pattern": "libxmljs.parseXmlString($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xxe",
+        "cwe": "CWE-611",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.deserialization",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据进入 unserialize；请改用 JSON 并使用 allowed_classes 白名单或签名校验。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "unserialize($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "deserialization",
+        "cwe": "CWE-502",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.xxe",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据进入 XML 解析器；请避免加载外部实体（LIBXML_NOENT）并校验 XML 来源。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "simplexml_load_string($QUERY, ...)"
+                },
+                {
+                  "pattern": "simplexml_load_file($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DOC->loadXML($QUERY, ...)"
+                },
+                {
+                  "pattern": "$DOC->load($QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "xxe",
+        "cwe": "CWE-611",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.open_redirect",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据直接作为 Location 重定向目标；请校验目标为站内白名单路径。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "header(\"Location: \" . $QUERY)"
+                },
+                {
+                  "pattern": "header(\"Location: $QUERY\")"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "open_redirect",
+        "cwe": "CWE-601",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.crlf_injection",
+      "languages": [
+        "php"
+      ],
+      "message": "外部请求数据写入响应头或 Cookie；请拒绝换行符或对值进行编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_GET[$KEY]"
+            },
+            {
+              "pattern": "$_POST[$KEY]"
+            },
+            {
+              "pattern": "$_REQUEST[$KEY]"
+            },
+            {
+              "pattern": "$_COOKIE[$KEY]"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "header($QUERY, ...)"
+                },
+                {
+                  "pattern": "setcookie($NAME, $QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "crlf_injection",
+        "cwe": "CWE-113",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.file_upload",
+      "languages": [
+        "php"
+      ],
+      "message": "上传文件的保存路径使用请求可控的文件名；请生成随机文件名并限制扩展名与目录。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$_FILES[$KEY]['name']"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "move_uploaded_file($TMP, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "file_upload",
+        "cwe": "CWE-434",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.go.crlf_injection",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据写入响应头；请拒绝换行符或对头部值进行编码。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$C.Query(...)"
+            },
+            {
+              "pattern": "$C.QueryParam(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "$W.Header().Set($NAME, $QUERY)"
+                },
+                {
+                  "pattern": "$W.Header().Add($NAME, $QUERY)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "crlf_injection",
+        "cwe": "CWE-113",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    },
+    {
+      "id": "policy-guard.go.open_redirect",
+      "languages": [
+        "go"
+      ],
+      "message": "外部请求数据直接作为重定向目标；请校验目标为站内白名单路径。",
+      "severity": "ERROR",
+      "mode": "taint",
+      "pattern-sources": [
+        {
+          "pattern-either": [
+            {
+              "pattern": "$R.URL.Query().Get(...)"
+            },
+            {
+              "pattern": "$R.FormValue(...)"
+            },
+            {
+              "pattern": "$R.Header.Get(...)"
+            },
+            {
+              "pattern": "$C.Query(...)"
+            },
+            {
+              "pattern": "$C.QueryParam(...)"
+            }
+          ]
+        }
+      ],
+      "pattern-sinks": [
+        {
+          "patterns": [
+            {
+              "pattern-either": [
+                {
+                  "pattern": "http.Redirect($W, $R, $QUERY, ...)"
+                }
+              ]
+            },
+            {
+              "focus-metavariable": "$QUERY"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "vuln_type": "open_redirect",
+        "cwe": "CWE-601",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.47.0"
+      }
+    }
+  ]
+}

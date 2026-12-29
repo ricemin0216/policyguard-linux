@@ -101,11 +101,12 @@ _PYTHON_MONEY_CALLS = {"refund", "credit", "debit", "payout", "withdraw", "trans
 _PYTHON_SENSITIVE_LOG = re.compile(r"password|passwd|token|secret|api_?key|credential", re.I)
 
 
-def _python_findings(file: str, source: str) -> list[JsonDict]:
-    try:
-        tree = ast.parse(source)
-    except (SyntaxError, ValueError):
-        return []
+def _python_findings(file: str, source: str, tree: ast.AST | None = None) -> list[JsonDict]:
+    if tree is None:
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError):
+            return []
     findings: list[JsonDict] = []
     functions = [node for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
     for function in functions:
@@ -322,7 +323,8 @@ def _c_findings(file: str, source: str) -> list[JsonDict]:
     return findings
 
 
-def find_category_findings(sources: dict[str, str], deadline: float) -> list[JsonDict]:
+def find_category_findings(sources: dict[str, str], deadline: float,
+                           trees: dict[str, ast.Module] | None = None) -> list[JsonDict]:
     findings: dict[tuple[str, str, int], JsonDict] = {}
     analyzers = {"python": _python_findings, "javascript": _javascript_findings,
                  "typescript": _javascript_findings, "java": _java_findings, "c": _c_findings,
@@ -338,6 +340,10 @@ def find_category_findings(sources: dict[str, str], deadline: float) -> list[Jso
         analyzer = analyzers.get(language)
         if not analyzer:
             continue
-        for finding in analyzer(file, source):
+        if language == "python":
+            found = _python_findings(file, source, trees.get(file) if trees is not None else None)
+        else:
+            found = analyzer(file, source)
+        for finding in found:
             findings.setdefault((str(finding["vuln_type"]), file, int(finding["line"])), finding)
     return list(findings.values())

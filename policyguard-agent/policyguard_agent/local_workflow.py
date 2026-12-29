@@ -30,6 +30,7 @@ from policyguard_engine.core.upload_contract import unpack_batch, validate_descr
 from policyguard_engine.core.visual_report import visual_report_html
 from policyguard_engine.models.vuln import VulnRecord
 
+from .scan_rules import agent_rule_path
 from .type_aliases import JsonDict
 
 logger = logging.getLogger(__name__)
@@ -137,7 +138,8 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
                 count = unpack_batch(sources, folder)
                 description_parsed["locations"] = validate_description(description_parsed, folder)
                 try:
-                    result = scan_directory(folder, description_parsed, budget=budget)
+                    with agent_rule_path() as rules:
+                        result = scan_directory(folder, description_parsed, rule_path=rules, budget=budget)
                 except ScannerError as exc:
                     raise WorkflowError(503, exc.message, code=exc.code) from exc
             result["uploaded_source_files"] = count

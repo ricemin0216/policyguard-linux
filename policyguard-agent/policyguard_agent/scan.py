@@ -9,6 +9,7 @@ from pathlib import Path
 from policyguard_engine.core import code_workflow
 from policyguard_engine.scanning import scan_directory
 
+from .scan_rules import agent_rule_path
 from .type_aliases import JsonDict
 
 
@@ -46,14 +47,15 @@ def scan_source(source: str | Path, description: str | Path | None = None,
             raise FileNotFoundError(f"description not found: {desc}")
         description_obj = code_workflow.parse_description(desc.read_bytes(), desc.name)
     result: JsonDict
-    if src.is_dir():
-        result = scan_directory(src, description=description_obj, budget=budget)
-    else:
-        if src.suffix.lower() != ".zip":
-            raise ValueError("source must be a ZIP archive or a directory")
-        with tempfile.TemporaryDirectory(prefix="pg-scan-") as tmp:
-            code_workflow.unpack_sources(src.read_bytes(), src.name, Path(tmp))
-            result = scan_directory(Path(tmp), description=description_obj, budget=budget)
+    with agent_rule_path() as rules:
+        if src.is_dir():
+            result = scan_directory(src, description=description_obj, rule_path=rules, budget=budget)
+        else:
+            if src.suffix.lower() != ".zip":
+                raise ValueError("source must be a ZIP archive or a directory")
+            with tempfile.TemporaryDirectory(prefix="pg-scan-") as tmp:
+                code_workflow.unpack_sources(src.read_bytes(), src.name, Path(tmp))
+                result = scan_directory(Path(tmp), description=description_obj, rule_path=rules, budget=budget)
     result["source"] = str(src)
     if output:
         target = Path(output)
