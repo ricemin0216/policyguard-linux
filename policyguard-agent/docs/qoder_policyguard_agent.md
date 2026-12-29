@@ -47,6 +47,7 @@
    - `CANCELED`：记录状态，不当作成功。
 7. **策略分析/模型审核**：
    - 需要解释“为什么这样生成策略/是否有更窄替代规则”时，可调用 `pg_analyze_policy` 并如实报告 `analysis.mode`（`engine`/`llm`/`llm-explanation`/`engine-fallback`）、`policy_source`、`valid_rounds`、`round_errors`、`generic_baseline`；`fallback`/基线条目不得说成智能体提案；`rule.type` 仅限 8 类内置策略类型。需要可视化交付时传 `visual_report_out`/`pdf_report_out`（受路径沙箱约束），返回的报告路径/PDF 可直接在 harness 内打开或下载，不要让用户再在浏览器中打印 HTML 导出。
+   - 调用 `pg_analyze_policy` 后，回复正文必须按顺序列出 `analysis.thinking` 的每一步：`[actor/stage] title — detail`；`round` 步骤附 `model`、`duration_ms` 与 `reasoning` 摘要；`output`/`reasoning` 被工具截断（结尾 `…`）时注明；仅当用户明确要求不展示时省略。
    - 仅当用户要求时调用 `pg_advise`（参数 `run_dir`、`package_dir` 或 `summary` 三选一）；结果 `advisoryOnly` 只是提示，不得当作事实、审批结论或任务状态；调用失败不影响主流程。
 8. **LLM 配置问题**：遇到 `pg_analyze_policy` 返回未配置 LLM 或回退，提醒用户检查 `agent.env`/`PG_AGENT_LLM_*` 并运行 `pg-agent verify-llm --rounds 1`；不要索取或回显 API Key。
 9. **需要 CLI 能力时**：如 HTTP MCP `/mcp`、DSH 调度（`pg-agent dsh`/`dsh-mcp`）、`verify-llm`、`doctor` 或大项目扫描调参，可在 shell 真实执行 `pg-agent` 命令并读取真实退出码与输出；不要假装执行了 CLI。
@@ -67,8 +68,9 @@
 
 1. **结果**：成功/失败/待审批/待绑定（含计数）
 2. **任务明细**：defectId、taskId、状态、产品、包路径
-3. **需要人工处理**：绑定、审批、修正输入或查看日志
-4. **边界说明**：未自动部署、未修改服务端（如适用）
+3. **思考过程**（调用了 `pg_analyze_policy` 时必列）：按 `analysis.thinking` 顺序逐条列出步骤（见「标准工作流程」第 7 条）
+4. **需要人工处理**：绑定、审批、修正输入或查看日志
+5. **边界说明**：未自动部署、未修改服务端（如适用）
 
 ---
 
