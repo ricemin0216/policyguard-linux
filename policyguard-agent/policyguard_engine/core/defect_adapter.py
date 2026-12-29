@@ -25,7 +25,11 @@ CWE_TYPES = {
     502: 'deserialization', 90: 'ldap_injection', 643: 'xpath_injection',
     93: 'crlf_injection', 601: 'open_redirect', 352: 'csrf', 639: 'idor',
     862: 'unauthorized_access', 943: 'nosql_injection', 1321: 'prototype_pollution',
-    1021: 'clickjacking',
+    1021: 'clickjacking', 190: 'integer_overflow', 191: 'integer_overflow',
+    416: 'use_after_free', 384: 'session_fixation', 532: 'sensitive_data_exposure',
+    338: 'weak_randomness', 330: 'weak_randomness', 346: 'postmessage_origin',
+    295: 'insecure_tls', 297: 'insecure_tls', 840: 'business_logic', 841: 'business_logic',
+    367: 'race_condition', 362: 'race_condition', 1333: 'redos',
 }
 
 

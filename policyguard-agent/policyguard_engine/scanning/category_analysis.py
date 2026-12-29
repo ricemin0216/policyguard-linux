@@ -158,6 +158,33 @@ def _python_findings(file: str, source: str, tree: ast.AST | None = None) -> lis
                     variables = {item.id for argument in node.args for item in ast.walk(argument) if isinstance(item, ast.Name)}
                     if not variables & validated_names:
                         findings.append(_finding(file, node.lineno, "python", "business_logic", source))
+        sensitive_function = bool(re.search(r"token|reset|session|secret|nonce|api_?key|password", function.name, re.I))
+        checked: set[str] = set()
+        calls = sorted((item for item in ast.walk(function) if isinstance(item, ast.Call)),
+                       key=lambda item: (item.lineno, item.col_offset))
+        for node in calls:
+            name = _dotted(node.func)
+            leaf = name.rsplit(".", 1)[-1]
+            if sensitive_function and name.startswith("random.") and leaf in {
+                    "random", "randint", "randrange", "choice", "choices", "getrandbits", "uniform", "shuffle", "sample"}:
+                findings.append(_finding(file, node.lineno, "python", "weak_randomness", source))
+            if name in {"os.path.exists", "os.path.isfile", "os.path.isdir"} and node.args:
+                key = ast.unparse(node.args[0])
+                if key:
+                    checked.add(key)
+                continue
+            if not node.args or not checked:
+                continue
+            key = ast.unparse(node.args[0])
+            if key not in checked:
+                continue
+            if name == "open":
+                mode = node.args[1] if len(node.args) > 1 else next(
+                    (keyword.value for keyword in node.keywords if keyword.arg == "mode"), None)
+                if isinstance(mode, ast.Constant) and isinstance(mode.value, str) and any(ch in mode.value for ch in "wax+"):
+                    findings.append(_finding(file, node.lineno, "python", "race_condition", source))
+            elif name in {"os.remove", "os.unlink", "os.rename"}:
+                findings.append(_finding(file, node.lineno, "python", "race_condition", source))
     return findings
 
 
@@ -231,6 +258,16 @@ def _javascript_findings(file: str, source: str) -> list[JsonDict]:
                 findings.append(_finding(file, _line(source, opening + 1 + match.start()), "javascript", "postmessage_origin", source))
     for match in re.finditer(r"rejectUnauthorized\s*:\s*false\b|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0['\"]?", source):
         findings.append(_finding(file, _line(source, match.start()), "javascript", "insecure_tls", source))
+    for index, line in enumerate(source.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith(("//", "*", "/*")):
+            continue
+        for match in re.finditer(r"(?:console\.(?:log|debug|info|warn|error|trace)|logger?\.(?:log|debug|info|warn|error|trace))\s*\(([^\n]*)", line):
+            arguments = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`", " ", match.group(1))
+            if _PYTHON_SENSITIVE_LOG.search(arguments):
+                findings.append(_finding(file, index, "javascript", "sensitive_data_exposure", source))
+        if re.search(r"\b(?:new\s+)?RegExp\s*\([^;\n]*(?:\breq\b|\brequest\b)", line):
+            findings.append(_finding(file, index, "javascript", "redos", source))
     return findings
 
 
@@ -259,6 +296,19 @@ def _java_findings(file: str, source: str) -> list[JsonDict]:
                 continue
             if any(check.start() < match.start() and re.search(rf"\b{re.escape(check.group(1))}\b", operation) for check in checks):
                 findings.append(_finding(file, _line(source, opening + 1 + match.start()), "java", "race_condition", source))
+        if re.search(r"token|reset|session|secret|nonce|api_?key|password", name, re.I):
+            for match in re.finditer(r"\bnew\s+(?:java\.util\.)?Random\s*\(|\bMath\.random\s*\(", block):
+                findings.append(_finding(file, _line(source, opening + 1 + match.start()), "java", "weak_randomness", source))
+    for index, line in enumerate(source.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith(("//", "*", "/*")):
+            continue
+        for match in re.finditer(r"\b(?:System\.(?:out|err)\.print(?:ln|f)?|(?:log|logger|LOG|LOGGER)\.(?:trace|debug|info|warn|error|fatal))\s*\(([^;]*)", line):
+            arguments = re.sub(r'"(?:\\.|[^"\\])*"', " ", match.group(1))
+            if _PYTHON_SENSITIVE_LOG.search(arguments):
+                findings.append(_finding(file, index, "java", "sensitive_data_exposure", source))
+        if re.search(r"(?:Pattern\.compile\s*\([^;\n]*\b(?:request|req)\.getParameter\b|\.(?:matches|replaceAll|replaceFirst|split)\s*\(\s*\w*request\.getParameter\s*\()", line):
+            findings.append(_finding(file, index, "java", "redos", source))
     return findings
 
 
@@ -269,6 +319,10 @@ def _go_findings(file: str, source: str) -> list[JsonDict]:
             continue
         if re.search(r"\bInsecureSkipVerify\s*:\s*true\b|\.\s*InsecureSkipVerify\s*=\s*true\b", line):
             findings.append(_finding(file, index, "go", "insecure_tls", source))
+        for match in re.finditer(r"\b(?:log|logger)\.(?:Print|Printf|Println|Fatal|Fatalf|Fatalln|Error|Errorf|Panic|Panicf|Warn|Warnf)\s*\(([^\n]*)", line):
+            arguments = re.sub(r'"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`', " ", match.group(1))
+            if _PYTHON_SENSITIVE_LOG.search(arguments):
+                findings.append(_finding(file, index, "go", "sensitive_data_exposure", source))
     return findings
 
 
@@ -279,6 +333,10 @@ def _php_findings(file: str, source: str) -> list[JsonDict]:
             findings.append(_finding(file, index, "php", "deserialization", source))
         if re.search(r"CURLOPT_SSL_(?:VERIFYPEER|VERIFYHOST)\s*(?:,|=>)\s*(?:false|0)\b", line, re.I):
             findings.append(_finding(file, index, "php", "insecure_tls", source))
+        for match in re.finditer(r"\berror_log\s*\(([^;]*)", line, re.I):
+            arguments = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"", " ", match.group(1))
+            if re.search(r"\$(?:password|passwd|token|secret|api_?key|credential)\b", arguments, re.I):
+                findings.append(_finding(file, index, "php", "sensitive_data_exposure", source))
     functions = _blocks(source, r"\bfunction\s+(\w+)\s*\([^)]*\)\s*\{")
     for name, opening, _, block in functions:
         if not re.search(r"token|reset|session|secret|nonce|api_?key|password", name, re.I):

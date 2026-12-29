@@ -102,7 +102,7 @@ def test_analysis_report_with_llm_generic_baseline(monkeypatch):
     from test_analysis import _draft_payload, _llm_server
 
     payload = _draft_payload()
-    payload["finding"] = {**payload["finding"], "vuln_type": "integer_overflow"}
+    payload["finding"] = {**payload["finding"], "vuln_type": "buffer_overflow"}
     answer = json.dumps({"explanation": "该类型无专门映射，使用通用 draft 隔离基线。"}, ensure_ascii=False)
     with _llm_server(monkeypatch, [answer]) as captured:
         result = analyze_policy(payload)
@@ -262,7 +262,7 @@ def test_cli_analyze_errors(tmp_path, capsys):
     assert "必须是对象" in capsys.readouterr().err
 
     payload = _draft_payload()
-    payload["finding"] = {**payload["finding"], "vuln_type": "integer_overflow"}
+    payload["finding"] = {**payload["finding"], "vuln_type": "buffer_overflow"}
     unsupported = tmp_path / "unsupported.json"
     unsupported.write_text(json.dumps(payload), encoding="utf-8")
     assert main(["analyze", "--input", str(unsupported), "--no-visual-report", "--no-pdf-report"]) == 1

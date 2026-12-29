@@ -123,7 +123,7 @@ class App {
     }
     void safe(HttpServletRequest request) throws Exception {
         java.time.LocalDate.parse(request.getParameter("date"));
-        java.util.regex.Pattern.compile(request.getParameter("regex"));
+        java.util.regex.Pattern.compile("[a-z]+");
         response.setHeader("Cache-Control", "no-store");
     }
 }
@@ -349,12 +349,16 @@ def _patterns(entry: object) -> set[str]:
 
 def test_extension_rules_asset_is_valid():
     rules = _extension_rules()
-    assert len(rules) == 28
+    assert len(rules) == 34
     ids = [rule["id"] for rule in rules]
-    assert len(set(ids)) == 28
+    assert len(set(ids)) == 34
     assert not (set(ids) & {rule["id"] for rule in _base_rules()})
+    taint_rules = [rule for rule in rules if rule.get("mode") == "taint"]
+    search_rules = [rule for rule in rules if "mode" not in rule]
+    assert len(taint_rules) == 28
+    assert len(search_rules) == 6
     seen_pairs: set[tuple[str, str]] = set()
-    for rule in rules:
+    for rule in taint_rules:
         metadata = rule["metadata"]
         vuln_type = metadata["vuln_type"]
         assert vuln_type in NEW_TYPES
@@ -370,16 +374,31 @@ def test_extension_rules_asset_is_valid():
         assert rule["id"] == f"policy-guard.{tag}.{vuln_type}"
         assert (tag, vuln_type) not in seen_pairs
         seen_pairs.add((tag, vuln_type))
-        assert rule["mode"] == "taint"
         assert rule["severity"] == "ERROR"
         assert rule["message"]
         assert rule["pattern-sources"]
         assert rule["pattern-sinks"]
         assert all(_has_focus(sink) for sink in rule["pattern-sinks"])
     assert len(seen_pairs) == 28
-    assert {rule["languages"][0] for rule in rules} == {"python", "java", "javascript", "php", "go"}
-    assert {rule["metadata"]["vuln_type"] for rule in rules} == NEW_TYPES
+    assert {rule["languages"][0] for rule in taint_rules} == {"python", "java", "javascript", "php", "go"}
+    assert {rule["metadata"]["vuln_type"] for rule in taint_rules} == NEW_TYPES
     assert NEW_TYPES <= set(VULN_STRATEGY_MAP) - {"default"}
+    search_cwes = {"csrf": "CWE-352", "clickjacking": "CWE-1021"}
+    assert {rule["metadata"]["vuln_type"] for rule in search_rules} == set(search_cwes)
+    for rule in search_rules:
+        metadata = rule["metadata"]
+        vuln_type = metadata["vuln_type"]
+        tag = rule["languages"][0]
+        assert rule["id"] == f"policy-guard.{tag}.{vuln_type}"
+        assert metadata["cwe"] == search_cwes[vuln_type]
+        assert metadata["confidence"] == "medium"
+        assert metadata["status"] == "candidate"
+        assert metadata["ruleset_version"] == "0.48.0"
+        assert rule["severity"] == "ERROR"
+        assert rule["message"]
+        assert "pattern-sources" not in rule and "pattern-sinks" not in rule
+        assert any(key in rule for key in ("pattern", "patterns", "pattern-either", "pattern-regex"))
+    assert set(search_cwes) <= set(VULN_STRATEGY_MAP) - {"default"}
 
 
 def test_merge_rules_keeps_base_on_duplicate_ids():
@@ -431,7 +450,7 @@ def test_agent_rule_path_merges_base_and_extension(monkeypatch):
         merged = json.loads(rules_path.read_text(encoding="utf-8"))["rules"]
         merged_ids = {rule["id"] for rule in merged}
         base = _base_rules()
-        assert len(merged) == len(base) + 28
+        assert len(merged) == len(base) + 34
         assert {rule["id"] for rule in base} <= merged_ids
         assert {rule["id"] for rule in _extension_rules()} <= merged_ids
         assert "policy-guard.python.ssti" in merged_ids
@@ -571,3 +590,77 @@ def test_local_workflow_scan_code_uses_extension_rules(tmp_path, monkeypatch):
     assert ssti["vuln_type"] == "ssti"
     assert ssti["detection_source"] == "semgrep+description"
     assert saved["description_assistance"] == {"recognized": 1, "matched": 1, "added": 0}
+
+
+CSRF_CLICKJACKING_SOURCES = {
+    "views.py": (
+        "from django.views.decorators.csrf import csrf_exempt\n"
+        "from django.views.decorators.clickjacking import xframe_options_exempt\n"
+        "@csrf_exempt\n"
+        "def vote(request):\n"
+        "    return 'ok'\n"
+        "@xframe_options_exempt\n"
+        "def preview(request):\n"
+        "    return 'ok'\n"
+        "WTF_CSRF_ENABLED = False\n"
+        "WTF_CSRF_ENABLED = True\n"
+    ),
+    "SecurityConfig.java": (
+        "class SecurityConfig {\n"
+        "    void configure(SecurityHttpSecurity http) throws Exception {\n"
+        "        http.csrf().disable();\n"
+        "        http.headers().frameOptions().disable();\n"
+        "    }\n"
+        "    void safe(SecurityHttpSecurity http) throws Exception {\n"
+        "        http.csrf();\n"
+        "        http.headers().frameOptions().sameOrigin();\n"
+        "    }\n"
+        "}\n"
+    ),
+    "server.js": (
+        "helmet({ frameguard: false });\n"
+        "helmet({ frameguard: true });\n"
+    ),
+    "frame.php": (
+        "<?php\n"
+        "header('X-Frame-Options: ALLOWALL');\n"
+        "header_remove('X-Frame-Options');\n"
+        "header('X-Frame-Options: DENY');\n"
+    ),
+}
+CSRF_CLICKJACKING_HITS = [
+    ("SecurityConfig.java", 3, "csrf", "policy-guard.java.csrf", "CWE-352"),
+    ("SecurityConfig.java", 4, "clickjacking", "policy-guard.java.clickjacking", "CWE-1021"),
+    ("frame.php", 2, "clickjacking", "policy-guard.php.clickjacking", "CWE-1021"),
+    ("frame.php", 3, "clickjacking", "policy-guard.php.clickjacking", "CWE-1021"),
+    ("server.js", 1, "clickjacking", "policy-guard.javascript.clickjacking", "CWE-1021"),
+    ("views.py", 3, "csrf", "policy-guard.python.csrf", "CWE-352"),
+    ("views.py", 6, "clickjacking", "policy-guard.python.clickjacking", "CWE-1021"),
+    ("views.py", 9, "csrf", "policy-guard.python.csrf", "CWE-352"),
+]
+
+
+@requires_engine
+def test_config_rules_detect_disabled_csrf_and_clickjacking(tmp_path, monkeypatch):
+    monkeypatch.delenv("PG_AGENT_EXTENSION_RULES", raising=False)
+    monkeypatch.delenv("POLICY_GUARD_EXTENSION_RULES", raising=False)
+    source = tmp_path / "src"
+    source.mkdir()
+    for name, text in CSRF_CLICKJACKING_SOURCES.items():
+        (source / name).write_text(text, encoding="utf-8")
+    result = scan_source(source)
+    assert result["status"] == "completed"
+    hits = sorted(
+        (f["file"], f["line"], f["vuln_type"], f["rule_id"], f["cwe"])
+        for f in result["findings"]
+    )
+    assert hits == CSRF_CLICKJACKING_HITS
+    for finding in result["findings"]:
+        assert finding["detection_source"] == "semgrep"
+        assert finding["status"] == "candidate"
+        assert finding["confidence"] == "medium"
+
+    monkeypatch.setenv("PG_AGENT_EXTENSION_RULES", "0")
+    base_only = scan_source(source)
+    assert base_only["status"] == "completed"
+    assert base_only["findings"] == []

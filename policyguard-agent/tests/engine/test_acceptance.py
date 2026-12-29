@@ -112,12 +112,9 @@ def test_header_field_names_are_compared_case_insensitively_for_conflicts():
 def test_frozen_vulnerability_types_have_explicit_or_declared_default_mapping():
     sample_types = {_vuln(path.name).vuln_type for path in SAMPLES.glob("*.json")}
     mapped_types = set(VULN_STRATEGY_MAP) - {"default"}
-    assert len(sample_types & mapped_types) == 19
-    assert sample_types - mapped_types == {
-        "business_logic", "insecure_tls", "integer_overflow", "race_condition",
-        "redos", "sensitive_data_exposure", "session_fixation", "use_after_free",
-        "weak_randomness",
-    }
+    assert len(sample_types) == 28
+    assert sample_types <= mapped_types
+    assert "default" in VULN_STRATEGY_MAP
 
 
 def test_security_category_expansion_has_fifteen_balanced_categories():

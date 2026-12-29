@@ -197,8 +197,8 @@ def test_project_cases_filters_unsupported_findings(monkeypatch, tmp_path):
             "engine": "fake-scan",
             "findings": [
                 {"rule_id": "r1", "file": "pkg/app.py", "line": 1, "vuln_type": "sql_injection", "severity": "high"},
-                {"rule_id": "r2", "file": "pkg/app.py", "line": 1, "vuln_type": "insecure_tls", "severity": "medium"},
-                {"rule_id": "r3", "file": "pkg/app.py", "line": 1, "vuln_type": "integer_overflow", "severity": "medium"},
+                {"rule_id": "r2", "file": "pkg/app.py", "line": 1, "vuln_type": "buffer_overflow", "severity": "medium"},
+                {"rule_id": "r3", "file": "pkg/app.py", "line": 1, "vuln_type": "uninitialized_memory", "severity": "medium"},
             ],
             "warnings": [],
         }
@@ -212,12 +212,12 @@ def test_project_cases_filters_unsupported_findings(monkeypatch, tmp_path):
     assert info["findings_supported"] == 1
     assert info["findings_unmapped"] == 2
     assert info["findings_skipped_unsupported"] == 2
-    assert info["skipped_types"] == {"insecure_tls": 1, "integer_overflow": 1}
+    assert info["skipped_types"] == {"buffer_overflow": 1, "uninitialized_memory": 1}
     assert info["include_unmapped"] is False
 
     cases_all, info_all = project_cases(zip_path, include_unsupported=True)
     assert [case[0] for case in cases_all] == [
-        "scan-001-sql_injection", "scan-002-insecure_tls", "scan-003-integer_overflow",
+        "scan-001-sql_injection", "scan-002-buffer_overflow", "scan-003-uninitialized_memory",
     ]
     assert info_all["include_unmapped"] is True
     assert info_all["findings"] == 3
@@ -226,7 +226,7 @@ def test_project_cases_filters_unsupported_findings(monkeypatch, tmp_path):
     assert info_all["findings_unmapped"] == 2
     assert info_all["findings_skipped_unsupported"] == 0
     assert info_all["skipped_types"] == {}
-    assert info_all["unmapped_types"] == {"insecure_tls": 1, "integer_overflow": 1}
+    assert info_all["unmapped_types"] == {"buffer_overflow": 1, "uninitialized_memory": 1}
 
 
 def test_compare_project_samples_and_multi_markdown(monkeypatch, tmp_path):
@@ -339,7 +339,7 @@ def test_compare_payloads_with_unmapped_finding_uses_generic_baseline(monkeypatc
         monkeypatch.delenv(key, raising=False)
     _, _, base_payload = draft_demo_payload()
     payload = json.loads(json.dumps(base_payload))
-    payload["finding"]["vuln_type"] = "integer_overflow"
+    payload["finding"]["vuln_type"] = "buffer_overflow"
     payload["finding"]["finding_id"] = "unmapped-demo-001"
     answer = json.dumps({"explanation": "通用 draft 隔离基线说明"}, ensure_ascii=False)
     with _llm_server(monkeypatch, [answer]):

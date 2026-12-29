@@ -1,10 +1,11 @@
-"""Agent-layer extension rules: reviewed taint rules for additional weakness types.
+"""Agent-layer extension rules: reviewed taint and config rules for additional weakness types.
 
 The vendored engine ruleset stays byte-identical to the system assets; extension
-rules live in ``assets/rules/extension.yml`` and are merged at scan time so agent
-scans cover vulnerability types beyond the frozen ruleset. Set
-``PG_AGENT_EXTENSION_RULES=0`` (or ``POLICY_GUARD_EXTENSION_RULES=0``) to scan
-with the base ruleset only.
+rules live in ``assets/rules/extension.yml`` (28 taint rules plus 6 config/search
+rules for explicitly disabled CSRF and clickjacking protections) and are merged
+at scan time so agent scans cover vulnerability types beyond the frozen ruleset.
+Set ``PG_AGENT_EXTENSION_RULES=0`` (or ``POLICY_GUARD_EXTENSION_RULES=0``) to
+scan with the base ruleset only.
 """
 
 from __future__ import annotations

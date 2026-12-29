@@ -93,7 +93,7 @@ def test_verify_llm_uses_openai_compatible_endpoint_and_checks_rules(monkeypatch
     assert report["model"] == "verify-model"
     assert report["rounds_requested"] == 1
     cases = report["cases"]
-    assert [case["id"] for case in cases] == ["supported_xss", "unmapped_integer_overflow"]
+    assert [case["id"] for case in cases] == ["supported_xss", "unmapped_buffer_overflow"]
     supported, unmapped = cases
     assert supported["ok"] is True
     assert supported["mode"] == "llm"
@@ -134,7 +134,7 @@ def test_verify_llm_unknown_rule_type_is_rejected_by_validator_gate(monkeypatch)
 
 def test_verify_llm_reports_llm_fallback_as_failure(monkeypatch):
     with _fake_llm(monkeypatch, "http_500"):
-        report = verify_llm(rounds=1, cases="unmapped_integer_overflow")
+        report = verify_llm(rounds=1, cases="unmapped_buffer_overflow")
     assert report["ok"] is False
     assert report["summary"] == {"total": 1, "passed": 0, "failed": 1}
     case = report["cases"][0]

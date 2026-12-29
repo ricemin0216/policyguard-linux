@@ -1,7 +1,7 @@
 """Live LLM endpoint verification for ``pg-agent verify-llm``.
 
 Runs two built-in findings (a mapped XSS finding and an unmapped
-``integer_overflow`` finding) through ``analyze_policy`` and checks that the
+``buffer_overflow`` finding) through ``analyze_policy`` and checks that the
 configured OpenAI-compatible endpoint responded, every proposed ``rule.type``
 is a built-in ``STRATEGY_TYPES`` value, and the unmapped case kept its generic
 draft baseline. API keys are never included in the report.
@@ -56,8 +56,8 @@ CASES: list[JsonDict] = [
         },
     },
     {
-        "id": "unmapped_integer_overflow",
-        "name": "无映射类型（integer_overflow）",
+        "id": "unmapped_buffer_overflow",
+        "name": "无映射类型（buffer_overflow）",
         "expect_generic_baseline": True,
         "payload": {
             "kind": "finding",
@@ -69,19 +69,19 @@ CASES: list[JsonDict] = [
             },
             "finding": {
                 "finding_id": "d" * 20,
-                "vuln_type": "integer_overflow",
+                "vuln_type": "buffer_overflow",
                 "route": "/api/count",
                 "method": "GET",
                 "file": "XByteBuffer.java",
                 "line": 288,
                 "severity": "medium",
-                "message": "计数运算未校验溢出",
+                "message": "缓冲区写入未校验长度",
                 "source_context": {
                     "file": "XByteBuffer.java",
                     "line": 288,
                     "start_line": 285,
                     "end_line": 291,
-                    "code": " 288: long newAllocationSize = currentBufferCapacity * 2;",
+                    "code": " 288: System.arraycopy(input, 0, buffer, 0, input.length);",
                 },
             },
             "override": {},

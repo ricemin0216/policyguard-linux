@@ -1786,6 +1786,126 @@
         "status": "candidate",
         "ruleset_version": "0.47.0"
       }
+    },
+    {
+      "id": "policy-guard.python.csrf",
+      "languages": [
+        "python"
+      ],
+      "message": "路由或配置显式关闭 CSRF 防护；请移除豁免并保持框架默认校验。",
+      "severity": "ERROR",
+      "pattern-either": [
+        {
+          "pattern": "@csrf_exempt\ndef $F(...):\n    ..."
+        },
+        {
+          "pattern": "csrf_exempt(...)"
+        },
+        {
+          "pattern": "WTF_CSRF_ENABLED = False"
+        },
+        {
+          "pattern": "$MODULE.WTF_CSRF_ENABLED = False"
+        },
+        {
+          "pattern-regex": "WTF_CSRF_ENABLED['\"']\\]\\s*=\\s*False"
+        }
+      ],
+      "metadata": {
+        "vuln_type": "csrf",
+        "cwe": "CWE-352",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.48.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.csrf",
+      "languages": [
+        "java"
+      ],
+      "message": "Spring Security 配置显式禁用 CSRF；请保持默认 CSRF 防护。",
+      "severity": "ERROR",
+      "pattern": "$X.csrf().disable()",
+      "metadata": {
+        "vuln_type": "csrf",
+        "cwe": "CWE-352",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.48.0"
+      }
+    },
+    {
+      "id": "policy-guard.python.clickjacking",
+      "languages": [
+        "python"
+      ],
+      "message": "视图显式豁免 X-Frame-Options 防点击劫持保护；请保持框架默认响应头。",
+      "severity": "ERROR",
+      "pattern-either": [
+        {
+          "pattern": "@xframe_options_exempt\ndef $F(...):\n    ..."
+        },
+        {
+          "pattern": "xframe_options_exempt(...)"
+        }
+      ],
+      "metadata": {
+        "vuln_type": "clickjacking",
+        "cwe": "CWE-1021",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.48.0"
+      }
+    },
+    {
+      "id": "policy-guard.java.clickjacking",
+      "languages": [
+        "java"
+      ],
+      "message": "Spring Security 配置显式禁用 frameOptions；请保持默认防点击劫持响应头。",
+      "severity": "ERROR",
+      "pattern": "$X.frameOptions().disable()",
+      "metadata": {
+        "vuln_type": "clickjacking",
+        "cwe": "CWE-1021",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.48.0"
+      }
+    },
+    {
+      "id": "policy-guard.javascript.clickjacking",
+      "languages": [
+        "javascript",
+        "typescript"
+      ],
+      "message": "Helmet 配置显式关闭 frameguard；请保持默认 X-Frame-Options 防护。",
+      "severity": "ERROR",
+      "pattern-regex": "\\bframeguard\\s*:\\s*false\\b",
+      "metadata": {
+        "vuln_type": "clickjacking",
+        "cwe": "CWE-1021",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.48.0"
+      }
+    },
+    {
+      "id": "policy-guard.php.clickjacking",
+      "languages": [
+        "php"
+      ],
+      "message": "响应头显式放宽或移除 X-Frame-Options；请使用 DENY 或 SAMEORIGIN。",
+      "severity": "ERROR",
+      "pattern-regex": "(?i)header\\s*\\(\\s*[\"']X-Frame-Options\\s*:\\s*(?:ALLOWALL|ALLOW-FROM)|header_remove\\s*\\(\\s*[\"']X-Frame-Options[\"']\\s*\\)",
+      "metadata": {
+        "vuln_type": "clickjacking",
+        "cwe": "CWE-1021",
+        "confidence": "medium",
+        "status": "candidate",
+        "ruleset_version": "0.48.0"
+      }
     }
   ]
 }

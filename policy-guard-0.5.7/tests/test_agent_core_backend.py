@@ -355,7 +355,7 @@ def test_generate_policy_baseline_untouched():
 
 def test_builtin_backend_unmapped_draft_finding_still_unsupported():
     scan, finding = _draft_inputs()
-    finding = {**finding, "vuln_type": "integer_overflow"}
+    finding = {**finding, "vuln_type": "buffer_overflow"}
     item = generate_finding(scan, finding, {}, 48)
     assert item["generation_status"] == "failed"
     assert item["error"]["code"] == "UNSUPPORTED_VULNERABILITY"
@@ -367,7 +367,7 @@ def test_agent_backend_unmapped_draft_finding_uses_generic_draft_policy(monkeypa
     from app.core.code_workflow import make_draft_policy
 
     scan, finding = _draft_inputs()
-    finding = {**finding, "vuln_type": "integer_overflow"}
+    finding = {**finding, "vuln_type": "buffer_overflow"}
     generic = make_draft_policy(scan, finding, "/api/login", "POST", 48).model_dump(mode="json")
 
     def reply(payload: dict) -> tuple[int, dict]:
@@ -380,7 +380,7 @@ def test_agent_backend_unmapped_draft_finding_uses_generic_draft_policy(monkeypa
     with _agent_server(monkeypatch, reply) as captured:
         item = generate_finding(scan, finding, {}, 48)
     assert item["generation_status"] == "success"
-    assert item["policy"]["vuln_type"] == "integer_overflow"
+    assert item["policy"]["vuln_type"] == "buffer_overflow"
     assert item["policy"]["policy_id"] == f"CODE-{scan['project_id']}-{finding['finding_id']}"
     assert item["policy"]["target_path"] == "/api/login"
     assert item["policy"]["target_method"] == "POST"
@@ -391,14 +391,14 @@ def test_agent_backend_unmapped_draft_finding_uses_generic_draft_policy(monkeypa
     assert analysis["mode"] == "llm-explanation"
     assert analysis["generic_baseline"] is True
     assert analysis["explanation"] == "通用 draft 基线说明"
-    assert captured[0]["json"]["finding"]["vuln_type"] == "integer_overflow"
+    assert captured[0]["json"]["finding"]["vuln_type"] == "buffer_overflow"
 
 
 def test_agent_backend_unmapped_draft_finding_fails_clearly(monkeypatch):
     from app.core.code_workflow import make_draft_policy
 
     scan, finding = _draft_inputs()
-    finding = {**finding, "vuln_type": "integer_overflow"}
+    finding = {**finding, "vuln_type": "buffer_overflow"}
     with _agent_server(monkeypatch, lambda payload: (422, {"code": "UNSUPPORTED_VULNERABILITY", "message": "该漏洞类型暂无可用的策略生成映射"})):
         rejected = generate_finding(scan, finding, {}, 48)
     assert rejected["generation_status"] == "failed"

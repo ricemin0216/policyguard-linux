@@ -183,7 +183,7 @@ def test_pg_analyze_policy_tool_engine_and_validation(tmp_path, monkeypatch):
         assert vuln_result["ok"] is True
         assert vuln_result["data"]["policy"]["policy_id"] == "POL-VULN-2026-0001"
 
-        unsupported = {**args, "finding": {**args["finding"], "vuln_type": "integer_overflow"}}
+        unsupported = {**args, "finding": {**args["finding"], "vuln_type": "buffer_overflow"}}
         failed = registry.call("pg_analyze_policy", unsupported)
         assert failed["ok"] is False
         assert failed["error"]["type"] == "AnalysisFailure"

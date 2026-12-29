@@ -27,6 +27,11 @@ VULNERABILITY_NAMES = {
     "prototype_pollution": "原型链污染", "unauthorized_access": "未授权访问",
     "uninitialized_memory": "未初始化内存使用", "use_after_free": "释放后使用",
     "buffer_overflow": "缓冲区溢出",
+    "integer_overflow": "整数溢出", "session_fixation": "会话固定",
+    "sensitive_data_exposure": "敏感信息泄露", "weak_randomness": "弱随机数",
+    "postmessage_origin": "postMessage来源校验缺失", "insecure_tls": "不安全TLS配置",
+    "business_logic": "业务逻辑漏洞", "race_condition": "竞态条件",
+    "redos": "正则表达式拒绝服务",
 }
 SEVERITY_NAMES = {
     "critical": "严重", "high": "高危", "medium": "中危", "low": "低危", "info": "提示",

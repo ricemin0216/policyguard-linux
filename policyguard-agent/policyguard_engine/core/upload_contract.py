@@ -32,6 +32,18 @@ DESCRIPTION_ALIASES = {
     "反序列化": "deserialization", "deserialization": "deserialization",
     "原型链污染": "prototype_pollution", "prototype_pollution": "prototype_pollution",
     "未授权访问": "unauthorized_access", "unauthorized_access": "unauthorized_access",
+    "整数溢出": "integer_overflow", "整数回绕": "integer_overflow", "integer_overflow": "integer_overflow",
+    "释放后使用": "use_after_free", "use_after_free": "use_after_free",
+    "会话固定": "session_fixation", "session_fixation": "session_fixation",
+    "敏感信息泄露": "sensitive_data_exposure", "敏感数据泄露": "sensitive_data_exposure",
+    "日志泄露敏感信息": "sensitive_data_exposure", "sensitive_data_exposure": "sensitive_data_exposure",
+    "弱随机数": "weak_randomness", "不安全的随机数": "weak_randomness", "weak_randomness": "weak_randomness",
+    "消息来源校验缺失": "postmessage_origin", "postMessage来源校验缺失": "postmessage_origin",
+    "postmessage_origin": "postmessage_origin",
+    "不安全TLS配置": "insecure_tls", "TLS证书校验关闭": "insecure_tls", "insecure_tls": "insecure_tls",
+    "业务逻辑漏洞": "business_logic", "业务逻辑": "business_logic", "business_logic": "business_logic",
+    "竞态条件": "race_condition", "条件竞争": "race_condition", "race_condition": "race_condition",
+    "正则表达式拒绝服务": "redos", "redos": "redos",
 }
 
 def _description_vuln_type(text: str) -> str | None:

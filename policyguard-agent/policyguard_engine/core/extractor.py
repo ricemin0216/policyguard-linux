@@ -58,6 +58,11 @@ ATTACK_PATTERNS: dict[str, list[str]] = {
     "ldap_injection": [r"(?i)(\(\||\)\(|\*\)|\(\w+=\*\)|\|\()"],
     "xpath_injection": [r"(?i)(\bor\b|\bcount\s*\(|//|/\*|\]\s*\|)"],
     "open_redirect": [r"(?i)(https?://|//|%2f%2f|%252f%252f)"],
+    "integer_overflow": [r"(?i)(2147483647|4294967295|0x7fffffff|-2147483648|integer\s*overflow)"],
+    "session_fixation": [r"(?i)(jsessionid|phpsessid|sessionid)\s*="],
+    "sensitive_data_exposure": [r"(?i)(password|passwd|token|secret|api[_-]?key)\s*[=:]"],
+    "insecure_tls": [r"(?i)(verify\s*=\s*false|insecureskipverify|rejectunauthorized\s*[:=]\s*false|curl\s+-k)"],
+    "redos": [r"(?i)(\((?:\?:)?[^)\n]*[+*][^)\n]*\)[+*]|\[[^\]\n]+\][+*][+*])"],
 }
 
 

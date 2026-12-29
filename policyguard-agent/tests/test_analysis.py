@@ -452,7 +452,7 @@ def test_analyze_route_bucket():
 
 def _unmapped_payload() -> dict:
     payload = _draft_payload()
-    payload["finding"] = {**payload["finding"], "vuln_type": "integer_overflow", "message": "计数运算未校验溢出"}
+    payload["finding"] = {**payload["finding"], "vuln_type": "buffer_overflow", "message": "缓冲区写入未校验长度"}
     return payload
 
 
@@ -472,7 +472,7 @@ def test_unmapped_finding_uses_generic_draft_baseline_with_llm(monkeypatch):
     assert analysis["generic_baseline"] is True
     assert analysis["explanation"] == "该类型无专门映射，基线采用通用路由隔离与 RASP 检测点。"
     assert [rule["type"] for rule in policy["rules"]] == ["block_uri", "rasp_hook"]
-    assert policy["vuln_type"] == "integer_overflow"
+    assert policy["vuln_type"] == "buffer_overflow"
     assert policy["policy_id"] == f"CODE-{'a' * 20}-{'b' * 20}"
     assert policy["target_path"] == "/api/login"
     assert policy["target_method"] == "POST"
@@ -492,7 +492,7 @@ def test_unmapped_finding_llm_proposal_and_fallback(monkeypatch):
     assert [rule["type"] for rule in baseline["rules"]] == ["block_uri", "rasp_hook"]
 
     proposal = json.loads(json.dumps(baseline))
-    proposal["rules"][0]["note"] = "智能体建议：优先路由隔离并复核整数边界"
+    proposal["rules"][0]["note"] = "智能体建议：优先路由隔离并复核缓冲区边界"
     answer = json.dumps({"explanation": "提案说明", "policy": proposal}, ensure_ascii=False)
     with _llm_server(monkeypatch, [answer]):
         result = analyze_policy(payload)
@@ -501,7 +501,7 @@ def test_unmapped_finding_llm_proposal_and_fallback(monkeypatch):
     assert analysis["policy_source"] == "llm-proposal"
     assert analysis["generic_baseline"] is True
     assert analysis["explanation"] == "提案说明"
-    assert result["policy"]["rules"][0]["note"] == "智能体建议：优先路由隔离并复核整数边界"
+    assert result["policy"]["rules"][0]["note"] == "智能体建议：优先路由隔离并复核缓冲区边界"
     assert result["policy"]["rules"][0]["rule_id"] == baseline["rules"][0]["rule_id"]
 
     with _llm_server(monkeypatch, [500]):
@@ -530,7 +530,7 @@ def test_unmapped_finding_llm_keeps_engine_gates_and_unsupported_contracts(monke
     assert captured == []
 
     confirmed = _confirmed_payload()
-    confirmed["finding"]["vuln_type"] = "integer_overflow"
+    confirmed["finding"]["vuln_type"] = "buffer_overflow"
     with _llm_server(monkeypatch, ["{}"]) as captured:
         with pytest.raises(AnalysisFailure) as unsupported_confirmed:
             analyze_policy(confirmed)

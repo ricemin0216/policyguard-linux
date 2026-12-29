@@ -213,7 +213,7 @@ def test_analyze_endpoint_unmapped_finding_uses_generic_draft_baseline_with_llm(
     }
     finding = {
         "finding_id": "b" * 20,
-        "vuln_type": "integer_overflow",
+        "vuln_type": "buffer_overflow",
         "route": "/api/login",
         "method": "POST",
         "file": "X.java",
@@ -228,5 +228,5 @@ def test_analyze_endpoint_unmapped_finding_uses_generic_draft_baseline_with_llm(
     assert body["analysis"]["mode"] == "llm-explanation"
     assert body["analysis"]["generic_baseline"] is True
     assert [rule["type"] for rule in body["policy"]["rules"]] == ["block_uri", "rasp_hook"]
-    assert body["policy"]["vuln_type"] == "integer_overflow"
+    assert body["policy"]["vuln_type"] == "buffer_overflow"
     assert len(captured) == 1
