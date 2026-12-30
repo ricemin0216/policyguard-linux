@@ -24,7 +24,7 @@ def test_cli_run_single_defect(stub, assets, tmp_path):
         "cweId": "CWE-89",
     }]), encoding="utf-8")
     code = main([
-        "run", "--base-url", stub,
+        "run", "--engine", "remote", "--base-url", stub,
         "--project-id", "P-CLI", "--source", str(zip_path),
         "--defects", str(defects), "--out", str(tmp_path / "runs"),
         "--workers", "1", "--approval", "strict", "--task-timeout", "3",

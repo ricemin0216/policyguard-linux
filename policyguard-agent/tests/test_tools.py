@@ -7,7 +7,7 @@ from policyguard_agent.tools import ToolRegistry
 
 
 def test_plan_binding_writes_fragment_only(stub, tmp_path):
-    registry = ToolRegistry(AgentConfig(base_url=stub), work_dir=tmp_path)
+    registry = ToolRegistry(AgentConfig(base_url=stub, engine="remote"), work_dir=tmp_path)
     try:
         result = registry.call(
             "pg_plan_binding",

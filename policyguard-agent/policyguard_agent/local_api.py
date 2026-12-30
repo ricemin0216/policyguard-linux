@@ -90,7 +90,7 @@ class ApiState:
 
     @property
     def engine(self) -> str:
-        return getattr(self.config, "engine", "remote")
+        return getattr(self.config, "engine", "local")
 
     def close(self) -> None:
         self.tools.close()
@@ -768,12 +768,12 @@ def run_server(config: AgentConfig, host: str = "127.0.0.1", port: int = 27100, 
     scheme_note = "https" if certfile else "http"
     auth_note = "auth=bearer" if getattr(config, "serve_token", None) else "auth=off"
     print(
-        f"PolicyGuard agent local API: {url}  (engine={getattr(config, 'engine', 'remote')}, {scheme_note}, {auth_note})",
+        f"PolicyGuard agent local API: {url}  (engine={getattr(config, 'engine', 'local')}, {scheme_note}, {auth_note})",
         flush=True,
     )
     print("按 Ctrl+C 停止服务", flush=True)
     logger.info("local API listening on %s (engine=%s, tls=%s, auth=%s)",
-                url, getattr(config, "engine", "remote"), scheme_note, auth_note)
+                url, getattr(config, "engine", "local"), scheme_note, auth_note)
     try:
         while True:
             time.sleep(3600)

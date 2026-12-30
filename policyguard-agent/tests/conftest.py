@@ -15,6 +15,7 @@ def _isolate_agent_env(monkeypatch):
         "PG_AGENT_LLM_PROFILES",
         "PG_AGENT_ANALYSIS_MODE",
         "PG_AGENT_ANALYSIS_ROUNDS",
+        "PG_AGENT_ENGINE",
     ):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("PG_AGENT_ENV_FILE", "")
@@ -38,6 +39,7 @@ def assets(tmp_path):
 def config(stub, tmp_path):
     return AgentConfig(
         base_url=stub,
+        engine="remote",
         workers=3,
         poll_initial=0.05,
         poll_max=0.2,

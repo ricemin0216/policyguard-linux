@@ -169,6 +169,7 @@ def test_pg_run_accepts_defects_path_and_remote_stub(stub, assets, tmp_path):
     zip_path, defects_path = assets
     config = AgentConfig(
         base_url=stub,
+        engine="remote",
         workers=2,
         poll_initial=0.05,
         poll_max=0.1,

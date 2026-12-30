@@ -171,7 +171,7 @@ class PolicyGuardClient:
 
 def build_client(config: AgentConfig) -> "PolicyGuardClient | LocalEngineClient":
     """Return the in-process engine client (engine=local) or the remote HTTP client."""
-    if getattr(config, "engine", "remote") == "local":
+    if getattr(config, "engine", "local") == "local":
         from .local_engine import LocalEngineClient
 
         return LocalEngineClient(config)

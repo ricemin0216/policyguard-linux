@@ -89,6 +89,7 @@ def run_demo(out_dir: str | Path = "demo_run", stream: TextIO | None = None) -> 
     try:
         config = AgentConfig(
             base_url=base_url,
+            engine="remote",
             workers=3,
             poll_initial=0.1,
             poll_max=0.4,

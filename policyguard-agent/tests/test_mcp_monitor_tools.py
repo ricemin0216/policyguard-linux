@@ -155,6 +155,7 @@ def test_pg_monitor_snapshot_local(local_registry, assets):
 def test_pg_monitor_remote_stub(stub, tmp_path):
     config = AgentConfig(
         base_url=stub,
+        engine="remote",
         engine_data_dir=tmp_path / "engine",
         output_dir=tmp_path / "runs",
     )

@@ -508,7 +508,7 @@ class ToolRegistry:
         out = Path(args.get("out_path") or self.work_dir / "bindings_fragment.json")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(fragment, ensure_ascii=False, indent=2), encoding="utf-8")
-        if getattr(self.config, "engine", "remote") == "local":
+        if getattr(self.config, "engine", "local") == "local":
             note = (
                 "本地引擎：请将该片段合并到 "
                 f"{Path(self.config.engine_data_dir).expanduser().resolve() / 'bindings.json'}；"

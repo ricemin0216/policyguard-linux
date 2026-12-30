@@ -90,7 +90,7 @@ def test_doctor_remote_service_failure_fails(tmp_path, monkeypatch):
             pass
 
     monkeypatch.setattr(doctor, "build_client", lambda cfg: BrokenClient())
-    config = AgentConfig(base_url="http://127.0.0.1:27080", output_dir=tmp_path / "runs")
+    config = AgentConfig(base_url="http://127.0.0.1:27080", engine="remote", output_dir=tmp_path / "runs")
     report = doctor.run_checks(config)
     checks = _checks(report)
     assert report["ok"] is False

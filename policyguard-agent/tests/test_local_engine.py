@@ -51,6 +51,7 @@ def test_local_client_contract_matches_remote_client():
     config = AgentConfig(engine="local")
     assert isinstance(build_client(config), LocalEngineClient)
     assert isinstance(build_client(AgentConfig(engine="remote")), PolicyGuardClient)
+    assert isinstance(build_client(AgentConfig()), LocalEngineClient)
 
 
 def test_local_engine_run_demo_end_to_end(assets, tmp_path):
@@ -196,6 +197,30 @@ def test_cli_local_health_and_run(assets, tmp_path, capsys):
     assert data["counts"]["FAILED"] == 1
     assert data["baseUrl"] == "local://engine"
     assert data["config"]["engine"] == "local"
+
+
+def test_cli_default_engine_is_local(assets, tmp_path, capsys):
+    assert main(["health", "--engine-data", str(tmp_path / "engine")]) == 0
+    health = json.loads(capsys.readouterr().out)
+    assert health["alive"] is True
+    assert health["engine"] == "local"
+
+    zip_path, defects_path = assets
+    code = main(
+        [
+            "run", "--engine-data", str(tmp_path / "engine"),
+            "--project-id", "P-CLI-DEFAULT", "--source", str(zip_path), "--defects", str(defects_path),
+            "--out", str(tmp_path / "runs"), "--workers", "2", "--task-timeout", "20",
+            "--poll-initial", "0.05", "--poll-max", "0.1", "--approval", "strict",
+        ]
+    )
+    assert code == 2
+    summaries = list((tmp_path / "runs").glob("*/run_summary.json"))
+    assert len(summaries) == 1
+    data = json.loads(summaries[0].read_text(encoding="utf-8"))
+    assert data["baseUrl"] == "local://engine"
+    assert data["config"]["engine"] == "local"
+    assert data["counts"]["total"] == 5
 
 
 def test_local_engine_mcp_tools_without_service(tmp_path):

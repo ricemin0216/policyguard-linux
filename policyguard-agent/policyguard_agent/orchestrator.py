@@ -125,7 +125,7 @@ class Orchestrator:
         self._ledger = ledger
         self._owns_ledger = self._owns_ledger or owned_ledger
 
-        engine = getattr(self.config, "engine", "remote")
+        engine = getattr(self.config, "engine", "local")
         target = "local://engine" if engine == "local" else self.config.base_url
         summary = RunSummary(
             run_id=root.name,

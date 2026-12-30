@@ -48,7 +48,7 @@ def _writable_target(path: Path) -> tuple[bool, str]:
 
 
 def _engine_data_check(config: AgentConfig) -> JsonDict:
-    if getattr(config, "engine", "remote") != "local":
+    if getattr(config, "engine", "local") != "local":
         return _check("engine-data", "skipped", "remote 模式不读写本地引擎数据目录")
     root = config.engine_data_dir.expanduser()
     writable, detail = _writable_target(root)
@@ -71,7 +71,7 @@ def _engine_data_check(config: AgentConfig) -> JsonDict:
 def _service_check(config: AgentConfig, check_service: bool) -> JsonDict:
     if not check_service:
         return _check("service", "skipped", "已指定 --no-service")
-    if getattr(config, "engine", "remote") == "local":
+    if getattr(config, "engine", "local") == "local":
         return _check("service", "ok", "local://engine（进程内引擎，无需远端服务）")
     client = build_client(config)
     try:
@@ -125,7 +125,7 @@ def run_checks(config: AgentConfig, check_service: bool = True) -> JsonDict:
     return {
         "agentVersion": __version__,
         "engineVersion": ENGINE_VERSION,
-        "engine": getattr(config, "engine", "remote"),
+        "engine": getattr(config, "engine", "local"),
         "ok": summary["fail"] == 0,
         "summary": summary,
         "checks": checks,

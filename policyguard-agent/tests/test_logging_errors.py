@@ -82,7 +82,7 @@ def test_redact_helper(monkeypatch):
 def test_cli_transport_error_is_concise(monkeypatch, capsys):
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
     monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
-    code = main(["health", "--base-url", "http://127.0.0.1:9"])
+    code = main(["health", "--engine", "remote", "--base-url", "http://127.0.0.1:9"])
     assert code == 1
     captured = capsys.readouterr()
     assert "错误" in captured.err

@@ -51,7 +51,7 @@ class AgentConfig:
     approval: str = "strict"
     output_dir: Path = field(default_factory=lambda: Path("pg_agent_runs"))
     reuse: bool = True
-    engine: str = "remote"
+    engine: str = "local"
     engine_data_dir: Path = field(default_factory=lambda: Path("pg_agent_engine"))
     tool_scopes: str = ""
     allowed_tools: str = ""
@@ -131,7 +131,7 @@ class AgentConfig:
             "approval": os.environ.get("PG_AGENT_APPROVAL", "strict"),
             "output_dir": Path(os.environ.get("PG_AGENT_OUTPUT_DIR", "pg_agent_runs")),
             "reuse": _env_bool("PG_AGENT_REUSE", True),
-            "engine": os.environ.get("PG_AGENT_ENGINE", "remote"),
+            "engine": os.environ.get("PG_AGENT_ENGINE", "local"),
             "engine_data_dir": Path(os.environ.get("PG_AGENT_ENGINE_DATA", "pg_agent_engine")),
             "tool_scopes": os.environ.get("PG_AGENT_TOOL_SCOPES", ""),
             "allowed_tools": os.environ.get("PG_AGENT_TOOL_ALLOW", ""),

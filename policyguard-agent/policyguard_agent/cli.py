@@ -63,7 +63,7 @@ def _common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--timeout", type=float, help="HTTP 超时秒数，默认 30（remote 模式）")
     parser.add_argument("--no-verify-tls", action="store_true", help="跳过 TLS 证书校验（仅内网自签）")
     parser.add_argument("--engine", choices=["remote", "local"],
-                        help="引擎模式：remote=调用 PolicyGuard 服务（默认）；local=进程内本地引擎，无需服务/网关/Token")
+                        help="引擎模式：local=进程内本地引擎（默认），无需服务/网关/Token；remote=调用 PolicyGuard 服务")
     parser.add_argument("--engine-data", dest="engine_data_dir",
                         help="local 引擎数据目录（sources/tasks/bindings.json），默认 pg_agent_engine 或 PG_AGENT_ENGINE_DATA")
 
@@ -466,8 +466,6 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         if bool(args.tls_cert) != bool(args.tls_key):
             parser.error("--tls-cert 与 --tls-key 需同时提供")
         config = _config(args)
-        if args.engine is None and "PG_AGENT_ENGINE" not in os.environ:
-            config.engine = "local"
         return run_server(config, host=args.host, port=args.port, work_dir=args.work_dir,
                           verbose=args.verbose, certfile=args.tls_cert, keyfile=args.tls_key)
 

@@ -53,6 +53,7 @@ def test_client_timeout_cancels_task(stub, assets, tmp_path):
     zip_path, _ = assets
     config = AgentConfig(
         base_url=stub,
+        engine="remote",
         workers=1,
         poll_initial=0.05,
         poll_max=0.1,
@@ -71,6 +72,7 @@ def test_approval_report_mode_keeps_success(stub, assets, tmp_path):
     zip_path, _ = assets
     config = AgentConfig(
         base_url=stub,
+        engine="remote",
         workers=1,
         poll_initial=0.05,
         poll_max=0.2,

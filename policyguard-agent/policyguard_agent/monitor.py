@@ -200,7 +200,7 @@ def _engine_data_summary(engine_data_dir: str | Path) -> JsonDict:
 def monitor_snapshot(config: "AgentConfig", client: Any, output_dir: str | Path | None = None,
                      include_service: bool = True) -> JsonDict:
     """Read-only monitoring snapshot: engine, service probe, engine data and recent runs."""
-    engine = getattr(config, "engine", "remote")
+    engine = getattr(config, "engine", "local")
     core = discover_core()
     rules = engine_root() / "assets" / "rules" / "scanning.yml"
     service: JsonDict = {"available": True}
