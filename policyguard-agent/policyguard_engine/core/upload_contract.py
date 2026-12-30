@@ -44,6 +44,13 @@ DESCRIPTION_ALIASES = {
     "业务逻辑漏洞": "business_logic", "业务逻辑": "business_logic", "business_logic": "business_logic",
     "竞态条件": "race_condition", "条件竞争": "race_condition", "race_condition": "race_condition",
     "正则表达式拒绝服务": "redos", "redos": "redos",
+    "弱认证": "weak_authentication", "认证绕过": "weak_authentication", "弱口令": "weak_authentication",
+    "硬编码凭据": "weak_authentication", "身份认证缺失": "weak_authentication",
+    "弱认证与会话校验": "weak_authentication", "weak_authentication": "weak_authentication",
+    "弱加密": "weak_crypto", "弱哈希": "weak_crypto", "弱密码学算法": "weak_crypto",
+    "弱加密算法": "weak_crypto", "weak_crypto": "weak_crypto",
+    "资源耗尽": "resource_exhaustion", "资源耗尽与异常恢复": "resource_exhaustion",
+    "无限循环": "resource_exhaustion", "resource_exhaustion": "resource_exhaustion",
 }
 
 def _description_vuln_type(text: str) -> str | None:

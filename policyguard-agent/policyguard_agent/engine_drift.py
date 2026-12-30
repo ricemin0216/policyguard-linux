@@ -50,6 +50,7 @@ INTENTIONAL_DRIFT: dict[str, str] = {
     "scanning/category_analysis.py:Assign:_PYTHON_SENSITIVE_LOG": "engine precompiled regex",
     "scanning/category_analysis.py:Assign:_SOURCE_NOISE": "engine single-pass brace masking regex",
     "scanning/category_analysis.py:FunctionDef:_blocks": "engine single-pass brace index",
+    "scanning/category_analysis.py:FunctionDef:_c_findings": "engine additive category heuristics",
     "scanning/category_analysis.py:FunctionDef:_brace_pairs": "engine single-pass brace index",
     "scanning/category_analysis.py:FunctionDef:_java_findings": "engine integer-overflow literal operand filter / additive category heuristics",
     "scanning/category_analysis.py:FunctionDef:_javascript_findings": "engine additive category heuristics",

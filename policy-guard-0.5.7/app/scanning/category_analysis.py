@@ -14,6 +14,8 @@ CWES = {
     "weak_randomness": "CWE-338", "deserialization": "CWE-502",
     "postmessage_origin": "CWE-346", "insecure_tls": "CWE-295",
     "business_logic": "CWE-840", "race_condition": "CWE-367", "redos": "CWE-1333",
+    "weak_authentication": "CWE-287", "weak_crypto": "CWE-327",
+    "resource_exhaustion": "CWE-400",
 }
 MESSAGES = {
     "use_after_free": "堆对象释放后仍被读取或写入；请核对对象生命周期并在释放前完成访问。",
@@ -29,6 +31,9 @@ MESSAGES = {
     "business_logic": "资金或额度变更使用未受业务状态约束的请求金额。",
     "race_condition": "文件检查与后续修改分离，存在非原子检查-执行序列。",
     "redos": "请求控制的正则表达式进入编译或匹配操作，复杂度不受信。",
+    "weak_authentication": "口令等认证凭据与硬编码字面量直接比较；请改用加盐哈希或恒定时间校验。",
+    "weak_crypto": "使用已弱化的哈希或加密算法（MD5、SHA1、DES、RC4）；请改用 SHA-256 及以上或受尊重口令哈希。",
+    "resource_exhaustion": "循环缺少退出条件或由请求控制循环次数；请限制循环边界并设置资源上限。",
 }
 
 

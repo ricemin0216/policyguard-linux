@@ -63,6 +63,9 @@ ATTACK_PATTERNS: dict[str, list[str]] = {
     "sensitive_data_exposure": [r"(?i)(password|passwd|token|secret|api[_-]?key)\s*[=:]"],
     "insecure_tls": [r"(?i)(verify\s*=\s*false|insecureskipverify|rejectunauthorized\s*[:=]\s*false|curl\s+-k)"],
     "redos": [r"(?i)(\((?:\?:)?[^)\n]*[+*][^)\n]*\)[+*]|\[[^\]\n]+\][+*][+*])"],
+    "weak_authentication": [r"(?i)(password\s*[=:]\s*(?:admin|123456|password|root)\b|username\s*=\s*admin\b|default\s+credentials?)"],
+    "weak_crypto": [r"(?i)(\bmd5\b|\bsha-?1\b|\bdes\b|\brc4\b|\becb\b)"],
+    "resource_exhaustion": [r"(?i)(sleep\s*\(\s*[1-9]\d{2,}\s*\)|\bwhile\s*\(\s*(?:true|1)\s*\)|\brepeat\s*\(\s*\d{5,}|\bzip\s*bomb\b)"],
 }
 
 

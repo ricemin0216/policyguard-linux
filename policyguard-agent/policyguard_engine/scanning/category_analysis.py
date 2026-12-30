@@ -16,6 +16,8 @@ CWES = {
     "weak_randomness": "CWE-338", "deserialization": "CWE-502",
     "postmessage_origin": "CWE-346", "insecure_tls": "CWE-295",
     "business_logic": "CWE-840", "race_condition": "CWE-367", "redos": "CWE-1333",
+    "weak_authentication": "CWE-287", "weak_crypto": "CWE-327",
+    "resource_exhaustion": "CWE-400",
 }
 MESSAGES = {
     "use_after_free": "堆对象释放后仍被读取或写入；请核对对象生命周期并在释放前完成访问。",
@@ -31,6 +33,9 @@ MESSAGES = {
     "business_logic": "资金或额度变更使用未受业务状态约束的请求金额。",
     "race_condition": "文件检查与后续修改分离，存在非原子检查-执行序列。",
     "redos": "请求控制的正则表达式进入编译或匹配操作，复杂度不受信。",
+    "weak_authentication": "口令等认证凭据与硬编码字面量直接比较；请改用加盐哈希或恒定时间校验。",
+    "weak_crypto": "使用已弱化的哈希或加密算法（MD5、SHA1、DES、RC4）；请改用 SHA-256 及以上或受尊重口令哈希。",
+    "resource_exhaustion": "循环缺少退出条件或由请求控制循环次数；请限制循环边界并设置资源上限。",
 }
 
 
@@ -158,6 +163,26 @@ def _python_findings(file: str, source: str, tree: ast.AST | None = None) -> lis
                     variables = {item.id for argument in node.args for item in ast.walk(argument) if isinstance(item, ast.Name)}
                     if not variables & validated_names:
                         findings.append(_finding(file, node.lineno, "python", "business_logic", source))
+            if name in {"hashlib.md5", "hashlib.sha1"} or (
+                    name == "hashlib.new" and node.args
+                    and isinstance(node.args[0], ast.Constant)
+                    and isinstance(node.args[0].value, str) and node.args[0].value.lower() in {"md5", "sha1"}):
+                findings.append(_finding(file, node.lineno, "python", "weak_crypto", source))
+        for node in ast.walk(function):
+            if isinstance(node, ast.Compare) and isinstance(node.left, ast.Name) and re.search(
+                    r"password|passwd|passcode", node.left.id, re.I) and any(
+                    isinstance(comparator, ast.Constant) and isinstance(comparator.value, str) and comparator.value
+                    for comparator in node.comparators):
+                findings.append(_finding(file, node.lineno, "python", "weak_authentication", source))
+            if isinstance(node, ast.While) and isinstance(node.test, ast.Constant) and node.test.value is True:
+                if not any(isinstance(item, (ast.Break, ast.Return, ast.Raise)) for item in ast.walk(node)):
+                    findings.append(_finding(file, node.lineno, "python", "resource_exhaustion", source))
+            if isinstance(node, ast.For) and isinstance(node.iter, ast.Call) and _dotted(node.iter.func) == "range" and node.iter.args:
+                if request_names is None:
+                    request_names = _request_names(function)
+                if any(_contains_request(argument) or (isinstance(argument, ast.Name) and argument.id in request_names)
+                       for argument in node.iter.args):
+                    findings.append(_finding(file, node.lineno, "python", "resource_exhaustion", source))
         sensitive_function = bool(re.search(r"token|reset|session|secret|nonce|api_?key|password", function.name, re.I))
         checked: set[str] = set()
         calls = sorted((item for item in ast.walk(function) if isinstance(item, ast.Call)),
@@ -268,6 +293,15 @@ def _javascript_findings(file: str, source: str) -> list[JsonDict]:
                 findings.append(_finding(file, index, "javascript", "sensitive_data_exposure", source))
         if re.search(r"\b(?:new\s+)?RegExp\s*\([^;\n]*(?:\breq\b|\brequest\b)", line):
             findings.append(_finding(file, index, "javascript", "redos", source))
+        if re.search(r"\bcreateHash\s*\(\s*['\"](?:md5|sha1)['\"]|\bcreateCipher(?:iv)?\s*\(\s*['\"](?:des|des3|rc4|bf)\b", line, re.I):
+            findings.append(_finding(file, index, "javascript", "weak_crypto", source))
+        if re.search(r"\b(?:password|passwd|pwd)\s*===?\s*['\"][^'\"]+['\"]|['\"][^'\"]+['\"]\s*===?\s*(?:password|passwd|pwd)\b", line):
+            findings.append(_finding(file, index, "javascript", "weak_authentication", source))
+        if re.search(r"\bfor\s*\([^;\n]*;[^;\n]*<\s*(?:parseInt\s*\(\s*)?(?:req|request)\.(?:query|body|params)\b", line):
+            findings.append(_finding(file, index, "javascript", "resource_exhaustion", source))
+    for _, opening, _, block in _blocks(source, r"(\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\))\s*\{"):
+        if not re.search(r"\b(?:break|return|throw)\b", block):
+            findings.append(_finding(file, _line(source, opening), "javascript", "resource_exhaustion", source))
     return findings
 
 
@@ -309,6 +343,13 @@ def _java_findings(file: str, source: str) -> list[JsonDict]:
                 findings.append(_finding(file, index, "java", "sensitive_data_exposure", source))
         if re.search(r"(?:Pattern\.compile\s*\([^;\n]*\b(?:request|req)\.getParameter\b|\.(?:matches|replaceAll|replaceFirst|split)\s*\(\s*\w*request\.getParameter\s*\()", line):
             findings.append(_finding(file, index, "java", "redos", source))
+        if re.search(r"\bMessageDigest\.getInstance\s*\(\s*\"(?:MD5|SHA-?1)\"\s*\)|\bCipher\.getInstance\s*\(\s*\"(?:DES|DESede|RC4|Blowfish)(?:/|\")", line, re.I):
+            findings.append(_finding(file, index, "java", "weak_crypto", source))
+        if re.search(r"\b(?:password|passwd)\s*\.\s*equals(?:IgnoreCase)?\s*\(\s*\"[^\"]+\"\s*\)", line):
+            findings.append(_finding(file, index, "java", "weak_authentication", source))
+    for _, opening, _, block in _blocks(source, r"(\bwhile\s*\(\s*(?:true|1)\s*\)|\bfor\s*\(\s*;\s*;\s*\))\s*\{"):
+        if not re.search(r"\b(?:break|return|throw)\b", block):
+            findings.append(_finding(file, _line(source, opening), "java", "resource_exhaustion", source))
     return findings
 
 
@@ -323,6 +364,13 @@ def _go_findings(file: str, source: str) -> list[JsonDict]:
             arguments = re.sub(r'"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`', " ", match.group(1))
             if _PYTHON_SENSITIVE_LOG.search(arguments):
                 findings.append(_finding(file, index, "go", "sensitive_data_exposure", source))
+        if re.search(r"\b(?:md5|sha1)\.(?:New|Sum)\s*\(", line):
+            findings.append(_finding(file, index, "go", "weak_crypto", source))
+        if re.search(r"\b(?:password|passwd)\s*==\s*\"[^\"]+\"", line):
+            findings.append(_finding(file, index, "go", "weak_authentication", source))
+    for _, opening, _, block in _blocks(source, r"(\bfor\s*)\s*\{"):
+        if not re.search(r"\b(?:break|return)\b", block):
+            findings.append(_finding(file, _line(source, opening), "go", "resource_exhaustion", source))
     return findings
 
 
@@ -337,6 +385,13 @@ def _php_findings(file: str, source: str) -> list[JsonDict]:
             arguments = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"", " ", match.group(1))
             if re.search(r"\$(?:password|passwd|token|secret|api_?key|credential)\b", arguments, re.I):
                 findings.append(_finding(file, index, "php", "sensitive_data_exposure", source))
+        if re.search(r"\b(?:md5|sha1)\s*\(", line, re.I):
+            findings.append(_finding(file, index, "php", "weak_crypto", source))
+        if re.search(r"\$(?:password|passwd)\s*===?\s*['\"][^'\"]+['\"]", line, re.I):
+            findings.append(_finding(file, index, "php", "weak_authentication", source))
+    for _, opening, _, block in _blocks(source, r"(\bwhile\s*\(\s*(?:true|1)\s*\))\s*\{"):
+        if not re.search(r"\b(?:break|return|exit|die)\b", block, re.I):
+            findings.append(_finding(file, _line(source, opening), "php", "resource_exhaustion", source))
     functions = _blocks(source, r"\bfunction\s+(\w+)\s*\([^)]*\)\s*\{")
     for name, opening, _, block in functions:
         if not re.search(r"token|reset|session|secret|nonce|api_?key|password", name, re.I):
@@ -366,6 +421,17 @@ def _c_findings(file: str, source: str) -> list[JsonDict]:
                 dereferenced = re.search(rf"\*\s*{re.escape(variable)}\s*=", line)
                 if copied or indexed or dereferenced:
                     findings.append(_finding(file, _line(source, opening + 1 + match.start()), "c", "use_after_free", source))
+    for index, line in enumerate(source.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith(("//", "*", "/*")):
+            continue
+        if re.search(r"\b(?:MD5|SHA1)_(?:Init|Update|Final)\s*\(|\b(?:EVP_md5|EVP_sha1)\s*\(", line):
+            findings.append(_finding(file, index, "c", "weak_crypto", source))
+        if re.search(r"\bstrcmp\s*\(\s*\w*(?:pass|pwd)\w*\s*,\s*\"[^\"]+\"\s*\)", line, re.I):
+            findings.append(_finding(file, index, "c", "weak_authentication", source))
+    for _, opening, _, block in _blocks(source, r"(\bwhile\s*\(\s*(?:1|true)\s*\)|\bfor\s*\(\s*;\s*;\s*\))\s*\{"):
+        if not re.search(r"\b(?:break|return|goto)\b", block):
+            findings.append(_finding(file, _line(source, opening), "c", "resource_exhaustion", source))
     return findings
 
 

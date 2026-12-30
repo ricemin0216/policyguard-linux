@@ -140,6 +140,21 @@ VULN_STRATEGY_MAP: dict[str, list[str]] = {
         "rasp_hook",
         "rate_limit",
     ],
+    "weak_authentication": [
+        "block_ip",
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit",
+    ],
+    "weak_crypto": ["block_ip", "block_uri", "rasp_hook", "rate_limit"],
+    "resource_exhaustion": [
+        "block_ip",
+        "block_uri",
+        "param_validate",
+        "rasp_hook",
+        "rate_limit",
+    ],
     "default": [
         "block_ip",
         "block_uri",
@@ -170,6 +185,9 @@ RASP_HOOK_MAP: dict[str, str] = {
     "business_logic": "business_logic",
     "race_condition": "race_condition",
     "redos": "regex_dos",
+    "weak_authentication": "weak_authentication",
+    "weak_crypto": "weak_crypto",
+    "resource_exhaustion": "resource_exhaustion",
 }
 
 STRATEGY_PRIORITY: dict[str, int] = {

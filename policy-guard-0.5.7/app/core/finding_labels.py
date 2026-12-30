@@ -15,6 +15,8 @@ VULNERABILITY_NAMES = {
     'postmessage_origin': 'postMessage来源校验缺失', 'insecure_tls': '不安全TLS配置',
     'business_logic': '业务逻辑漏洞', 'race_condition': '竞态条件',
     'redos': '正则表达式拒绝服务',
+    'weak_authentication': '弱认证与会话校验', 'weak_crypto': '弱密码学算法',
+    'resource_exhaustion': '资源耗尽与异常恢复',
 }
 SEVERITY_NAMES = {
     'critical': '严重', '严重': '严重', '致命': '严重', '危急': '严重',

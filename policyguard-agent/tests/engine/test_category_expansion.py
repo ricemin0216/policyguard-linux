@@ -75,7 +75,7 @@ def _record(vuln_type: str, query: dict[str, str] | None = None) -> VulnRecord:
 
 def test_newly_mapped_types_have_strategy_lists_and_rasp_hooks():
     mapped = set(VULN_STRATEGY_MAP) - {"default"}
-    assert len(mapped) == 29
+    assert len(mapped) == 32
     assert set(NEW_STRATEGIES) <= mapped
     for vuln_type, strategies in NEW_STRATEGIES.items():
         assert VULN_STRATEGY_MAP[vuln_type] == strategies

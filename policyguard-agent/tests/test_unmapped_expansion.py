@@ -12,6 +12,7 @@ NEW_TYPES = [
     "integer_overflow", "use_after_free", "session_fixation", "sensitive_data_exposure",
     "weak_randomness", "postmessage_origin", "insecure_tls", "business_logic",
     "race_condition", "redos",
+    "weak_authentication", "weak_crypto", "resource_exhaustion",
 ]
 
 
@@ -54,6 +55,23 @@ def test_engine_mode_integer_overflow_and_redos_use_feature_driven_rules():
         "block_ip", "block_uri", "param_validate", "rasp_hook", "rate_limit",
     ]
     assert "regex_dos" in redos["policy"]["rules"][3]["note"]
+
+
+def test_engine_mode_auth_crypto_resource_use_feature_driven_rules():
+    cases = {
+        ("weak_authentication", "password=admin"): {
+            "block_ip", "block_uri", "param_validate", "rasp_hook", "rate_limit"},
+        ("weak_crypto", "md5(password)"): {"block_ip", "block_uri", "rasp_hook", "rate_limit"},
+        ("resource_exhaustion", "sleep(9999)"): {
+            "block_ip", "block_uri", "param_validate", "rasp_hook", "rate_limit"},
+    }
+    for (vuln_type, payload), expected in cases.items():
+        result = analyze_policy({"kind": "vulnerability", "vuln": _vuln(vuln_type, {"q": payload})})
+        assert {rule["type"] for rule in result["policy"]["rules"]} == expected, vuln_type
+        assert "rasp_hook" in expected
+        if "param_validate" in expected:
+            param = next(rule for rule in result["policy"]["rules"] if rule["type"] == "param_validate")
+            assert param["conditions"][0]["field"] == "param:q"
 
 
 def test_engine_mode_still_rejects_unknown_types():
