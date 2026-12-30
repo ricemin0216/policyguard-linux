@@ -21,6 +21,9 @@ demo_run/
 *.sqlite
 *.sqlite3
 
+# Local semgrep-core runtime copy for the 0.5.7 system scanner (Windows deploy)
+policy-guard-0.5.7/scanner/
+
 # deploy/linux runtime artifacts and secrets
 **/deploy/linux/.env
 **/deploy/linux/certs/
