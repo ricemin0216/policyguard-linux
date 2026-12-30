@@ -33,12 +33,14 @@
 
 ### 核心算法委托给智能体（可选，保留系统后端与前端）
 
-系统后端接口与前端页面保持不变，可通过环境变量把**策略生成核心**（`/api/v1/code/*` 修订生成与 `/api/v1/policies/generate`）委托给 Agent 的本地/内网 API `POST /api/v1/analyze/policy`：
+系统后端接口与前端页面保持不变，可通过管理后台或环境变量把**策略生成核心**（`/api/v1/code/*` 修订生成与 `/api/v1/policies/generate`）委托给 Agent 的本地/内网 API `POST /api/v1/analyze/policy`：
 
-- `POLICY_GUARD_CORE_BACKEND=agent`（默认 `builtin`，行为与历史完全一致）与 `POLICY_GUARD_AGENT_URL=http://127.0.0.1:27100`
+- 管理后台 → 核心算法设置（仅管理员）：直接切换内置规则引擎/智能体核心算法、填写 Agent 地址与 Token、选择失败回退策略（builtin/none）和超时并“测试连接”，保存后立即生效、无需重启。设置写入 `<data_dir>/settings/core_algorithm.json`，逐字段优先于环境变量（未保存字段继续读取环境变量与默认值）；Token 仅保存不回显，支持勾选清除。管理接口：`GET/PUT /api/v1/admin/core-backend`、`POST /api/v1/admin/core-backend/test`。Agent 侧需先运行 `pg-agent serve --engine local --port 27100`。
+- 环境变量方式仍兼容：`POLICY_GUARD_CORE_BACKEND=agent`（默认 `builtin`，行为与历史完全一致）与 `POLICY_GUARD_AGENT_URL=http://127.0.0.1:27100`
 - 可选 `POLICY_GUARD_AGENT_TOKEN`（对应 Agent `--api-token`）、`POLICY_GUARD_AGENT_ANALYZE_PATH`（默认 `/api/v1/analyze/policy`）、`POLICY_GUARD_AGENT_TIMEOUT_SECONDS`（默认 60）、`POLICY_GUARD_AGENT_FALLBACK=builtin|none`（默认 `builtin`）
 - 系统仍负责参数校验、身份/作用域/TTL 强制对齐、完整性与冲突校验、四类渲染、打包、报告、审批门与全部页面路由；Agent 返回的策略只采用 `rules`（`strategy_analysis` 记录 `mode/model/rounds/agreement/explanation` 等，回退时 `used:false`）。
 - Agent 侧每轮先从 0.5.7 引擎基线出发，可选调用本地 Ollama/内网 OpenAI 兼容 LLM（`PG_AGENT_LLM_*`、`PG_AGENT_ANALYSIS_MODE=auto|engine|llm`、`PG_AGENT_ANALYSIS_ROUNDS=1..5`），多轮按规则指纹多数表决，未通过校验或任何失败回退基线。前端（`app/static/app.js`、`index.html`、`app.css`）在发现列表、结果页汇总（`#engine-summary`）、逐条交付行与策略详情卡片展示“智能体 · LLM 提案/LLM 解释/规则基线/回退基线”“智能体回退 · 内置”“内置规则引擎”徽标及 `strategy_analysis`（分析模式、策略来源、模型、多轮结果、回退原因/错误、逐轮问题、策略解释）；页面结构与接口契约不变。v0.26.0 起服务端 `patch_reports.markdown_report` 与 `code_workflow.protection_history`（与 vendored 副本同步）写入 `strategy_analysis`：`防护报告.md`（单条/批次/修订/ZIP/集成任务）追加“策略分析”段，`revisions` API 的 `records` 与历史表“分析来源”列展示分析记录；无该字段的内置结果输出不变。v0.29.0 起 agent 模式（或 `POLICY_GUARD_SOURCE_CONTEXT=on`）为扫描/集成 finding 附加有界 `source_context`（命中行前后各 3 行、单行 ≤240 字、总计 ≤1200 字，带行号），随分析请求发送并持久化在扫描记录供手动重新生成使用；默认 builtin 不保留源码上下文。v0.44.0 起网页端在结果页与历史表展示智能体思考过程轨迹（Harness 编排步骤 + 智能体推理节选，折叠显示）与“可视化防护报告（PPT 风格·可打印为 PDF）”区块（iframe 预览、下载 HTML、打印/导出 PDF；`GET /api/v1/code/projects/{project_id}/revisions/{revision}/visual-report` 与单条 finding 端点），防护报告与 ZIP 同步含“思考过程”段与 `防护报告.html`；详见 `../policyguard-agent/docs/系统智能体核心算法对接.md`。
+- 管理后台核心算法设置（2026-12-30）：新增仅管理员可用的 `GET/PUT /api/v1/admin/core-backend` 与 `POST /api/v1/admin/core-backend/test`、`<data_dir>/settings/core_algorithm.json` 运行时配置（逐字段覆盖环境变量、Token 不回显/可清除、保存后立即生效无需重启）及「核心算法设置」面板；`tests/test_core_settings.py` 5 项；本机完整 pytest 213 passed/46 skipped/1 warning。
 
 演示代码位于 `samples/code-upload-demo.zip`，同时上传 `samples/code-upload-demo说明.md`。
 
