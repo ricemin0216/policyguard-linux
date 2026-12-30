@@ -3,7 +3,8 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $targets = @(
     @{ Name = "gateway.pid"; Pattern = "policyguard_agent\.gateway" },
-    @{ Name = "policyguard.pid"; Pattern = "uvicorn.*app\.main:app" }
+    @{ Name = "policyguard.pid"; Pattern = "uvicorn.*app\.main:app" },
+    @{ Name = "agent-api.pid"; Pattern = "policyguard_agent\.cli" }
 )
 
 foreach ($target in $targets) {

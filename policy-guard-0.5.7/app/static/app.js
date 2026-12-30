@@ -59,7 +59,7 @@
   function engineInfo(item) {
     const analysis = item && item.strategy_analysis;
     if (!analysis || typeof analysis !== "object") {
-      return { key: "builtin", label: "内置规则引擎", title: "本次未使用智能体核心算法（POLICY_GUARD_CORE_BACKEND=builtin）" };
+      return { key: "builtin", label: "内置规则引擎", title: "本次未使用智能体核心算法（核心算法后端为内置规则引擎）" };
     }
     const error = analysis.error && typeof analysis.error === "object" ? analysis.error : {};
     if (analysis.used === false) {
@@ -203,7 +203,7 @@
     if (counts.builtin) parts.push(`内置规则引擎 ${counts.builtin} 项`);
     const note = parts.length
       ? `策略来源：${parts.join("，")}。`
-      : "策略来源：内置规则引擎；未配置 POLICY_GUARD_CORE_BACKEND=agent 时不启用智能体核心算法。";
+      : "策略来源：内置规则引擎；可在管理后台 → 核心算法设置中开启智能体核心算法。";
     container.append(row, element("p", "engine-summary-note", note));
     container.hidden = false;
   }

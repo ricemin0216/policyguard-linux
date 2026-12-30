@@ -4,6 +4,8 @@
   const $ = (id) => document.getElementById(id);
   let csrfToken = "";
   let currentUsername = "";
+  let currentCoreSettings = null;
+  const CORE_SOURCE_LABELS = { settings: "管理后台设置", env: "环境变量", default: "默认" };
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -144,6 +146,57 @@
     return row;
   }
 
+  function coreSource(field) {
+    const sources = (currentCoreSettings && currentCoreSettings.sources) || {};
+    return CORE_SOURCE_LABELS[sources[field]] || "默认";
+  }
+
+  function renderCoreSettings(data) {
+    currentCoreSettings = data;
+    $("core-backend").value = data.backend;
+    $("core-agent-url").value = data.agent_url || "";
+    $("core-fallback").value = data.fallback;
+    $("core-timeout").value = data.timeout_seconds;
+    $("core-agent-token").value = "";
+    $("core-agent-token").placeholder = data.agent_token_configured ? "已配置（留空保持不变）" : "未配置";
+    $("core-clear-token").checked = false;
+    $("core-clear-token").disabled = !data.agent_token_configured;
+    const badge = $("core-backend-badge");
+    if (data.backend === "agent") {
+      badge.className = `engine-badge ${data.ready ? "agent" : "fallback"}`;
+      badge.textContent = data.ready ? "智能体核心算法" : "智能体（待配置地址）";
+    } else {
+      badge.className = "engine-badge builtin";
+      badge.textContent = "内置规则引擎";
+    }
+    const parts = [
+      `当前生效：${data.backend === "agent" ? "智能体核心算法" : "内置规则引擎"}`,
+      `Agent 地址：${data.agent_url || "未配置"}`,
+      `Token：${data.agent_token_configured ? "已配置" : "未配置"}`,
+      `失败处理：${data.fallback === "none" ? "直接报错" : "回退内置规则引擎"}`,
+      `来源：后端 ${coreSource("backend")} · 地址 ${coreSource("agent_url")} · 回退 ${coreSource("fallback")}`,
+    ];
+    $("core-settings-meta").textContent = parts.join("；");
+  }
+
+  async function loadCoreSettings() {
+    renderCoreSettings(await request("/api/v1/admin/core-backend"));
+  }
+
+  function coreSettingsPayload() {
+    const payload = {
+      backend: $("core-backend").value,
+      agent_url: $("core-agent-url").value.trim(),
+      agent_analyze_path: (currentCoreSettings && currentCoreSettings.agent_analyze_path) || "/api/v1/analyze/policy",
+      fallback: $("core-fallback").value,
+      timeout_seconds: Number($("core-timeout").value) || 60,
+    };
+    const token = $("core-agent-token").value.trim();
+    if ($("core-clear-token").checked) payload.clear_agent_token = true;
+    else if (token) payload.agent_token = token;
+    return payload;
+  }
+
   async function loadUsers() {
     const users = await request("/api/v1/admin/users");
     $("users-body").replaceChildren(...users.map(userRow));
@@ -152,7 +205,7 @@
   async function refresh() {
     showStatus("");
     try {
-      await Promise.all([loadOverview(), loadUsers()]);
+      await Promise.all([loadOverview(), loadUsers(), loadCoreSettings()]);
     } catch (error) {
       showStatus(`后台数据读取失败：${error.message}`, "error");
     }
@@ -172,6 +225,41 @@
       $("create-user-form").reset();
       showStatus(`用户 ${username} 已创建。`, "success");
       await Promise.all([loadUsers(), loadOverview()]);
+    }).finally(() => { button.disabled = false; });
+  });
+
+  $("core-settings-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const button = $("core-save-button");
+    button.disabled = true;
+    perform(async () => {
+      const data = await request("/api/v1/admin/core-backend", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(coreSettingsPayload()),
+      });
+      renderCoreSettings(data);
+      showStatus(data.backend === "agent"
+        ? "核心算法设置已保存：已启用智能体核心算法，立即生效。"
+        : "核心算法设置已保存：当前使用内置规则引擎，立即生效。", "success");
+    }).finally(() => { button.disabled = false; });
+  });
+
+  $("core-test-button").addEventListener("click", () => {
+    const button = $("core-test-button");
+    button.disabled = true;
+    perform(async () => {
+      const data = await request("/api/v1/admin/core-backend/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(coreSettingsPayload()),
+      });
+      if (!data.ok) {
+        showStatus(`连接失败（${data.code || "ERROR"}）：${data.message || "Agent 服务不可用"}`, "error");
+        return;
+      }
+      const extras = [data.engine ? `引擎 ${data.engine}` : "", data.strategy_types !== undefined ? `策略类型 ${data.strategy_types} 项` : ""].filter(Boolean);
+      showStatus(`连接成功：${data.service}${extras.length ? ` · ${extras.join(" · ")}` : ""}`, "success");
     }).finally(() => { button.disabled = false; });
   });
 

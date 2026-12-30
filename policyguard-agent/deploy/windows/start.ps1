@@ -25,8 +25,15 @@ $timeout = $envMap["POLICY_GUARD_TASK_TIMEOUT_SECONDS"]
 $agentRoot = Resolve-Path (Join-Path $root "..\..")
 $monitor = Resolve-Path (Join-Path (Split-Path $agentRoot -Parent) "monitor")
 $pgPython = Join-Path $monitor ".venv\Scripts\python.exe"
+$pgApp = Join-Path (Split-Path $agentRoot -Parent) "policyguard-linux\policy-guard-0.5.7"
+if (-not (Test-Path (Join-Path $pgApp "app\main.py"))) { $pgApp = $monitor }
+$pgApp = Resolve-Path $pgApp
 if (-not (Test-Path $pgPython)) { throw "PolicyGuard venv python not found: $pgPython" }
 $agentPython = if ($env:PG_AGENT_PYTHON) { $env:PG_AGENT_PYTHON } else { "python" }
+$agentRepo = Join-Path (Split-Path $agentRoot -Parent) "policyguard-linux\policyguard-agent"
+$agentServePython = if ($env:PG_AGENT_SERVE_PYTHON) { $env:PG_AGENT_SERVE_PYTHON } else { Join-Path $agentRepo ".venv\Scripts\python.exe" }
+$agentCorePort = 27100
+if ($envMap["PG_AGENT_CORE_PORT"]) { $agentCorePort = [int]$envMap["PG_AGENT_CORE_PORT"] }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $root "run") | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $root "logs") | Out-Null
@@ -59,6 +66,18 @@ function Test-Running($pidFile, $pattern) {
 
 $pgPid = Join-Path $root "run\policyguard.pid"
 $gwPid = Join-Path $root "run\gateway.pid"
+$agentApiPid = Join-Path $root "run\agent-api.pid"
+
+if (-not (Test-Running $agentApiPid "policyguard_agent\.cli")) {
+    if (-not (Test-Path $agentServePython)) { throw "Agent venv python not found: $agentServePython" }
+    $a = Start-Process -FilePath $agentServePython `
+        -ArgumentList @("-m", "policyguard_agent.cli", "serve", "--engine", "local", "--host", "127.0.0.1", "--port", "$agentCorePort") `
+        -WorkingDirectory $agentRepo -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $root "logs\agent-api.out.log") `
+        -RedirectStandardError (Join-Path $root "logs\agent-api.err.log")
+    Set-Content $agentApiPid $a.Id
+    Write-Host "Agent core API started: http://127.0.0.1:$agentCorePort (pid $($a.Id))"
+}
 
 if (-not (Test-Running $pgPid "uvicorn.*app\.main:app")) {
     $env:POLICY_GUARD_DATA_DIR = $dataDir
@@ -66,7 +85,7 @@ if (-not (Test-Running $pgPid "uvicorn.*app\.main:app")) {
     $env:POLICY_GUARD_TASK_TIMEOUT_SECONDS = $timeout
     $p = Start-Process -FilePath $pgPython `
         -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "$httpPort", "--log-level", "warning") `
-        -WorkingDirectory $monitor -WindowStyle Hidden -PassThru `
+        -WorkingDirectory $pgApp -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $root "logs\policyguard.out.log") `
         -RedirectStandardError (Join-Path $root "logs\policyguard.err.log")
     Set-Content $pgPid $p.Id

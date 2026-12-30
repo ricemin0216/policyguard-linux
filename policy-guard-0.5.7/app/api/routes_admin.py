@@ -1,7 +1,10 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.api.routes_auth import require_admin
+from app.core import agent_core
 from app.core.auth import create_user, delete_user, list_users, update_user
 from app.core.code_workflow import data_dir
 
@@ -18,6 +21,16 @@ class UserChanges(BaseModel):
     role: str | None = None
     enabled: bool | None = None
     password: str | None = Field(default=None, min_length=12, max_length=128)
+
+
+class CoreBackendSettings(BaseModel):
+    backend: Literal["builtin", "agent"]
+    agent_url: str | None = None
+    agent_token: str | None = None
+    clear_agent_token: bool = False
+    agent_analyze_path: str | None = None
+    fallback: Literal["builtin", "none"] = "builtin"
+    timeout_seconds: float = Field(default=60, ge=1, le=600)
 
 
 @router.get("/overview")
@@ -80,3 +93,43 @@ def remove_user(username: str, current: dict = Depends(require_admin)) -> dict:
         raise HTTPException(404, "用户不存在") from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/core-backend")
+def core_backend() -> dict:
+    return agent_core.describe_settings()
+
+
+@router.put("/core-backend")
+def update_core_backend(body: CoreBackendSettings) -> dict:
+    if body.clear_agent_token and body.agent_token:
+        raise HTTPException(422, "不能同时填写新 Token 并勾选清除 Token")
+    try:
+        return agent_core.save_settings(
+            backend=body.backend,
+            agent_url=body.agent_url,
+            agent_token=body.agent_token,
+            clear_agent_token=body.clear_agent_token,
+            agent_analyze_path=body.agent_analyze_path,
+            fallback=body.fallback,
+            timeout_seconds=body.timeout_seconds,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.post("/core-backend/test")
+def test_core_backend(body: CoreBackendSettings) -> dict:
+    if body.clear_agent_token and body.agent_token:
+        raise HTTPException(422, "不能同时填写新 Token 并勾选清除 Token")
+    try:
+        return agent_core.probe_agent(
+            agent_url=body.agent_url,
+            agent_token=body.agent_token,
+            clear_agent_token=body.clear_agent_token,
+            timeout_seconds=body.timeout_seconds,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except agent_core.AgentCoreError as exc:
+        return {"ok": False, "code": exc.code, "message": exc.message}

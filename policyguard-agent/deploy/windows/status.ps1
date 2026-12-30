@@ -13,7 +13,8 @@ $httpsPort = $envMap["PG_HTTPS_PORT"]
 
 $targets = @(
     @{ Name = "policyguard.pid"; Pattern = "uvicorn.*app\.main:app" },
-    @{ Name = "gateway.pid"; Pattern = "policyguard_agent\.gateway" }
+    @{ Name = "gateway.pid"; Pattern = "policyguard_agent\.gateway" },
+    @{ Name = "agent-api.pid"; Pattern = "policyguard_agent\.cli" }
 )
 $allValid = $true
 foreach ($target in $targets) {

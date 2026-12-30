@@ -30,6 +30,26 @@
       <article><strong id="stat-projects">—</strong><span>项目数量</span></article>
       <article><strong id="stat-revisions">—</strong><span>防护版本</span></article>
     </section>
+    <section class="panel algorithm-panel" aria-label="核心算法设置">
+      <div class="section-heading">
+        <div><p class="step-label">CORE ALGORITHM</p><h2>核心算法设置</h2></div>
+        <span id="core-backend-badge" class="engine-badge builtin">内置规则引擎</span>
+      </div>
+      <p class="section-copy">策略生成默认使用内置规则引擎；开启智能体核心算法后，策略生成将委托给 PolicyGuard Agent 的 <code>/api/v1/analyze/policy</code>，校验、渲染、打包与审批仍在本系统完成。保存后立即生效，无需重启。</p>
+      <form id="core-settings-form" class="core-settings-form">
+        <div class="field"><label for="core-backend">核心算法后端</label><select id="core-backend"><option value="builtin">内置规则引擎</option><option value="agent">智能体核心算法（Agent）</option></select></div>
+        <div class="field"><label for="core-agent-url">Agent 服务地址</label><input id="core-agent-url" type="url" placeholder="http://127.0.0.1:27100" autocomplete="off"><small>本机 <code>pg-agent serve</code> 默认地址为 http://127.0.0.1:27100。</small></div>
+        <div class="field"><label for="core-agent-token">Agent Token（可选）</label><input id="core-agent-token" type="password" placeholder="未配置" autocomplete="new-password"><small>对应 Agent 的 --api-token / PG_AGENT_SERVE_TOKEN；留空保持不变，不会回显已保存的值。</small></div>
+        <div class="field"><label for="core-fallback">智能体不可用时</label><select id="core-fallback"><option value="builtin">回退内置规则引擎</option><option value="none">不回退（直接报错）</option></select></div>
+        <div class="field"><label for="core-timeout">超时（秒）</label><input id="core-timeout" type="number" min="1" max="600" step="1" value="60"></div>
+        <label class="core-check core-settings-wide"><input id="core-clear-token" type="checkbox"> 清除已保存/环境中的 Token</label>
+        <div class="core-settings-actions">
+          <button id="core-save-button" class="button primary" type="submit">保存核心算法设置</button>
+          <button id="core-test-button" class="button secondary" type="button">测试连接</button>
+        </div>
+        <p id="core-settings-meta" class="core-settings-meta">正在读取…</p>
+      </form>
+    </section>
     <div class="admin-grid">
       <section class="panel">
         <div class="section-heading"><div><p class="step-label">USER MANAGEMENT</p><h2>用户管理</h2></div></div>
