@@ -40,15 +40,15 @@ PolicyGuard 0.5.7（内网 Linux/ARM，反向代理加 TLS/Token/IP 白名单）
 ## 快速开始
 
 ```bash
-cd D:\monitor\policyguard-agent
+cd D:\monitor\policyguard-linux\policyguard-agent
 python -m pip install -e .
 
 # 1) 离线自检：本地 stub + 完整流程，不需要真实 PolicyGuard
 pg-agent demo
 
-# 2) 对真实 PolicyGuard 跑一批缺陷
+# 2) 对真实 PolicyGuard 跑一批缺陷（显式 remote；默认已改为本地引擎）
 pg-agent run ^
-  --base-url http://<policyguard-host>:27080 ^
+  --engine remote --base-url http://<policyguard-host>:27080 ^
   --project-id my-project ^
   --source examples\demo_project\source.zip ^
   --defects examples\demo_project\defects_real.json ^
@@ -97,12 +97,13 @@ Agent 已内置 PolicyGuard 0.5.7 引擎（`policyguard_engine/`，从系统 `ap
 .venv/bin/pg-agent validate --policy policy.json --json          # 策略完整性/冲突校验（未通过退出码 1）
 .venv/bin/pg-agent render --policy policy.json --target modsecurity   # 渲染单一产品配置
 .venv/bin/pg-agent export-docx --vuln policyguard_engine/assets/samples/vulns/sql_injection_query.json --out report.docx --targets all   # 策略与校验 Word 报告
-.venv/bin/pg-agent serve --port 27100          # 本地 HTTP API（127.0.0.1）
-PG_AGENT_ENGINE=local .venv/bin/pg-agent mcp   # MCP stdio，本地引擎
+.venv/bin/pg-agent serve --port 27100          # 本地 HTTP API（127.0.0.1，默认 local）
+.venv/bin/pg-agent mcp                         # MCP stdio，默认本地引擎（v0.50.0 起无需 PG_AGENT_ENGINE=local）
 ```
 
 引擎数据（源码快照、任务、`bindings.json`）默认在当前目录 `pg_agent_engine/`，`--engine-data` / `PG_AGENT_ENGINE_DATA` 可改。
-`remote`（默认）仍通过五个对接接口调用 PolicyGuard 服务。接口、环境变量、离线包与验证记录见
+**默认引擎为 `local`（v0.50.0 起）**：`pg-agent` 所有命令不传 `--engine` 时均使用进程内本地引擎，不会调用原 PolicyGuard 服务；
+仅在显式 `--engine remote`（或 `PG_AGENT_ENGINE=remote`）时才通过五个对接接口调用 PolicyGuard 服务。接口、环境变量、离线包与验证记录见
 [docs/本地引擎与离线部署.md](docs/本地引擎与离线部署.md)。
 
 ### 系统核心算法对接（系统保留前后端，策略生成委托 Agent）
@@ -161,7 +162,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg-agent export-docx --vuln <json> [--out FILE] [--targets all\|abstract,modsecurity,openrasp,apisix] [--existing-rules FILE] [--json]` | 由已确认漏洞生成策略与校验结果并导出 Word（docx）报告（对应 `/api/v1/policies/export`）；`--targets` 默认 `abstract`，`all` 展开四类；默认写到当前目录 `exports/` 下 |
 | `pg-agent demo` | 离线自检 |
 
-常用参数：`--engine local|remote`、`--engine-data DIR`、`--workers`、`--task-timeout`、`--poll-initial/--poll-max`、`--retries`、
+常用参数：`--engine local|remote`（默认 `local`）、`--engine-data DIR`、`--workers`、`--task-timeout`、`--poll-initial/--poll-max`、`--retries`、
 `--approval strict|report`、`--no-reuse`、`--json`。全部可用 `PG_AGENT_*` 环境变量配置，见 `policyguard_agent/config.py`。
 
 **固定配置（v0.36.0）**：可把 LLM/代理等配置写入 `~/.config/policyguard/agent.env`（Linux/macOS；或 `$XDG_CONFIG_HOME/policyguard/agent.env`；Windows `%APPDATA%\PolicyGuard\agent.env`），或用 `PG_AGENT_ENV_FILE` 指定路径；`pg-agent` 所有命令启动时自动加载（不覆盖已有进程环境变量；含 Key 时请 `chmod 600`）。模板见 `examples/agent.env.example`，包含 `PG_AGENT_LLM_BASE_URL`/`PG_AGENT_LLM_MODEL`/`PG_AGENT_LLM_API_KEY`/`PG_AGENT_ANALYSIS_MODE/ROUNDS`/`NO_PROXY`/可选 `HTTPS_PROXY`。
@@ -354,6 +355,7 @@ Agent 侧新增 `--instance-id`/`PG_AGENT_INSTANCE_ID`（`/healthz.instanceId`�
 
 ## 已验证
 
+- 2026-12-30 默认引擎改为本地引擎（v0.50.0）：`AgentConfig.engine` 与 `AgentConfig.from_env()`（`PG_AGENT_ENGINE` 未设置时）默认值 `remote`→`local`，`health/doctor/run/resume/mcp/serve/dsh/serve` 等全部 CLI 命令与 MCP 工具默认使用进程内 0.5.7 引擎，不再调用原 PolicyGuard 服务；显式 `--engine remote` 或 `PG_AGENT_ENGINE=remote` 仍可切回远程。`serve` 原先的“默认 local”特判已由配置默认值统一。`pg-agent demo` 仍指向本地 stub（显式 `engine="remote"`，不涉及原系统）。测试：新增 `tests/test_config.py` 默认/覆盖 2 项、`tests/test_local_engine.py` 默认 CLI `health/run` 1 项，契约测试补默认 `LocalEngineClient` 断言；12 个依赖旧默认的 remote 用例显式标注 `engine="remote"`/`--engine remote`；Agent pytest 511 passed/3 skipped（`test_walk_prunes_excluded_dirs_and_skips_symlinks` 仍仅 Windows 无符号链接特权失败，属环境限制）、mypy strict 0 错误、漂移检查通过（40 文件/53 已登记/0 未登记/244 样本一致）；`verify-llm --rounds 1` 使用 `deepseek-flash`（`%APPDATA%\PolicyGuard\agent.env`）通过
 - 2026-12-30 弱认证/弱密码学/资源耗尽映射与六语言类别语义扩大（v0.49.0）：`registry.py` 的 `VULN_STRATEGY_MAP` 29→32 类，新增 `weak_authentication`（`block_ip`/`block_uri`/`param_validate`/`rasp_hook`/`rate_limit`）、`weak_crypto`（`block_ip`/`block_uri`/`rasp_hook`/`rate_limit`）、`resource_exhaustion`（`block_ip`/`block_uri`/`param_validate`/`rasp_hook`/`rate_limit`），`RASP_HOOK_MAP` +3 同名钩子；`extractor.py` 新增 3 条 `ATTACK_PATTERNS`（`weak_authentication` `password=admin`/`username=admin`/`default credentials`、`weak_crypto` `md5`/`sha1`/`des`/`rc4`/`ecb`、`resource_exhaustion` `sleep(≥3 位正整数)`/`while(true)`/`repeat(≥5 位数)`/`zip bomb`，`password=Str0ng!Pass`/`sha256(...)`/`sleep(10)` 不命中）；`defect_adapter.py` 的 `CWE_TYPES` 35→143（+108：weak_authentication 18 项、weak_crypto 13 项、resource_exhaustion 17 项、weak_randomness +2、sensitive_data_exposure +23、unauthorized_access +15、path_traversal +5、integer_overflow +5、rce/xss/business_logic/race_condition 若干；CWE-125/787/457/119/444/843/369 等仍保持无映射）；`upload_contract.py` 新增 16 条中英文 `DESCRIPTION_ALIASES`，`finding_labels.py`/`visual_report.py` 新增中文名（弱认证与会话校验/弱密码学算法/资源耗尽与异常恢复，系统 `policy-guard-0.5.7/app/` 副本同步，漂移 0）；`category_analysis.py` 的 `CWES`/`MESSAGES` 新增 3 类（CWE-287/CWE-327/CWE-400），六语言类别语义新增：Python `password == "字面量"`、`hashlib.md5/sha1`/`hashlib.new("md5"/"sha1")`、无 `break/return/raise` 的 `while True`、`range(request…/request 派生变量)` 循环；JavaScript `password === "字面量"`、`createHash("md5"/"sha1")`/`createCipher(iv)("des"/"des3"/"rc4"/"bf")`、`while(true)`/`for(;;)` 无跳出、`for(… < req.query/body/params…)`；Java `password.equals("字面量")`、`MessageDigest.getInstance("MD5"/"SHA-1")`/`Cipher.getInstance("DES"/…/"Blowfish")`、`while(true)`/`for(;;)` 无跳出；Go `password == "字面量"`、`md5.New/Sum`/`sha1.New/Sum`、`for {` 无 `break/return`；PHP `$password === "字面量"`、`md5(`/`sha1(`、`while(true)` 无 `break/return/exit/die`；C `strcmp(*pass*/*pwd*, "字面量")`、`MD5/SHA1_Init/Update/Final`/`EVP_md5/EVP_sha1`、`while(1)`/`for(;;)` 无 `break/return/goto`（安全对照 `hmac.compare_digest`/`bcrypt.compareSync`/`constantTimeEquals`/`subtle.ConstantTimeCompare`/`password_verify`/`constant_time_compare`、`sha256`/`SHA-256` 哈希、含 `break` 的无限循环、常量边界循环 0 误报）；漏洞数据集 2250 条 CWE 映射覆盖率 991→1971（44.0%→87.6%）；新增 `tests/engine/test_auth_crypto_resource.py` 7 项 + `tests/test_unmapped_expansion.py` 4 项（10+3 类 engine 模式可分析、3 类特性驱动 5/4/5 条规则与 `param:q`/钩子、`buffer_overflow` 仍 `UNSUPPORTED_VULNERABILITY`），Agent pytest 508 passed/3 skipped（`test_walk_prunes_excluded_dirs_and_skips_symlinks` 仍仅 Windows 无符号链接特权失败，属环境限制）、mypy strict 85 文件 0 错误、漂移检查通过（40 文件/53 已登记/0 未登记/244 样本一致）、系统 0.5.7 208 passed/46 skipped/1 warning；版本 0.49.0
 - 2026-12-30 无映射漏洞类型补全映射与可检测范围扩大（v0.48.0）：此前 10 类无映射漏洞（`integer_overflow`/`use_after_free`/`session_fixation`/`sensitive_data_exposure`/`weak_randomness`/`postmessage_origin`/`insecure_tls`/`business_logic`/`race_condition`/`redos`）全部补全策略映射——`registry.py` 的 `VULN_STRATEGY_MAP` 19→29 类（`integer_overflow`/`business_logic`/`redos` 生成 `param_validate`，全部含 `block_ip`/`block_uri`/`rasp_hook`/`rate_limit`），`RASP_HOOK_MAP` +10（`sensitive_data_exposure→sensitive_data_leak`、`insecure_tls→tls_verification`、`redos→regex_dos` 等）；`extractor.py` 新增 5 条 `ATTACK_PATTERNS`（`integer_overflow` 2147483647/0x7fffffff、`session_fixation` `JSESSIONID=`、`sensitive_data_exposure` `password=`、`insecure_tls` `verify=false`、`redos` 嵌套量词 `(a+)+`，简单量词 `a+1` 不命中）；`defect_adapter.py` 的 `CWE_TYPES` +15（CWE-190/191→integer_overflow、416→use_after_free、384→session_fixation、532→sensitive_data_exposure、338/330→weak_randomness、346→postmessage_origin、295/297→insecure_tls、840/841→business_logic、367/362→race_condition、1333→redos；`buffer_overflow`（CWE-125/787/457/119）仍保持无映射）；`upload_contract.py` 新增 10 类中英文 `DESCRIPTION_ALIASES`，`finding_labels.py`/`visual_report.py` 新增对应中文名称（系统 `policy-guard-0.5.7/app/` 副本同步，漂移 0）；类别语义 `category_analysis.py` 扩语言检测——Python 敏感命名函数内 `random.*` 弱随机数与 `os.path.exists`→`open(w/a/x/+)`/`os.remove/rename` TOCTOU 竞态，JavaScript/Java `console`/`log` 敏感字段日志泄露与 `RegExp(req…)`/`Pattern.compile(request.getParameter…)` ReDoS，Java 敏感命名方法 `new Random()`/`Math.random()` 弱随机数，Go `log.Printf`/PHP `error_log` 拼接口令/令牌日志泄露（安全对照 `secrets.token_hex`/`ThreadLocalRandom`/静态正则/`log("token ok")` 不误报）；`assets/rules/extension.yml` 追加 6 条配置/搜索规则（Python/Java 关闭 CSRF 防护、Python/Java/JavaScript/PHP 关闭点击劫持防护，`severity: ERROR`、CWE-352/CWE-1021），扩展规则共 34 条=28 污点+6 配置，29 类映射漏洞全部具备检测覆盖（`PG_AGENT_EXTENSION_RULES=0` 仍可关闭扩展）；`pg-agent verify-llm` 无映射演示用例随映射调整切换为 `unmapped_buffer_overflow`（`buffer_overflow`）；漏洞数据集 2250 条样本 CWE 映射覆盖率 628→991（44.0%）；新增 `tests/engine/test_category_expansion.py` 7 项（策略/钩子、CWE 映射与 `buffer_overflow` 拒绝、别名/中文名/`validate_description`、攻击特征与特性驱动策略、ReDoS 负例、5 语言类别语义命中与安全对照 0 误报）+ `tests/test_unmapped_expansion.py` 3 项（10 类 engine 模式可分析、`integer_overflow`/`redos` 5 条规则与 `regex_dos` 钩子、`buffer_overflow` draft finding 仍 `UNSUPPORTED_VULNERABILITY`），`test_scan_rules.py` 扩展为 34 条规则与 8 处 CSRF/点击劫持命中（关闭扩展后 0 命中），acceptance/analysis/compare/tools/verify-llm 等测试同步；Agent pytest 500 passed/3 skipped（另有 1 项 `test_walk_prunes_excluded_dirs_and_skips_symlinks` 仅在 Windows 无符号链接特权环境失败，属环境限制）、mypy strict 85 文件 0 错误、漂移检查通过（40 文件/52 已登记/0 未登记/244 样本一致）、系统 0.5.7 208 passed/46 skipped/1 warning；版本 0.48.0
 - 2026-12-29 扩展规则与扫描准确度/效率优化（v0.47.0）：新增 `policyguard_agent/assets/rules/extension.yml` 28 条 taint 规则（Python/Java/JavaScript·TypeScript/PHP/Go，新增 10 类可检测漏洞 ssti/xxe/deserialization/open_redirect/xpath_injection/ldap_injection/file_upload/nosql_injection/prototype_pollution/crlf_injection，19 类策略映射可检测覆盖 8/19→17/19），`scan_rules.py` 合并基础 40 条与扩展规则，`PG_AGENT_EXTENSION_RULES=0` 可关闭；规则文件 JSON 优先加载；10 条扩展规则与 11 条基础规则在内存中叠加已审核净化函数（`HTMLFilter.filter`/`DOMPurify.sanitize`/`os.path.basename` 等，不改动基础规则资产），`java.file_upload` 仅匹配 `javax.servlet.http.Part.write` 类型化 sink；类别分析单遍掩码花括号配对（忽略字符串/注释中的花括号）、Java 整数溢出忽略字面量操作数；扫描器 Python AST 共享缓存、摘要/类别分析与 semgrep-core 并发、`os.walk` 剪枝排除目录并跳过软链、源码行缓存；310 例固化扫描评估 TP 188/FP 0/FN 0/TN 150（FP 1→0），Tomcat/Arrow 真实源码复测无新增误报（Tomcat 20→12、Arrow 21→9）；新增 `tests/test_scan_rules.py` 12 项 + `tests/engine/test_scanner_optimizations.py` 11 项；Agent pytest 490 passed/3 skipped、mypy strict 85 文件 0 错误、漂移检查通过（40 文件/49 已登记/0 未登记/244 样本一致）；版本 0.47.0

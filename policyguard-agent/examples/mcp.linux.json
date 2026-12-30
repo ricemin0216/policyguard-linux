@@ -2,7 +2,7 @@
   "mcpServers": {
     "policyguard": {
       "command": "/opt/policyguard-agent/.venv/bin/pg-agent",
-      "args": ["mcp"],
+      "args": ["mcp", "--engine", "remote"],
       "env": {
         "PG_AGENT_BASE_URL": "https://policyguard.internal:8443",
         "PG_AGENT_TOKEN": "replace-with-proxy-token",

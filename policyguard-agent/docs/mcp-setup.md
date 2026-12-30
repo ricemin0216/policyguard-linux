@@ -1,13 +1,13 @@
 > 完整使用说明：[PolicyGuard_Agent_使用说明_2026-12-15.md](PolicyGuard_Agent_使用说明_2026-12-15.md)（历史版）；当前接口与部署以本页、[本地引擎与离线部署.md](本地引擎与离线部署.md) 与 [系统智能体核心算法对接.md](系统智能体核心算法对接.md) 为准。
 
-# MCP 接入指南（policyguard-agent 0.42.0）
+# MCP 接入指南（policyguard-agent 0.50.0）
 
-当前版本提供 **21 个 MCP 工具**，支持两种传输：
+当前版本提供 **21 个 MCP 工具**，默认引擎为 `local`（v0.50.0 起，无需显式 `--engine local`，不会调用原 PolicyGuard 服务），支持三种传输：
 
 | 传输 | 启动方式 | 适用场景 |
 | --- | --- | --- |
-| stdio（推荐） | `pg-agent mcp --engine local` | Qoder Desktop / Codex CLI 等本地 harness，离线本地引擎，不需要 PolicyGuard 服务或 Token |
-| 无状态 HTTP | `pg-agent serve --engine local` 后 `POST /mcp`（别名 `/api/v1/mcp`） | 远程/容器/多客户端 harness；JSON-RPC 2.0 单条或批量，支持 JSON 与 SSE 响应 |
+| stdio（推荐） | `pg-agent mcp`（默认 local；`--engine local` 可显式指定） | Qoder Desktop / Codex CLI 等本地 harness，离线本地引擎，不需要 PolicyGuard 服务或 Token |
+| 无状态 HTTP | `pg-agent serve` 后 `POST /mcp`（别名 `/api/v1/mcp`） | 远程/容器/多客户端 harness；JSON-RPC 2.0 单条或批量，支持 JSON 与 SSE 响应 |
 | DSH 调度 | `pg-agent dsh --worker URL ...` + `pg-agent dsh-mcp` | 多 worker 任务队列、负载路由、重试/幂等/取消 |
 
 stdio 与 HTTP 返回契约一致（`initialize`、`ping`、`tools/list`、`tools/call`、`resources/list`、`prompts/list`）。远程系统模式仍可用 `--engine remote --base-url http://<host>:27080`（可选 `PG_AGENT_TOKEN` / `PG_AGENT_VERIFY_TLS=false` 仅自签测试）。
