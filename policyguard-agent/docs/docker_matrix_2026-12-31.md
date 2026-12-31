@@ -86,3 +86,6 @@ PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe labs/docker_matrix/run_matrix.py
   ModSecurity；APISIX 配置（`gateway/apisix.json`）与 OpenRASP 插件尚未做容器内实际执行。
 - 建议后续（第 6 条）把“docker 作为输入 + 自动生成应用脚本放入验证包 + 自动测试”做成独立
   阶段/模块，复用本靶场的应用镜像与探针判定逻辑。
+- 后续进展：第 6 条已落地为 `pg-agent docker-verify`（见 `docker_verify_2026-12-31.md`）；
+  v0.59.0 已补齐 APISIX 容器实跑与 OpenRASP 插件模拟验证并修复 APISIX `uri-blocker`
+  查询串匹配缺陷（见 `products_validation_2026-12-31.md`）。

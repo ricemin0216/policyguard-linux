@@ -39,6 +39,8 @@
 
 **渲染转义修复（v0.56.0 同步）**：`modsecurity._quoted()` 先把正则中 `\"` 归一为 `"` 再转义引号，避免 `\\"` 使 ModSecurity 规则字符串提前结束、整份配置加载失败（Docker 靶场矩阵实测发现，见 `policyguard-agent/docs/docker_matrix_2026-12-31.md`）。
 
+**APISIX 渲染修复与 APISIX/OpenRASP 验证（v0.59.0 同步）**：`renderers/apisix.py`（与引擎同步）对 `block_uri` 的 `uri-blocker.block_rules` 以 `$` 结尾的 URI 正则追加 `(?:\?.*)?$`，修复带 query 的真实请求（如 `/search?q=...`）不被 APISIX 拦截的问题；APISIX 3.9.1 standalone 容器 9/9、OpenRASP 插件 Node 模拟 15/15 验证通过（详见 `policyguard-agent/docs/products_validation_2026-12-31.md`）。
+
 **报告 HTML 参照动态验证样式（v0.58.0 同步）**：`visual_report.py`（与引擎字节一致）生成的 `防护报告.html` 新增 CSP meta 与内嵌 `report-data` JSON（`policyguard-report-v1`）、吸顶目录导航、判定概览与编号章节、证据引用锚点与 SHA-256 证据清单（冻结/截断/打包）、渲染配置块复制/放大对话框与客户端语法高亮；保留原 PPT 分页与 `@page A4 landscape` 打印样式。
 
 **v2 批次输入（v0.55.0）**：新增 `/api/v2` 六个接口——`project/upload`（返回不可变 `sourceArchiveId`）、`project/{projectId}/verification-package`（动态验证证据交接包校验）、`task/{projectId}/create-batch`（漏洞列表 1-1000 条 + `Idempotency-Key` 幂等）、`task/{taskId}/status`（批次进度/结果）、`task/{taskId}/package`（交付 ZIP：`manifest.json` + `policies/` 子包）、`task/{taskId}/cancel`；漏洞类型判定支持漏洞说明（`descript`）回退，条目按动态验证结论与证据给出 `SKIPPED/NOT_ELIGIBLE`、`SKIPPED/EVIDENCE_MISSING`、`FAILED/EVIDENCE_MISMATCH`、`SKIPPED/EVIDENCE_UNSUPPORTED`；详见 `docs/integration/README.md`「v2 批次输入」。
