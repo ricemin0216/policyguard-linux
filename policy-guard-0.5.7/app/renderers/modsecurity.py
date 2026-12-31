@@ -47,7 +47,8 @@ def _action(rule: PolicyRule) -> str:
 
 def _quoted(value: str) -> str:
     """Keep generated directives on one line and quote embedded double quotes."""
-    return value.replace("\r", "").replace("\n", "").replace('"', '\\"')
+    cleaned = value.replace("\r", "").replace("\n", "").replace('\\"', '"')
+    return cleaned.replace('"', '\\"')
 
 
 def render(policy: Policy) -> str:

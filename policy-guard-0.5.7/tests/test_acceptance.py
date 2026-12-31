@@ -203,3 +203,14 @@ def test_log4shell_lab_blocks_jndi_parameter_without_root_deny_or_command_hook()
     assert "SecRule ARGS:input" in rendered
     assert 'REQUEST_URI "@rx ^/(/.*)?$"' not in rendered
     assert validate_policy(policy, vuln).integrity_passed
+
+
+def test_modsecurity_rule_strings_stay_loadable_for_quote_escaping_regexes():
+    policy = generate_policy(_vuln("sql_injection_query.json"))
+    rendered = render_modsecurity(policy)
+    line = next(line for line in rendered.splitlines() if line.startswith("SecRule ARGS:id "))
+    assert '\\\\"' not in line
+    pattern = re.match(r'^SecRule ARGS:id "@rx (.*)" "t:none"$', line).group(1)
+    decoded = pattern.replace('\\"', '"')
+    assert re.search(decoded, "1' OR 1=1 --")
+    assert not re.search(decoded, "apple")

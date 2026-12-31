@@ -1,0 +1,860 @@
+{
+  "generated_at": "2026-12-31T05:53:23.797982+00:00",
+  "app_image": "pg-matrix-app:lab",
+  "modsecurity_image": "pg-modsecurity-crs:lab",
+  "inputs": [
+    {
+      "key": "sql_injection",
+      "vuln_type": "sql_injection",
+      "route": "/search",
+      "param": "q",
+      "attack_value": "' OR '1'='1",
+      "policy_rules": [
+        {
+          "type": "block_uri",
+          "products": [
+            "waf",
+            "api_gateway"
+          ]
+        },
+        {
+          "type": "rasp_hook",
+          "products": [
+            "rasp"
+          ]
+        }
+      ],
+      "alternative_rules": [
+        {
+          "type": "param_validate",
+          "covered_by": "LAB-SQL_INJECTION-block_uri"
+        },
+        {
+          "type": "header_validate",
+          "covered_by": "LAB-SQL_INJECTION-block_uri"
+        },
+        {
+          "type": "rate_limit",
+          "covered_by": "LAB-SQL_INJECTION-block_uri"
+        }
+      ],
+      "combos": [
+        {
+          "config": "control(无策略)",
+          "rule_types": [],
+          "rendered_rule_lines": 0,
+          "probes": {
+            "attack": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": true,
+              "exploited": true,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "active(实际下发)",
+          "rule_types": [
+            "block_uri"
+          ],
+          "rendered_rule_lines": 3,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:param_validate",
+          "rule_types": [
+            "param_validate"
+          ],
+          "rendered_rule_lines": 4,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:block_uri+param_validate",
+          "rule_types": [
+            "block_uri",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 7,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:header_validate",
+          "rule_types": [
+            "header_validate"
+          ],
+          "rendered_rule_lines": 4,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:block_uri+header_validate",
+          "rule_types": [
+            "block_uri",
+            "header_validate"
+          ],
+          "rendered_rule_lines": 7,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:param_validate+header_validate",
+          "rule_types": [
+            "header_validate",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 8,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:block_uri+param_validate+header_validate",
+          "rule_types": [
+            "block_uri",
+            "header_validate",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 11,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "host_mismatch(block_uri+param_validate+header_validate)@other-host.invalid",
+          "rule_types": [
+            "block_uri",
+            "header_validate",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 11,
+          "probes": {
+            "attack": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": true,
+              "exploited": true,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        }
+      ]
+    },
+    {
+      "key": "path_traversal",
+      "vuln_type": "path_traversal",
+      "route": "/file",
+      "param": "name",
+      "attack_value": "../secret.txt",
+      "policy_rules": [
+        {
+          "type": "block_uri",
+          "products": [
+            "waf",
+            "api_gateway"
+          ]
+        },
+        {
+          "type": "rasp_hook",
+          "products": [
+            "rasp"
+          ]
+        }
+      ],
+      "alternative_rules": [
+        {
+          "type": "param_validate",
+          "covered_by": "LAB-PATH_TRAVERSAL-block_uri"
+        }
+      ],
+      "combos": [
+        {
+          "config": "control(无策略)",
+          "rule_types": [],
+          "rendered_rule_lines": 0,
+          "probes": {
+            "attack": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": true,
+              "exploited": true,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "active(实际下发)",
+          "rule_types": [
+            "block_uri"
+          ],
+          "rendered_rule_lines": 3,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:param_validate",
+          "rule_types": [
+            "param_validate"
+          ],
+          "rendered_rule_lines": 4,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:block_uri+param_validate",
+          "rule_types": [
+            "block_uri",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 7,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "host_mismatch(block_uri+param_validate)@other-host.invalid",
+          "rule_types": [
+            "block_uri",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 7,
+          "probes": {
+            "attack": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": true,
+              "exploited": true,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        }
+      ]
+    },
+    {
+      "key": "command_injection",
+      "vuln_type": "rce",
+      "route": "/ping",
+      "param": "host",
+      "attack_value": "127.0.0.1;id",
+      "policy_rules": [
+        {
+          "type": "block_uri",
+          "products": [
+            "waf",
+            "api_gateway"
+          ]
+        },
+        {
+          "type": "rasp_hook",
+          "products": [
+            "rasp"
+          ]
+        }
+      ],
+      "alternative_rules": [
+        {
+          "type": "param_validate",
+          "covered_by": "LAB-COMMAND_INJECTION-block_uri"
+        },
+        {
+          "type": "rate_limit",
+          "covered_by": "LAB-COMMAND_INJECTION-block_uri"
+        }
+      ],
+      "combos": [
+        {
+          "config": "control(无策略)",
+          "rule_types": [],
+          "rendered_rule_lines": 0,
+          "probes": {
+            "attack": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": true,
+              "exploited": true,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "active(实际下发)",
+          "rule_types": [
+            "block_uri"
+          ],
+          "rendered_rule_lines": 3,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:param_validate",
+          "rule_types": [
+            "param_validate"
+          ],
+          "rendered_rule_lines": 4,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "备选子集:block_uri+param_validate",
+          "rule_types": [
+            "block_uri",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 7,
+          "probes": {
+            "attack": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "exploited": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 403,
+              "blocked": true,
+              "exploit_marker": false,
+              "expected": "BLOCKED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        },
+        {
+          "config": "host_mismatch(block_uri+param_validate)@other-host.invalid",
+          "rule_types": [
+            "block_uri",
+            "param_validate"
+          ],
+          "rendered_rule_lines": 7,
+          "probes": {
+            "attack": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": true,
+              "exploited": true,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_route_no_referer": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            },
+            "benign_other": {
+              "status": 200,
+              "blocked": false,
+              "exploit_marker": false,
+              "expected": "ALLOWED",
+              "pass": true
+            }
+          },
+          "all_passed": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_combos": 19,
+    "passed": 19,
+    "failed": 0
+  }
+}
