@@ -332,3 +332,30 @@ def test_visual_report_pdf_handles_failed_template_and_fallback_items():
     single_generic = visual_report_pdf(result, item=generic)
     _assert_pdf(single_generic, min_pages=2, min_bytes=8000)
     assert _pages(single_generic) < _pages(pdf)
+
+
+def test_visual_report_pdf_includes_overview_and_evidence_manifest_sections():
+    item = _rich_item()
+    result = {
+        "project_name": "对齐验证项目",
+        "revision": "r0004-cafebabe",
+        "created_at": "2026-12-28T10:00:00+00:00",
+        "findings_count": 1,
+        "combined_validation": {"integrity_passed": True, "conflict_free": True},
+        "warnings": ["部署前需人工验证业务范围与误报影响。"],
+        "policies": [item],
+    }
+    pdf = visual_report_pdf(result)
+    _assert_pdf(pdf, min_pages=3, min_bytes=20000)
+    failed = {
+        "finding_id": "F-FAIL",
+        "finding": {"file": "app/a.py", "line": 1, "vuln_type": "xss", "severity": "low"},
+        "generation_status": "failed",
+        "policy": {},
+        "rendered": {},
+        "validation": {},
+    }
+    failed_pdf = visual_report_pdf({"project_name": "失败", "policies": [failed]})
+    _assert_pdf(failed_pdf, min_pages=2, min_bytes=8000)
+    assert _pages(failed_pdf) == 2
+    assert _pages(pdf) >= _pages(failed_pdf) + 2

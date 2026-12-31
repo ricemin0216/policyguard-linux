@@ -381,6 +381,32 @@ def _cover(result: dict[str, Any], policies: list[dict[str, Any]], styles: dict[
     created = str(result.get("created_at") or "")
     flow.append(Spacer(1, 3))
     flow.append(_p(_esc(f"生成时间 {created} · 共 {len(policies)} 项发现 · 漏洞类型 {kind_labels}"), styles, "meta"))
+    verdict_state, verdict_label, verdict_summary = vr._overall_verdict(policies)
+    evidence = vr._evidence_items(policies)
+    verdict_colors = {"ok": _CHIP_OK, "warn": _CHIP_WARN, "error": _CHIP_ERROR}.get(verdict_state, _CHIP_NEUTRAL)
+    flow.append(Spacer(1, 5))
+    flow.append(_p("01 报告概要", styles, "h2"))
+    flow.append(Spacer(1, 2))
+    flow.append(_p(f"{_chip(f'判定 · {verdict_label}', *verdict_colors)}  {_esc(verdict_summary)}", styles, "body"))
+    facts: list[tuple[str, str]] = [("发现条目", f"{len(policies)} 项"), ("漏洞类型", kind_labels)]
+    combined = vr._as_dict(result.get("combined_validation"))
+    if combined:
+        facts.append(("组合校验", f"完整性{'通过' if combined.get('integrity_passed') else '未通过'} · "
+                                   f"{'无冲突' if combined.get('conflict_free') else '有冲突'}"))
+    facts.append(("证据条目", f"{len(evidence)} 项"))
+    facts.append(("验证层级", "结构完整性与冲突校验（不含动态复验）"))
+    targets: list[str] = []
+    for entry in policies:
+        policy = vr._as_dict(entry.get("policy"))
+        host, path = policy.get("target_host"), policy.get("target_path")
+        if host or path:
+            target = f"{policy.get('target_method') or '*'} {host or '待绑定'}{path or ''}"
+            if target not in targets:
+                targets.append(target)
+    if targets:
+        facts.append(("目标入口", "；".join(targets[:3]) + (" 等" if len(targets) > 3 else "")))
+    flow.append(Spacer(1, 4))
+    flow.append(_facts_grid(facts, styles, width))
     badges: list[str] = []
     for entry in policies:
         status = str(entry.get("generation_status") or "success")
@@ -465,6 +491,7 @@ def _slide_banner(item: dict[str, Any], index: int, total: int, styles: dict[str
     engine_kind, engine_label, _ = vr._engine_info(item)
     heading = f"{_esc(file_name)}:{_esc(line_no if line_no is not None else '?')} · {_esc(vuln_label)}"
     markup = (
+        f"{_chip(f'{index + 1:02d}', '#ffffff', '#1f3656')} "
         f"{_chip(f'发现 {index}/{total}', '#2856b5', '#e3ecfb')} "
         f"<b>{heading}</b>  "
         f"{_chip(severity, *_SEVERITY_CHIP.get(severity_key, ('#5a6a7f', '#eef2f7')))} "
@@ -1044,6 +1071,55 @@ def _slide(item: dict[str, Any], index: int, total: int, styles: dict[str, Any],
     return flow
 
 
+def _evidence_manifest(policies: list[dict[str, Any]], styles: dict[str, Any], width: float) -> list[Any]:
+    from reportlab.platypus import Spacer, Table, TableStyle
+
+    evidence = vr._evidence_items(policies)
+    if not evidence:
+        return []
+    chapter = f"{len(policies) + 2:02d}"
+    flow: list[Any] = [
+        _p(f"{chapter} 证据与清单", styles, "h1"),
+        Spacer(1, 3),
+        _p("SHA-256 由报告生成时对包内对应内容计算；状态：冻结=原文未截断，截断=节选含省略号仅对节选计算，"
+           "打包=随交付包生成的配置原文。", styles, "note"),
+        Spacer(1, 5),
+    ]
+    rows: list[list[Any]] = [[
+        _p("证据", styles, "th"), _p("类别", styles, "th"), _p("名称", styles, "th"),
+        _p("状态", styles, "th"), _p("字节", styles, "th"), _p("SHA-256", styles, "th"),
+    ]]
+    state_colors = {"frozen": _CHIP_OK, "packaged": _CHIP_INFO, "truncated": _CHIP_WARN}
+    for entry in evidence:
+        state = str(entry.get("state"))
+        state_label, _tip = vr.EVIDENCE_STATES.get(state, (state, ""))
+        sha = str(entry.get("sha256") or "")
+        rows.append([
+            _p(_esc(entry.get("id")), styles, "td"),
+            _p(_esc(entry.get("kind")), styles, "td"),
+            _p(_esc(entry.get("name")), styles, "td"),
+            _p(_chip(state_label, *state_colors.get(state, _CHIP_NEUTRAL)), styles, "td"),
+            _p(_esc(entry.get("size")), styles, "td"),
+            _p(f'<font size="6.6">{_esc(sha)}</font>', styles, "td"),
+        ])
+    fractions = [0.13, 0.09, 0.30, 0.08, 0.06, 0.34]
+    table = Table(rows, colWidths=[width * fraction for fraction in fractions], repeatRows=1)
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), _color("#f1f5fb")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [_color("#ffffff"), _color("#f8fafd")]),
+        ("BOX", (0, 0), (-1, -1), 0.6, _color(_LINE)),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.6, _color(_LINE)),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.4, _color("#e6ecf4")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    flow.append(table)
+    return flow
+
+
 def _footer_factory(regular: str, label: str, page_size: tuple[float, float]) -> Any:
     from reportlab.lib.units import mm
 
@@ -1092,6 +1168,10 @@ def visual_report_pdf(result: dict[str, Any], item: dict[str, Any] | None = None
         for index, entry in enumerate(policies, start=1):
             story.append(PageBreak())
             story.extend(_slide(entry, index, len(policies), styles, width))
+        manifest = _evidence_manifest(policies, styles, width)
+        if manifest:
+            story.append(PageBreak())
+            story.extend(manifest)
         footer = _footer_factory(regular, label, page_size)
         document.build(story, onFirstPage=footer, onLaterPages=footer)
         return buffer.getvalue()
