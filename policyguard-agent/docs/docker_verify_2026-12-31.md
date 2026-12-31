@@ -1,0 +1,89 @@
+# Docker 作为输入的自动复验（2026-12-31，第 6 条要求，v0.57.0）
+
+## 结论摘要
+
+- 新增独立阶段 `pg-agent docker-verify`（`policyguard_agent/docker_verify.py`）：输入为
+  PolicyGuard 交付包（单包目录/ZIP 或 v2 交付 ZIP）+ `policyguard-docker-input` JSON
+  （应用容器运行方式 + 攻击/正常探针），**一步到位**生成验证包（`plan.json`、
+  `modsecurity_override.conf`、自包含 `verify_docker.py`、`README.md`），可选 `--run`
+  在 Docker 中自动执行并输出 `docker_verify_result.json`。
+- 真实 Docker 实测（本机 Docker Desktop 29.8.0，`pg-modsecurity-crs:lab` 仅加载生成规则）：
+  - 备选策略包（`param_validate` 精准拦截）：3 探针全 PASS——`attack` 403、`benign` 200、
+    `health` 200（单次约 5s）。
+  - 活跃策略包（`block_uri` 路由隔离）：2 探针 PASS——`attack` 403、`health` 200。
+  - 另一次把含 `header_validate` 的备选集合打包复验时，`benign`（无 Referer）被实际返回
+    403 → 复验如实判 FAIL，说明该环节能暴露“非预期拦截”。
+- 复验与配置生成阶段相互独立：只读取交付包，不改变任务状态、不修改原包；后续是否把该阶段
+  内置到 v2 交付流程留待进一步讨论（当前按独立 CLI/模块提供）。
+
+## 输入格式（`policyguard-docker-input` v1.0）
+
+```json
+{
+  "format": "policyguard-docker-input",
+  "schemaVersion": "1.0",
+  "app": {"build": "../../labs/docker_matrix/apps", "port": 8000, "host": "matrix-app", "healthPath": "/health"},
+  "protection": {"product": "modsecurity", "image": "pg-modsecurity-crs:lab", "port": 8080},
+  "hostHeader": "matrix-app:8000",
+  "probes": [
+    {"name": "attack", "method": "GET", "path": "/search?q=%27%20OR%20%271%27%3D%271", "expect": "blocked"},
+    {"name": "benign", "method": "GET", "path": "/search?q=apple", "expect": "allowed"},
+    {"name": "health", "method": "GET", "path": "/health", "expect": "allowed"}
+  ]
+}
+```
+
+- `app`：`image` 或 `build`（+可选 `dockerfile`，相对 `build`；`build` 相对输入文件目录解析）；
+  `host` 为容器网络别名（策略 target_host 需与其一致）；`healthPath` 用于就绪探测（默认 `/health`）。
+- `protection`：当前仅支持 `product=modsecurity`；`image` 需包含 nginx + ModSecurity 入口模板
+  （`owasp/modsecurity-crs` 布局）；`backend` 可用 `{host}`/`{port}` 模板覆盖。
+- `hostHeader` 缺省为 `<host>:<port>`；探针 `expect` 仅 `blocked`（HTTP 403）或 `allowed`（2xx）。
+
+示例文件：`policyguard-agent/examples/docker_verify/docker_input.json` 与 README。
+
+## 生成的验证包
+
+| 文件 | 说明 |
+| --- | --- |
+| `plan.json` | 规范化计划：应用/防护镜像、hostHeader、探针与期望、来源条目、`modsecurity_override.conf` 的 sha256 |
+| `modsecurity_override.conf` | 从交付包 `防护策略.json` 的 `rendered.modsecurity`（缺失时回退 `waf/modsecurity.conf`）合并提取的 SecRule |
+| `verify_docker.py` | 自包含脚本（仅标准库 + docker CLI）：构建/启动应用容器与 ModSecurity 容器（挂载自定义 `setup.conf.template` 排除 CRS）、发送探针、清理并写结果 |
+| `README.md` | 计划摘要与手动运行说明 |
+| `docker_verify_result.json` | 仅 `--run` 或手动执行后生成：每个探针 status/blocked/expect/pass、耗时、镜像信息、错误 |
+
+交付包加载：单包目录或 ZIP（根含 `防护策略.json`）；v2 交付 ZIP（根 `manifest.json` 的
+`format=cobot-temp-protection-delivery`，逐个读取 `policies/item-*.zip` 内的 `防护策略.json`，
+多条目 SecRule 按段合并）。默认输出目录：目录包 `<package>/verification/docker`；ZIP 包
+`<同级>/<stem>_verification_docker`；可用 `--out` 指定。
+
+## CLI
+
+```bash
+pg-agent docker-verify --package <交付包目录或ZIP> --input <docker_input.json> [--out <验证包目录>] [--run] [--timeout 300] [--json]
+```
+
+- 退出码：0 成功（未 `--run` 表示验证包已生成；`--run` 且全部探针 PASS）；1 失败/输入错误；
+  脚本层面错误（Docker 不可用、镜像缺失等）记录在结果的 `error` 字段并返回 1。
+
+## 实测记录（2026-12-31）
+
+| 交付包 | 策略渲染 | 探针 | 实际 | 结果 |
+| --- | --- | --- | --- | --- |
+| `pkg_alt`（sql_injection 备选 `param_validate`） | `SecRule ARGS:q` 攻击特征 | attack / benign / health | 403 / 200 / 200 | PASS（约 5.0s） |
+| `pkg_active`（sql_injection 活跃 `block_uri`） | `SecRule REQUEST_URI` 路由隔离 | attack / health | 403 / 200 | PASS |
+| `pkg_alt_all`（含 `header_validate` 的全部备选） | ARGS + 缺失 Referer 规则 | attack / benign / health | 403 / 403 / 200 | FAIL（benign 非预期 403，如实暴露规则组合副作用） |
+
+## 实现与测试
+
+- 模块：`policyguard-agent/policyguard_agent/docker_verify.py`（输入校验、包加载、计划/验证包生成、
+  运行与文本渲染）；CLI：`pg-agent docker-verify`（`cli.py`）。
+- 单测（无需 Docker）：`policyguard-agent/tests/test_docker_verify.py` 4 项——输入默认值与校验错误、
+  目录/ZIP/v2 交付包加载、验证包生成（生成脚本可编译且 `probe_passed` 语义正确）、CLI 离线生成与错误退出。
+- 修复：验证包配置与结果改用原始字节写出（避免 Windows 文本模式换行转换导致 sha256 不一致）。
+
+## 局限与后续
+
+- 仅实测 ModSecurity 产品；APISIX/OpenRASP 的实际执行、多条目交付包的逐条独立复验、
+  探针结果写回交付包清单等尚未纳入。
+- 复验作为独立阶段（消费既有交付包）；是否在 v2 交付包中默认附带验证脚本/在服务端触发
+  自动复验，待与后续阶段规划一并决定。
