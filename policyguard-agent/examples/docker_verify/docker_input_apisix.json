@@ -1,0 +1,30 @@
+{
+  "format": "policyguard-docker-input",
+  "schemaVersion": "1.0",
+  "app": {
+    "build": "../../labs/docker_matrix/apps",
+    "port": 8000,
+    "host": "matrix-app",
+    "healthPath": "/health"
+  },
+  "protection": {
+    "product": "apisix",
+    "image": "docker.m.daocloud.io/apache/apisix:3.9.1-debian",
+    "port": 9080
+  },
+  "hostHeader": "matrix-app:8000",
+  "probes": [
+    {
+      "name": "attack",
+      "method": "GET",
+      "path": "/search?q=%27%20OR%20%271%27%3D%271",
+      "expect": "blocked"
+    },
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/health",
+      "expect": "allowed"
+    }
+  ]
+}

@@ -27,6 +27,38 @@ RULE = (
     '"id:143716600,phase:1,deny,status:403,chain,msg:\'block route\'"\n'
     'SecRule REQUEST_URI "@rx ^/search$" "t:none"\n'
 )
+APISIX = {
+    "product": "apisix",
+    "route": {"hosts": ["matrix-app"], "uri": "/*",
+              "vars": [["uri", "~~", "^/search$"]], "methods": ["GET"]},
+    "plugins": {"uri-blocker": {"block_rules": [r"^/search(?:\?.*)?$"], "rejected_code": 403}},
+    "notes": [],
+}
+
+
+def _apisix_payload(*, include_apisix: bool = True) -> list[dict[str, object]]:
+    rendered: dict[str, object] = {"modsecurity": ""}
+    if include_apisix:
+        rendered["apisix"] = APISIX
+    return [{
+        "finding_id": "f" * 20,
+        "policy": {"target_host": "matrix-app", "target_path": "/search", "target_method": "GET"},
+        "rendered": rendered,
+    }]
+
+
+def _dir_package_apisix(tmp_path: Path, name: str = "pkg_apisix", *,
+                        include_apisix: bool = True) -> Path:
+    package = tmp_path / name
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "防护策略.json").write_text(
+        json.dumps(_apisix_payload(include_apisix=include_apisix), ensure_ascii=False), encoding="utf-8")
+    return package
+
+
+def _apisix_input(tmp_path: Path) -> Path:
+    return _docker_input(tmp_path, protection={
+        "product": "apisix", "image": "docker.m.daocloud.io/apache/apisix:3.9.1-debian"})
 
 
 def _docker_input(tmp_path: Path, **overrides: object) -> Path:
@@ -113,7 +145,7 @@ def test_docker_input_defaults_and_validation(tmp_path: Path) -> None:
         load_docker_input(_docker_input(tmp_path, probes=[]))
     assert no_probes.value.code == "INVALID_DOCKER_INPUT"
     with pytest.raises(DockerVerifyError) as product:
-        load_docker_input(_docker_input(tmp_path, protection={"product": "apisix", "image": "x"}))
+        load_docker_input(_docker_input(tmp_path, protection={"product": "openrasp", "image": "x"}))
     assert product.value.code == "UNSUPPORTED_PRODUCT"
     with pytest.raises(DockerVerifyError) as both:
         load_docker_input(_docker_input(tmp_path, app={"image": "a", "build": "app"}))
@@ -204,3 +236,62 @@ def test_cli_docker_verify_generates_bundle_offline(tmp_path: Path, capsys: pyte
     assert "PASS" in text and "attack" in text and "HTTP 403" in text
     assert main(["docker-verify", "--package", str(tmp_path / "missing.zip"),
                  "--input", str(input_path)]) == 1
+
+
+def test_docker_input_apisix_product_defaults(tmp_path: Path) -> None:
+    loaded = load_docker_input(_apisix_input(tmp_path))
+    assert loaded["protection"]["product"] == "apisix"
+    assert loaded["protection"]["port"] == 9080
+    assert loaded["protection"]["image"].endswith("apisix:3.9.1-debian")
+
+
+def test_apisix_package_and_bundle_generation(tmp_path: Path) -> None:
+    package_dir = _dir_package_apisix(tmp_path)
+    loaded = load_policy_package(package_dir, product="apisix")
+    assert len(loaded["entries"]) == 1 and loaded["entries"][0]["apisix"] == APISIX
+    with pytest.raises(DockerVerifyError) as no_conf:
+        load_policy_package(_dir_package_apisix(tmp_path, "no_apisix", include_apisix=False),
+                            product="apisix")
+    assert no_conf.value.code == "NO_APISIX_CONFIG"
+
+    input_path = _apisix_input(tmp_path)
+    bundle, plan = prepare_bundle(package_dir, input_path, out_dir=tmp_path / "bundle_apisix")
+    files = {path.name for path in bundle.iterdir()}
+    assert {"plan.json", "apisix.yaml", "verify_docker.py", "README.md"} <= files
+    assert "modsecurity_override.conf" not in files
+    yaml_text = (bundle / "apisix.yaml").read_text(encoding="utf-8")
+    assert "upstreams:" in yaml_text and "matrix-app:8000" in yaml_text and "#END" in yaml_text
+    assert "uri-blocker" in yaml_text and "block_rules" in yaml_text and "^/search" in yaml_text
+    assert "priority: 10" in yaml_text and "priority: 0" in yaml_text
+    assert plan["apisixConfigFile"] == "apisix.yaml"
+    assert plan["apisixConfigSha256"] == hashlib.sha256(yaml_text.encode("utf-8")).hexdigest()
+    assert "modsecurityConfSha256" not in plan
+    readme = (bundle / "README.md").read_text(encoding="utf-8")
+    assert "apisix.yaml" in readme and "APISIX" in readme and "attack" in readme
+    runner = (bundle / "verify_docker.py").read_text(encoding="utf-8")
+    ast.parse(runner)
+    assert "APISIX_STAND_ALONE" in runner and "apisix.yaml" in runner
+    assert plan["entries"][0]["target_host"] == "matrix-app"
+
+    delivery = tmp_path / "apisix_delivery.zip"
+    inner1 = io.BytesIO()
+    with zipfile.ZipFile(inner1, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("防护策略.json", json.dumps(_apisix_payload(), ensure_ascii=False))
+    second = json.loads(json.dumps(APISIX))
+    second["route"]["vars"] = [["uri", "~~", "^/file$"]]
+    inner2 = io.BytesIO()
+    with zipfile.ZipFile(inner2, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("防护策略.json", json.dumps([
+            {"finding_id": "g" * 20, "policy": {"target_host": "matrix-app", "target_path": "/file"},
+             "rendered": {"modsecurity": "", "apisix": second}}], ensure_ascii=False))
+    with zipfile.ZipFile(delivery, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("manifest.json", json.dumps({
+            "format": "cobot-temp-protection-delivery", "schemaVersion": "1.0"}))
+        archive.writestr("policies/item-0001.zip", inner1.getvalue())
+        archive.writestr("policies/item-0002.zip", inner2.getvalue())
+    combined = load_policy_package(delivery, product="apisix")
+    assert [entry["name"] for entry in combined["entries"]] == ["item-0001#1", "item-0002#1"]
+    bundle2, plan2 = prepare_bundle(delivery, input_path, out_dir=tmp_path / "bundle_apisix_delivery")
+    yaml2 = (bundle2 / "apisix.yaml").read_text(encoding="utf-8")
+    assert "  - id: 1" in yaml2 and "  - id: 2" in yaml2 and "  - id: 3" in yaml2
+    assert len(plan2["entries"]) == 2

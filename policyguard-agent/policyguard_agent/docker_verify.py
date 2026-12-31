@@ -118,15 +118,16 @@ def load_docker_input(input_path: str | Path) -> JsonDict:
         raise DockerVerifyError("INVALID_DOCKER_INPUT", "缺少 protection 对象")
     protection: JsonDict = cast(JsonDict, protection_raw)
     product = protection.get("product", "modsecurity")
-    if product != "modsecurity":
-        raise DockerVerifyError("UNSUPPORTED_PRODUCT", f"当前 Docker 复验仅支持 modsecurity，收到：{product}")
+    if product not in {"modsecurity", "apisix"}:
+        raise DockerVerifyError("UNSUPPORTED_PRODUCT", f"当前 Docker 复验仅支持 modsecurity/apisix，收到：{product}")
     backend = protection.get("backend", "http://{host}:{port}")
     if not isinstance(backend, str) or "{host}" not in backend or "{port}" not in backend:
         raise DockerVerifyError("INVALID_DOCKER_INPUT", "protection.backend 必须是含 {host}/{port} 的字符串")
+    default_port = 9080 if product == "apisix" else 8080
     normalized_protection: JsonDict = {
-        "product": "modsecurity",
+        "product": product,
         "image": _require_str(protection.get("image"), "INVALID_DOCKER_INPUT", "protection.image"),
-        "port": _require_port(protection.get("port"), "INVALID_DOCKER_INPUT", "protection.port", 8080),
+        "port": _require_port(protection.get("port"), "INVALID_DOCKER_INPUT", "protection.port", default_port),
         "backend": backend,
     }
 
@@ -179,7 +180,8 @@ def load_docker_input(input_path: str | Path) -> JsonDict:
     }
 
 
-def _parse_policy_items(raw: object, fallback_conf: str, prefix: str) -> tuple[list[JsonDict], list[str]]:
+def _parse_policy_items(raw: object, fallback_conf: str, prefix: str,
+                        product: str = "modsecurity") -> tuple[list[JsonDict], list[str]]:
     entries: list[JsonDict] = []
     warnings: list[str] = []
     if not isinstance(raw, list):
@@ -190,10 +192,15 @@ def _parse_policy_items(raw: object, fallback_conf: str, prefix: str) -> tuple[l
         item: JsonDict = cast(JsonDict, item_raw)
         rendered = item.get("rendered")
         modsecurity = ""
+        apisix: JsonDict | None = None
         if isinstance(rendered, dict):
-            candidate = cast(JsonDict, rendered).get("modsecurity")
+            rendered_dict: JsonDict = cast(JsonDict, rendered)
+            candidate = rendered_dict.get("modsecurity")
             if isinstance(candidate, str):
                 modsecurity = candidate.strip()
+            candidate_apisix = rendered_dict.get("apisix")
+            if isinstance(candidate_apisix, dict) and candidate_apisix:
+                apisix = cast(JsonDict, candidate_apisix)
         if not modsecurity and fallback_conf:
             modsecurity = fallback_conf
         name = f"{prefix}#{index + 1}"
@@ -212,6 +219,15 @@ def _parse_policy_items(raw: object, fallback_conf: str, prefix: str) -> tuple[l
                         target_path = value
                     else:
                         target_method = value
+        if product == "apisix":
+            if apisix is None:
+                warnings.append(f"{name} 没有可用的 APISIX 渲染结果，已跳过")
+                continue
+            entries.append({
+                "name": name, "apisix": apisix,
+                "target_host": target_host, "target_path": target_path, "target_method": target_method,
+            })
+            continue
         if not modsecurity:
             warnings.append(f"{name} 没有可用的 ModSecurity 渲染结果，已跳过")
             continue
@@ -222,7 +238,8 @@ def _parse_policy_items(raw: object, fallback_conf: str, prefix: str) -> tuple[l
     return entries, warnings
 
 
-def _load_from_zip_bytes(payload: bytes, prefix: str) -> tuple[list[JsonDict], list[str]]:
+def _load_from_zip_bytes(payload: bytes, prefix: str,
+                         product: str = "modsecurity") -> tuple[list[JsonDict], list[str]]:
     try:
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
             names = set(archive.namelist())
@@ -232,13 +249,14 @@ def _load_from_zip_bytes(payload: bytes, prefix: str) -> tuple[list[JsonDict], l
             fallback = ""
             if WAF_CONF_FILE in names:
                 fallback = archive.read(WAF_CONF_FILE).decode("utf-8-sig").strip()
-            return _parse_policy_items(raw, fallback, prefix)
+            return _parse_policy_items(raw, fallback, prefix, product)
     except zipfile.BadZipFile as exc:
         raise DockerVerifyError("INVALID_PACKAGE", f"{prefix} 不是有效 ZIP：{exc}") from exc
 
 
-def load_policy_package(package_path: str | Path) -> JsonDict:
-    """Load rendered ModSecurity rules from a package directory or ZIP."""
+def load_policy_package(package_path: str | Path,
+                        product: str = "modsecurity") -> JsonDict:
+    """Load rendered protection configs (ModSecurity or APISIX) from a package."""
     path = Path(package_path)
     entries: list[JsonDict] = []
     warnings: list[str] = []
@@ -254,7 +272,7 @@ def load_policy_package(package_path: str | Path) -> JsonDict:
         waf_conf = path / WAF_CONF_FILE
         if waf_conf.is_file():
             fallback = waf_conf.read_text(encoding="utf-8-sig").strip()
-        entries, warnings = _parse_policy_items(raw, fallback, path.name)
+        entries, warnings = _parse_policy_items(raw, fallback, path.name, product)
     elif path.is_file():
         try:
             with zipfile.ZipFile(path) as archive:
@@ -264,7 +282,7 @@ def load_policy_package(package_path: str | Path) -> JsonDict:
                     fallback = ""
                     if WAF_CONF_FILE in names:
                         fallback = archive.read(WAF_CONF_FILE).decode("utf-8-sig").strip()
-                    entries, warnings = _parse_policy_items(raw, fallback, path.stem)
+                    entries, warnings = _parse_policy_items(raw, fallback, path.stem, product)
                 elif "manifest.json" in names:
                     try:
                         manifest: object = json.loads(archive.read("manifest.json").decode("utf-8-sig"))
@@ -277,7 +295,7 @@ def load_policy_package(package_path: str | Path) -> JsonDict:
                         raise DockerVerifyError("INVALID_PACKAGE", "交付包中没有任何 policies/item-*.zip")
                     for item_name in item_names:
                         item_entries, item_warnings = _load_from_zip_bytes(
-                            archive.read(item_name), Path(item_name).stem)
+                            archive.read(item_name), Path(item_name).stem, product)
                         entries.extend(item_entries)
                         warnings.extend(item_warnings)
                 else:
@@ -287,6 +305,8 @@ def load_policy_package(package_path: str | Path) -> JsonDict:
     else:
         raise DockerVerifyError("PACKAGE_NOT_FOUND", f"交付包不存在：{path}")
     if not entries:
+        if product == "apisix":
+            raise DockerVerifyError("NO_APISIX_CONFIG", "交付包中没有可用的 APISIX 渲染配置")
         raise DockerVerifyError("NO_MODSECURITY_CONFIG", "交付包中没有可用的 ModSecurity 渲染配置")
     return {
         "package": str(path),
@@ -295,39 +315,103 @@ def load_policy_package(package_path: str | Path) -> JsonDict:
     }
 
 
+def _yaml_scalar(value: object) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    if value is None:
+        return "null"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _yaml_lines(value: object, indent: int) -> list[str]:
+    pad = " " * indent
+    if isinstance(value, dict):
+        lines: list[str] = []
+        for key, item in cast(JsonDict, value).items():
+            if isinstance(item, dict):
+                lines.append(f"{pad}{key}:")
+                lines.extend(_yaml_lines(item, indent + 2))
+            else:
+                lines.append(f"{pad}{key}: {_yaml_scalar(item)}")
+        return lines
+    return [f"{pad}{_yaml_scalar(value)}"]
+
+
+def apisix_standalone_yaml(entries: list[JsonDict], node: str) -> str:
+    """Combine generated APISIX route/plugins into a standalone YAML config."""
+    lines = [
+        "upstreams:",
+        "  - id: 1",
+        "    type: roundrobin",
+        "    nodes:",
+        f"      {json.dumps(node)}: 1",
+        "routes:",
+    ]
+    route_id = 1
+    for entry in entries:
+        rendered = cast(JsonDict, entry["apisix"])
+        route = rendered.get("route")
+        if not isinstance(route, dict) or not route:
+            continue
+        route_dict: JsonDict = cast(JsonDict, route)
+        lines += [f"  - id: {route_id}", "    priority: 10", "    upstream_id: 1"]
+        for key in ("uri", "uris", "hosts", "methods", "vars", "remote_addr"):
+            if key in route_dict and route_dict[key] is not None:
+                lines.append(f"    {key}: {_yaml_scalar(route_dict[key])}")
+        plugins = rendered.get("plugins")
+        if isinstance(plugins, dict) and plugins:
+            lines.append("    plugins:")
+            lines.extend(_yaml_lines(plugins, 6))
+        route_id += 1
+    if route_id == 1:
+        raise DockerVerifyError("NO_RENDERED_RULES", "交付包渲染结果中没有任何可用的 APISIX 路由配置")
+    lines += [f"  - id: {route_id}", "    priority: 0", '    uri: "/*"', "    upstream_id: 1", "#END", ""]
+    return "\n".join(lines)
+
+
 def build_verification_plan(package: JsonDict, docker_input: JsonDict,
                             package_label: str) -> tuple[JsonDict, str]:
-    """Combine package rules and docker input into a verification plan + override config."""
+    """Combine package configs and docker input into a verification plan + config text."""
     entries = cast(list[JsonDict], package["entries"])
-    sections: list[str] = []
-    entry_meta: list[JsonDict] = []
-    for entry in entries:
-        text = cast(str, entry["modsecurity"]).rstrip()
-        sections.append(f"# --- entry: {entry['name']} ---\n{text}")
-        entry_meta.append({
-            "name": entry["name"],
-            "target_host": entry.get("target_host"),
-            "target_path": entry.get("target_path"),
-            "target_method": entry.get("target_method"),
-        })
-    combined = "\n\n".join(sections) + "\n"
-    if not any(line.startswith("SecRule ") for line in combined.splitlines()):
-        raise DockerVerifyError("NO_RENDERED_RULES", "交付包渲染结果中没有任何 ModSecurity SecRule")
-    digest = hashlib.sha256(combined.encode("utf-8")).hexdigest()
+    protection = cast(JsonDict, docker_input["protection"])
+    product = str(protection.get("product", "modsecurity"))
+    app = cast(JsonDict, docker_input["app"])
+    entry_meta = [{
+        "name": entry["name"],
+        "target_host": entry.get("target_host"),
+        "target_path": entry.get("target_path"),
+        "target_method": entry.get("target_method"),
+    } for entry in entries]
     plan: JsonDict = {
         "format": PLAN_FORMAT,
         "schemaVersion": "1.0",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "package": package_label,
         "app": docker_input["app"],
-        "protection": docker_input["protection"],
+        "protection": protection,
         "hostHeader": docker_input["hostHeader"],
         "probes": docker_input["probes"],
-        "modsecurityConfFile": "modsecurity_override.conf",
-        "modsecurityConfSha256": digest,
         "entries": entry_meta,
         "warnings": package.get("warnings", []),
     }
+    if product == "apisix":
+        combined = apisix_standalone_yaml(entries, f"{app['host']}:{app['port']}")
+        digest = hashlib.sha256(combined.encode("utf-8")).hexdigest()
+        plan["apisixConfigFile"] = "apisix.yaml"
+        plan["apisixConfigSha256"] = digest
+        return plan, combined
+    sections: list[str] = []
+    for entry in entries:
+        text = cast(str, entry["modsecurity"]).rstrip()
+        sections.append(f"# --- entry: {entry['name']} ---\n{text}")
+    combined = "\n\n".join(sections) + "\n"
+    if not any(line.startswith("SecRule ") for line in combined.splitlines()):
+        raise DockerVerifyError("NO_RENDERED_RULES", "交付包渲染结果中没有任何 ModSecurity SecRule")
+    digest = hashlib.sha256(combined.encode("utf-8")).hexdigest()
+    plan["modsecurityConfFile"] = "modsecurity_override.conf"
+    plan["modsecurityConfSha256"] = digest
     return plan, combined
 
 
@@ -335,16 +419,25 @@ def _bundle_readme(plan: JsonDict) -> str:
     app = cast(JsonDict, plan["app"])
     protection = cast(JsonDict, plan["protection"])
     probes = cast(list[JsonDict], plan["probes"])
+    product = str(protection.get("product", "modsecurity"))
+    if product == "apisix":
+        scope_line = "APISIX 临时防护配置。"
+        artifact_line = "- `apisix.yaml`：从交付包提取的 APISIX standalone 路由/插件配置（含应用上游与兜底路由）。"
+        runner_line = "需要本机 Docker 可用（Linux 容器）；脚本会启动应用容器与 APISIX 容器（standalone YAML 模式），结束后自动清理。"
+    else:
+        scope_line = "ModSecurity 临时防护规则。"
+        artifact_line = "- `modsecurity_override.conf`：从交付包提取的 ModSecurity SecRule（仅加载这些规则，不含 CRS）。"
+        runner_line = "需要本机 Docker 可用（Linux 容器）；脚本会启动应用容器与 ModSecurity 容器，结束后自动清理。"
     lines = [
         "# Docker 防护策略复验包",
         "",
         "本目录由 `pg-agent docker-verify` 生成，独立于策略生成阶段，用于在 Docker 中验证交付包内的",
-        "ModSecurity 临时防护规则。",
+        scope_line,
         "",
         "## 文件",
         "",
         "- `plan.json`：复验计划（应用/防护镜像、主机头、探针与期望）。",
-        "- `modsecurity_override.conf`：从交付包提取的 ModSecurity SecRule（仅加载这些规则，不含 CRS）。",
+        artifact_line,
         "- `verify_docker.py`：自包含复验脚本（仅标准库 + docker CLI）。",
         "- `docker_verify_result.json`：`--run` 或手动执行后的结果。",
         "",
@@ -368,7 +461,7 @@ def _bundle_readme(plan: JsonDict) -> str:
         "python verify_docker.py",
         "```",
         "",
-        "需要本机 Docker 可用（Linux 容器）；脚本会启动应用容器与 ModSecurity 容器，结束后自动清理。",
+        runner_line,
         "退出码 0 表示全部探针符合期望。",
         "",
     ]
@@ -380,7 +473,9 @@ def write_bundle(plan: JsonDict, override_conf: str, out_dir: str | Path) -> Pat
     target.mkdir(parents=True, exist_ok=True)
     (target / "plan.json").write_bytes(
         json.dumps(plan, ensure_ascii=False, indent=2).encode("utf-8"))
-    (target / "modsecurity_override.conf").write_bytes(override_conf.encode("utf-8"))
+    protection = cast(JsonDict, plan["protection"])
+    artifact_name = "apisix.yaml" if protection.get("product") == "apisix" else "modsecurity_override.conf"
+    (target / artifact_name).write_bytes(override_conf.encode("utf-8"))
     (target / "verify_docker.py").write_bytes(STANDALONE_RUNNER.encode("utf-8"))
     (target / "README.md").write_bytes(_bundle_readme(plan).encode("utf-8"))
     return target
@@ -397,7 +492,9 @@ def prepare_bundle(package_path: str | Path, input_path: str | Path,
                    out_dir: str | Path | None = None) -> tuple[Path, JsonDict]:
     """Generate the verification bundle from a package + docker input."""
     docker_input = load_docker_input(input_path)
-    package = load_policy_package(package_path)
+    protection = cast(JsonDict, docker_input["protection"])
+    product = str(protection.get("product", "modsecurity"))
+    package = load_policy_package(package_path, product=product)
     label = Path(package_path).name
     plan, override_conf = build_verification_plan(package, docker_input, label)
     target = Path(out_dir) if out_dir is not None else default_bundle_dir(package_path)
@@ -487,6 +584,12 @@ SETUP_TEMPLATE = (
     "Include /etc/modsecurity.d/modsecurity.conf\n"
     "Include /etc/modsecurity.d/modsecurity-override.conf\n"
 )
+APISIX_CONFIG = (
+    "deployment:\n"
+    "  role: data_plane\n"
+    "  role_data_plane:\n"
+    "    config_provider: yaml\n"
+)
 
 
 class VerifyError(RuntimeError):
@@ -559,7 +662,14 @@ def main() -> int:
     parser.add_argument("--result", default=str(BUNDLE_DIR / "docker_verify_result.json"))
     args = parser.parse_args()
     plan = json.loads((BUNDLE_DIR / "plan.json").read_text(encoding="utf-8"))
-    conf_path = BUNDLE_DIR / plan.get("modsecurityConfFile", "modsecurity_override.conf")
+    protection = plan.get("protection") or {}
+    product = str(protection.get("product", "modsecurity"))
+    if product == "apisix":
+        conf_path = BUNDLE_DIR / plan.get("apisixConfigFile", "apisix.yaml")
+        expected_sha = plan.get("apisixConfigSha256")
+    else:
+        conf_path = BUNDLE_DIR / plan.get("modsecurityConfFile", "modsecurity_override.conf")
+        expected_sha = plan.get("modsecurityConfSha256")
     conf_bytes = conf_path.read_bytes()
     conf_sha = hashlib.sha256(conf_bytes).hexdigest()
     result: dict[str, object] = {
@@ -568,22 +678,24 @@ def main() -> int:
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "planFormat": plan.get("format"),
         "package": plan.get("package"),
-        "modsecurityConfSha256": conf_sha,
+        "protectionProduct": product,
+        "protectionConfigSha256": conf_sha,
         "probes": [],
         "passed": False,
     }
+    if product == "modsecurity":
+        result["modsecurityConfSha256"] = conf_sha
     result_path = Path(args.result)
     started = time.monotonic()
     suffix = f"{os.getpid()}-{int(started)}"
     app_container = f"pgver-app-{suffix}"
-    modsec_container = f"pgver-modsec-{suffix}"
+    prot_container = f"pgver-prot-{suffix}"
     network = f"pgver-net-{suffix}"
     conf_dir: Path | None = None
     keep_net = False
     try:
-        expected_sha = plan.get("modsecurityConfSha256")
         if isinstance(expected_sha, str) and expected_sha and expected_sha != conf_sha:
-            raise VerifyError("modsecurity_override.conf 与 plan.json 记录的 sha256 不一致")
+            raise VerifyError(f"{conf_path.name} 与 plan.json 记录的 sha256 不一致")
         app = plan["app"]
         protection = plan["protection"]
         host_header = plan.get("hostHeader") or f"{app['host']}:{app['port']}"
@@ -596,7 +708,9 @@ def main() -> int:
             app_image = f"pg-docker-verify-app:{suffix}"
             docker("build", "-t", app_image, "-f", str(dockerfile), str(build))
         result["appImage"] = app_image
-        result["modsecurityImage"] = protection["image"]
+        result["protectionImage"] = protection["image"]
+        if product == "modsecurity":
+            result["modsecurityImage"] = protection["image"]
         docker("network", "create", network)
         keep_net = True
         app_port_host = free_port()
@@ -606,26 +720,38 @@ def main() -> int:
         wait_ready(app_port_host, app.get("healthPath", "/health"), host_header,
                    60.0, app_container)
         conf_dir = Path(tempfile.mkdtemp(prefix="pgver-conf-"))
-        (conf_dir / "setup.conf.template").write_bytes(SETUP_TEMPLATE.encode("utf-8"))
-        (conf_dir / "modsecurity-override.conf.template").write_bytes(conf_bytes)
-        backend = str(protection.get("backend", "http://{host}:{port}")).format(
-            host=app["host"], port=int(app["port"]))
-        modsec_host_port = free_port()
-        docker("run", "-d", "--name", modsec_container, "--network", network,
-               "-p", f"127.0.0.1:{modsec_host_port}:{int(protection.get('port', 8080))}",
-               "-e", f"BACKEND={backend}",
-               "-e", f"SERVER_NAME={app['host']}",
-               "-v", f"{conf_dir / 'setup.conf.template'}"
-                     ":/etc/nginx/templates/modsecurity.d/setup.conf.template:ro",
-               "-v", f"{conf_dir / 'modsecurity-override.conf.template'}"
-                     ":/etc/nginx/templates/modsecurity.d/modsecurity-override.conf.template:ro",
-               protection["image"])
-        wait_ready(modsec_host_port, app.get("healthPath", "/health"), host_header,
-                   45.0, modsec_container)
+        prot_host_port = free_port()
+        if product == "apisix":
+            (conf_dir / "config.yaml").write_bytes(APISIX_CONFIG.encode("utf-8"))
+            (conf_dir / "apisix.yaml").write_bytes(conf_bytes)
+            docker("run", "-d", "--name", prot_container, "--network", network,
+                   "-p", f"127.0.0.1:{prot_host_port}:{int(protection.get('port', 9080))}",
+                   "-e", "APISIX_STAND_ALONE=true",
+                   "-v", f"{conf_dir / 'config.yaml'}:/usr/local/apisix/conf/config.yaml",
+                   "-v", f"{conf_dir / 'apisix.yaml'}:/usr/local/apisix/conf/apisix.yaml:ro",
+                   protection["image"])
+            wait_ready(prot_host_port, app.get("healthPath", "/health"), host_header,
+                       50.0, prot_container)
+        else:
+            (conf_dir / "setup.conf.template").write_bytes(SETUP_TEMPLATE.encode("utf-8"))
+            (conf_dir / "modsecurity-override.conf.template").write_bytes(conf_bytes)
+            backend = str(protection.get("backend", "http://{host}:{port}")).format(
+                host=app["host"], port=int(app["port"]))
+            docker("run", "-d", "--name", prot_container, "--network", network,
+                   "-p", f"127.0.0.1:{prot_host_port}:{int(protection.get('port', 8080))}",
+                   "-e", f"BACKEND={backend}",
+                   "-e", f"SERVER_NAME={app['host']}",
+                   "-v", f"{conf_dir / 'setup.conf.template'}"
+                         ":/etc/nginx/templates/modsecurity.d/setup.conf.template:ro",
+                   "-v", f"{conf_dir / 'modsecurity-override.conf.template'}"
+                         ":/etc/nginx/templates/modsecurity.d/modsecurity-override.conf.template:ro",
+                   protection["image"])
+            wait_ready(prot_host_port, app.get("healthPath", "/health"), host_header,
+                       45.0, prot_container)
         probes_out: list[dict[str, object]] = []
         for probe in plan.get("probes", []):
             status, body = http_request(
-                modsec_host_port, probe["path"], host_header,
+                prot_host_port, probe["path"], host_header,
                 method=str(probe.get("method", "GET")),
                 headers=probe.get("headers") or {})
             expect = str(probe["expect"])
@@ -641,7 +767,7 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001 - report unexpected runner failures
         result["error"] = f"{type(exc).__name__}: {exc}"
     finally:
-        docker("rm", "-f", modsec_container, check=False)
+        docker("rm", "-f", prot_container, check=False)
         docker("rm", "-f", app_container, check=False)
         if keep_net:
             docker("network", "rm", network, check=False)

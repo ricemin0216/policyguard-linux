@@ -17,11 +17,16 @@ cd policyguard-agent
 
 说明：
 
+- `protection.product` 支持 `modsecurity`（默认，8080 端口）与 `apisix`（standalone YAML 模式，
+  默认 9080 端口；示例 `docker_input_apisix.json`，镜像可从
+  `docker.m.daocloud.io/apache/apisix:3.9.1-debian` 拉取）。
 - `--package` 支持：单包目录/ZIP（含 `防护策略.json`）、v2 交付 ZIP（`manifest.json` + `policies/item-*.zip`）。
-- 生成的验证包包含 `plan.json`、从交付包提取的 `modsecurity_override.conf`、自包含的
+- 生成的验证包包含 `plan.json`、产品配置（`modsecurity_override.conf` 或 `apisix.yaml`）、自包含的
   `verify_docker.py` 与 `README.md`；`--run` 还会写出 `docker_verify_result.json`。
-- 需要本机 Docker 与 `protection.image`（默认示例用 `pg-modsecurity-crs:lab`，见
+- 需要本机 Docker 与 `protection.image`（ModSecurity 默认示例用 `pg-modsecurity-crs:lab`，见
   `labs/docker_matrix/README.md`）。复验独立于生成阶段，不修改交付包原文件。
 - 示例探针中 `benign` 期望 `allowed` 对应按载荷拦截的配置（如备选 `param_validate`）；
   若交付包是路由隔离（`block_uri`，整个接口 403），`benign` 会按实际结果 FAIL——这正是
   复验要暴露的差异，可按需把 `expect` 改为 `blocked` 或调整交付包策略。
+- APISIX 路由隔离（`block_uri`）下同路由请求（含攻击/benign）均 403，`/health` 经兜底路由 200；
+  v2 交付包中的多个成功条目会合并为多条 APISIX 路由（各自 hosts/vars/plugins）。
