@@ -39,6 +39,8 @@
 
 **渲染转义修复（v0.56.0 同步）**：`modsecurity._quoted()` 先把正则中 `\"` 归一为 `"` 再转义引号，避免 `\\"` 使 ModSecurity 规则字符串提前结束、整份配置加载失败（Docker 靶场矩阵实测发现，见 `policyguard-agent/docs/docker_matrix_2026-12-31.md`）。
 
+**报告 HTML 参照动态验证样式（v0.58.0 同步）**：`visual_report.py`（与引擎字节一致）生成的 `防护报告.html` 新增 CSP meta 与内嵌 `report-data` JSON（`policyguard-report-v1`）、吸顶目录导航、判定概览与编号章节、证据引用锚点与 SHA-256 证据清单（冻结/截断/打包）、渲染配置块复制/放大对话框与客户端语法高亮；保留原 PPT 分页与 `@page A4 landscape` 打印样式。
+
 **v2 批次输入（v0.55.0）**：新增 `/api/v2` 六个接口——`project/upload`（返回不可变 `sourceArchiveId`）、`project/{projectId}/verification-package`（动态验证证据交接包校验）、`task/{projectId}/create-batch`（漏洞列表 1-1000 条 + `Idempotency-Key` 幂等）、`task/{taskId}/status`（批次进度/结果）、`task/{taskId}/package`（交付 ZIP：`manifest.json` + `policies/` 子包）、`task/{taskId}/cancel`；漏洞类型判定支持漏洞说明（`descript`）回退，条目按动态验证结论与证据给出 `SKIPPED/NOT_ELIGIBLE`、`SKIPPED/EVIDENCE_MISSING`、`FAILED/EVIDENCE_MISMATCH`、`SKIPPED/EVIDENCE_UNSUPPORTED`；详见 `docs/integration/README.md`「v2 批次输入」。
 
 **项目级进度（v0.54.0）**：新增只读 `GET /api/v1/project/{projectId}/progress`——按项目聚合全部任务，返回“已完成多少个漏洞代码配置建议”：`total`、`completed`（succeeded+failed+canceled）、`percent`、`succeeded`（已生成配置建议，含模板）、`template`、`configuration`、`failed`、`canceled`、`pending`、`running`、`updatedAt`；未知项目 404。
