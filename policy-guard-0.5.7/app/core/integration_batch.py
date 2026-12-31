@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -28,6 +28,9 @@ MAX_BATCH_DEFECTS = 1000
 MAX_BATCH_BYTES = 10 * 1024 * 1024
 MAX_EVIDENCE_MEMBERS = 5000
 DEFAULT_EVIDENCE_BYTES = 512 * 1024 * 1024
+DEFAULT_RETENTION_HOURS = 168.0
+DEFAULT_MAX_PENDING_ITEMS = 2000
+DEFAULT_RETRY_AFTER_SECONDS = 5
 VERDICTS = {"TP", "FP", "inconclusive"}
 SEVERITIES = {"超危", "高危", "中危", "低危", "无风险"}
 REQUIRED_DEFECT_FIELDS = ("defectId", "filePath", "lineNum", "ruleName",
@@ -38,11 +41,13 @@ BATCH_KEYS = {"sourceArchiveId", "verificationPackageId", "dynamicVerifyJobId", 
 class V2Error(Exception):
     """Batch (v2) request error carrying the HTTP status and machine-readable code."""
 
-    def __init__(self, http_status: int, code: str, message: str):
+    def __init__(self, http_status: int, code: str, message: str,
+                 headers: dict[str, str] | None = None):
         super().__init__(message)
         self.http_status = http_status
         self.code = code
         self.message = message
+        self.headers = headers or {}
 
 
 class EvidenceFormatError(Exception):
@@ -61,6 +66,53 @@ def _max_evidence_bytes() -> int:
     except ValueError:
         value = DEFAULT_EVIDENCE_BYTES
     return value if value > 0 else DEFAULT_EVIDENCE_BYTES
+
+
+def _retention_hours() -> float:
+    raw = os.environ.get("POLICY_GUARD_V2_RETENTION_HOURS")
+    try:
+        value = float(raw) if raw is not None and raw.strip() else DEFAULT_RETENTION_HOURS
+    except ValueError:
+        value = DEFAULT_RETENTION_HOURS
+    return value if value >= 0 else DEFAULT_RETENTION_HOURS
+
+
+def _max_pending_items() -> int:
+    raw = os.environ.get("POLICY_GUARD_MAX_PENDING_BATCH_ITEMS")
+    try:
+        value = int(raw) if raw is not None and raw.strip() else DEFAULT_MAX_PENDING_ITEMS
+    except ValueError:
+        value = DEFAULT_MAX_PENDING_ITEMS
+    return value if value >= 0 else DEFAULT_MAX_PENDING_ITEMS
+
+
+def _retry_after_seconds() -> int:
+    raw = os.environ.get("POLICY_GUARD_RETRY_AFTER_SECONDS")
+    try:
+        value = int(raw) if raw is not None and raw.strip() else DEFAULT_RETRY_AFTER_SECONDS
+    except ValueError:
+        value = DEFAULT_RETRY_AFTER_SECONDS
+    return value if value > 0 else DEFAULT_RETRY_AFTER_SECONDS
+
+
+def _finished_at(row: dict[str, Any]) -> datetime | None:
+    raw = row.get("finished_at")
+    if not isinstance(raw, str) or not raw:
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def _package_expires_at(row: dict[str, Any]) -> datetime | None:
+    if row.get("status") not in {"SUCCESS", "PARTIAL_SUCCESS"}:
+        return None
+    finished = _finished_at(row)
+    if finished is None:
+        return None
+    return finished + timedelta(hours=_retention_hours())
 
 
 def _sha256_file(path: Path) -> str:
@@ -403,6 +455,11 @@ def create_batch(store: Any, external_id: str, payload: Any,
             if existing[2] != request_hash:
                 raise V2Error(409, "IDEMPOTENCY_CONFLICT", "相同 Idempotency-Key 对应了不同的请求内容")
             return 200, {"taskId": existing[0], "status": _public_status(existing[1])}
+        queued = db.execute(
+            "SELECT COUNT(*) FROM batch_items WHERE status IN ('PENDING','RUNNING')").fetchone()[0]
+        if queued + len(defects) > _max_pending_items():
+            raise V2Error(429, "BUSY", "批次队列已满，请稍后重试",
+                          headers={"Retry-After": str(_retry_after_seconds())})
         task_id = "B" + uuid.uuid4().hex
         order = db.execute("SELECT COALESCE(MAX(created_order),0)+1 FROM batches").fetchone()[0]
         db.execute("INSERT INTO batches(task_id,external_id,archive_id,package_id,dynamic_job_id,"
@@ -613,13 +670,16 @@ def batch_status(store: Any, task_id: str) -> dict[str, Any]:
     else:
         status, message = row["status"], row["message"]
     package = store.root / "batches" / task_id / "package.zip"
+    expires_at = _package_expires_at(row)
+    expired = expires_at is not None and datetime.now(timezone.utc) >= expires_at
     data: dict[str, Any] = {
         "projectId": row["external_id"],
         "sourceArchiveId": row["archive_id"],
         "verificationPackageId": row["package_id"],
         "dynamicVerifyJobId": row["dynamic_job_id"],
         "cancellationRequested": bool(row["cancel_requested"]),
-        "packageAvailable": status in {"SUCCESS", "PARTIAL_SUCCESS"} and package.is_file(),
+        "packageAvailable": status in {"SUCCESS", "PARTIAL_SUCCESS"} and package.is_file() and not expired,
+        "packageExpiresAt": expires_at.isoformat() if expires_at is not None else None,
         "progress": progress,
     }
     if status in {"SUCCESS", "PARTIAL_SUCCESS", "FAILED", "CANCELED"}:
@@ -631,6 +691,14 @@ def batch_package(store: Any, task_id: str) -> Path:
     status = batch_status(store, task_id)
     if status["status"] not in {"SUCCESS", "PARTIAL_SUCCESS"}:
         raise V2Error(409, "PACKAGE_NOT_AVAILABLE", "任务尚未成功完成，交付包不可下载")
+    expires_raw = status["data"].get("packageExpiresAt")
+    if isinstance(expires_raw, str):
+        try:
+            expires_at = datetime.fromisoformat(expires_raw)
+        except ValueError:
+            expires_at = None
+        if expires_at is not None and expires_at <= datetime.now(timezone.utc):
+            raise V2Error(410, "PACKAGE_EXPIRED", "交付包已超过保留期")
     path: Path = store.root / "batches" / task_id / "package.zip"
     if not path.is_file():
         raise V2Error(500, "INTERNAL", "package missing")
@@ -708,13 +776,16 @@ def finalize_batch(store: Any, task_id: str) -> bool:
             message = "" if status == "SUCCESS" else "%d 条已生成，%d 条失败，%d 条跳过，%d 条取消" % (
                 succeeded, progress["failed"], progress["skipped"], progress["canceled"])
         with store.connection(write=True) as db:
-            db.execute("UPDATE batches SET status=?,message=? WHERE task_id=? AND status='FINALIZING'",
-                       (status, message, task_id))
+            db.execute("UPDATE batches SET status=?,message=?,finished_at=? "
+                       "WHERE task_id=? AND status='FINALIZING'",
+                       (status, message, datetime.now(timezone.utc).isoformat(), task_id))
         return True
     except Exception:  # noqa: BLE001 - publish failures stay readable through batch status
         with store.connection(write=True) as db:
-            db.execute("UPDATE batches SET status='FAILED',message=? WHERE task_id=? AND status='FINALIZING'",
-                       ("DELIVERY_FAILED: 无法生成批次交付包", task_id))
+            db.execute("UPDATE batches SET status='FAILED',message=?,finished_at=? "
+                       "WHERE task_id=? AND status='FINALIZING'",
+                       ("DELIVERY_FAILED: 无法生成批次交付包",
+                        datetime.now(timezone.utc).isoformat(), task_id))
         return False
 
 

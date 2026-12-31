@@ -200,7 +200,8 @@ def test_v2_batch_processing_status_and_delivery_package(api):
     assert final["status"] == "PARTIAL_SUCCESS", final
     data = final["data"]
     assert set(data) == {"projectId", "sourceArchiveId", "verificationPackageId", "dynamicVerifyJobId",
-                         "cancellationRequested", "packageAvailable", "progress", "results"}
+                         "cancellationRequested", "packageAvailable", "packageExpiresAt", "progress",
+                         "results"}
     assert data["projectId"] == "v2-batch" and data["sourceArchiveId"] == archive_id
     assert data["verificationPackageId"] == package["verificationPackageId"]
     assert data["dynamicVerifyJobId"] == "dv-job-2"
@@ -345,3 +346,59 @@ def test_v2_success_batch_and_cancel_semantics(api, tmp_path):
     with pytest.raises(batch.V2Error) as package_error:
         batch.batch_package(store, task_id)
     assert package_error.value.code == "PACKAGE_NOT_AVAILABLE"
+
+
+def test_v2_package_expiry_reports_expires_at_and_returns_410(api, monkeypatch):
+    archive = _upload_source(api, "v2-exp").json()
+    archive_id = archive["sourceArchiveId"]
+    handoff = _handoff("v2-exp", archive["sha256"], "dv-job-exp", [
+        ("D-ok", "dv-exp-ok", _bundle("dv-exp-ok", "TP"))])
+    package = _upload_evidence(api, "v2-exp", archive_id, handoff).json()
+    payload = {"sourceArchiveId": archive_id, "verificationPackageId": package["verificationPackageId"],
+               "dynamicVerifyJobId": "dv-job-exp",
+               "defects": [_defect("D-ok", dynamicVerificationTaskId="dv-exp-ok")]}
+    created = api.post("/api/v2/task/v2-exp/create-batch", json=payload,
+                       headers={"Idempotency-Key": "exp-1"})
+    assert created.status_code == 202
+    task_id = created.json()["taskId"]
+    final = _wait_batch(api, task_id)
+    assert final["status"] == "SUCCESS"
+    assert final["data"]["packageAvailable"] is True
+    expires = final["data"]["packageExpiresAt"]
+    assert isinstance(expires, str) and expires
+    assert api.get(f"/api/v2/task/{task_id}/package").status_code == 200
+
+    monkeypatch.setenv("POLICY_GUARD_V2_RETENTION_HOURS", "0")
+    expired = api.get(f"/api/v2/task/{task_id}/status")
+    assert expired.status_code == 200
+    body = expired.json()
+    assert body["status"] == "SUCCESS" and body["data"]["packageAvailable"] is False
+    assert body["data"]["packageExpiresAt"] and body["data"]["packageExpiresAt"] != expires
+    gone = api.get(f"/api/v2/task/{task_id}/package")
+    assert gone.status_code == 410 and gone.json()["code"] == "PACKAGE_EXPIRED"
+    assert set(gone.json()) == {"code", "message"}
+
+    monkeypatch.delenv("POLICY_GUARD_V2_RETENTION_HOURS")
+    restored = api.get(f"/api/v2/task/{task_id}/status").json()
+    assert restored["data"]["packageAvailable"] is True
+    assert restored["data"]["packageExpiresAt"] == expires
+    assert api.get(f"/api/v2/task/{task_id}/package").status_code == 200
+
+
+def test_v2_create_batch_queue_full_returns_429_with_retry_after(api, monkeypatch):
+    archive = _upload_source(api, "v2-busy").json()
+    archive_id = archive["sourceArchiveId"]
+    package = _upload_evidence(api, "v2-busy", archive_id,
+                               _handoff("v2-busy", archive["sha256"], "dv-job-busy", [])).json()
+    payload = {"sourceArchiveId": archive_id, "verificationPackageId": package["verificationPackageId"],
+               "dynamicVerifyJobId": "dv-job-busy", "defects": [_defect("D-busy")]}
+    monkeypatch.setenv("POLICY_GUARD_MAX_PENDING_BATCH_ITEMS", "0")
+    busy = api.post("/api/v2/task/v2-busy/create-batch", json=payload,
+                    headers={"Idempotency-Key": "busy-1"})
+    assert busy.status_code == 429
+    assert busy.json()["code"] == "BUSY" and set(busy.json()) == {"code", "message"}
+    assert busy.headers["retry-after"] == "5"
+    monkeypatch.delenv("POLICY_GUARD_MAX_PENDING_BATCH_ITEMS")
+    created = api.post("/api/v2/task/v2-busy/create-batch", json=payload,
+                       headers={"Idempotency-Key": "busy-1"})
+    assert created.status_code == 202 and created.json()["taskId"].startswith("B")

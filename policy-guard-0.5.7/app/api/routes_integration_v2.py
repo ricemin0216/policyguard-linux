@@ -77,7 +77,10 @@ class IntegrationV2Route(APIRoute):
                     raise batch.V2Error(400, "INVALID_REQUEST", "request body is not accepted")
                 return await handler(request)
             except batch.V2Error as exc:
-                return _error(exc.http_status, exc.code, exc.message)
+                response = _error(exc.http_status, exc.code, exc.message)
+                if exc.headers:
+                    response.headers.update(exc.headers)
+                return response
             except IntegrationError as exc:
                 return _error(exc.http_status, _DEFAULT_CODES.get(exc.http_status, "INTERNAL"), exc.message)
             except RequestValidationError as exc:

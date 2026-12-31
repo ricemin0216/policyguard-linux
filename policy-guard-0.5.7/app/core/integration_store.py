@@ -92,7 +92,8 @@ class Store:
                     package_id TEXT NOT NULL, dynamic_job_id TEXT NOT NULL,
                     status TEXT NOT NULL DEFAULT 'PENDING', message TEXT NOT NULL DEFAULT '',
                     cancel_requested INTEGER NOT NULL DEFAULT 0, idempotency_key TEXT,
-                    request_hash TEXT, created_order INTEGER);
+                    request_hash TEXT, created_order INTEGER,
+                    finished_at TEXT NOT NULL DEFAULT '');
                 CREATE UNIQUE INDEX IF NOT EXISTS batch_idem ON batches(external_id, idempotency_key);
                 CREATE TABLE IF NOT EXISTS batch_items (
                     task_id TEXT NOT NULL, defect_id TEXT NOT NULL, position INTEGER NOT NULL,
@@ -106,6 +107,9 @@ class Store:
             columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
             if "progress" not in columns:
                 db.execute("ALTER TABLE tasks ADD COLUMN progress TEXT NOT NULL DEFAULT '{}'")
+            batch_columns = {row[1] for row in db.execute("PRAGMA table_info(batches)")}
+            if "finished_at" not in batch_columns:
+                db.execute("ALTER TABLE batches ADD COLUMN finished_at TEXT NOT NULL DEFAULT ''")
 
     @contextmanager
     def connection(self, write=False):
