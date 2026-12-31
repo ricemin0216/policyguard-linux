@@ -26,7 +26,10 @@ def render(policy: Policy) -> JsonDict:
                     entry = plugins.setdefault(
                         "uri-blocker", {"block_rules": [], "rejected_code": 403}
                     )
-                    entry["block_rules"].append(c.value)
+                    value = c.value
+                    if value.endswith("$"):
+                        value = value[:-1] + r"(?:\?.*)?$"
+                    entry["block_rules"].append(value)
         elif rule.type == "block_ip":
             for c in rule.conditions:
                 if c.field == "ip" and c.op == "cidr" and c.value:

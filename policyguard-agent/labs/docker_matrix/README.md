@@ -9,8 +9,10 @@ ModSecurity SecRule 交给 ModSecurity 实际加载，并发送攻击/正常探�
 | 路径 | 说明 |
 | --- | --- |
 | `apps/app.py`、`apps/Dockerfile` | 漏洞应用（python:3.12-slim，无第三方依赖，仅本地靶场） |
-| `run_matrix.py` | 生成策略 → 启停 ModSecurity 容器 → 探针 → 写结果 |
-| `results/matrix_<时间>.{json,md}` | 每次运行的结构化结果与可读矩阵表 |
+| `run_matrix.py` | ModSecurity 矩阵：生成策略 → 启停 ModSecurity 容器 → 探针 → 写结果 |
+| `run_products.py`、`rasp_harness.js` | APISIX standalone 容器矩阵 + OpenRASP 插件 Node vm 模拟验证 |
+| `results/matrix_<时间>.{json,md}` | ModSecurity 矩阵结构化结果与可读矩阵表 |
+| `results/products_<时间>.{json,md}` | APISIX 容器与 OpenRASP 插件模拟结果 |
 
 ## 运行
 
@@ -47,3 +49,22 @@ PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe labs/docker_matrix/run_matrix.py
 
 最近一次结果见 `results/matrix_20261231-135354.md`（19/19 组合通过）；实验说明与结论见
 `../../docs/docker_matrix_2026-12-31.md`。
+
+## APISIX / OpenRASP 验证（run_products.py）
+
+前提：Docker Desktop 已启动、本机有 `node`（v18+）与 APISIX 镜像
+（默认 `docker.m.daocloud.io/apache/apisix:3.9.1-debian`，可用 `PG_APISIX_IMAGE` 指定；
+`docker pull docker.m.daocloud.io/apache/apisix:3.9.1-debian`）。
+
+```bash
+cd policyguard-agent
+PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe labs/docker_matrix/run_products.py
+```
+
+- **APISIX**：以 `APISIX_STAND_ALONE=true` + 挂载 `config.yaml`（data_plane/yaml）与生成的
+  `apisix.yaml`（生成的 route/plugins + 上游 `matrix-app:8000` + 低优先级兜底 `/*` 路由）启动
+  容器；对 3 个输入 × {control、active、host_mismatch} 验证 `uri-blocker` 路由隔离行为。
+- **OpenRASP**：`rasp_harness.js` 在 Node `vm` 中提供桩 `RASP`（记录 `register` 的检查点处理器），
+  加载生成的 `plugin_source`，模拟 attack/benign/wrong_host/wrong_path/expired 五类用例。
+- 最近结果：`results/products_20261231-152728.md`（APISIX 9/9、OpenRASP 15/15），说明见
+  `../../docs/products_validation_2026-12-31.md`。

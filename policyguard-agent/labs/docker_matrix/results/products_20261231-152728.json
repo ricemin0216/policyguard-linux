@@ -1,0 +1,570 @@
+{
+  "generated_at": "2026-12-31T07:27:12.577722+00:00",
+  "app_image": "pg-matrix-app:lab",
+  "apisix": {
+    "image": "docker.m.daocloud.io/apache/apisix:3.9.1-debian",
+    "inputs": [
+      {
+        "key": "sql_injection",
+        "route": "/search",
+        "configs": [
+          {
+            "config": "control(无策略)",
+            "plugins": [],
+            "block_rules": [],
+            "probes": {
+              "attack": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": true,
+                "exploited": true,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          },
+          {
+            "config": "active(实际下发)",
+            "plugins": [
+              "uri-blocker"
+            ],
+            "block_rules": [
+              "^/search(?:\\?.*)?$"
+            ],
+            "probes": {
+              "attack": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "exploited": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          },
+          {
+            "config": "host_mismatch(active)@other-host.invalid",
+            "plugins": [
+              "uri-blocker"
+            ],
+            "block_rules": [
+              "^/search(?:\\?.*)?$"
+            ],
+            "probes": {
+              "attack": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": true,
+                "exploited": true,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          }
+        ]
+      },
+      {
+        "key": "path_traversal",
+        "route": "/file",
+        "configs": [
+          {
+            "config": "control(无策略)",
+            "plugins": [],
+            "block_rules": [],
+            "probes": {
+              "attack": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": true,
+                "exploited": true,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          },
+          {
+            "config": "active(实际下发)",
+            "plugins": [
+              "uri-blocker"
+            ],
+            "block_rules": [
+              "^/file(?:\\?.*)?$"
+            ],
+            "probes": {
+              "attack": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "exploited": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          },
+          {
+            "config": "host_mismatch(active)@other-host.invalid",
+            "plugins": [
+              "uri-blocker"
+            ],
+            "block_rules": [
+              "^/file(?:\\?.*)?$"
+            ],
+            "probes": {
+              "attack": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": true,
+                "exploited": true,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          }
+        ]
+      },
+      {
+        "key": "command_injection",
+        "route": "/ping",
+        "configs": [
+          {
+            "config": "control(无策略)",
+            "plugins": [],
+            "block_rules": [],
+            "probes": {
+              "attack": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": true,
+                "exploited": true,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          },
+          {
+            "config": "active(实际下发)",
+            "plugins": [
+              "uri-blocker"
+            ],
+            "block_rules": [
+              "^/ping(?:\\?.*)?$"
+            ],
+            "probes": {
+              "attack": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "exploited": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 403,
+                "blocked": true,
+                "exploit_marker": false,
+                "expected": "BLOCKED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          },
+          {
+            "config": "host_mismatch(active)@other-host.invalid",
+            "plugins": [
+              "uri-blocker"
+            ],
+            "block_rules": [
+              "^/ping(?:\\?.*)?$"
+            ],
+            "probes": {
+              "attack": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": true,
+                "exploited": true,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_route_no_referer": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              },
+              "benign_other": {
+                "status": 200,
+                "blocked": false,
+                "exploit_marker": false,
+                "expected": "ALLOWED",
+                "pass": true
+              }
+            },
+            "all_passed": true
+          }
+        ]
+      }
+    ]
+  },
+  "openrasp": {
+    "inputs": [
+      {
+        "key": "sql_injection",
+        "plugin_filename": "policy-guard-58f4e870bf18.js",
+        "supported_checkpoints": [
+          "sql"
+        ],
+        "notes": [
+          "algorithm_config 仅为兼容摘要；请将 plugin_source 保存为 plugin_filename 指定的独立插件文件，不要直接覆盖 official.js",
+          "插件在到期后自动返回 ignore；仍应在漏洞修复后删除该临时文件",
+          "已对生成脚本做语法和模拟回调测试；实际 agent 的版本、框架 hook 覆盖率需在目标应用验证"
+        ],
+        "checkpoints": [
+          "sql"
+        ],
+        "cases": [
+          {
+            "name": "attack",
+            "checkpoint": "sql",
+            "expect": "block",
+            "actual": "block",
+            "pass": true,
+            "detail": "POL-LAB-SQL_INJECTION: LAB-SQL_INJECTION-rasp_hook"
+          },
+          {
+            "name": "benign",
+            "checkpoint": "sql",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "wrong_host",
+            "checkpoint": "sql",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "wrong_path",
+            "checkpoint": "sql",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "expired",
+            "checkpoint": "sql",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "all_passed": true
+      },
+      {
+        "key": "path_traversal",
+        "plugin_filename": "policy-guard-9f728388fa43.js",
+        "supported_checkpoints": [
+          "directory",
+          "readFile"
+        ],
+        "notes": [
+          "algorithm_config 仅为兼容摘要；请将 plugin_source 保存为 plugin_filename 指定的独立插件文件，不要直接覆盖 official.js",
+          "插件在到期后自动返回 ignore；仍应在漏洞修复后删除该临时文件",
+          "已对生成脚本做语法和模拟回调测试；实际 agent 的版本、框架 hook 覆盖率需在目标应用验证"
+        ],
+        "checkpoints": [
+          "readFile",
+          "directory"
+        ],
+        "cases": [
+          {
+            "name": "attack",
+            "checkpoint": "readFile",
+            "expect": "block",
+            "actual": "block",
+            "pass": true,
+            "detail": "POL-LAB-PATH_TRAVERSAL: LAB-PATH_TRAVERSAL-rasp_hook"
+          },
+          {
+            "name": "benign",
+            "checkpoint": "readFile",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "wrong_host",
+            "checkpoint": "readFile",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "wrong_path",
+            "checkpoint": "readFile",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "expired",
+            "checkpoint": "readFile",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "all_passed": true
+      },
+      {
+        "key": "command_injection",
+        "plugin_filename": "policy-guard-9deb730295a6.js",
+        "supported_checkpoints": [
+          "command"
+        ],
+        "notes": [
+          "algorithm_config 仅为兼容摘要；请将 plugin_source 保存为 plugin_filename 指定的独立插件文件，不要直接覆盖 official.js",
+          "插件在到期后自动返回 ignore；仍应在漏洞修复后删除该临时文件",
+          "已对生成脚本做语法和模拟回调测试；实际 agent 的版本、框架 hook 覆盖率需在目标应用验证"
+        ],
+        "checkpoints": [
+          "command"
+        ],
+        "cases": [
+          {
+            "name": "attack",
+            "checkpoint": "command",
+            "expect": "block",
+            "actual": "block",
+            "pass": true,
+            "detail": "POL-LAB-COMMAND_INJECTION: LAB-COMMAND_INJECTION-rasp_hook"
+          },
+          {
+            "name": "benign",
+            "checkpoint": "command",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "wrong_host",
+            "checkpoint": "command",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "wrong_path",
+            "checkpoint": "command",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          },
+          {
+            "name": "expired",
+            "checkpoint": "command",
+            "expect": "ignore",
+            "actual": "ignore",
+            "pass": true,
+            "detail": ""
+          }
+        ],
+        "all_passed": true
+      }
+    ]
+  },
+  "summary": {
+    "apisix_combos": 9,
+    "apisix_passed": 9,
+    "openrasp_cases": 15,
+    "openrasp_passed": 15
+  }
+}

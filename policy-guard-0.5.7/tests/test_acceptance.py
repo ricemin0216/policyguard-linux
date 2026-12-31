@@ -205,6 +205,23 @@ def test_log4shell_lab_blocks_jndi_parameter_without_root_deny_or_command_hook()
     assert validate_policy(policy, vuln).integrity_passed
 
 
+def test_apisix_uri_blocker_pattern_blocks_query_string_requests():
+    policy = Policy(
+        policy_id="P-apisix-query", vuln_id="V-apisix-query", vuln_type="rce",
+        target_host="demo.internal", target_path="/search", target_method="GET",
+        target_path_pattern="^/search$",
+        rules=[PolicyRule(
+            rule_id="R-apisix-block", type="block_uri", action="deny",
+            conditions=[Condition(field="uri", op="regex", value="^/search$")],
+            products=["waf", "api_gateway"])])
+    rendered = render_apisix(policy)
+    block_rules = rendered["plugins"]["uri-blocker"]["block_rules"]
+    assert block_rules == [r"^/search(?:\?.*)?$"]
+    assert re.search(block_rules[0], "/search?q=%27%20OR%20%271%27%3D%271")
+    assert re.search(block_rules[0], "/search")
+    assert not re.search(block_rules[0], "/health")
+
+
 def test_modsecurity_rule_strings_stay_loadable_for_quote_escaping_regexes():
     policy = generate_policy(_vuln("sql_injection_query.json"))
     rendered = render_modsecurity(policy)
