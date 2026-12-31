@@ -44,8 +44,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-from app.api import routes_integration
+from app.api import routes_integration, routes_integration_v2
 app.include_router(routes_integration.router)
+app.include_router(routes_integration_v2.router)
 
 
 def integration_openapi():

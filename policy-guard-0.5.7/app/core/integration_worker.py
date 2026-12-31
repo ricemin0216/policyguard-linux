@@ -10,6 +10,7 @@ import subprocess
 import threading
 import time
 
+from app.core import integration_batch as batch
 from app.core.integration_store import Store
 from app.core.runtime_config import task_timeout_seconds, task_workers
 
@@ -21,6 +22,12 @@ def run_child(root, task_id, token):
         os.setsid()
     from app.core.integration_results import execute_task
     execute_task(Store(root), task_id, token)
+
+
+def run_batch_child(root, task_id, defect_id, token):
+    if os.name != 'nt':
+        os.setsid()
+    batch.execute_batch_item(Store(root), task_id, defect_id, token)
 
 
 class LeaderLease:
@@ -80,6 +87,7 @@ class Coordinator:
         self.wakeup = threading.Event()
         self.thread = threading.Thread(target=self.run, name='integration-coordinator', daemon=True)
         self.active = {}
+        self.batch_active = {}
 
     def start(self):
         self.thread.start()
@@ -129,10 +137,40 @@ class Coordinator:
                         self.cleanup(task_id)
                         process.close()
                         del self.active[task_id]
-                while len(self.active) < self.limit and not self.stop_event.is_set():
+                for key, (process, token, started) in list(self.batch_active.items()):
+                    task_id, defect_id = key
+                    item = batch.batch_item_state(self.store, task_id, defect_id)
+                    if item is not None and item['status'] == 'RUNNING' and time.monotonic() - started > self.timeout:
+                        batch.fail_batch_item(self.store, task_id, defect_id, 'ITEM_TIMEOUT: 任务执行超时', token)
+                        terminate(process)
+                    if not process.is_alive():
+                        process.join()
+                        batch.fail_batch_item(self.store, task_id, defect_id, 'WORKER_EXITED: 工作进程意外退出', token)
+                        try:
+                            batch.finalize_batch(self.store, task_id)
+                        except Exception:
+                            logger.exception('Unable to finalize batch %s', task_id)
+                        process.close()
+                        del self.batch_active[key]
+                while len(self.active) + len(self.batch_active) < self.limit and not self.stop_event.is_set():
                     claimed = self.store.claim()
                     if claimed is None:
-                        break
+                        item_claim = batch.claim_batch_item(self.store)
+                        if item_claim is None:
+                            break
+                        task_id, defect_id, token = item_claim
+                        process = multiprocessing.get_context('spawn').Process(
+                            target=run_batch_child, args=(str(self.store.root), task_id, defect_id, token), daemon=True)
+                        try:
+                            process.start()
+                        except Exception:
+                            logger.exception('Unable to start batch item %s/%s', task_id, defect_id)
+                            batch.fail_batch_item(self.store, task_id, defect_id,
+                                                  'WORKER_START_FAILED: 无法启动任务进程', token)
+                            process.close()
+                        else:
+                            self.batch_active[(task_id, defect_id)] = (process, token, time.monotonic())
+                        continue
                     task_id, token = claimed
                     process = multiprocessing.get_context('spawn').Process(
                         target=run_child, args=(str(self.store.root), task_id, token), daemon=True)
@@ -155,5 +193,11 @@ class Coordinator:
                 self.cleanup(task_id)
                 process.close()
             self.active.clear()
+            for (task_id, defect_id), (process, token, _) in self.batch_active.items():
+                batch.fail_batch_item(self.store, task_id, defect_id,
+                                      'EXECUTION_INTERRUPTED: 服务停止，任务执行中断', token)
+                terminate(process)
+                process.close()
+            self.batch_active.clear()
             if lease:
                 lease.close()

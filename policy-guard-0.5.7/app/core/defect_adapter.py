@@ -70,11 +70,16 @@ CWE_TYPES = {
 
 def defect_type(defect):
     cwe = defect.get('cweId')
+    kind = None
     if cwe:
         match = re.fullmatch(r'(?:CWE-)?(\d+)', cwe.strip(), re.I)
         kind = CWE_TYPES.get(int(match[1])) if match else None
     else:
-        kind = _description_vuln_type(defect['ruleName'])
+        for text in (defect.get('ruleName'), defect.get('descript'), defect.get('description')):
+            if isinstance(text, str) and text.strip():
+                kind = _description_vuln_type(text)
+                if kind:
+                    break
     if not kind or kind not in VULN_STRATEGY_MAP or kind == 'default':
         raise TaskFailure('UNSUPPORTED_DEFECT_TYPE: 当前缺陷没有有效的防护策略映射')
     return kind
@@ -131,7 +136,7 @@ def adapt_defect(store, task):
     internal_id = hashlib.sha256(task['external_id'].encode()).hexdigest()[:20]
     finding = {'finding_id': hashlib.sha256(defect['defectId'].encode()).hexdigest()[:20],
                'file': path, 'line': line, 'vuln_type': kind, 'language': language,
-               'message': defect['ruleName'], 'status': 'candidate',
+               'message': defect.get('descript') or defect['ruleName'], 'status': 'candidate',
                'detection_source': 'upstream_static', **route}
     # Numeric upstream levels have no documented cross-engine severity mapping.
     # Keep an explicit supplied label; missing/unknown values display as 未评级.

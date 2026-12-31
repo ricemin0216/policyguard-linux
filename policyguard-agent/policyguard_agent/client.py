@@ -30,9 +30,23 @@ class PolicyGuardClient:
             verify=config.verify_tls,
             follow_redirects=False,
         )
+        self._v2 = httpx.Client(
+            base_url=self._v2_base(),
+            headers=config.headers,
+            timeout=httpx.Timeout(config.timeout, connect=min(10.0, config.timeout)),
+            verify=config.verify_tls,
+            follow_redirects=False,
+        )
+
+    def _v2_base(self) -> str:
+        base = self.config.base_url.rstrip("/")
+        if base.endswith("/api/v1"):
+            return base[: -len("/api/v1")] + "/api/v2"
+        return base + "/api/v2"
 
     def close(self) -> None:
         self._http.close()
+        self._v2.close()
 
     def __enter__(self) -> "PolicyGuardClient":
         return self
@@ -184,6 +198,92 @@ class PolicyGuardClient:
         except httpx.HTTPError as exc:
             raise TransportError(f"cancel failed: {exc}") from exc
         if response.status_code != 200:
+            self._raise(response)
+        body: JsonDict = self._safe_json(response) or {}
+        return body
+
+
+    def v2_upload_project(self, project_id: str, zip_path: str | Path) -> JsonDict:
+        """Upload an immutable v2 source archive; returns {projectId, sourceArchiveId, sha256}."""
+        path = Path(zip_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"source ZIP not found: {path}")
+        with path.open("rb") as handle:
+            files = {"file": (path.name, handle, "application/zip")}
+            try:
+                response = self._v2.post("/project/upload", data={"externalProjectId": project_id}, files=files)
+            except httpx.HTTPError as exc:
+                raise TransportError(f"upload failed: {exc}") from exc
+        if response.status_code != 200:
+            self._raise(response)
+        return self._safe_json(response) or {}
+
+    def v2_upload_verification_package(self, project_id: str, archive_id: str,
+                                       zip_path: str | Path) -> JsonDict:
+        path = Path(zip_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"evidence zip not found: {path}")
+        with path.open("rb") as handle:
+            files = {"file": (path.name, handle, "application/zip")}
+            try:
+                response = self._v2.post(f"/project/{project_id}/verification-package",
+                                         data={"sourceArchiveId": archive_id}, files=files)
+            except httpx.HTTPError as exc:
+                raise TransportError(f"evidence upload failed: {exc}") from exc
+        if response.status_code != 200:
+            self._raise(response)
+        return self._safe_json(response) or {}
+
+    def v2_create_batch(self, project_id: str, payload: JsonDict, idempotency_key: str) -> JsonDict:
+        try:
+            response = self._v2.post(f"/task/{project_id}/create-batch", json=payload,
+                                     headers={"Idempotency-Key": idempotency_key})
+        except httpx.HTTPError as exc:
+            raise TransportError(f"create batch failed: {exc}") from exc
+        if response.status_code not in (200, 202):
+            self._raise(response)
+        body: JsonDict = self._safe_json(response) or {}
+        if not body.get("taskId"):
+            raise PolicyGuardError(response.status_code, "服务端未返回 taskId", body)
+        return body
+
+    def v2_batch_status(self, task_id: str) -> JsonDict:
+        try:
+            response = self._v2.get(f"/task/{task_id}/status")
+        except httpx.HTTPError as exc:
+            raise TransportError(f"batch status failed: {exc}") from exc
+        if response.status_code != 200:
+            self._raise(response)
+        body = self._safe_json(response)
+        if not isinstance(body, dict) or "status" not in body:
+            raise PolicyGuardError(response.status_code, "状态响应缺少 status 字段", body)
+        return body
+
+    def v2_batch_package(self, task_id: str, dest_path: str | Path) -> Path:
+        dest = Path(dest_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        try:
+            with self._v2.stream("GET", f"/task/{task_id}/package",
+                                 timeout=httpx.Timeout(120.0, connect=10.0)) as response:
+                if response.status_code != 200:
+                    response.read()
+                    self._raise(response)
+                with tmp.open("wb") as handle:
+                    for chunk in response.iter_bytes():
+                        handle.write(chunk)
+        except httpx.HTTPError as exc:
+            tmp.unlink(missing_ok=True)
+            raise TransportError(f"download batch package failed: {exc}") from exc
+        os.replace(tmp, dest)
+        return dest
+
+    def v2_cancel_batch(self, task_id: str) -> JsonDict:
+        try:
+            response = self._v2.post(f"/task/{task_id}/cancel")
+        except httpx.HTTPError as exc:
+            raise TransportError(f"cancel batch failed: {exc}") from exc
+        if response.status_code not in (200, 202):
             self._raise(response)
         body: JsonDict = self._safe_json(response) or {}
         return body

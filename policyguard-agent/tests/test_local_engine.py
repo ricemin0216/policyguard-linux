@@ -18,7 +18,9 @@ from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.paths import engine_root
 
 PUBLIC_METHODS = ("health", "upload_project", "create_task", "task_status", "task_progress",
-                  "project_progress", "download_package", "cancel_task")
+                  "project_progress", "download_package", "cancel_task",
+                  "v2_upload_project", "v2_upload_verification_package", "v2_create_batch",
+                  "v2_batch_status", "v2_batch_package", "v2_cancel_batch")
 
 
 def _local_config(tmp_path, **overrides):
@@ -267,3 +269,91 @@ def test_local_engine_mcp_tools_without_service(tmp_path):
         assert "bindings.json" in binding["data"]["note"]
     finally:
         registry.close()
+
+
+
+def _v2_zip(entries):
+    import io
+    import zipfile
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in entries:
+            archive.writestr(name, data)
+    return stream.getvalue()
+
+
+def _v2_bundle(task_id, verdict="TP"):
+    import hashlib
+    import json
+
+    data = json.dumps({"schema": "investigation-result-v1", "task_id": task_id, "verdict": verdict}).encode("utf-8")
+    manifest = {"format": "sast-evidence-bundle-v2", "entries": {"result": "result.json"},
+                "files": {"result.json": {"size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}}}
+    return _v2_zip([("session/manifest.json", json.dumps(manifest).encode("utf-8")),
+                    ("session/result.json", data)])
+
+
+def _v2_handoff(project_id, archive_sha, job_id, evidence):
+    import hashlib
+    import json
+
+    manifest = {"format": "cobot-verification-handoff", "schemaVersion": "1.0", "projectId": project_id,
+                "dynamicVerifyJobId": job_id, "sourceArchiveSha256": archive_sha, "evidence": []}
+    entries = []
+    for index, (defect_id, task_id, payload) in enumerate(evidence, 1):
+        path = f"dynamic-verification-evidence/evidence-{index}.zip"
+        entries.append((path, payload))
+        manifest["evidence"].append({"defectId": defect_id, "dynamicVerificationTaskId": task_id,
+                                     "path": path, "sha256": hashlib.sha256(payload).hexdigest()})
+    return _v2_zip([("manifest.json", json.dumps(manifest).encode("utf-8"))] + entries)
+
+
+def test_local_engine_v2_batch_flow(tmp_path):
+    import hashlib
+    import time
+    import zipfile
+
+    zip_path, _ = build_demo_assets(tmp_path / "assets")
+    config = AgentConfig(engine="local", engine_data_dir=tmp_path / "engine", output_dir=tmp_path / "out",
+                         workers=2, poll_initial=0.05, poll_max=0.1, task_timeout=20, retries=0)
+    client = LocalEngineClient(config)
+    try:
+        archive = client.v2_upload_project("P-v2", zip_path)
+        assert archive["sourceArchiveId"].startswith("src-")
+        assert archive["sha256"] == hashlib.sha256(zip_path.read_bytes()).hexdigest()
+        handoff = tmp_path / "handoff.zip"
+        handoff.write_bytes(_v2_handoff("P-v2", archive["sha256"], "dv-job", [
+            ("D-tp", "dv-1", _v2_bundle("dv-1", "TP")),
+            ("D-fp", "dv-2", _v2_bundle("dv-2", "FP")),
+        ]))
+        package = client.v2_upload_verification_package("P-v2", archive["sourceArchiveId"], handoff)
+        assert package["dynamicVerifyJobId"] == "dv-job" and package["evidenceCount"] == 2
+        payload = {
+            "sourceArchiveId": archive["sourceArchiveId"],
+            "verificationPackageId": package["verificationPackageId"],
+            "dynamicVerifyJobId": "dv-job",
+            "defects": [
+                {"defectId": "D-tp", "filePath": "app.py", "lineNum": 12, "ruleName": "SQL注入",
+                 "dynamicVerificationCompleted": True, "dynamicVerificationResult": "TP",
+                 "dynamicVerificationTaskId": "dv-1"},
+                {"defectId": "D-fp", "filePath": "app.py", "lineNum": 12, "ruleName": "SQL注入",
+                 "dynamicVerificationCompleted": True, "dynamicVerificationResult": "FP"},
+            ],
+        }
+        created = client.v2_create_batch("P-v2", payload, "key-1")
+        assert created["status"] == "PENDING"
+        deadline = time.monotonic() + 15
+        status = client.v2_batch_status(created["taskId"])
+        while status["status"] in {"PENDING", "RUNNING"} and time.monotonic() < deadline:
+            time.sleep(0.05)
+            status = client.v2_batch_status(created["taskId"])
+        assert status["status"] == "PARTIAL_SUCCESS", status
+        assert status["data"]["progress"]["succeeded"] == 1
+        assert status["data"]["progress"]["skipped"] == 1
+        dest = client.v2_batch_package(created["taskId"], tmp_path / "delivery.zip")
+        with zipfile.ZipFile(dest) as delivery:
+            manifest = json.loads(delivery.read("manifest.json"))
+            assert manifest["format"] == "cobot-temp-protection-delivery"
+            assert any(name.startswith("policies/") for name in delivery.namelist())
+    finally:
+        client.close()

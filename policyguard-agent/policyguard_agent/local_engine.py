@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from policyguard_engine import ENGINE_VERSION
+from policyguard_engine.core import integration_batch as batch
 from policyguard_engine.core.integration_projects import commit_project
 from policyguard_engine.core.integration_results import execute_task
 from policyguard_engine.core.integration_store import Store
@@ -143,6 +144,89 @@ class LocalEngineClient:
             raise _translate(exc) from exc
         return {"taskId": task_id, "status": "CANCELED"}
 
+    def v2_upload_project(self, project_id: str, zip_path: str | Path) -> JsonDict:
+        source = Path(zip_path)
+        if not source.is_file():
+            raise FileNotFoundError(f"source ZIP not found: {source}")
+        if not isinstance(project_id, str) or not project_id.strip():
+            raise PolicyGuardError(400, "externalProjectId is required")
+        uploads = self.root / "uploads"
+        uploads.mkdir(parents=True, exist_ok=True)
+        temporary = uploads / f"{uuid.uuid4().hex}.tmp"
+        digest = hashlib.sha256()
+        try:
+            with source.open("rb") as reader, temporary.open("wb") as writer:
+                for chunk in iter(lambda: reader.read(1024 * 1024), b""):
+                    digest.update(chunk)
+                    writer.write(chunk)
+            with self._lock:
+                return batch.commit_archive(self.store, project_id, temporary, digest.hexdigest())
+        except batch.V2Error as exc:
+            raise PolicyGuardError(exc.http_status, exc.message) from exc
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def v2_upload_verification_package(self, project_id: str, archive_id: str,
+                                       zip_path: str | Path) -> JsonDict:
+        source = Path(zip_path)
+        if not source.is_file():
+            raise FileNotFoundError(f"evidence zip not found: {source}")
+        uploads = self.root / "uploads"
+        uploads.mkdir(parents=True, exist_ok=True)
+        temporary = uploads / f"{uuid.uuid4().hex}.tmp"
+        digest = hashlib.sha256()
+        try:
+            with source.open("rb") as reader, temporary.open("wb") as writer:
+                for chunk in iter(lambda: reader.read(1024 * 1024), b""):
+                    digest.update(chunk)
+                    writer.write(chunk)
+            with self._lock:
+                return batch.register_verification_package(self.store, project_id, archive_id,
+                                                           temporary, digest.hexdigest())
+        except batch.V2Error as exc:
+            raise PolicyGuardError(exc.http_status, exc.message) from exc
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def v2_create_batch(self, project_id: str, payload: JsonDict, idempotency_key: str) -> JsonDict:
+        try:
+            with self._lock:
+                _status, body = batch.create_batch(self.store, project_id, payload, idempotency_key)
+        except batch.V2Error as exc:
+            raise PolicyGuardError(exc.http_status, exc.message) from exc
+        threading.Thread(target=self._drain, name="pg-local-worker", daemon=True).start()
+        return body
+
+    def v2_batch_status(self, task_id: str) -> JsonDict:
+        try:
+            result: JsonDict = batch.batch_status(self.store, task_id)
+            return result
+        except batch.V2Error as exc:
+            raise PolicyGuardError(exc.http_status, exc.message) from exc
+
+    def v2_batch_package(self, task_id: str, dest_path: str | Path) -> Path:
+        try:
+            source = batch.batch_package(self.store, task_id)
+        except batch.V2Error as exc:
+            raise PolicyGuardError(exc.http_status, exc.message) from exc
+        dest = Path(dest_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        shutil.copyfile(source, tmp)
+        tmp.replace(dest)
+        return dest
+
+    def v2_cancel_batch(self, task_id: str) -> JsonDict:
+        try:
+            _code, body = batch.cancel_batch(self.store, task_id)
+        except batch.V2Error as exc:
+            raise PolicyGuardError(exc.http_status, exc.message) from exc
+        return body
+
     # -------------------------------------------------------------- internal
     @staticmethod
     def _prepare(scan: JsonDict, finding: JsonDict, item: JsonDict) -> JsonDict:
@@ -151,18 +235,31 @@ class LocalEngineClient:
         return enrich_finding_item(scan, finding, item, {}, 72)
 
     def _drain(self) -> None:
-        """Claim and execute pending tasks until the queue is empty."""
+        """Claim and execute pending v1 tasks and v2 batch items until both queues are empty."""
         while True:
             with self._lock:
                 claimed = self.store.claim()
-            if claimed is None:
-                return
-            task_id, token = claimed
-            try:
-                execute_task(self.store, task_id, token, prepare=self._prepare)
-            except Exception as exc:  # execute_task records TaskFailure itself
-                logger.exception("local engine task %s failed unexpectedly", task_id)
+            if claimed is not None:
+                task_id, token = claimed
                 try:
-                    self.store.fail(task_id, f"EXECUTION_ERROR: {type(exc).__name__}: {exc}", token)
+                    execute_task(self.store, task_id, token, prepare=self._prepare)
+                except Exception as exc:  # execute_task records TaskFailure itself
+                    logger.exception("local engine task %s failed unexpectedly", task_id)
+                    try:
+                        self.store.fail(task_id, f"EXECUTION_ERROR: {type(exc).__name__}: {exc}", token)
+                    except Exception:
+                        pass
+                continue
+            item_claim = batch.claim_batch_item(self.store)
+            if item_claim is None:
+                return
+            task_id, defect_id, token = item_claim
+            try:
+                batch.execute_batch_item(self.store, task_id, defect_id, token, prepare=self._prepare)
+            except Exception as exc:
+                logger.exception("local engine batch item %s/%s failed unexpectedly", task_id, defect_id)
+                try:
+                    batch.fail_batch_item(self.store, task_id, defect_id,
+                                          f"EXECUTION_ERROR: {type(exc).__name__}: {exc}", token)
                 except Exception:
                     pass

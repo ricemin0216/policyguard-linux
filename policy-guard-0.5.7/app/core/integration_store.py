@@ -77,6 +77,31 @@ class Store:
                     message TEXT NOT NULL DEFAULT '', result TEXT NOT NULL DEFAULT '{}',
                     run_token TEXT, created_order INTEGER);
                 CREATE INDEX IF NOT EXISTS task_status ON tasks(status, created_order);
+                CREATE TABLE IF NOT EXISTS archives (
+                    archive_id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, archive TEXT NOT NULL,
+                    file_index TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS project_archives (
+                    external_id TEXT NOT NULL, archive_id TEXT NOT NULL,
+                    PRIMARY KEY (external_id, archive_id));
+                CREATE TABLE IF NOT EXISTS verification_packages (
+                    package_id TEXT PRIMARY KEY, external_id TEXT NOT NULL, archive_id TEXT NOT NULL,
+                    dynamic_job_id TEXT NOT NULL, sha256 TEXT NOT NULL, manifest TEXT NOT NULL,
+                    evidence TEXT NOT NULL, created_order INTEGER);
+                CREATE TABLE IF NOT EXISTS batches (
+                    task_id TEXT PRIMARY KEY, external_id TEXT NOT NULL, archive_id TEXT NOT NULL,
+                    package_id TEXT NOT NULL, dynamic_job_id TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'PENDING', message TEXT NOT NULL DEFAULT '',
+                    cancel_requested INTEGER NOT NULL DEFAULT 0, idempotency_key TEXT,
+                    request_hash TEXT, created_order INTEGER);
+                CREATE UNIQUE INDEX IF NOT EXISTS batch_idem ON batches(external_id, idempotency_key);
+                CREATE TABLE IF NOT EXISTS batch_items (
+                    task_id TEXT NOT NULL, defect_id TEXT NOT NULL, position INTEGER NOT NULL,
+                    defect TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'PENDING',
+                    error_code TEXT NOT NULL DEFAULT '', error_message TEXT NOT NULL DEFAULT '',
+                    artifact TEXT NOT NULL DEFAULT '', artifact_sha256 TEXT NOT NULL DEFAULT '',
+                    run_token TEXT, attempted INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (task_id, defect_id));
+                CREATE INDEX IF NOT EXISTS batch_item_status ON batch_items(status, task_id, position);
             """)
             columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
             if "progress" not in columns:
@@ -265,6 +290,8 @@ class Store:
                 progress = json.dumps(build_progress("failed", "服务重启，任务执行中断", previous), ensure_ascii=False)
                 db.execute("UPDATE tasks SET status='FAILED',message='EXECUTION_INTERRUPTED: 服务重启，任务执行中断',"
                            "result='{}',progress=? WHERE task_id=? AND status='RUNNING'", (progress, task_id))
+        from app.core import integration_batch
+        integration_batch.recover_batches(self)
 
     def publish(self, task_id, token, staging: Path, result):
         # The status transaction arbitrates completion versus cancellation.
