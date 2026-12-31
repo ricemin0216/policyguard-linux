@@ -4,7 +4,7 @@
 
 PolicyGuard 0.5.7（临时防护策略生成工具）及其 Agent 的 Linux 化交付仓库：Agent 内置 0.5.7 引擎，
 可完全脱离原系统在本机 / 离线机器上运行（CLI、本地 HTTP API、MCP stdio），并提供 Linux / Windows / macOS 离线包。
-当前 Agent 版本 **v0.65.0**（三平台离线包见 GitHub Releases）。
+当前 Agent 版本 **v0.66.0**（三平台离线包见 GitHub Releases）。
 
 ## 目录
 
@@ -67,6 +67,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'
 - Agent v2 批次 CLI/MCP/stub（v0.63.0）：CLI 新增 `pg-agent v2 upload|evidence|create|status|package|cancel`（`--json`/`--watch`/`--wait-timeout`/`--out`，remote/local 引擎通用）；MCP 新增 `pg_v2_batch`（上传源码+证据交接包→漏洞列表建批→可选等待/下载）、`pg_v2_batch_status`、`pg_v2_cancel_batch`（共 24 个工具，scope read/task，路径沙箱覆盖 `source_zip`/`handoff_zip`/`package_out`）；`stub.py` 模拟 `/api/v2` 六端点（内容寻址快照、证据包校验与绑定、Idempotency-Key 幂等、PENDING→RUNNING→终态、交付 ZIP 与内部条目摘要、取消、HANG 规则）；新增测试 `test_v2_batch_cycle_with_stub`、`test_cli_v2_batch_flow`、`test_v2_tools_flow_with_stub`
 - docker-verify 自动探针与结果回写（v0.64.0）：docker 输入 `probes` 可省略或设为 `"auto"`，按交付包条目推导探针（`route:<target_path>`：策略含 `block_uri`（waf/api_gateway）或 APISIX `uri-blocker` 时预期 `blocked`，否则 `allowed`；追加 `health` 探针预期 `allowed`），显式 `probes: []` 仍报 400；新增 `annotate_package` 与 CLI `--write-back`/`--verified-out`：ZIP 包生成 `<name>.verified.zip` 副本（`manifest.json` 注入 `verification` 摘要，新增 `verification/docker_verify_summary.json` 与 `verification/docker_verify_result.json`，原包不变），目录包写 `verification/docker_verify_summary.json`；单测 9 项
 - 报告 PDF 对齐新版 HTML（v0.65.0）：`report_pdf.py`（Agent 原生 PDF）封面新增「01 报告概要」（判定徽标 + 结论摘要 + 发现条目/漏洞类型/组合校验/证据条目/验证层级/目标入口）与编号章节（发现页章号 `02..`）；新增「证据与清单」章节（`vr._evidence_items`：证据 ID/类别/名称/状态 冻结·截断·打包/字节/完整 SHA-256）；保留原逐发现分页/代码/规则/对比与页脚；`tests/test_report_pdf.py` +1（5 项）
+- v2 批次 16 并发压测与 soak（v0.66.0）：新增 `scripts/loadtest_v2_batch.py`（合成源码 + TP 证据交接包建批、Idempotency-Key 幂等重放、进度采样、交付 ZIP 清单校验，支持 `--rounds` soak 与 `--cancel-check` 并发取消）；本机 16 worker 线上实测：单批 32 条 18.89s 全 SUCCESS（幂等重放通过、交付包 1,477,476 B 校验通过）、3×16 soak 48/48 成功（11.67/11.94/15.50s，总 39.11s）、12 条即时取消 HTTP 200→CANCELED、取包 409（0.25s）；报告 `policyguard-agent/docs/v2_batch_loadtest_2026-12-31.md`（含 load/soak/cancel 结果 json/md）
 - 集成任务进度（v0.53.0）：系统新增只读接口 `GET /api/v1/task/{taskId}/progress`（`queued→prepare→analyze→package→done` 四步，`percent`/`detail`/`startedAt`/`elapsedSeconds`/`queuePosition`，失败 `failed`/取消 `canceled`；原 `/status` 三字段契约不变，旧库自动加 `progress` 列）；Agent `task_progress`（remote 调新接口、local 读引擎）并在 `run` 轮询发现阶段变化时输出 `缺陷ID STATE · 阶段 百分比% 说明`
 - 详见 [policyguard-agent/docs/本地引擎与离线部署.md](policyguard-agent/docs/本地引擎与离线部署.md)、[policyguard-agent/README.md](policyguard-agent/README.md)
 
