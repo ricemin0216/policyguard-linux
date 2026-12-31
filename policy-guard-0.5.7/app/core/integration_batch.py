@@ -810,12 +810,27 @@ def finalize_batch(store: Any, task_id: str) -> bool:
             status = "SUCCESS" if succeeded == progress["total"] else "PARTIAL_SUCCESS"
             message = "" if status == "SUCCESS" else "%d 条已生成，%d 条失败，%d 条跳过，%d 条取消" % (
                 succeeded, progress["failed"], progress["skipped"], progress["canceled"])
+        # A cancel accepted while the package was being built must win: decide the final
+        # status under the same write transaction that reads cancel_requested.
         with store.connection(write=True) as db:
+            latest = db.execute("SELECT cancel_requested FROM batches WHERE task_id=? AND status='FINALIZING'",
+                                (task_id,)).fetchone()
+            final_status = "CANCELED" if latest is not None and latest[0] else status
             db.execute("UPDATE batches SET status=?,message=?,finished_at=? "
                        "WHERE task_id=? AND status='FINALIZING'",
-                       (status, message, datetime.now(timezone.utc).isoformat(), task_id))
+                       (final_status, "" if final_status == "CANCELED" else message,
+                        datetime.now(timezone.utc).isoformat(), task_id))
+        if final_status == "CANCELED":
+            try:
+                (store.root / "batches" / task_id / "package.zip").unlink(missing_ok=True)
+            except OSError:
+                pass
         return True
     except Exception:  # noqa: BLE001 - publish failures stay readable through batch status
+        try:
+            (store.root / "batches" / task_id / ".package.tmp").unlink(missing_ok=True)
+        except OSError:
+            pass
         with store.connection(write=True) as db:
             db.execute("UPDATE batches SET status='FAILED',message=?,finished_at=? "
                        "WHERE task_id=? AND status='FINALIZING'",
