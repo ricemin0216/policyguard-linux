@@ -1,6 +1,6 @@
 # DSH 调度层（`pg-agent dsh` / `pg-agent dsh-mcp`，v0.34.0）
 
-本地 harness 与多个 `pg-agent` worker 之间的独立调度控制面：任务队列（SQLite）、最少负载路由、瞬时失败重试、幂等、超时与取消、审计请求 ID，并提供一个 stdio MCP 代理保持 21 个工具名（v0.35.0 起含 `pg_analyze_policy`）。
+本地 harness 与多个 `pg-agent` worker 之间的独立调度控制面：任务队列（SQLite）、最少负载路由、瞬时失败重试、幂等、超时与取消、审计请求 ID，并提供一个 stdio MCP 代理保持 24 个工具名（v0.35.0 起含 `pg_analyze_policy`）。
 
 ```
 本地 harness（MCP 客户端）
@@ -41,7 +41,7 @@ LLM 配置（`PG_AGENT_LLM_*`/`PG_AGENT_LLM_PROFILES`）同样在 worker 启动�
 | 方法/路径 | 说明 |
 | --- | --- |
 | `GET /healthz` | 服务/版本/worker URL/任务状态计数（免鉴权） |
-| `GET /api/v1/dsh/tools` | 21 个工具 spec（来自 Agent `TOOL_SPECS`） |
+| `GET /api/v1/dsh/tools` | 24 个工具 spec（来自 Agent `TOOL_SPECS`） |
 | `GET /api/v1/dsh/workers` | 各 worker 实时健康快照（`healthy`、`instanceId`、`scanScheduler` 等） |
 | `POST /api/v1/dsh/tasks` | 提交任务：`{"tool","arguments","idempotency_key"?,"priority"?,"timeout_seconds"?,"wait"?,"wait_seconds"?}`；默认 202 返回任务；`wait=true` 时终态 200 / 未完成 202 |
 | `GET /api/v1/dsh/tasks/{taskId}` | 查询任务（状态、`attempts`、`worker`、`result`、`error`、`requestId`、时间戳） |
@@ -72,7 +72,7 @@ LLM 配置（`PG_AGENT_LLM_*`/`PG_AGENT_LLM_PROFILES`）同样在 worker 启动�
 
 ## 已验证（v0.34.0）
 
-- `tests/test_dsh.py` 7 项：最少负载路由与健康快照；瞬时 503 重试 + `idempotency_key` 去重；终态工具错误不重试；超时 + 取消保持终态；`max_tasks` 并发上限；SQLite `recover()`（RUNNING→FAILED `DSH_RESTARTED`）；HTTP API（鉴权/tools/workers/tasks/cancel 409/未知工具 422/analyze 代理）+ 子进程 MCP 代理（initialize/tools/list/tools/call，v0.35.0 更新：tools/list 返回 21 个工具，含 `pg_analyze_policy`）。
+- `tests/test_dsh.py` 7 项：最少负载路由与健康快照；瞬时 503 重试 + `idempotency_key` 去重；终态工具错误不重试；超时 + 取消保持终态；`max_tasks` 并发上限；SQLite `recover()`（RUNNING→FAILED `DSH_RESTARTED`）；HTTP API（鉴权/tools/workers/tasks/cancel 409/未知工具 422/analyze 代理）+ 子进程 MCP 代理（initialize/tools/list/tools/call，v0.35.0 更新：tools/list 返回 24 个工具，含 `pg_analyze_policy`）。
 - Agent 增强测试：`tests/test_analysis.py` +2（profile 路由模型与 API Key、profile 校验）；`tests/test_local_api.py` +2（`X-Request-Id` 回显、`PG_AGENT_INSTANCE_ID`）。
 - 全量：Agent pytest **467 passed, 3 skipped**（v0.46.0）；mypy strict **84 源文件 0 错误**（Agent 41 + vendored engine 43）；系统 0.5.7 **254 passed/1 warning**。
 - 真实联调：2 个 Agent worker（agent-a/agent-b）+ DSH 27090 —— `/healthz`、workers 健康快照、20 工具、`pg_strategy_types` 任务 SUCCESS（attempts 1，路由到 agent-b）、`pg_scan_source` Arrow 任务 SUCCESS（21 findings / 2497 filesScanned）、同 `idempotency_key` 返回同一 taskId、已完成任务 cancel=409、`/api/v1/analyze/policy` 代理 200（mode=engine、2 rules）、`dsh-mcp` initialize/tools/list/tools/call 正常。

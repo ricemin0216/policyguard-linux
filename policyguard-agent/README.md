@@ -17,7 +17,7 @@
 | 重复运行 | 无幂等 | SQLite 账本，按「项目 + 缺陷 + 源码哈希」复用成功结果 |
 | 结果交付 | 分散的任务 ZIP | 统一 `run_summary.json` + `run_summary.md` + 逐条包目录 |
 | 上线安全 | 人工判断 | `strict` 模式：可部署包进入 `AWAITING_APPROVAL`，agent 永不自动下发 |
-| harness 接入 | 无 | 21 个 MCP 工具（stdio，含批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略分析核心 `pg_analyze_policy`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、策略 Word 导出 `pg_export_policy`、固化样本评估与策略类型 `pg_evaluate`/`pg_strategy_types`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
+| harness 接入 | 无 | 24 个 MCP 工具（stdio，含 v2 批次 `pg_v2_batch`/`pg_v2_batch_status`/`pg_v2_cancel_batch`、批量编排 `pg_run`、本地静态扫描 `pg_scan_source`、策略分析核心 `pg_analyze_policy`、策略生成/校验/渲染 `pg_generate_policy`/`pg_validate_policy`/`pg_render_policy`、策略 Word 导出 `pg_export_policy`、固化样本评估与策略类型 `pg_evaluate`/`pg_strategy_types`、监控与报告 `pg_monitor`/`pg_runs`/`pg_run_report` 与可选 `pg_advise` LLM 审核），也可被任意支持 JSON-RPC 的运行时调用 |
 | 可追溯 | taskId 分散 | 每条结果保留 taskId、失败原因、建议、包路径 |
 
 说明：检测与生成质量仍由 PolicyGuard 本体决定，Agent 不修改扫描/生成逻辑；这里的“更好”指批量编排、恢复能力、幂等与交付安全。
@@ -26,7 +26,7 @@
 
 ```
 本地 harness / 命令行
-    │  MCP stdio（21 个工具，含 pg_run/pg_scan_source/pg_analyze_policy/策略生成校验渲染/策略导出/评估与策略类型/监控报告/可选 pg_advise）或 pg-agent run
+    │  MCP stdio（24 个工具，含 pg_v2_batch/pg_run/pg_scan_source/pg_analyze_policy/策略生成校验渲染/策略导出/评估与策略类型/监控报告/可选 pg_advise）或 pg-agent run
     ▼
 policyguard-agent（本项目，独立进程）
     │  httpx，Bearer Token 可选
@@ -150,7 +150,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg-agent mcp` | 启动 stdio MCP 服务 |
 | `pg-agent serve` | 启动本地 HTTP API（默认 `127.0.0.1:27100`，默认本地引擎；`--engine remote` 可转发远程服务；另提供 MCP HTTP 端点 `POST /mcp`） |
 | `pg-agent dsh --worker URL [--worker URL ...] [--port 27090] [--db FILE] [--max-tasks N] [--task-timeout S] [--retries N] [--api-token TOKEN] [--worker-token TOKEN]` | 启动 DSH 调度层（SQLite 任务队列 + 多 Agent worker 最少负载路由 + 重试/幂等/取消 + HTTP 控制面；`POST /api/v1/dsh/tasks`、`/api/v1/analyze/policy` 代理） |
-| `pg-agent dsh-mcp [--dsh-url http://127.0.0.1:27090] [--dsh-token TOKEN] [--timeout S]` | 启动 DSH stdio MCP 代理（对 harness 暴露同样的 21 个工具，`tools/call` 转 DSH 任务并并发等待） |
+| `pg-agent dsh-mcp [--dsh-url http://127.0.0.1:27090] [--dsh-token TOKEN] [--timeout S]` | 启动 DSH stdio MCP 代理（对 harness 暴露同样的 24 个工具，`tools/call` 转 DSH 任务并并发等待） |
 | `pg-agent scan --source <zip\|dir> [--description FILE] [--out scan.json] [--defects-out defects.json] [--include-tests] [--scan-timeout S] [--scan-rule-timeout S] [--scan-max-file-mb M] [--scan-jobs N] [--scan-max-findings N] [--scan-memory-mb M]` | 本地静态扫描（内置引擎 + semgrep-core；支持 py/java/js/ts/php/c/go/cpp/rust/csharp，默认排除测试目录/测试文件），输出候选发现与 `diagnostics`（partial 原因/预算）；`--defects-out` 导出缺陷清单可直接用于 `run --defects` |
 | `pg-agent evaluate [--summary-only] [--json]` | 对随包内置的固化样本集（131 条确认记录 + 113 个策略案例）计算策略生成率与校验准确率；`--summary-only` 去掉逐样本 `details`，`--json` 输出完整 JSON |
 | `pg-agent strategy-types` | 输出 8 类策略类型（`types`）与漏洞类型→策略类型映射（`vuln_strategy_map`），JSON 格式 |
@@ -160,6 +160,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 | `pg-agent validate --policy <policy.json> [--vuln <vuln.json>] [--existing-rules FILE] [--json]` | 对策略 IR 执行完整性/冲突校验（与 `/api/v1/policies/validate`、MCP `pg_validate_policy` 共用实现）；通过退出码 0，存在完整性或冲突问题退出码 1，输入/格式错误也退出码 1 |
 | `pg-agent render --policy <policy.json> --target abstract\|modsecurity\|openrasp\|apisix [--out FILE] [--json]` | 将策略 IR 渲染为指定产品配置（与 MCP `pg_render_policy` 共用实现）；文本/JSON 输出或写入 `--out` |
 | `pg-agent export-docx --vuln <json> [--out FILE] [--targets all\|abstract,modsecurity,openrasp,apisix] [--existing-rules FILE] [--json]` | 由已确认漏洞生成策略与校验结果并导出 Word（docx）报告（对应 `/api/v1/policies/export`）；`--targets` 默认 `abstract`，`all` 展开四类；默认写到当前目录 `exports/` 下 |
+| `pg-agent v2 upload\|evidence\|create\|status\|package\|cancel ...` | v2 批次（漏洞列表 + 动态验证证据包）：upload 源码 ZIP、evidence 证据交接 ZIP、create 漏洞列表建批（`--idempotency-key`，`--watch/--wait-timeout/--out`）、status（`--wait`）、package 下载交付 ZIP、cancel；`--engine remote\|local` 通用，`--json` 输出机器可读结果 |
 | `pg-agent demo` | 离线自检 |
 
 常用参数：`--engine local|remote`（默认 `local`）、`--engine-data DIR`、`--workers`、`--task-timeout`、`--poll-initial/--poll-max`、`--retries`、
@@ -175,7 +176,7 @@ sh install.sh                             # 仅用 wheels/ 本地 wheel 安装�
 
 **路径沙箱（v0.39.0）**：设置 `PG_AGENT_ALLOWED_ROOTS` 或 `pg-agent mcp/serve --allowed-roots`（多个根目录用 `os.pathsep` 分隔：Linux/macOS `:`、Windows `;`）后，工具的文件系统参数（`zip_path`/`source_path`/`vuln_path`/`defects_path`/`description_path`/`package_dir`/`run_dir`/`output_dir`/`dest_dir`/`out_path`/`defects_out`）以及默认输出/读取目录（`work_dir/packages`、`bindings_fragment.json`、`exports`、`config.output_dir`）必须解析在允许根目录内；`~`、相对路径、`..` 与符号链接都会先 `resolve` 再校验，越界返回 `PathNotAllowed`（`code=PATH_NOT_ALLOWED`）。未配置时保持原有不受限行为；`pg_monitor`/`pg-agent doctor`/`/healthz` 返回 `pathSandbox: {enabled, allowedRoots}` 便于核对。启用沙箱时请把 `PG_AGENT_MCP_DIR`、`PG_AGENT_OUTPUT_DIR`、`PG_AGENT_ENGINE_DATA` 也设在允许根目录内（否则默认输出/监控目录会被拒绝）。
 
-**MCP HTTP 接入（v0.40.0+，SSE 响应 v0.42.0）**：`pg-agent serve` 新增无状态 HTTP MCP 端点 `POST /mcp`（别名 `POST /api/v1/mcp`），请求体为 JSON-RPC 2.0 单条或批量数组；支持 `initialize`、`ping`、`tools/list`、`tools/call`（21 个工具，返回 `content`/`structuredContent`/`isError` 与 stdio 同契约）、`resources/list`、`prompts/list`；通知消息返回 HTTP 202 空响应。默认返回 `application/json`；当 `Accept` 包含 `text/event-stream` 且不含 `application/json` 时返回 `text/event-stream`（`event: message\ndata: <json>\n\n`，`Cache-Control: no-cache`，每条响应一个事件，写完即关闭）。走 serve 的 Bearer 鉴权（除 `/healthz` 外需 `Authorization: Bearer`）与 HTTP 限速（计入 `tools` 桶），并继承工具权限/限速与路径沙箱（越界同样返回 `PATH_NOT_ALLOWED`）。`GET /mcp` 返回 405（`Allow: POST`），无服务端主动推送长连接；示例：
+**MCP HTTP 接入（v0.40.0+，SSE 响应 v0.42.0）**：`pg-agent serve` 新增无状态 HTTP MCP 端点 `POST /mcp`（别名 `POST /api/v1/mcp`），请求体为 JSON-RPC 2.0 单条或批量数组；支持 `initialize`、`ping`、`tools/list`、`tools/call`（24 个工具，返回 `content`/`structuredContent`/`isError` 与 stdio 同契约）、`resources/list`、`prompts/list`；通知消息返回 HTTP 202 空响应。默认返回 `application/json`；当 `Accept` 包含 `text/event-stream` 且不含 `application/json` 时返回 `text/event-stream`（`event: message\ndata: <json>\n\n`，`Cache-Control: no-cache`，每条响应一个事件，写完即关闭）。走 serve 的 Bearer 鉴权（除 `/healthz` 外需 `Authorization: Bearer`）与 HTTP 限速（计入 `tools` 桶），并继承工具权限/限速与路径沙箱（越界同样返回 `PATH_NOT_ALLOWED`）。`GET /mcp` 返回 405（`Allow: POST`），无服务端主动推送长连接；示例：
 
 ```sh
 curl -s -X POST http://127.0.0.1:27100/mcp -H 'Content-Type: application/json' \
@@ -286,7 +287,7 @@ pg-agent serve --scopes standard --tool-rate-limits pg_scan_source=6
 
 ### DSH 调度层（pg-agent dsh / dsh-mcp）
 
-多 Agent worker 的独立调度控制面（v0.34.0）：SQLite 任务队列（PENDING/RUNNING/SUCCESS/FAILED/CANCELED）、按 worker `/healthz` 的 `scanScheduler.active+waiting` 最少负载路由（健康优先）、瞬时错误重试并换 worker、`idempotency_key` 幂等去重、任务超时与取消（运行中尽力而为）、启动恢复（RUNNING→FAILED `DSH_RESTARTED`、PENDING 重新入队）、可选 API/worker Bearer Token；`pg-agent dsh-mcp` 以 stdio MCP 代理同样的 21 个工具（每个 `tools/call` 独立线程等待），HTTP `/api/v1/analyze/policy` 原样透传到最少负载 worker（可把系统 `POLICY_GUARD_AGENT_URL` 指向 DSH）。
+多 Agent worker 的独立调度控制面（v0.34.0）：SQLite 任务队列（PENDING/RUNNING/SUCCESS/FAILED/CANCELED）、按 worker `/healthz` 的 `scanScheduler.active+waiting` 最少负载路由（健康优先）、瞬时错误重试并换 worker、`idempotency_key` 幂等去重、任务超时与取消（运行中尽力而为）、启动恢复（RUNNING→FAILED `DSH_RESTARTED`、PENDING 重新入队）、可选 API/worker Bearer Token；`pg-agent dsh-mcp` 以 stdio MCP 代理同样的 24 个工具（每个 `tools/call` 独立线程等待），HTTP `/api/v1/analyze/policy` 原样透传到最少负载 worker（可把系统 `POLICY_GUARD_AGENT_URL` 指向 DSH）。
 
 ```sh
 PG_AGENT_INSTANCE_ID=agent-a pg-agent serve --engine local --port 27100
@@ -357,6 +358,7 @@ Agent 侧新增 `--instance-id`/`PG_AGENT_INSTANCE_ID`（`/healthz.instanceId`�
 
 ## 已验证
 
+- 2026-12-31 Agent v2 批次 CLI/MCP/stub（v0.63.0）：CLI 新增 `pg-agent v2 upload|evidence|create|status|package|cancel`（`--project/--source/--archive/--handoff/--evidence/--job/--defects/--idempotency-key`，`create/status` 支持 `--watch/--wait/--interval/--wait-timeout`，`create --out` 等待成功并下载交付 ZIP；`--engine remote|local` 通用，`--json` 输出机器可读结果）；MCP 新增 `pg_v2_batch`（source_zip + handoff_zip + defects + idempotency_key，`wait` 默认 true、`timeout_seconds`、`package_out`，返回 project/evidence/batch/status/packagePath）、`pg_v2_batch_status`、`pg_v2_cancel_batch`（工具总数 24；`tool_policy` 增 `pg_v2_batch`/`pg_v2_cancel_batch`=task、`pg_v2_batch_status`=read；`PATH_ARG_KEYS` 增 `source_zip`/`handoff_zip`/`package_out`）；`stub.py` 实现 `/api/v2` 六端点（`v2_upload_project` 内容寻址 `src-<sha16>`、`v2_upload_package` cobot-verification-handoff 校验与绑定、`v2_create_batch` 严格顶层键/defects 必填/Idempotency-Key 同参重放或 409、`v2_status` PENDING→RUNNING(0.12s)→终态(0.3s)/HANG 保持 RUNNING、TP 且有证据成功否则 SKIPPED/EVIDENCE_MISSING/NOT_ELIGIBLE、`v2_package` 交付 ZIP（manifest + policies/item-000N.zip 且摘要与结果一致）、`v2_cancel` 终态 409）；测试 `tests/test_client.py::test_v2_batch_cycle_with_stub`、`tests/test_cli.py::test_cli_v2_batch_flow`、`tests/test_tools.py::test_v2_tools_flow_with_stub`、`tests/test_mcp_http.py` 工具数 24；Agent 全量 pytest 541 项、mypy strict 88 文件 0 错误、漂移检查通过（41 文件/53 已登记/0 未登记）；系统 0.5.7 全量 pytest 295 passed。
 - 2026-12-31 v2 契约审计补齐（v0.62.0）：新增系统 `policy-guard-0.5.7/docs/integration/openapi-v2.yaml`（`/api/v2` 六端点：uploadProject/uploadVerificationPackage/createBatchTask/getBatchStatus/downloadPolicyPackage/cancelBatchTask，`servers: /api/v2`，含 BatchData `packageExpiresAt`、410/429 响应、Defect 校验约束与 `additionalProperties` 语义）；共享 `integration_batch.py`（系统+引擎 AST 同构）：`_batch_expires_at` 覆盖终态批次，终态过期后 `status`/`cancel` 抛 410 `BATCH_EXPIRED`（`batch_status(allow_expired=True)` 供下载判定）、`package` 保持 410 `PACKAGE_EXPIRED`；新增 `cleanup_expired_batches`（保留期 + `POLICY_GUARD_V2_CLEANUP_GRACE_HOURS` 默认 24h 后删除批次行/条目与文件，之后 404）并在 `recover_batches` 启动时调用；`cancel_batch` 无运行条目即时取消返回 200（有运行中条目 202）；`_validate_defect` 校验 `dynamicVerificationTaskId` ≤128、`cvssScore` 0–10；系统 `tests/test_integration_v2.py` 12 项（+3：清理后 404、openapi-v2 自检、FAILED 过期状态）；Agent 全量 pytest 538 项、mypy strict 88 文件 0 错误、漂移检查通过（41 文件/53 已登记/0 未登记）；系统 0.5.7 全量 pytest 295 passed。
 - 2026-12-31 Docker 复验扩展 APISIX 与 v2 多条目（v0.61.0）：`policyguard_agent/docker_verify.py`：`protection.product` 支持 `modsecurity`（默认 8080）/`apisix`（默认 9080，standalone YAML）；`load_policy_package(product=...)` 读取 `rendered.apisix`（v2 交付包逐 `policies/item-*.zip` 合并多条目，缺失报 `NO_APISIX_CONFIG`）；新增 `apisix_standalone_yaml`（上游 `{host}:{port}`、每条目路由 `id:1..N` priority 10 含 hosts/uri/vars/methods/plugins、兜底 `/*` priority 0、`#END`），`plan.json` 增 `apisixConfigFile`/`apisixConfigSha256`；`write_bundle`/README 按产品输出 `apisix.yaml` 或 `modsecurity_override.conf`；自包含 `verify_docker.py` 按产品启动 APISIX（`APISIX_STAND_ALONE=true` + `config.yaml`/`apisix.yaml` 挂载）或 ModSecurity 容器，结果新增 `protectionProduct`/`protectionImage`/`protectionConfigSha256`（保留 ModSecurity 兼容键）；实测 APISIX 与 ModSecurity 输入均 PASS；示例 `examples/docker_verify/docker_input_apisix.json`；`tests/test_docker_verify.py` +2（共 6 项）；Agent 全量 pytest 538 项、mypy strict 88 文件 0 错误、漂移检查通过（41 文件/53 已登记/0 未登记）；系统 0.5.7 全量 pytest 292 passed。
 - 2026-12-31 v2 契约补齐：保留期与队列满（v0.60.0）：共享 `integration_batch.py`（系统+引擎 AST 同构）新增 `DEFAULT_RETENTION_HOURS=168`/`DEFAULT_MAX_PENDING_ITEMS=2000`/`DEFAULT_RETRY_AFTER_SECONDS=5` 与环境变量 `POLICY_GUARD_V2_RETENTION_HOURS`/`POLICY_GUARD_MAX_PENDING_BATCH_ITEMS`/`POLICY_GUARD_RETRY_AFTER_SECONDS`；`V2Error` 支持响应头；`create_batch` 在幂等重放后统计 `PENDING`/`RUNNING` 条目，超上限返回 429 `BUSY` + `Retry-After`；`finalize_batch` 写入 `finished_at`（`integration_store` 新旧库 `batches.finished_at` 自动迁移）；`batch_status` 返回 `packageAvailable`（过期后 false）与 `packageExpiresAt`（非成功批次 null）；`batch_package` 过期返回 410 `PACKAGE_EXPIRED`；系统 `routes_integration_v2.py` 透传 `V2Error.headers`；系统 `tests/test_integration_v2.py` +2 项；Agent 全量 pytest 536 项、mypy strict 88 文件 0 错误、漂移检查通过（41 文件/53 已登记/0 未登记）；系统 0.5.7 全量 pytest 292 passed。
@@ -450,7 +452,7 @@ policyguard-agent/
     models.py        缺陷校验/归一化、结果模型
     ledger.py        SQLite 幂等账本
     package.py       安全解压与包检查
-    tools.py         21 个工具与输入 schema
+    tools.py         24 个工具与输入 schema
     mcp_server.py    stdio MCP（JSON-RPC 2.0）
     dsh.py           DSH 调度层：SQLite 任务存储、worker 负载路由、重试/幂等/取消
     dsh_api.py       DSH HTTP 控制面（pg-agent dsh）与 stdio MCP 代理（pg-agent dsh-mcp）

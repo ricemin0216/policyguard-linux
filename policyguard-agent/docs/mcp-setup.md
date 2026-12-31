@@ -130,7 +130,7 @@ curl -s -N -X POST http://127.0.0.1:27100/mcp \
 - 别名 `/api/v1/mcp`；支持单条或批量 JSON-RPC 数组；通知消息返回 HTTP 202 空响应。
 - `GET /mcp` 返回 405（`Allow: POST`），本服务无服务端主动推送/长连接 SSE 流；每次 POST 的 SSE 响应写完即关闭。
 - 计入 `tools` 路由限速桶；启用 `--api-token`/`PG_AGENT_SERVE_TOKEN` 时需 `Authorization: Bearer`；继承工具权限、工具限速与路径沙箱（越界返回 `PATH_NOT_ALLOWED`）。
-- `initialize` 返回 `protocolVersion=2024-11-05`、`serverInfo=policyguard-agent 0.42.0` 与 21 个工具。
+- `initialize` 返回 `protocolVersion=2024-11-05`、`serverInfo=policyguard-agent 0.63.0` 与 24 个工具。
 
 ## 5. 工具清单（21 个）
 
@@ -158,7 +158,7 @@ DSH 提供 SQLite 任务队列、按 `/healthz` 的 `scanScheduler.active+waitin
 ## 7. 验证命令
 
 ```sh
-# stdio 协议层（无需服务在跑）：应返回 serverInfo version 0.42.0 与 21 个工具
+# stdio 协议层（无需服务在跑）：应返回 serverInfo version 0.63.0 与 24 个工具
 printf '%s\n%s\n' \
  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
@@ -180,7 +180,7 @@ printf '%s\n%s\n' \
 
 | 现象 | 处理 |
 | --- | --- |
-| 新会话看不到工具/工具数不对 | 重启会话/App 或升级 Agent；确认 `tools/list` 返回 21 个工具、服务状态 `ready` |
+| 新会话看不到工具/工具数不对 | 重启会话/App 或升级 Agent；确认 `tools/list` 返回 24 个工具、服务状态 `ready` |
 | `pg_health` 失败（remote 模式） | 未启动 27080/网关服务，或 `PG_AGENT_BASE_URL`/`PG_AGENT_TOKEN`/TLS 配置错误 |
 | 工具报 `PathNotAllowed` / `PATH_NOT_ALLOWED` | 启用了 `PG_AGENT_ALLOWED_ROOTS`/`--allowed-roots`：把工作目录、输出目录、引擎数据目录或目标文件移入允许根目录，或调整白名单 |
 | 工具超时 | Codex 设置 `tool_timeout_sec=180`；大项目扫描可调 `PG_AGENT_SCAN_QUEUE_TIMEOUT`、缩小源码包或分批 |
