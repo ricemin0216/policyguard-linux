@@ -138,8 +138,13 @@ def load_docker_input(input_path: str | Path) -> JsonDict:
         raise DockerVerifyError("INVALID_DOCKER_INPUT", "hostHeader 必须是非空字符串")
 
     probes_raw = data.get("probes")
-    if not isinstance(probes_raw, list) or not probes_raw:
-        raise DockerVerifyError("INVALID_DOCKER_INPUT", "probes 至少需要 1 条探针")
+    auto_probes = False
+    if probes_raw is None or probes_raw == "auto":
+        auto_probes = True
+        probes_raw = []
+    elif not isinstance(probes_raw, list) or not probes_raw:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT",
+                                "probes 至少需要 1 条探针（省略或 \"auto\" 时按交付包自动推导）")
     probes: list[JsonDict] = []
     seen: set[str] = set()
     for index, probe_raw in enumerate(probes_raw):
@@ -177,6 +182,7 @@ def load_docker_input(input_path: str | Path) -> JsonDict:
         "protection": normalized_protection,
         "hostHeader": host_header.strip(),
         "probes": probes,
+        "autoProbes": auto_probes,
     }
 
 
@@ -208,6 +214,7 @@ def _parse_policy_items(raw: object, fallback_conf: str, prefix: str,
         target_host = None
         target_path = None
         target_method = None
+        route_isolation = False
         if isinstance(policy, dict):
             policy_dict: JsonDict = cast(JsonDict, policy)
             for key in ("target_host", "target_path", "target_method"):
@@ -219,12 +226,26 @@ def _parse_policy_items(raw: object, fallback_conf: str, prefix: str,
                         target_path = value
                     else:
                         target_method = value
+            rules = policy_dict.get("rules")
+            if isinstance(rules, list):
+                for rule_raw in rules:
+                    if not isinstance(rule_raw, dict):
+                        continue
+                    rule_dict = cast(JsonDict, rule_raw)
+                    products = rule_dict.get("products")
+                    if (rule_dict.get("type") == "block_uri" and isinstance(products, list)
+                            and ("waf" in products or "api_gateway" in products)):
+                        route_isolation = True
+                        break
         if product == "apisix":
             if apisix is None:
                 warnings.append(f"{name} 没有可用的 APISIX 渲染结果，已跳过")
                 continue
+            plugins = apisix.get("plugins")
+            if isinstance(plugins, dict) and "uri-blocker" in cast(JsonDict, plugins):
+                route_isolation = True
             entries.append({
-                "name": name, "apisix": apisix,
+                "name": name, "apisix": apisix, "route_isolation": route_isolation,
                 "target_host": target_host, "target_path": target_path, "target_method": target_method,
             })
             continue
@@ -232,7 +253,7 @@ def _parse_policy_items(raw: object, fallback_conf: str, prefix: str,
             warnings.append(f"{name} 没有可用的 ModSecurity 渲染结果，已跳过")
             continue
         entries.append({
-            "name": name, "modsecurity": modsecurity,
+            "name": name, "modsecurity": modsecurity, "route_isolation": route_isolation,
             "target_host": target_host, "target_path": target_path, "target_method": target_method,
         })
     return entries, warnings
@@ -378,11 +399,37 @@ def build_verification_plan(package: JsonDict, docker_input: JsonDict,
     protection = cast(JsonDict, docker_input["protection"])
     product = str(protection.get("product", "modsecurity"))
     app = cast(JsonDict, docker_input["app"])
+    auto_probes = bool(docker_input.get("autoProbes"))
+    probes = list(cast(list[JsonDict], docker_input.get("probes", [])))
+    if auto_probes:
+        derived: list[JsonDict] = []
+        for entry in entries:
+            path = entry.get("target_path")
+            if not isinstance(path, str) or not path.startswith("/"):
+                continue
+            probe_name = f"route:{path}"
+            if any(item["name"] == probe_name for item in derived):
+                continue
+            derived.append({
+                "name": probe_name,
+                "method": str(entry.get("target_method") or "GET").upper(),
+                "path": path,
+                "headers": {},
+                "expect": "blocked" if entry.get("route_isolation") else "allowed",
+            })
+        health_path = str(app.get("healthPath") or "/health")
+        if not any(item["path"] == health_path for item in derived):
+            derived.append({"name": "health", "method": "GET", "path": health_path,
+                            "headers": {}, "expect": "allowed"})
+        if not derived:
+            raise DockerVerifyError("NO_RENDERED_RULES", "probes 未提供且交付包中没有可推导的目标路由")
+        probes = derived
     entry_meta = [{
         "name": entry["name"],
         "target_host": entry.get("target_host"),
         "target_path": entry.get("target_path"),
         "target_method": entry.get("target_method"),
+        "route_isolation": bool(entry.get("route_isolation")),
     } for entry in entries]
     plan: JsonDict = {
         "format": PLAN_FORMAT,
@@ -392,7 +439,8 @@ def build_verification_plan(package: JsonDict, docker_input: JsonDict,
         "app": docker_input["app"],
         "protection": protection,
         "hostHeader": docker_input["hostHeader"],
-        "probes": docker_input["probes"],
+        "probes": probes,
+        "autoProbes": auto_probes,
         "entries": entry_meta,
         "warnings": package.get("warnings", []),
     }
@@ -502,6 +550,85 @@ def prepare_bundle(package_path: str | Path, input_path: str | Path,
     return bundle, plan
 
 
+def annotate_package(package_path: str | Path, bundle_dir: str | Path,
+                     dest: str | Path | None = None) -> Path:
+    """Write the verification summary/result back into a copy of the package (source stays untouched)."""
+    bundle = Path(bundle_dir).resolve()
+    result_path = bundle / "docker_verify_result.json"
+    if not result_path.is_file():
+        raise DockerVerifyError("VERIFY_NO_RESULT", "验证包中缺少 docker_verify_result.json，无法回写")
+    try:
+        raw_result: object = json.loads(result_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise DockerVerifyError("VERIFY_NO_RESULT", f"验证结果 JSON 无法解析：{exc}") from exc
+    if not isinstance(raw_result, dict):
+        raise DockerVerifyError("VERIFY_NO_RESULT", "验证结果 JSON 不是对象")
+    result = cast(JsonDict, raw_result)
+    plan: JsonDict = {}
+    plan_path = bundle / "plan.json"
+    if plan_path.is_file():
+        try:
+            raw_plan: object = json.loads(plan_path.read_text(encoding="utf-8"))
+            if isinstance(raw_plan, dict):
+                plan = cast(JsonDict, raw_plan)
+        except ValueError:
+            plan = {}
+    raw_protection = plan.get("protection")
+    protection: JsonDict = cast(JsonDict, raw_protection) if isinstance(raw_protection, dict) else {}
+    probes_summary: list[JsonDict] = []
+    raw_probes = result.get("probes")
+    if isinstance(raw_probes, list):
+        for probe_raw in raw_probes:
+            if isinstance(probe_raw, dict):
+                probe = cast(JsonDict, probe_raw)
+                probes_summary.append({
+                    "name": probe.get("name"), "status": probe.get("status"),
+                    "expect": probe.get("expect"), "pass": bool(probe.get("pass")),
+                })
+    summary: JsonDict = {
+        "format": "policyguard-docker-verify-summary",
+        "schemaVersion": "1.0",
+        "passed": bool(result.get("passed")),
+        "generatedAt": result.get("generatedAt") or datetime.now(timezone.utc).isoformat(),
+        "protectionProduct": result.get("protectionProduct") or protection.get("product"),
+        "protectionConfigSha256": result.get("protectionConfigSha256"),
+        "probes": probes_summary,
+    }
+    source = Path(package_path)
+    summary_bytes = json.dumps(summary, ensure_ascii=False, indent=2).encode("utf-8")
+    if source.is_dir():
+        target = Path(dest) if dest is not None else source / "verification" / "docker_verify_summary.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(summary_bytes)
+        return target
+    if not source.is_file():
+        raise DockerVerifyError("PACKAGE_NOT_FOUND", f"交付包不存在：{source}")
+    out = Path(dest) if dest is not None else source.parent / f"{source.stem}.verified.zip"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    result_bytes = json.dumps(result, ensure_ascii=False, indent=2).encode("utf-8")
+    with zipfile.ZipFile(source) as reader:
+        names = set(reader.namelist())
+        manifest: JsonDict | None = None
+        if "manifest.json" in names:
+            try:
+                raw_manifest: object = json.loads(reader.read("manifest.json").decode("utf-8-sig"))
+                if isinstance(raw_manifest, dict):
+                    manifest = cast(JsonDict, raw_manifest)
+            except ValueError:
+                manifest = None
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as writer:
+            for item in reader.infolist():
+                if item.filename == "manifest.json" and manifest is not None:
+                    updated = dict(manifest)
+                    updated["verification"] = summary
+                    writer.writestr("manifest.json", json.dumps(updated, ensure_ascii=False, indent=2))
+                    continue
+                writer.writestr(item, reader.read(item.filename))
+            writer.writestr("verification/docker_verify_summary.json", summary_bytes)
+            writer.writestr("verification/docker_verify_result.json", result_bytes)
+    return out
+
+
 def run_verification(bundle_dir: str | Path, timeout: int = 300) -> JsonDict:
     """Execute the generated standalone runner and return its result JSON."""
     bundle = Path(bundle_dir).resolve()
@@ -542,6 +669,9 @@ def render_text(report: JsonDict) -> str:
         probes = cast(list[JsonDict], plan.get("probes", []))
         lines.append(f"- 探针（{len(probes)}）：" + "、".join(
             f"{p['name']}({p['expect']})" for p in probes))
+    annotated = report.get("annotatedPackage")
+    if annotated:
+        lines.append(f"- 复验结果写回：{annotated}")
     executed = report.get("executed")
     if isinstance(executed, dict):
         result: JsonDict = cast(JsonDict, executed)

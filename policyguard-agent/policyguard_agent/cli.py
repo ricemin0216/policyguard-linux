@@ -323,6 +323,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     docker_verify.add_argument("--run", action="store_true", help="生成后在 Docker 中执行自动复验（需要本机 Docker 与防护镜像）")
     docker_verify.add_argument("--timeout", type=int, default=300, help="自动复验超时秒数（默认 300）")
+    docker_verify.add_argument(
+        "--write-back", dest="write_back", action="store_true",
+        help="把复验结果写回交付包副本（ZIP 生成 <name>.verified.zip 并注入 manifest.verification；目录包写 verification/docker_verify_summary.json）",
+    )
+    docker_verify.add_argument("--verified-out", dest="verified_out",
+                               help="可选：--write-back 的输出路径（ZIP）或摘要文件路径（目录包）")
     docker_verify.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
     v2 = sub.add_parser("v2", help="v2 批次接口：源码快照/证据包上传、漏洞列表建批、状态/等待、取包、取消")
@@ -818,15 +824,20 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         return 0
 
     if args.command == "docker-verify":
-        from .docker_verify import DockerVerifyError, prepare_bundle, render_text, run_verification
+        from .docker_verify import (DockerVerifyError, annotate_package, prepare_bundle, render_text,
+                                    run_verification)
 
         try:
             bundle_dir, plan = prepare_bundle(args.package, args.input, out_dir=args.out)
             executed = run_verification(bundle_dir, timeout=args.timeout) if args.run else None
+            annotated = (annotate_package(args.package, bundle_dir, args.verified_out)
+                         if args.write_back else None)
         except DockerVerifyError as exc:
             print(f"错误：{exc}", file=sys.stderr)
             return 1
         verify_report: JsonDict = {"bundleDir": str(bundle_dir), "plan": plan, "executed": executed}
+        if annotated is not None:
+            verify_report["annotatedPackage"] = str(annotated)
         if args.json:
             print(json.dumps(verify_report, ensure_ascii=False, indent=2))
         else:

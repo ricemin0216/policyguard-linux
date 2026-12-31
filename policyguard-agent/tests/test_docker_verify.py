@@ -15,6 +15,7 @@ import pytest
 from policyguard_agent.cli import main
 from policyguard_agent.docker_verify import (
     DockerVerifyError,
+    annotate_package,
     build_verification_plan,
     load_docker_input,
     load_policy_package,
@@ -295,3 +296,110 @@ def test_apisix_package_and_bundle_generation(tmp_path: Path) -> None:
     yaml2 = (bundle2 / "apisix.yaml").read_text(encoding="utf-8")
     assert "  - id: 1" in yaml2 and "  - id: 2" in yaml2 and "  - id: 3" in yaml2
     assert len(plan2["entries"]) == 2
+
+
+def test_docker_input_auto_probes_and_route_isolation_derivation(tmp_path: Path) -> None:
+    package = tmp_path / "pkg_auto"
+    package.mkdir(parents=True)
+    payload = [{
+        "finding_id": "f" * 20,
+        "policy": {"target_host": "matrix-app", "target_path": "/search", "target_method": "GET",
+                   "rules": [{"rule_id": "r1", "type": "block_uri",
+                              "products": ["waf", "api_gateway"]}]},
+        "rendered": {"modsecurity": RULE},
+    }]
+    (package / "防护策略.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    input_path = _docker_input(tmp_path, probes="auto")
+    bundle, plan = prepare_bundle(package, input_path, out_dir=tmp_path / "bundle_auto")
+    assert plan["autoProbes"] is True
+    assert [probe["name"] for probe in plan["probes"]] == ["route:/search", "health"]
+    route_probe = plan["probes"][0]
+    assert route_probe["path"] == "/search" and route_probe["method"] == "GET"
+    assert route_probe["expect"] == "blocked"
+    assert plan["probes"][1]["path"] == "/health" and plan["probes"][1]["expect"] == "allowed"
+    assert plan["entries"][0]["route_isolation"] is True
+    readme = (bundle / "README.md").read_text(encoding="utf-8")
+    assert "route:/search" in readme and "blocked" in readme
+
+    raw = json.loads(input_path.read_text(encoding="utf-8"))
+    raw.pop("probes")
+    omitted = tmp_path / "input_auto_omitted.json"
+    omitted.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+    loaded = load_docker_input(omitted)
+    assert loaded["autoProbes"] is True and loaded["probes"] == []
+    with pytest.raises(DockerVerifyError) as empty:
+        load_docker_input(_docker_input(tmp_path, probes=[]))
+    assert empty.value.code == "INVALID_DOCKER_INPUT"
+
+    bundle_plain, plan_plain = prepare_bundle(
+        _dir_package(tmp_path, "pkg_plain"), _docker_input(tmp_path, probes="auto"),
+        out_dir=tmp_path / "bundle_plain")
+    assert plan_plain["probes"][0]["expect"] == "allowed"
+    assert plan_plain["entries"][0]["route_isolation"] is False
+    assert bundle_plain == tmp_path / "bundle_plain"
+
+
+def test_annotate_package_writes_verified_copy_for_zip_and_dir(tmp_path: Path) -> None:
+    delivery = _delivery_zip(tmp_path)
+    before = delivery.read_bytes()
+    bundle = tmp_path / "bundle_annot"
+    bundle.mkdir()
+    (bundle / "plan.json").write_text(json.dumps({
+        "protection": {"product": "modsecurity"}, "probes": []}), encoding="utf-8")
+    result = {
+        "format": "policyguard-docker-verify-result", "passed": True,
+        "generatedAt": "2026-12-31T00:00:00+00:00", "protectionProduct": "modsecurity",
+        "protectionConfigSha256": "a" * 64,
+        "probes": [
+            {"name": "attack", "status": 403, "expect": "blocked", "pass": True},
+            {"name": "health", "status": 200, "expect": "allowed", "pass": True},
+        ],
+    }
+    (bundle / "docker_verify_result.json").write_text(json.dumps(result), encoding="utf-8")
+    verified = annotate_package(delivery, bundle, dest=tmp_path / "delivery.verified.zip")
+    assert delivery.read_bytes() == before
+    with zipfile.ZipFile(verified) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        assert manifest["format"] == "cobot-temp-protection-delivery"
+        assert manifest["verification"]["passed"] is True
+        assert manifest["verification"]["protectionProduct"] == "modsecurity"
+        assert len(manifest["verification"]["probes"]) == 2
+        assert "policies/item-0001.zip" in archive.namelist()
+        summary = json.loads(archive.read("verification/docker_verify_summary.json"))
+        assert summary["format"] == "policyguard-docker-verify-summary"
+        assert json.loads(archive.read("verification/docker_verify_result.json"))["passed"] is True
+
+    package_dir = _dir_package(tmp_path, "annot_dir")
+    out = annotate_package(package_dir, bundle)
+    assert out == package_dir / "verification" / "docker_verify_summary.json"
+    assert json.loads(out.read_text(encoding="utf-8"))["passed"] is True
+
+    empty_bundle = tmp_path / "bundle_empty"
+    empty_bundle.mkdir()
+    with pytest.raises(DockerVerifyError) as nores:
+        annotate_package(delivery, empty_bundle)
+    assert nores.value.code == "VERIFY_NO_RESULT"
+
+
+def test_cli_docker_verify_write_back_uses_existing_result(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    package_dir = _dir_package(tmp_path)
+    input_path = _docker_input(tmp_path)
+    out = tmp_path / "bundle"
+    assert main(["docker-verify", "--package", str(package_dir), "--input", str(input_path),
+                 "--out", str(out)]) == 0
+    capsys.readouterr()
+    (out / "docker_verify_result.json").write_text(json.dumps({
+        "passed": True, "generatedAt": "2026-12-31T00:00:00+00:00",
+        "protectionProduct": "modsecurity",
+        "probes": [{"name": "health", "status": 200, "expect": "allowed", "pass": True}],
+    }), encoding="utf-8")
+    code = main(["docker-verify", "--package", str(package_dir), "--input", str(input_path),
+                 "--out", str(out), "--write-back", "--json"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    annotated = Path(payload["annotatedPackage"])
+    assert annotated == package_dir / "verification" / "docker_verify_summary.json"
+    assert annotated.is_file()
+    summary = json.loads(annotated.read_text(encoding="utf-8"))
+    assert summary["format"] == "policyguard-docker-verify-summary" and summary["passed"] is True
