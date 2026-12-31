@@ -59,7 +59,7 @@ v2 把输入从「单缺陷任务」改为「漏洞列表 + 动态验证证据�
 | POST | `/api/v2/task/{projectId}/create-batch` | 必填请求头 `Idempotency-Key`；JSON `{sourceArchiveId, verificationPackageId, dynamicVerifyJobId, defects[]}`（1-1000 条漏洞列表）→ 202 `{taskId, status:"PENDING"}`；同键同参重放 200 原 taskId、同键异参 409；队列（`PENDING`/`RUNNING` 条目）已满返回 429 `BUSY` + `Retry-After` |
 | GET | `/api/v2/task/{taskId}/status` | 批次状态 `PENDING/RUNNING/SUCCESS/PARTIAL_SUCCESS/FAILED/CANCELED` + `data.progress{total,processed,succeeded,failed,skipped,canceled}` 与 `packageAvailable`/`packageExpiresAt`（成功发布交付包时给出保留截止时间，其余为 null）；终态附 `results[]`；批次超过保留期返回 410 `BATCH_EXPIRED` |
 | GET | `/api/v2/task/{taskId}/package` | SUCCESS/PARTIAL_SUCCESS 可下载交付 ZIP（`manifest.json` + `policies/<item>.zip`），其余 409；超过保留期返回 410 `PACKAGE_EXPIRED` |
-| POST | `/api/v2/task/{taskId}/cancel` | 批次级取消：停止派发新条目、排队条目记 `CANCELED`，执行中条目完成后批次转 `CANCELED`（不发布交付包）；存在运行中条目返回 202，无运行条目即时取消（或重传已取消）返回 200，已成功/失败返回 409，过期批次返回 410 `BATCH_EXPIRED` |
+| POST | `/api/v2/task/{taskId}/cancel` | 批次级取消：停止派发新条目、排队条目记 `CANCELED`，执行中条目完成后批次转 `CANCELED`（不发布交付包）；发布阶段（FINALIZING）受理的取消同样以 `CANCELED` 收尾并删除已生成的交付包；存在运行中条目返回 202，无运行条目即时取消（或重传已取消）返回 200，已成功/失败返回 409，过期批次返回 410 `BATCH_EXPIRED` |
 
 ### 证据交接包（`cobot-verification-handoff` v1.0）
 
@@ -79,6 +79,8 @@ ZIP 根目录 `manifest.json` 示例：
 条目状态与错误码：`dynamicVerificationCompleted != true` 或 `dynamicVerificationResult != "TP"` → `SKIPPED/NOT_ELIGIBLE`；无证据条目 → `SKIPPED/EVIDENCE_MISSING`；任务 ID 或结论与证据不一致 → `FAILED/EVIDENCE_MISMATCH`；未知子包格式/结构 → `SKIPPED/EVIDENCE_UNSUPPORTED`；源码快照缺文件/不支持类型沿用 v1 错误码（`SOURCE_FILE_NOT_FOUND`、`UNSUPPORTED_DEFECT_TYPE`…）；超时 `ITEM_TIMEOUT`、取消 `CANCELED`、重启中断 `EXECUTION_INTERRUPTED`。
 
 批次状态：`SUCCESS`（全部成功）/`PARTIAL_SUCCESS`（至少 1 条成功且有失败/跳过）/`FAILED`（无成功条目或交付失败）/`CANCELED`。交付 ZIP 的 `manifest.json` 为 `cobot-temp-protection-delivery` v1.0（taskId/projectId/sourceArchiveId/verificationPackageId/dynamicVerifyJobId/results[]），每个成功条目为 `policies/item-000N.zip`。
+
+评审稿 §7 的八个联调场景由 `tests/test_integration_v2_scenarios.py` 端到端/存储级覆盖（同项目快照与旧任务绑定、幂等重放、部分成功、跨轮证据/任务错配、无风险/未知层级保留、两种证据嵌套与坏清单、取消/重启并发终态唯一、交付包自洽与坏产物阻断）。
 
 请求上限：批次 1000 条（超限 413 `TOO_LARGE`）、批次 JSON 10 MiB、源码 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`）、解压总量默认 2048 MiB（`POLICY_GUARD_MAX_UNPACKED_BYTES`）、证据 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_EVIDENCE_BYTES`）；源码 ZIP 成员数默认上限 20000（`POLICY_GUARD_MAX_ARCHIVE_MEMBERS`）。未知批次/项目/快照 404；幂等冲突 `IDEMPOTENCY_CONFLICT` 409；终态取消 `INVALID_STATE` 409。
 

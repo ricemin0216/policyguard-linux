@@ -39,6 +39,8 @@
 
 **渲染转义修复（v0.56.0 同步）**：`modsecurity._quoted()` 先把正则中 `\"` 归一为 `"` 再转义引号，避免 `\\"` 使 ModSecurity 规则字符串提前结束、整份配置加载失败（Docker 靶场矩阵实测发现，见 `policyguard-agent/docs/docker_matrix_2026-12-31.md`）。
 
+**v2 契约 §7 联调场景验收（v0.70.0 同步）**：新增 `tests/test_integration_v2_scenarios.py` 11 项，逐条覆盖评审稿 §7 八个联调场景（同项目 A/B 快照与旧任务绑定、幂等重放、部分成功、跨轮证据/任务错配、无风险/未知层级保留、证据子包两种嵌套与坏清单、取消/重启并发终态唯一、交付包自洽与坏产物阻断发布）；`integration_batch.finalize_batch`（系统+引擎同步）在终态写事务内重读 `cancel_requested`：发布阶段（FINALIZING）受理的取消以 `CANCELED` 落盘并删除刚生成的 `package.zip`，发布失败时清理 `.package.tmp`。
+
 **v2 契约审计补齐（v0.62.0 同步）**：新增 `docs/integration/openapi-v2.yaml`（`/api/v2` 机器可读契约）；终态批次过期后 `status`/`cancel` 返回 410 `BATCH_EXPIRED`、`package` 返回 410 `PACKAGE_EXPIRED`；新增 `cleanup_expired_batches`（保留期 + `POLICY_GUARD_V2_CLEANUP_GRACE_HOURS` 默认 24h 后删除索引与文件，之后 404，启动恢复时执行）；取消无运行条目即时取消返回 200；漏洞条目增加 `dynamicVerificationTaskId` ≤128 与 `cvssScore` 0–10 校验。
 
 **v2 保留期与队列满（v0.60.0 同步）**：`/api/v2` 终态成功批次在 `status.data.packageExpiresAt` 给出保留截止（默认 7 天，`POLICY_GUARD_V2_RETENTION_HOURS`），过期后 `packageAvailable=false` 且 `GET package` 返回 410 `PACKAGE_EXPIRED`；`create-batch` 队列（`PENDING`/`RUNNING` 条目上限 `POLICY_GUARD_MAX_PENDING_BATCH_ITEMS` 默认 2000）满时返回 429 `BUSY` + `Retry-After`（`POLICY_GUARD_RETRY_AFTER_SECONDS` 默认 5）；`batches` 表新增 `finished_at`（旧库自动迁移）。
