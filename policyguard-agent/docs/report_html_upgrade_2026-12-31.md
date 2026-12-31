@@ -45,7 +45,7 @@
 - 定向：系统 `tests/test_strategy_analysis_report.py` 14 passed；Agent
   `tests/engine/test_strategy_analysis_report.py` + `tests/test_analysis_report.py` 25 passed。
 - 浏览器内检查（file:// 加载生成报告）：见结论摘要；`node --check` 校验内联 JS 语法通过。
-- 报告 PDF（`report_pdf.py`，reportlab 独立绘制）不受 HTML 改版影响。
+- 报告 PDF（`report_pdf.py`，reportlab 独立绘制）：v0.65.0 已补齐「01 报告概要」判定概览、发现页编号章节与「证据与清单」章节（与 HTML 对应），版式仍为独立 reportlab。
 
 ## 局限
 
