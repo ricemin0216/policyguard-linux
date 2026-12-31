@@ -73,17 +73,42 @@ pg-agent docker-verify --package <交付包目录或ZIP> --input <docker_input.j
 | `pkg_active`（sql_injection 活跃 `block_uri`） | `SecRule REQUEST_URI` 路由隔离 | attack / health | 403 / 200 | PASS |
 | `pkg_alt_all`（含 `header_validate` 的全部备选） | ARGS + 缺失 Referer 规则 | attack / benign / health | 403 / 403 / 200 | FAIL（benign 非预期 403，如实暴露规则组合副作用） |
 
+## v0.61.0 扩展：APISIX 产品与 v2 交付包多条目
+
+- **输入**：`protection.product` 新增 `apisix`（默认容器端口 9080；示例
+  `examples/docker_verify/docker_input_apisix.json`，镜像如
+  `docker.m.daocloud.io/apache/apisix:3.9.1-debian`）；其余校验不变（非
+  `modsecurity`/`apisix` 仍返回 `UNSUPPORTED_PRODUCT`）。
+- **包加载**：`load_policy_package(..., product="apisix")` 读取 `防护策略.json` 的
+  `rendered.apisix`（v2 交付包逐个 `policies/item-*.zip` 合并为多个条目）；无配置分别报
+  `NO_MODSECURITY_CONFIG` / `NO_APISIX_CONFIG`。
+- **验证包**：APISIX 产品输出 `apisix.yaml`（standalone data_plane 模式下由
+  `config.yaml` + `apisix.yaml` 组成：`upstreams` 指向应用 `{host}:{port}`，每条策略条目
+  生成 `id:1..N` 的高优先级路由（hosts/uri/vars/methods + 生成的 plugins，如 `uri-blocker`），
+  末尾兜底 `/*` 路由保证非目标路径（如 `/health`）可达）；`plan.json` 记录
+  `apisixConfigFile`/`apisixConfigSha256`；`README.md` 按产品生成说明。
+- **自包含 runner**：按计划中的 `protection.product` 启动 APISIX（`APISIX_STAND_ALONE=true`，
+  挂载 `config.yaml` 与 `apisix.yaml`）或 ModSecurity 容器；结果新增 `protectionProduct`、
+  `protectionImage`、`protectionConfigSha256`（ModSecurity 保留 `modsecurityConfSha256` /
+  `modsecurityImage` 兼容字段）；探针判定 403=blocked、2xx=allowed 不变。
+- **实测（本机 Docker Desktop，2026-12-31）**：同一份 sql_injection 活跃策略包，APISIX 输入
+  `attack→403 / health→200` PASS；ModSecurity 输入同结果 PASS（旧行为回归）。
+- 测试：`tests/test_docker_verify.py` 6 项（+2：APISIX 输入默认端口/产品校验、
+  APISIX 包与验证包生成含 v2 交付包双条目组合为路由 id 1/2 + 兜底）。
+
 ## 实现与测试
 
 - 模块：`policyguard-agent/policyguard_agent/docker_verify.py`（输入校验、包加载、计划/验证包生成、
   运行与文本渲染）；CLI：`pg-agent docker-verify`（`cli.py`）。
-- 单测（无需 Docker）：`policyguard-agent/tests/test_docker_verify.py` 4 项——输入默认值与校验错误、
-  目录/ZIP/v2 交付包加载、验证包生成（生成脚本可编译且 `probe_passed` 语义正确）、CLI 离线生成与错误退出。
+- 单测（无需 Docker）：`policyguard-agent/tests/test_docker_verify.py` 6 项——输入默认值与校验错误、
+  目录/ZIP/v2 交付包加载、验证包生成（ModSecurity 与 APISIX；生成脚本可编译且 `probe_passed`
+  语义正确）、APISIX 多条目交付包生成、CLI 离线生成与错误退出。
 - 修复：验证包配置与结果改用原始字节写出（避免 Windows 文本模式换行转换导致 sha256 不一致）。
 
 ## 局限与后续
 
-- 仅实测 ModSecurity 产品；APISIX/OpenRASP 的实际执行、多条目交付包的逐条独立复验、
-  探针结果写回交付包清单等尚未纳入。
+- OpenRASP 插件不纳入 Docker runner（由 `labs/docker_matrix/rasp_harness.js` 的 Node 运行时
+  模拟验证）；探针结果写回交付包清单、v2 交付包中默认附带验证脚本或服务端触发自动复验
+  尚未纳入（当前为独立阶段）。
 - 复验作为独立阶段（消费既有交付包）；是否在 v2 交付包中默认附带验证脚本/在服务端触发
   自动复验，待与后续阶段规划一并决定。
