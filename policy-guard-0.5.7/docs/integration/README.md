@@ -1,6 +1,6 @@
 # 上游项目与缺陷接口
 
-应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress` 与 `GET /api/v1/project/{projectId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。同一日新增 `/api/v2` 批次输入（漏洞列表 + 动态验证证据包，见「v2 批次输入」节）；v1 全部路径保持不变。
+应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress` 与 `GET /api/v1/project/{projectId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。同一日新增 `/api/v2` 批次输入（漏洞列表 + 动态验证证据包，见「v2 批次输入」节）；v1 全部路径保持不变。`/api/v2` 另有实现对齐的机器可读契约 [openapi-v2.yaml](openapi-v2.yaml)（评审稿 v3.0.0 的 server `/api/v2` 六端点）。
 
 五个对接接口与追加的只读进度接口按受信内网协议免登录，原网页及管理接口继续要求登录和请求校验。需要由部署网络或反向代理限制这些接口的访问范围。Windows 本机程序仍只监听本机；远程对接需使用受控的 Linux 服务。
 
@@ -57,9 +57,9 @@ v2 把输入从「单缺陷任务」改为「漏洞列表 + 动态验证证据�
 | POST | `/api/v2/project/upload` | `file`（源码 ZIP）+ `externalProjectId` → `{projectId, sourceArchiveId, sha256}`；同项目同字节重复上传返回同一 `sourceArchiveId`，不同字节生成独立不可变快照 |
 | POST | `/api/v2/project/{projectId}/verification-package` | `file`（证据交接 ZIP）+ `sourceArchiveId` → `{projectId, sourceArchiveId, verificationPackageId, dynamicVerifyJobId, sha256, evidenceCount}` |
 | POST | `/api/v2/task/{projectId}/create-batch` | 必填请求头 `Idempotency-Key`；JSON `{sourceArchiveId, verificationPackageId, dynamicVerifyJobId, defects[]}`（1-1000 条漏洞列表）→ 202 `{taskId, status:"PENDING"}`；同键同参重放 200 原 taskId、同键异参 409；队列（`PENDING`/`RUNNING` 条目）已满返回 429 `BUSY` + `Retry-After` |
-| GET | `/api/v2/task/{taskId}/status` | 批次状态 `PENDING/RUNNING/SUCCESS/PARTIAL_SUCCESS/FAILED/CANCELED` + `data.progress{total,processed,succeeded,failed,skipped,canceled}` 与 `packageAvailable`/`packageExpiresAt`（成功发布交付包时给出保留截止时间，其余为 null）；终态附 `results[]` |
-| GET | `/api/v2/task/{taskId}/package` | SUCCESS/PARTIAL_SUCCESS 可下载交付 ZIP（`manifest.json` + `policies/<item>.zip`），其余 409；超过保留期返回 410 `PACKAGE_EXPIRED`（`packageAvailable=false`） |
-| POST | `/api/v2/task/{taskId}/cancel` | 批次级取消：停止派发新条目、排队条目记 `CANCELED`，执行中条目完成后批次转 `CANCELED`（不发布交付包） |
+| GET | `/api/v2/task/{taskId}/status` | 批次状态 `PENDING/RUNNING/SUCCESS/PARTIAL_SUCCESS/FAILED/CANCELED` + `data.progress{total,processed,succeeded,failed,skipped,canceled}` 与 `packageAvailable`/`packageExpiresAt`（成功发布交付包时给出保留截止时间，其余为 null）；终态附 `results[]`；批次超过保留期返回 410 `BATCH_EXPIRED` |
+| GET | `/api/v2/task/{taskId}/package` | SUCCESS/PARTIAL_SUCCESS 可下载交付 ZIP（`manifest.json` + `policies/<item>.zip`），其余 409；超过保留期返回 410 `PACKAGE_EXPIRED` |
+| POST | `/api/v2/task/{taskId}/cancel` | 批次级取消：停止派发新条目、排队条目记 `CANCELED`，执行中条目完成后批次转 `CANCELED`（不发布交付包）；存在运行中条目返回 202，无运行条目即时取消（或重传已取消）返回 200，已成功/失败返回 409，过期批次返回 410 `BATCH_EXPIRED` |
 
 ### 证据交接包（`cobot-verification-handoff` v1.0）
 
@@ -82,7 +82,7 @@ ZIP 根目录 `manifest.json` 示例：
 
 请求上限：批次 1000 条（超限 413 `TOO_LARGE`）、批次 JSON 10 MiB、源码 ZIP 默认 25 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`）、证据 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_EVIDENCE_BYTES`）。未知批次/项目/快照 404；幂等冲突 `IDEMPOTENCY_CONFLICT` 409；终态取消 `INVALID_STATE` 409。
 
-保留期与队列：成功交付包保留期默认 168 小时（7 天，`POLICY_GUARD_V2_RETENTION_HOURS`，从批次终态 `finished_at` 起算），过期后 `status.data.packageAvailable=false` 且下载返回 410 `PACKAGE_EXPIRED`（批次状态与结果仍可查询）；队列容量默认 2000 条（全库 `PENDING`/`RUNNING` v2 条目合计，`POLICY_GUARD_MAX_PENDING_BATCH_ITEMS`，设为 0 可用于拒绝新批次），满时 429 `BUSY` 并带 `Retry-After`（默认 5 秒，`POLICY_GUARD_RETRY_AFTER_SECONDS`）。
+保留期与队列：批次保留期默认 168 小时（7 天，`POLICY_GUARD_V2_RETENTION_HOURS`，从终态 `finished_at` 起算）：终态批次过期后 `status`/`cancel` 返回 410 `BATCH_EXPIRED`，成功交付包下载返回 410 `PACKAGE_EXPIRED`；超过保留期 + 清理宽限期（`POLICY_GUARD_V2_CLEANUP_GRACE_HOURS` 默认 24 小时）由清理（启动恢复 `recover_batches` 或 `cleanup_expired_batches`）删除索引与批次文件，之后查询返回 404 `NOT_FOUND`。队列容量默认 2000 条（全库 `PENDING`/`RUNNING` v2 条目合计，`POLICY_GUARD_MAX_PENDING_BATCH_ITEMS`，设为 0 可用于拒绝新批次），满时 429 `BUSY` 并带 `Retry-After`（默认 5 秒，`POLICY_GUARD_RETRY_AFTER_SECONDS`）。漏洞条目校验：`dynamicVerificationTaskId` 不超过 128 字符、`cvssScore` 为 0–10 数值。批量契约请使用 [openapi-v2.yaml](openapi-v2.yaml)。
 
 Agent 侧：`PolicyGuardClient`/`LocalEngineClient` 提供 `v2_upload_project`、`v2_upload_verification_package`、`v2_create_batch`、`v2_batch_status`、`v2_batch_package`、`v2_cancel_batch`（本地引擎共用同一 `integration_batch` 实现与 SQLite 存储）。
 

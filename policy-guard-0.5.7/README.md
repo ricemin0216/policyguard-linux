@@ -39,6 +39,8 @@
 
 **渲染转义修复（v0.56.0 同步）**：`modsecurity._quoted()` 先把正则中 `\"` 归一为 `"` 再转义引号，避免 `\\"` 使 ModSecurity 规则字符串提前结束、整份配置加载失败（Docker 靶场矩阵实测发现，见 `policyguard-agent/docs/docker_matrix_2026-12-31.md`）。
 
+**v2 契约审计补齐（v0.62.0 同步）**：新增 `docs/integration/openapi-v2.yaml`（`/api/v2` 机器可读契约）；终态批次过期后 `status`/`cancel` 返回 410 `BATCH_EXPIRED`、`package` 返回 410 `PACKAGE_EXPIRED`；新增 `cleanup_expired_batches`（保留期 + `POLICY_GUARD_V2_CLEANUP_GRACE_HOURS` 默认 24h 后删除索引与文件，之后 404，启动恢复时执行）；取消无运行条目即时取消返回 200；漏洞条目增加 `dynamicVerificationTaskId` ≤128 与 `cvssScore` 0–10 校验。
+
 **v2 保留期与队列满（v0.60.0 同步）**：`/api/v2` 终态成功批次在 `status.data.packageExpiresAt` 给出保留截止（默认 7 天，`POLICY_GUARD_V2_RETENTION_HOURS`），过期后 `packageAvailable=false` 且 `GET package` 返回 410 `PACKAGE_EXPIRED`；`create-batch` 队列（`PENDING`/`RUNNING` 条目上限 `POLICY_GUARD_MAX_PENDING_BATCH_ITEMS` 默认 2000）满时返回 429 `BUSY` + `Retry-After`（`POLICY_GUARD_RETRY_AFTER_SECONDS` 默认 5）；`batches` 表新增 `finished_at`（旧库自动迁移）。
 
 **APISIX 渲染修复与 APISIX/OpenRASP 验证（v0.59.0 同步）**：`renderers/apisix.py`（与引擎同步）对 `block_uri` 的 `uri-blocker.block_rules` 以 `$` 结尾的 URI 正则追加 `(?:\?.*)?$`，修复带 query 的真实请求（如 `/search?q=...`）不被 APISIX 拦截的问题；APISIX 3.9.1 standalone 容器 9/9、OpenRASP 插件 Node 模拟 15/15 验证通过（详见 `policyguard-agent/docs/products_validation_2026-12-31.md`）。
