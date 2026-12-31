@@ -21,6 +21,8 @@ $allow = $envMap["PG_ALLOW_CIDRS"]
 $dataDir = $envMap["PG_DATA_DIR"]
 $workers = $envMap["POLICY_GUARD_TASK_WORKERS"]
 $timeout = $envMap["POLICY_GUARD_TASK_TIMEOUT_SECONDS"]
+$configFile = $envMap["POLICY_GUARD_CONFIG_FILE"]
+if ($configFile) { $env:POLICY_GUARD_CONFIG_FILE = $configFile }
 
 $agentRoot = Resolve-Path (Join-Path $root "..\..")
 $monitor = Resolve-Path (Join-Path (Split-Path $agentRoot -Parent) "monitor")

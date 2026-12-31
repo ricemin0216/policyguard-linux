@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .runtime_config import MAX_AGENT_WORKERS, configured_workers, load_runtime_config
 from .serve_guard import parse_http_route_limits
 from .tool_policy import parse_scopes, parse_tool_names, parse_tool_rate_limits
 
@@ -70,7 +71,7 @@ class AgentConfig:
 
     def __post_init__(self) -> None:
         self.base_url = (self.base_url or DEFAULT_BASE_URL).rstrip("/")
-        self.workers = max(1, min(16, int(self.workers)))
+        self.workers = max(1, min(MAX_AGENT_WORKERS, int(self.workers)))
         self.poll_initial = max(0.1, float(self.poll_initial))
         self.poll_max = max(self.poll_initial, float(self.poll_max))
         self.task_timeout = max(5.0, float(self.task_timeout))
@@ -148,5 +149,8 @@ class AgentConfig:
             "scan_queue_timeout": _env_float("PG_AGENT_SCAN_QUEUE_TIMEOUT", 300.0),
             "allowed_roots": os.environ.get("PG_AGENT_ALLOWED_ROOTS", ""),
         }
+        configured = configured_workers(load_runtime_config())
+        if configured is not None:
+            values["workers"] = configured
         values.update(overrides)
         return cls(**values)

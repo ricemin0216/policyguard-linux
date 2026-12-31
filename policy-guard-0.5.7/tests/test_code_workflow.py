@@ -35,7 +35,8 @@ def _docx(paragraphs):
 def source_client(monkeypatch, tmp_path):
     """Keep metadata isolated and prove that only the scanner reads source."""
     monkeypatch.setenv("POLICY_GUARD_DATA_DIR", str(tmp_path / "state"))
-    observed = {"folders": [], "contents": [], "descriptions": [], "route": "/users/<user_id>", "raise": False}
+    observed = {"folders": [], "contents": [], "descriptions": [], "route": "/users/<user_id>", "raise": False,
+                "extra_findings": []}
     scanner = types.ModuleType("app.scanning")
 
     class ScannerError(Exception):
@@ -47,12 +48,15 @@ def source_client(monkeypatch, tmp_path):
         observed["descriptions"].append(description)
         if observed["raise"]:
             raise ScannerError("test scanner is unavailable")
-        return {"engine": "test-stub", "findings": [{
+        findings = [{
             "rule_id": "test.sql-concatenation", "file": "app.py", "line": 3,
             "language": "python", "vuln_type": "sql_injection", "severity": "high",
             "confidence": "medium", "message": "Review concatenated SQL",
             "route": observed["route"], "method": "GET", "status": "confirmed",
-        }], "warnings": []}
+            "description_hint": True,
+        }]
+        findings.extend(observed["extra_findings"])
+        return {"engine": "test-stub", "findings": findings, "warnings": []}
 
     scanner.ScannerError = ScannerError
     scanner.scan_directory = scan_directory
@@ -217,9 +221,51 @@ def test_optional_description_reaches_scanner_without_becoming_source(source_cli
     assert body["description_document"]["text"].endswith("app.py:1 SQL注入")
     assert observed["contents"] == ["print('source is only data')"]
     assert not list((tmp_path / "state").rglob("*.md"))
-    stored = json.loads(next((tmp_path / "state" / "scans").glob("*.json")).read_text())
+    stored = json.loads(next((tmp_path / "state" / "scans").glob("*.json")).read_text(encoding="utf-8"))
     assert "text" not in stored["description_document"]
     assert all(not folder.exists() for folder in observed["folders"])
+
+
+def test_description_list_scope_ignores_other_findings(source_client, tmp_path):
+    client, observed = source_client
+    observed["extra_findings"] = [{
+        "rule_id": "test.xss", "file": "app.py", "line": 9, "language": "python",
+        "vuln_type": "xss", "severity": "high", "confidence": "medium",
+        "message": "未列入代码说明的其它漏洞发现", "route": "/other", "method": "GET",
+        "status": "candidate",
+    }]
+    response = client.post("/api/v1/code/scan", data={
+        "project_name": "scoped", "target_base_url": "https://service.internal",
+    }, files={
+        "file": ("app.py", b"print(1)"),
+        "description_file": ("notes.md", "app.py:1 SQL注入".encode()),
+    })
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [item["vuln_type"] for item in body["findings"]] == ["sql_injection"]
+    assert body["analysis_scope"] == {"mode": "description-list", "listed": 1, "kept": 1, "excluded": 1}
+    assert any("限定分析范围" in warning and "已忽略" in warning for warning in body["warnings"])
+    generation = body["generation"]
+    assert generation["findings_count"] == 1
+    assert [item["finding_id"] for item in generation["policies"]] == [body["findings"][0]["finding_id"]]
+    stored = json.loads(next((tmp_path / "state" / "scans").glob("*.json")).read_text(encoding="utf-8"))
+    assert stored["analysis_scope"] == {"mode": "description-list", "listed": 1, "kept": 1, "excluded": 1}
+    assert [item["vuln_type"] for item in stored["findings"]] == ["sql_injection"]
+    assert client.get(f"/api/v1/code/projects/{body['project_id']}/revisions").json()["revisions"]
+
+
+def test_save_scan_without_description_keeps_all_findings(tmp_path, monkeypatch):
+    monkeypatch.setenv("POLICY_GUARD_DATA_DIR", str(tmp_path))
+    from app.core import code_workflow as workflow
+
+    scan = {"warnings": [], "findings": [
+        {"rule_id": "r1", "file": "app.py", "line": 2, "vuln_type": "sql_injection"},
+        {"rule_id": "r2", "file": "run.py", "line": 6, "vuln_type": "rce"},
+    ]}
+    saved = workflow.save_scan("input-list", "https://service.internal", scan)
+    assert [item["vuln_type"] for item in saved["findings"]] == ["sql_injection", "rce"]
+    assert saved["analysis_scope"] == {"mode": "input-list", "kept": 2, "excluded": 0}
+    assert all("description_hint" not in item for item in saved["findings"])
 
 
 def test_scan_failure_also_removes_uploaded_source(source_client):

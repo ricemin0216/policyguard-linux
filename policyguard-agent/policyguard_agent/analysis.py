@@ -211,6 +211,8 @@ def _build_prompt(facts: JsonDict, baseline: Policy) -> str:
         "4) 若没有把握改进基线策略，可省略 policy 字段，仅返回 explanation，系统会沿用基线策略。\n"
         "5) 若输入事实含 source_context / excerpt / related_locations / summary_trace，"
         "请结合具体代码行与调用链说明策略针对的代码块与效果；不要编造未提供的信息。"
+        "只分析本条输入的这一个漏洞：禁止分析、评论、扩展或生成针对其它漏洞（其它文件、行号、类型或接口）的说明或规则；"
+        "即使源码上下文或证据中存在其它问题，也不要将其纳入本条目的解释或策略。\n"
         + generic_note + "\n\n"
         "输入事实：\n" + json.dumps(facts, ensure_ascii=False)[:8000]
         + "\n\n规则引擎基线策略：\n" + baseline_text

@@ -258,10 +258,21 @@ def unpack_sources(content: bytes, filename: str, destination: Path) -> int:
     return count
 
 
+def description_scope_locations(scan: JsonDict) -> list[JsonDict]:
+    """Locations listed by the uploaded description document (the authorized analysis scope)."""
+    description = scan.get("description_document")
+    locations = description.get("locations") if isinstance(description, dict) else None
+    if isinstance(locations, list) and locations:
+        return locations
+    return []
+
+
 def save_scan(project_name: str, target: str, scan: JsonDict) -> JsonDict:
     scan_id = uuid.uuid4().hex
     project_id = hashlib.sha256(f"{project_name}|{target}".encode()).hexdigest()[:20]
+    scope_locations = description_scope_locations(scan)
     findings: list[JsonDict] = []
+    excluded = 0
     for finding in scan.get("findings", []):
         item = dict(finding)
         item.pop("excerpt", None)  # retain locations and metadata, not uploaded source text
@@ -270,10 +281,27 @@ def save_scan(project_name: str, target: str, scan: JsonDict) -> JsonDict:
             identity += json.dumps(item["vuln"], sort_keys=True, ensure_ascii=True)
         item["finding_id"] = hashlib.sha256(identity.encode()).hexdigest()[:20]
         item["status"] = "confirmed" if scan.get("input_type") == "vulnerability_json" or item.get("vuln") else "candidate"
+        if scope_locations and not (item.get("description_hint") or item["status"] == "confirmed"):
+            excluded += 1
+            continue
         findings.append(item)
     result: JsonDict = {**scan, "scan_id": scan_id, "project_id": project_id,
               "project_name": project_name, "target_base_url": target,
               "created_at": datetime.now(timezone.utc).isoformat(), "findings": findings}
+    if scope_locations:
+        result["analysis_scope"] = {"mode": "description-list", "listed": len(scope_locations),
+                                    "kept": len(findings), "excluded": excluded}
+        warnings = list(result.get("warnings") or [])
+        if excluded:
+            warnings.append(
+                f"已按代码说明列表限定分析范围：仅分析列表内 {len(findings)} 条发现，"
+                f"列表外 {excluded} 条扫描发现已忽略（不分析、不生成策略、不上报）"
+            )
+        else:
+            warnings.append(f"已按代码说明列表限定分析范围：仅分析列表内 {len(findings)} 条发现，不分析其它漏洞")
+        result["warnings"] = warnings
+    else:
+        result["analysis_scope"] = {"mode": "input-list", "kept": len(findings), "excluded": 0}
     folder = data_dir() / "scans"
     folder.mkdir(exist_ok=True)
     stored: JsonDict = dict(result)

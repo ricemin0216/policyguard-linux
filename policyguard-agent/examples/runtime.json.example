@@ -1,0 +1,5 @@
+{
+  "agent_workers": 16,
+  "task_workers": 16,
+  "task_timeout_seconds": 300
+}

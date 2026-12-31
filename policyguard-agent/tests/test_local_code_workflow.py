@@ -75,6 +75,8 @@ def test_scan_creates_revision_and_artifacts(api):
     assert finding["status"] == "candidate"
     assert finding["finding_id"]
     assert scan["description_document"]["locations"]
+    assert scan["analysis_scope"] == {"mode": "description-list", "listed": 1, "kept": 1, "excluded": 0}
+    assert any("限定分析范围" in warning for warning in scan["warnings"])
     generation = scan["generation"]
     assert generation["revision"].startswith("r0001-")
     assert generation["summary"]["template"] >= 1

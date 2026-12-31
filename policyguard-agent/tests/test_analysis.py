@@ -235,6 +235,7 @@ def test_llm_proposal_majority_with_fenced_json(monkeypatch):
     prompt = captured[0]["json"]["messages"][0]["content"]
     assert "VULN-2026-0001" in prompt
     assert "基线策略" in prompt
+    assert "禁止分析、评论、扩展或生成针对其它漏洞" in prompt
 
 
 def test_llm_proposal_explanation_follows_chosen_policy(monkeypatch):

@@ -82,7 +82,8 @@ def _tool_policy(parser: argparse.ArgumentParser) -> None:
 
 def _task_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--out", dest="output_dir", help="运行输出目录，默认 pg_agent_runs")
-    parser.add_argument("--workers", type=int, help="并发任务数，1-16，默认 4")
+    parser.add_argument("--workers", type=int,
+                        help="并发任务数，1-32，默认 4（--workers > 运行配置文件 agent_workers > PG_AGENT_WORKERS）")
     parser.add_argument("--approval", choices=["strict", "report"], help="strict=可部署包进入待审批；report=仅标记")
     parser.add_argument("--task-timeout", type=float, help="单任务超时秒数，默认 90")
 

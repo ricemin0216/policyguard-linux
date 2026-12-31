@@ -19,6 +19,8 @@ def _isolate_agent_env(monkeypatch):
     ):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("PG_AGENT_ENV_FILE", "")
+    monkeypatch.setenv("PG_AGENT_CONFIG_FILE", "")
+    monkeypatch.delenv("POLICY_GUARD_CONFIG_FILE", raising=False)
 
 
 @pytest.fixture

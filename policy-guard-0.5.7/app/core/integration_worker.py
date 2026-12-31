@@ -11,6 +11,7 @@ import threading
 import time
 
 from app.core.integration_store import Store
+from app.core.runtime_config import task_timeout_seconds, task_workers
 
 logger = logging.getLogger(__name__)
 
@@ -73,8 +74,8 @@ def terminate(process):
 class Coordinator:
     def __init__(self, root):
         self.store = Store(root)
-        self.limit = min(16, max(1, int(os.environ.get('POLICY_GUARD_TASK_WORKERS', '1'))))
-        self.timeout = max(1, float(os.environ.get('POLICY_GUARD_TASK_TIMEOUT_SECONDS', '60')))
+        self.limit = task_workers()
+        self.timeout = task_timeout_seconds()
         self.stop_event = threading.Event()
         self.wakeup = threading.Event()
         self.thread = threading.Thread(target=self.run, name='integration-coordinator', daemon=True)
