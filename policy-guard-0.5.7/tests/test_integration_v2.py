@@ -1,8 +1,10 @@
 """Batch (v2) input: vulnerability lists with dynamic-verification handoff packages."""
 
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
+from pathlib import Path
 import time
 import zipfile
 
@@ -259,6 +261,10 @@ def test_v2_create_batch_validation_and_binding_errors(api):
     bad = _defect("D-2")
     del bad["ruleName"]
     assert post({**base, "defects": [bad]}).status_code == 400
+    long_task = _defect("D-long", dynamicVerificationTaskId="x" * 129)
+    assert post({**base, "defects": [long_task]}).status_code == 400
+    bad_cvss = _defect("D-cvss", cvssScore=11)
+    assert post({**base, "defects": [bad_cvss]}).status_code == 400
     assert post({**base, "unknown": 1}).status_code == 400
     too_many = {**base, "defects": [_defect(f"D-{index}") for index in range(1001)]}
     oversized = post(too_many)
@@ -333,7 +339,7 @@ def test_v2_success_batch_and_cancel_semantics(api, tmp_path):
     assert code == 202
     task_id = created_body["taskId"]
     first_code, first_body = batch.cancel_batch(store, task_id)
-    assert first_code in (200, 202) and first_body["cancellationRequested"] is True
+    assert first_code == 200 and first_body["cancellationRequested"] is True
     status = batch.batch_status(store, task_id)
     assert status["status"] == "CANCELED"
     assert status["data"]["cancellationRequested"] is True
@@ -370,13 +376,13 @@ def test_v2_package_expiry_reports_expires_at_and_returns_410(api, monkeypatch):
 
     monkeypatch.setenv("POLICY_GUARD_V2_RETENTION_HOURS", "0")
     expired = api.get(f"/api/v2/task/{task_id}/status")
-    assert expired.status_code == 200
-    body = expired.json()
-    assert body["status"] == "SUCCESS" and body["data"]["packageAvailable"] is False
-    assert body["data"]["packageExpiresAt"] and body["data"]["packageExpiresAt"] != expires
+    assert expired.status_code == 410 and expired.json()["code"] == "BATCH_EXPIRED"
+    assert set(expired.json()) == {"code", "message"}
     gone = api.get(f"/api/v2/task/{task_id}/package")
     assert gone.status_code == 410 and gone.json()["code"] == "PACKAGE_EXPIRED"
     assert set(gone.json()) == {"code", "message"}
+    canceled = api.post(f"/api/v2/task/{task_id}/cancel")
+    assert canceled.status_code == 410 and canceled.json()["code"] == "BATCH_EXPIRED"
 
     monkeypatch.delenv("POLICY_GUARD_V2_RETENTION_HOURS")
     restored = api.get(f"/api/v2/task/{task_id}/status").json()
@@ -402,3 +408,81 @@ def test_v2_create_batch_queue_full_returns_429_with_retry_after(api, monkeypatc
     created = api.post("/api/v2/task/v2-busy/create-batch", json=payload,
                        headers={"Idempotency-Key": "busy-1"})
     assert created.status_code == 202 and created.json()["taskId"].startswith("B")
+
+
+def test_v2_cleanup_expired_batches_removes_index_and_returns_404(tmp_path):
+    store = Store(tmp_path / "cleanup-root")
+    task_id = "B" + "a" * 32
+    old = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    with store.connection(write=True) as db:
+        db.execute(
+            "INSERT INTO batches(task_id,external_id,archive_id,package_id,dynamic_job_id,"
+            "status,message,finished_at,created_order) VALUES (?,?,?,?,?,?,?,?,?)",
+            (task_id, "P-clean", "src-1", "ev-1", "dv-job-1", "SUCCESS", "", old, 1))
+        db.execute(
+            "INSERT INTO batch_items(task_id,defect_id,position,defect,status,artifact,artifact_sha256) "
+            "VALUES (?,?,?,?,?,?,?)",
+            (task_id, "D-1", 1, "{}", "SUCCESS", "policies/item-0001.zip", "a" * 64))
+    folder = store.root / "batches" / task_id
+    folder.mkdir(parents=True)
+    (folder / "package.zip").write_bytes(b"zip")
+    assert batch.cleanup_expired_batches(store) == 1
+    assert not folder.exists()
+    with pytest.raises(batch.V2Error) as not_found:
+        batch.batch_status(store, task_id)
+    assert not_found.value.http_status == 404 and not_found.value.code == "NOT_FOUND"
+
+    keep_id = "B" + "b" * 32
+    recent = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
+    with store.connection(write=True) as db:
+        db.execute(
+            "INSERT INTO batches(task_id,external_id,archive_id,package_id,dynamic_job_id,"
+            "status,finished_at,created_order) VALUES (?,?,?,?,?,?,?,?)",
+            (keep_id, "P-clean", "src-1", "ev-1", "dv-job-1", "FAILED", recent, 2))
+    assert batch.cleanup_expired_batches(store) == 0
+    assert batch.batch_status(store, keep_id)["status"] == "FAILED"
+
+
+def test_v2_openapi_contract_document_matches_routes():
+    import yaml
+
+    spec_path = Path(__file__).resolve().parents[1] / "docs" / "integration" / "openapi-v2.yaml"
+    spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    assert spec["openapi"].startswith("3.0")
+    assert spec["servers"][0]["url"] == "/api/v2"
+    assert set(spec["paths"]) == {
+        "/project/upload", "/project/{projectId}/verification-package",
+        "/task/{projectId}/create-batch", "/task/{taskId}/status",
+        "/task/{taskId}/package", "/task/{taskId}/cancel",
+    }
+    batch_data = spec["components"]["schemas"]["BatchData"]["properties"]
+    assert {"progress", "packageAvailable", "packageExpiresAt", "results"} <= set(batch_data)
+    assert "packageExpiresAt" in spec["components"]["schemas"]["BatchData"]["required"]
+    status_responses = spec["paths"]["/task/{taskId}/status"]["get"]["responses"]
+    assert {"200", "404", "410"} <= set(status_responses)
+    package_responses = spec["paths"]["/task/{taskId}/package"]["get"]["responses"]
+    assert {"200", "409", "410"} <= set(package_responses)
+    assert "429" in spec["paths"]["/task/{projectId}/create-batch"]["post"]["responses"]
+    create_schema = spec["components"]["schemas"]["CreateBatchRequest"]
+    assert create_schema["additionalProperties"] is False
+    assert {"defectId", "filePath", "lineNum", "ruleName",
+            "dynamicVerificationCompleted", "dynamicVerificationResult"} <= set(
+        spec["components"]["schemas"]["Defect"]["required"])
+    assert "additionalProperties" in spec["components"]["schemas"]["Defect"]
+
+
+def test_v2_status_reports_expiry_state_via_package_flag(tmp_path, monkeypatch):
+    store = Store(tmp_path / "expiry-flag-root")
+    task_id = "B" + "c" * 32
+    old = (datetime.now(timezone.utc) - timedelta(days=10)).isoformat()
+    with store.connection(write=True) as db:
+        db.execute(
+            "INSERT INTO batches(task_id,external_id,archive_id,package_id,dynamic_job_id,"
+            "status,message,finished_at,created_order) VALUES (?,?,?,?,?,?,?,?,?)",
+            (task_id, "P-exp", "src-1", "ev-1", "dv-job-1", "FAILED", "x", old, 1))
+    with pytest.raises(batch.V2Error) as gone:
+        batch.batch_status(store, task_id)
+    assert gone.value.http_status == 410 and gone.value.code == "BATCH_EXPIRED"
+    snapshot = batch.batch_status(store, task_id, allow_expired=True)
+    assert snapshot["status"] == "FAILED" and snapshot["data"]["packageAvailable"] is False
+    assert snapshot["data"]["packageExpiresAt"] is None

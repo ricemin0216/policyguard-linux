@@ -1,0 +1,376 @@
+openapi: 3.0.3
+info:
+  title: PolicyGuard 临时防护策略工具 /api/v2 契约（实现对齐版）
+  version: 3.0.0
+  description: |
+    对照 CERT 评审稿 v3.0.0 并结合 PolicyGuard 0.5.7 实际实现的机器可读契约。
+    v1 契约（含进度扩展）见 openapi.yaml；本文件仅覆盖 /api/v2 批次输入接口。
+    错误统一为 {"code": "...", "message": "..."}。保留期与队列参数可通过环境变量调整：
+    POLICY_GUARD_V2_RETENTION_HOURS（默认 168 小时）、
+    POLICY_GUARD_V2_CLEANUP_GRACE_HOURS（默认 24 小时）、
+    POLICY_GUARD_MAX_PENDING_BATCH_ITEMS（默认 2000）、
+    POLICY_GUARD_RETRY_AFTER_SECONDS（默认 5）。
+servers:
+  - url: /api/v2
+tags:
+  - name: Project
+    description: 源码快照与动态验证证据包
+  - name: Task
+    description: 临时防护批次
+paths:
+  /project/upload:
+    post:
+      tags: [Project]
+      operationId: uploadProject
+      summary: 上传项目源码 ZIP（内容寻址不可变快照）
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, externalProjectId]
+              properties:
+                file: { type: string, format: binary }
+                externalProjectId: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: 源码快照可用（同项目同字节重复上传返回同一 sourceArchiveId）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadProjectResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /project/{projectId}/verification-package:
+    post:
+      tags: [Project]
+      operationId: uploadVerificationPackage
+      summary: 上传动态验证证据交接 ZIP
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, sourceArchiveId]
+              properties:
+                file: { type: string, format: binary }
+                sourceArchiveId: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: 证据包校验通过并登记
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadVerificationPackageResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /task/{projectId}/create-batch:
+    post:
+      tags: [Task]
+      operationId: createBatchTask
+      summary: 提交一批待生成策略的漏洞列表
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBatchRequest' }
+      responses:
+        '200':
+          description: 同键同参重放，返回原 taskId 与当前状态
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TaskHandle' }
+        '202':
+          description: 新批次已持久化并接受
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TaskHandle' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '429': { $ref: '#/components/responses/Busy' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /task/{taskId}/status:
+    get:
+      tags: [Task]
+      operationId: getBatchStatus
+      summary: 查询批次状态与进度
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 批次状态快照（终态返回 results，执行失败仍为 HTTP 200）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TaskStatusResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '410': { $ref: '#/components/responses/Expired' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /task/{taskId}/package:
+    get:
+      tags: [Task]
+      operationId: downloadPolicyPackage
+      summary: 下载批次策略交付 ZIP
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 交付 ZIP（根 manifest.json + policies/ 下成功条目子 ZIP）
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="B...zip"' }
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Expired' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /task/{taskId}/cancel:
+    post:
+      tags: [Task]
+      operationId: cancelBatchTask
+      summary: 请求取消整个批次
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 批次已取消（含幂等重传与无运行条目即时取消）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CancelResponse' }
+        '202':
+          description: 取消请求已接受，等待运行中条目安全退出
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CancelResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Expired' }
+        '500': { $ref: '#/components/responses/ServerError' }
+components:
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 项目内唯一的提交键（1-128 字符）。同键同参 200 返回原 taskId；同键异参 409 IDEMPOTENCY_CONFLICT。
+      schema: { type: string, minLength: 1, maxLength: 128 }
+  responses:
+    BadRequest:
+      description: 参数、JSON、ZIP、清单或字段取值校验失败（400）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: 项目、快照、证据包或批次不存在（404，含过期清理后）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: 绑定冲突、幂等冲突或状态冲突（409）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Expired:
+      description: 已知批次或交付包超过保留期（410；status/cancel 为 BATCH_EXPIRED，package 为 PACKAGE_EXPIRED）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooLarge:
+      description: 文件体积、解压预算、JSON 大小或条目数超过限制（413 TOO_LARGE）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Busy:
+      description: 批次队列容量已满（429 BUSY）
+      headers:
+        Retry-After:
+          required: true
+          schema: { type: integer, minimum: 1, example: 5 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServerError:
+      description: 工具服务内部错误（500 INTERNAL）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Id:
+      type: string
+      minLength: 1
+      maxLength: 128
+    Sha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: EVIDENCE_MISSING }
+        message: { type: string }
+    UploadProjectResponse:
+      type: object
+      required: [projectId, sourceArchiveId, sha256]
+      properties:
+        projectId: { $ref: '#/components/schemas/Id' }
+        sourceArchiveId: { $ref: '#/components/schemas/Id' }
+        sha256: { $ref: '#/components/schemas/Sha256' }
+    UploadVerificationPackageResponse:
+      type: object
+      required: [projectId, sourceArchiveId, verificationPackageId, dynamicVerifyJobId, sha256, evidenceCount]
+      properties:
+        projectId: { $ref: '#/components/schemas/Id' }
+        sourceArchiveId: { $ref: '#/components/schemas/Id' }
+        verificationPackageId: { $ref: '#/components/schemas/Id' }
+        dynamicVerifyJobId: { $ref: '#/components/schemas/Id' }
+        sha256: { $ref: '#/components/schemas/Sha256' }
+        evidenceCount: { type: integer, minimum: 0 }
+    TaskHandle:
+      type: object
+      required: [taskId, status]
+      properties:
+        taskId: { $ref: '#/components/schemas/Id' }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+    TaskStatus:
+      type: string
+      enum: [PENDING, RUNNING, SUCCESS, PARTIAL_SUCCESS, FAILED, CANCELED]
+    CreateBatchRequest:
+      type: object
+      required: [sourceArchiveId, verificationPackageId, dynamicVerifyJobId, defects]
+      additionalProperties: false
+      properties:
+        sourceArchiveId: { $ref: '#/components/schemas/Id' }
+        verificationPackageId: { $ref: '#/components/schemas/Id' }
+        dynamicVerifyJobId: { $ref: '#/components/schemas/Id' }
+        defects:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/Defect' }
+    Defect:
+      type: object
+      required: [defectId, filePath, lineNum, ruleName, dynamicVerificationCompleted, dynamicVerificationResult]
+      additionalProperties: true
+      properties:
+        defectId: { $ref: '#/components/schemas/Id' }
+        engineDefectId: { type: string, nullable: true }
+        projectId: { type: string, nullable: true }
+        ruleId: { type: string, nullable: true }
+        ruleName: { type: string, minLength: 1 }
+        filePath: { type: string, minLength: 1 }
+        lineNum: { type: integer, minimum: 1 }
+        descript: { type: string, nullable: true, description: 漏洞说明；类型判定回退与 message 优先使用 }
+        cweId: { type: string, nullable: true }
+        cvssScore: { type: number, nullable: true, minimum: 0, maximum: 10 }
+        contextualSeverity:
+          type: string
+          nullable: true
+          enum: [超危, 高危, 中危, 低危, 无风险, null]
+        defectCategory: { type: string, nullable: true }
+        defectSubCategory: { type: string, nullable: true }
+        dynamicVerificationCompleted: { type: boolean, nullable: true }
+        dynamicVerificationResult:
+          type: string
+          nullable: true
+          enum: [TP, FP, inconclusive, null]
+        dynamicVerificationTaskId: { type: string, nullable: true, maxLength: 128 }
+        dynamicVerificationLevel: { type: string, nullable: true }
+        dynamicVerificationEntry: { type: string, nullable: true }
+    TaskStatusResponse:
+      type: object
+      required: [taskId, status, message, data]
+      properties:
+        taskId: { $ref: '#/components/schemas/Id' }
+        status: { $ref: '#/components/schemas/TaskStatus' }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/BatchData' }
+    BatchData:
+      type: object
+      required: [projectId, sourceArchiveId, verificationPackageId, dynamicVerifyJobId, progress, cancellationRequested, packageAvailable, packageExpiresAt]
+      properties:
+        projectId: { $ref: '#/components/schemas/Id' }
+        sourceArchiveId: { $ref: '#/components/schemas/Id' }
+        verificationPackageId: { $ref: '#/components/schemas/Id' }
+        dynamicVerifyJobId: { $ref: '#/components/schemas/Id' }
+        progress: { $ref: '#/components/schemas/Progress' }
+        cancellationRequested: { type: boolean }
+        packageAvailable: { type: boolean }
+        packageExpiresAt:
+          type: string
+          nullable: true
+          format: date-time
+          description: 成功发布交付包时的保留截止时刻（其余为 null）
+        results:
+          type: array
+          maxItems: 1000
+          description: 终态必有且每个 defectId 恰好一次；进行中省略
+          items: { $ref: '#/components/schemas/DefectResult' }
+    Progress:
+      type: object
+      required: [total, processed, succeeded, failed, skipped, canceled]
+      properties:
+        total: { type: integer }
+        processed: { type: integer }
+        succeeded: { type: integer }
+        failed: { type: integer }
+        skipped: { type: integer }
+        canceled: { type: integer }
+    DefectResult:
+      type: object
+      required: [defectId, status]
+      properties:
+        defectId: { $ref: '#/components/schemas/Id' }
+        status: { type: string, enum: [SUCCESS, FAILED, SKIPPED, CANCELED] }
+        artifact: { $ref: '#/components/schemas/PolicyArtifact' }
+        error: { $ref: '#/components/schemas/Error' }
+    PolicyArtifact:
+      type: object
+      required: [path, sha256]
+      properties:
+        path: { type: string, example: policies/item-0001.zip }
+        sha256: { $ref: '#/components/schemas/Sha256' }
+    CancelResponse:
+      type: object
+      required: [taskId, status, cancellationRequested]
+      properties:
+        taskId: { $ref: '#/components/schemas/Id' }
+        status: { type: string, enum: [PENDING, RUNNING, CANCELED] }
+        cancellationRequested: { type: boolean, enum: [true] }
+    PolicyPackageManifest:
+      type: object
+      required: [format, schemaVersion, taskId, projectId, sourceArchiveId, verificationPackageId, dynamicVerifyJobId, results]
+      properties:
+        format: { type: string, enum: [cobot-temp-protection-delivery] }
+        schemaVersion: { type: string, enum: ['1.0'] }
+        taskId: { $ref: '#/components/schemas/Id' }
+        projectId: { $ref: '#/components/schemas/Id' }
+        sourceArchiveId: { $ref: '#/components/schemas/Id' }
+        verificationPackageId: { $ref: '#/components/schemas/Id' }
+        dynamicVerifyJobId: { $ref: '#/components/schemas/Id' }
+        results:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/DefectResult' }

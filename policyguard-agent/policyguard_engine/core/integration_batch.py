@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import uuid
 import zipfile
@@ -31,6 +32,7 @@ DEFAULT_EVIDENCE_BYTES = 512 * 1024 * 1024
 DEFAULT_RETENTION_HOURS = 168.0
 DEFAULT_MAX_PENDING_ITEMS = 2000
 DEFAULT_RETRY_AFTER_SECONDS = 5
+DEFAULT_CLEANUP_GRACE_HOURS = 24.0
 VERDICTS = {"TP", "FP", "inconclusive"}
 SEVERITIES = {"超危", "高危", "中危", "低危", "无风险"}
 REQUIRED_DEFECT_FIELDS = ("defectId", "filePath", "lineNum", "ruleName",
@@ -95,6 +97,15 @@ def _retry_after_seconds() -> int:
     return value if value > 0 else DEFAULT_RETRY_AFTER_SECONDS
 
 
+def _cleanup_grace_hours() -> float:
+    raw = os.environ.get("POLICY_GUARD_V2_CLEANUP_GRACE_HOURS")
+    try:
+        value = float(raw) if raw is not None and raw.strip() else DEFAULT_CLEANUP_GRACE_HOURS
+    except ValueError:
+        value = DEFAULT_CLEANUP_GRACE_HOURS
+    return value if value >= 0 else DEFAULT_CLEANUP_GRACE_HOURS
+
+
 def _finished_at(row: dict[str, Any]) -> datetime | None:
     raw = row.get("finished_at")
     if not isinstance(raw, str) or not raw:
@@ -106,13 +117,19 @@ def _finished_at(row: dict[str, Any]) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
-def _package_expires_at(row: dict[str, Any]) -> datetime | None:
-    if row.get("status") not in {"SUCCESS", "PARTIAL_SUCCESS"}:
+def _batch_expires_at(row: dict[str, Any]) -> datetime | None:
+    if row.get("status") not in {"SUCCESS", "PARTIAL_SUCCESS", "FAILED", "CANCELED"}:
         return None
     finished = _finished_at(row)
     if finished is None:
         return None
     return finished + timedelta(hours=_retention_hours())
+
+
+def _package_expires_at(row: dict[str, Any]) -> datetime | None:
+    if row.get("status") not in {"SUCCESS", "PARTIAL_SUCCESS"}:
+        return None
+    return _batch_expires_at(row)
 
 
 def _sha256_file(path: Path) -> str:
@@ -404,6 +421,13 @@ def _validate_defect(item: Any) -> dict[str, Any]:
     severity = item.get("contextualSeverity")
     if severity is not None and severity not in SEVERITIES:
         raise V2Error(400, "INVALID_REQUEST", "defect.contextualSeverity 取值无效")
+    task_id = item.get("dynamicVerificationTaskId")
+    if isinstance(task_id, str) and len(task_id) > 128:
+        raise V2Error(400, "INVALID_REQUEST", "defect.dynamicVerificationTaskId 长度不能超过 128")
+    cvss = item.get("cvssScore")
+    if cvss is not None:
+        if isinstance(cvss, bool) or not isinstance(cvss, (int, float)) or not 0 <= float(cvss) <= 10:
+            raise V2Error(400, "INVALID_REQUEST", "defect.cvssScore 必须是 0-10 的数值")
     return item
 
 
@@ -653,7 +677,7 @@ def _results(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return results
 
 
-def batch_status(store: Any, task_id: str) -> dict[str, Any]:
+def _status_snapshot(store: Any, task_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     row = _batch_row(store, task_id)
     items = _batch_items(store, task_id)
     active = [item for item in items if item["status"] in {"PENDING", "RUNNING"}]
@@ -684,11 +708,19 @@ def batch_status(store: Any, task_id: str) -> dict[str, Any]:
     }
     if status in {"SUCCESS", "PARTIAL_SUCCESS", "FAILED", "CANCELED"}:
         data["results"] = _results(items)
-    return {"taskId": task_id, "status": status, "message": message, "data": data}
+    return row, {"taskId": task_id, "status": status, "message": message, "data": data}
+
+
+def batch_status(store: Any, task_id: str, *, allow_expired: bool = False) -> dict[str, Any]:
+    row, snapshot = _status_snapshot(store, task_id)
+    expires = _batch_expires_at(row)
+    if not allow_expired and expires is not None and datetime.now(timezone.utc) >= expires:
+        raise V2Error(410, "BATCH_EXPIRED", "批次已超过保留期")
+    return snapshot
 
 
 def batch_package(store: Any, task_id: str) -> Path:
-    status = batch_status(store, task_id)
+    status = batch_status(store, task_id, allow_expired=True)
     if status["status"] not in {"SUCCESS", "PARTIAL_SUCCESS"}:
         raise V2Error(409, "PACKAGE_NOT_AVAILABLE", "任务尚未成功完成，交付包不可下载")
     expires_raw = status["data"].get("packageExpiresAt")
@@ -706,7 +738,10 @@ def batch_package(store: Any, task_id: str) -> Path:
 
 
 def cancel_batch(store: Any, task_id: str) -> tuple[int, dict[str, Any]]:
-    _batch_row(store, task_id)
+    info = _batch_row(store, task_id)
+    expires = _batch_expires_at(info)
+    if expires is not None and datetime.now(timezone.utc) >= expires:
+        raise V2Error(410, "BATCH_EXPIRED", "批次已超过保留期")
     with store.connection(write=True) as db:
         row = db.execute("SELECT status,cancel_requested FROM batches WHERE task_id=?", (task_id,)).fetchone()
         status, requested = row[0], bool(row[1])
@@ -725,7 +760,7 @@ def cancel_batch(store: Any, task_id: str) -> tuple[int, dict[str, Any]]:
         finalize_batch(store, task_id)
     row = _batch_row(store, task_id)
     if row["status"] == "CANCELED":
-        return (200 if requested else 202), {"taskId": task_id, "status": "CANCELED", "cancellationRequested": True}
+        return 200, {"taskId": task_id, "status": "CANCELED", "cancellationRequested": True}
     current = row["status"]
     return 202, {"taskId": task_id,
                  "status": current if current in {"PENDING", "RUNNING"} else "RUNNING",
@@ -789,6 +824,30 @@ def finalize_batch(store: Any, task_id: str) -> bool:
         return False
 
 
+def cleanup_expired_batches(store: Any, now: datetime | None = None) -> int:
+    """Remove terminal batches past retention + cleanup grace; later lookups return 404."""
+    moment = now or datetime.now(timezone.utc)
+    cutoff = moment - timedelta(hours=_retention_hours() + _cleanup_grace_hours())
+    with store.connection() as db:
+        rows = db.execute(
+            "SELECT task_id, finished_at FROM batches "
+            "WHERE status IN ('SUCCESS','PARTIAL_SUCCESS','FAILED','CANCELED')"
+        ).fetchall()
+    removed = 0
+    for task_id, finished_raw in rows:
+        finished = _finished_at({"finished_at": finished_raw})
+        if finished is None or finished > cutoff:
+            continue
+        with store.connection(write=True) as db:
+            db.execute("DELETE FROM batch_items WHERE task_id=?", (task_id,))
+            db.execute("DELETE FROM batches WHERE task_id=?", (task_id,))
+        folder = store.root / "batches" / task_id
+        if folder.exists():
+            shutil.rmtree(folder, ignore_errors=True)
+        removed += 1
+    return removed
+
+
 def recover_batches(store: Any) -> None:
     """Startup recovery: interrupted items fail, FINALIZING drafts re-finalize, done batches publish."""
     with store.connection(write=True) as db:
@@ -798,3 +857,4 @@ def recover_batches(store: Any) -> None:
         rows = db.execute("SELECT task_id FROM batches WHERE status IN ('PENDING','RUNNING')").fetchall()
     for (task_id,) in rows:
         finalize_batch(store, task_id)
+    cleanup_expired_batches(store)
