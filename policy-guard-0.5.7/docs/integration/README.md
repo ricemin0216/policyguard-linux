@@ -56,9 +56,9 @@ v2 把输入从「单缺陷任务」改为「漏洞列表 + 动态验证证据�
 | --- | --- | --- |
 | POST | `/api/v2/project/upload` | `file`（源码 ZIP）+ `externalProjectId` → `{projectId, sourceArchiveId, sha256}`；同项目同字节重复上传返回同一 `sourceArchiveId`，不同字节生成独立不可变快照 |
 | POST | `/api/v2/project/{projectId}/verification-package` | `file`（证据交接 ZIP）+ `sourceArchiveId` → `{projectId, sourceArchiveId, verificationPackageId, dynamicVerifyJobId, sha256, evidenceCount}` |
-| POST | `/api/v2/task/{projectId}/create-batch` | 必填请求头 `Idempotency-Key`；JSON `{sourceArchiveId, verificationPackageId, dynamicVerifyJobId, defects[]}`（1-1000 条漏洞列表）→ 202 `{taskId, status:"PENDING"}`；同键同参重放 200 原 taskId、同键异参 409 |
-| GET | `/api/v2/task/{taskId}/status` | 批次状态 `PENDING/RUNNING/SUCCESS/PARTIAL_SUCCESS/FAILED/CANCELED` + `data.progress{total,processed,succeeded,failed,skipped,canceled}`；终态附 `results[]` |
-| GET | `/api/v2/task/{taskId}/package` | SUCCESS/PARTIAL_SUCCESS 可下载交付 ZIP（`manifest.json` + `policies/<item>.zip`），其余 409 |
+| POST | `/api/v2/task/{projectId}/create-batch` | 必填请求头 `Idempotency-Key`；JSON `{sourceArchiveId, verificationPackageId, dynamicVerifyJobId, defects[]}`（1-1000 条漏洞列表）→ 202 `{taskId, status:"PENDING"}`；同键同参重放 200 原 taskId、同键异参 409；队列（`PENDING`/`RUNNING` 条目）已满返回 429 `BUSY` + `Retry-After` |
+| GET | `/api/v2/task/{taskId}/status` | 批次状态 `PENDING/RUNNING/SUCCESS/PARTIAL_SUCCESS/FAILED/CANCELED` + `data.progress{total,processed,succeeded,failed,skipped,canceled}` 与 `packageAvailable`/`packageExpiresAt`（成功发布交付包时给出保留截止时间，其余为 null）；终态附 `results[]` |
+| GET | `/api/v2/task/{taskId}/package` | SUCCESS/PARTIAL_SUCCESS 可下载交付 ZIP（`manifest.json` + `policies/<item>.zip`），其余 409；超过保留期返回 410 `PACKAGE_EXPIRED`（`packageAvailable=false`） |
 | POST | `/api/v2/task/{taskId}/cancel` | 批次级取消：停止派发新条目、排队条目记 `CANCELED`，执行中条目完成后批次转 `CANCELED`（不发布交付包） |
 
 ### 证据交接包（`cobot-verification-handoff` v1.0）
@@ -81,6 +81,8 @@ ZIP 根目录 `manifest.json` 示例：
 批次状态：`SUCCESS`（全部成功）/`PARTIAL_SUCCESS`（至少 1 条成功且有失败/跳过）/`FAILED`（无成功条目或交付失败）/`CANCELED`。交付 ZIP 的 `manifest.json` 为 `cobot-temp-protection-delivery` v1.0（taskId/projectId/sourceArchiveId/verificationPackageId/dynamicVerifyJobId/results[]），每个成功条目为 `policies/item-000N.zip`。
 
 请求上限：批次 1000 条（超限 413 `TOO_LARGE`）、批次 JSON 10 MiB、源码 ZIP 默认 25 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`）、证据 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_EVIDENCE_BYTES`）。未知批次/项目/快照 404；幂等冲突 `IDEMPOTENCY_CONFLICT` 409；终态取消 `INVALID_STATE` 409。
+
+保留期与队列：成功交付包保留期默认 168 小时（7 天，`POLICY_GUARD_V2_RETENTION_HOURS`，从批次终态 `finished_at` 起算），过期后 `status.data.packageAvailable=false` 且下载返回 410 `PACKAGE_EXPIRED`（批次状态与结果仍可查询）；队列容量默认 2000 条（全库 `PENDING`/`RUNNING` v2 条目合计，`POLICY_GUARD_MAX_PENDING_BATCH_ITEMS`，设为 0 可用于拒绝新批次），满时 429 `BUSY` 并带 `Retry-After`（默认 5 秒，`POLICY_GUARD_RETRY_AFTER_SECONDS`）。
 
 Agent 侧：`PolicyGuardClient`/`LocalEngineClient` 提供 `v2_upload_project`、`v2_upload_verification_package`、`v2_create_batch`、`v2_batch_status`、`v2_batch_package`、`v2_cancel_batch`（本地引擎共用同一 `integration_batch` 实现与 SQLite 存储）。
 
