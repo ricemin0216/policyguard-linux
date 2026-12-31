@@ -26,8 +26,14 @@ from app.models.policy import Condition, Policy, PolicyRule
 from app.models.vuln import VulnRecord
 from app.core.http_scope import authority, host_pattern, scoped_conditions
 
-MAX_UPLOAD = int(os.environ.get("POLICY_GUARD_MAX_UPLOAD_BYTES", 25 * 1024 * 1024))
-MAX_UNPACKED = int(os.environ.get("POLICY_GUARD_MAX_UNPACKED_BYTES", 100 * 1024 * 1024))
+MAX_UPLOAD = int(os.environ.get("POLICY_GUARD_MAX_UPLOAD_BYTES", 512 * 1024 * 1024))
+MAX_UNPACKED = int(os.environ.get("POLICY_GUARD_MAX_UNPACKED_BYTES", 2048 * 1024 * 1024))
+
+
+def _upload_limit_label(size: int) -> str:
+    if size > 0 and size % (1024 * 1024) == 0:
+        return f"{size // (1024 * 1024)} MiB"
+    return f"{size} 字节"
 MAX_FILE = 2 * 1024 * 1024
 MAX_DESCRIPTION = 2 * 1024 * 1024
 MAX_DESCRIPTION_CHARS = 200_000
@@ -194,7 +200,7 @@ def vulnerability_json_scan(vuln: VulnRecord, filename: str) -> dict:
 
 def unpack_sources(content: bytes, filename: str, destination: Path) -> int:
     if not content or len(content) > MAX_UPLOAD:
-        raise ValueError("上传文件为空或超过 25 MiB")
+        raise ValueError(f"上传文件为空或超过 {_upload_limit_label(MAX_UPLOAD)}")
     if filename.lower().endswith(".zip"):
         try:
             archive = zipfile.ZipFile(io.BytesIO(content))

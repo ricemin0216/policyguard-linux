@@ -109,8 +109,12 @@ class Orchestrator:
             raise FileNotFoundError(f"source ZIP not found: {source}")
         source_sha = sha256_file(source)
         size = source.stat().st_size
-        if size > 25 * 1024 * 1024:
-            self.progress.log(f"警告：源码 ZIP {size} 字节，超过服务端默认 25 MiB 上限，上传可能 413。")
+        from policyguard_engine.core.code_workflow import MAX_UPLOAD
+
+        if size > MAX_UPLOAD:
+            limit_text = (f"{MAX_UPLOAD // (1024 * 1024)} MiB"
+                          if MAX_UPLOAD % (1024 * 1024) == 0 else f"{MAX_UPLOAD} 字节")
+            self.progress.log(f"警告：源码 ZIP {size} 字节，超过服务端源码上限 {limit_text}，上传可能 413。")
 
         if run_dir is not None:
             root = Path(run_dir)

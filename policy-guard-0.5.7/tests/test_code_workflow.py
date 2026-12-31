@@ -469,3 +469,27 @@ def test_visual_report_endpoints_serve_html_and_legacy_fallback(source_client, t
     assert other.status_code == 404
     pending = client.get(f"/api/v1/code/projects/{scan['project_id']}/revisions/r0009-deadbeef/visual-report")
     assert pending.status_code == 404
+
+
+def test_upload_limits_default_to_512_mib_and_env_override():
+    import os
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+    env = {key: value for key, value in os.environ.items()
+           if key not in {"POLICY_GUARD_MAX_UPLOAD_BYTES", "POLICY_GUARD_MAX_UNPACKED_BYTES"}}
+    script = "from app.core import code_workflow as w; print(w.MAX_UPLOAD, w.MAX_UNPACKED)"
+    done = subprocess.run([sys.executable, "-c", script], cwd=root, env=env,
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.split() == [str(512 * 1024 * 1024), str(2048 * 1024 * 1024)]
+    env["POLICY_GUARD_MAX_UPLOAD_BYTES"] = str(64 * 1024 * 1024)
+    done = subprocess.run([sys.executable, "-c", script], cwd=root, env=env,
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.split() == [str(64 * 1024 * 1024), str(2048 * 1024 * 1024)]
+    env["POLICY_GUARD_MAX_UPLOAD_BYTES"] = str(1536)
+    done = subprocess.run([sys.executable, "-c", script], cwd=root, env=env,
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.split()[0] == "1536"
