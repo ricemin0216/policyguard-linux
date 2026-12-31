@@ -21,10 +21,12 @@ import sys
 import threading
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, TextIO, cast
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
@@ -50,8 +52,8 @@ from .local_workflow import (
     scan_code,
 )
 from .models import load_defects
+from .multipart import MultipartStream
 from .multipart import parse_multipart as _parse_multipart
-from .multipart import parse_multipart_lists as _parse_multipart_all
 from .orchestrator import Orchestrator
 from .package import augment_package_zip
 from .report_pdf import PDF_MEDIA_TYPE, VISUAL_REPORT_PDF_FILENAME
@@ -60,6 +62,12 @@ from .serve_guard import ServeGuard
 from .type_aliases import JsonDict
 
 MAX_BODY = 120 * 1024 * 1024
+MULTIPART_OVERHEAD = 1024 * 1024
+
+
+def _multipart_body_limit() -> int:
+    """Body budget for streamed multipart uploads: source bytes + description + form slack."""
+    return code_workflow.MAX_UPLOAD + code_workflow.MAX_DESCRIPTION + MULTIPART_OVERHEAD
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +108,7 @@ class ApiState:
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "PolicyGuardLocalAPI/0.1"
+    _body_left: int | None = None
 
     @property
     def state(self) -> ApiState:
@@ -113,22 +122,25 @@ class _Handler(BaseHTTPRequestHandler):
     def _send(self, status: int, body: bytes, content_type: str, filename: str | None = None,
               headers: dict[str, str] | None = None) -> None:
         close_after = False
-        if self.command == "POST" and not getattr(self, "_body_consumed", False):
-            pending = (self.headers.get("Content-Length") or "").strip()
-            if pending and pending != "0":
-                # The request body was rejected without being read: close instead of
+        if self.command == "POST":
+            unread = getattr(self, "_body_left", None)
+            if unread is None and not getattr(self, "_body_consumed", False):
+                pending = (self.headers.get("Content-Length") or "").strip()
+                if pending and pending != "0":
+                    try:
+                        unread = int(pending)
+                    except ValueError:
+                        unread = -1
+            if unread:
+                # The request body was rejected or only partly read: close instead of
                 # letting unread bytes corrupt the next keep-alive request.
                 close_after = True
                 self.close_connection = True
-                try:
-                    remaining = int(pending)
-                except ValueError:
-                    remaining = -1
-                if 0 < remaining <= 1024 * 1024:
+                if 0 < unread <= 1024 * 1024:
                     # Drain small unread bodies before replying so the peer reads the
                     # response instead of a connection reset (seen on Windows).
                     try:
-                        self.rfile.read(remaining)
+                        self.rfile.read(unread)
                     except OSError:
                         pass
         self.send_response(status)
@@ -160,7 +172,7 @@ class _Handler(BaseHTTPRequestHandler):
     def _error(self, status: int, message: str) -> None:
         self._json(status, {"message": message})
 
-    def _read_body(self) -> bytes:
+    def _content_length(self) -> int:
         header = self.headers.get("Content-Length")
         try:
             length = int(header or 0)
@@ -168,10 +180,45 @@ class _Handler(BaseHTTPRequestHandler):
             raise ApiError(400, "invalid Content-Length") from exc
         if length < 0:
             raise ApiError(400, "invalid Content-Length")
+        return length
+
+    def _read_body(self) -> bytes:
+        length = self._content_length()
         if length > MAX_BODY:
+            self._body_left = length
             raise ApiError(413, "request body too large")
         self._body_consumed = True
+        self._body_left = 0
         return self.rfile.read(length) if length else b""
+
+    @contextmanager
+    def _scratch_dir(self, prefix: str) -> Iterator[Path]:
+        scratch = self.state.work_dir / "scratch"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=prefix, dir=scratch) as temporary:
+            yield Path(temporary)
+
+    def _stream_multipart(self, tmp_dir: Path, *,
+                          max_field_bytes: int = code_workflow.MAX_FILE
+                          ) -> tuple[dict[str, str], dict[str, list[tuple[str, Path]]]]:
+        """Spool a multipart body straight to ``tmp_dir`` instead of buffering it in memory."""
+        length = self._content_length()
+        if length > _multipart_body_limit():
+            self._body_left = length
+            raise ApiError(413, "request body too large")
+        content_type = self.headers.get("Content-Type", "")
+        try:
+            reader = MultipartStream(content_type, self.rfile, length)
+        except ValueError as exc:
+            self._body_left = length
+            raise ApiError(400, str(exc)) from exc
+        self._body_left = length
+        try:
+            return reader.parse(tmp_dir, max_field_bytes=max_field_bytes)
+        except ValueError as exc:
+            raise ApiError(400, str(exc)) from exc
+        finally:
+            self._body_left = reader.remaining
 
     def _read_json(self) -> Any:
         raw = self._read_body()
@@ -205,6 +252,7 @@ class _Handler(BaseHTTPRequestHandler):
     # -------------------------------------------------------------- routes
     def _prepare(self, method: str) -> bool:
         self._body_consumed = False
+        self._body_left = None
         self._request_id = (self.headers.get("X-Request-Id") or self.headers.get("X-DSH-Task-Id") or "").strip()[:128]
         self._parsed = urlparse(self.path)
         self._request_path = self._parsed.path.rstrip("/") or "/"
@@ -428,21 +476,22 @@ class _Handler(BaseHTTPRequestHandler):
         content_type = self.headers.get("Content-Type", "")
         if content_type.split(";")[0].strip().lower() != "multipart/form-data":
             raise ApiError(400, "multipart source zip is required")
-        fields, files = _parse_multipart(content_type, self._read_body())
-        project_id = (fields.get("externalProjectId") or "").strip()
-        if not project_id:
-            raise ApiError(400, "externalProjectId is required")
-        if "file" not in files:
-            raise ApiError(400, "one source zip is required")
-        filename, payload = files["file"]
-        uploads = self.state.work_dir / "uploads"
-        uploads.mkdir(parents=True, exist_ok=True)
-        temp = uploads / f"{uuid.uuid4().hex}.zip"
-        temp.write_bytes(payload)
-        try:
-            result = self.state.client.upload_project(project_id, temp)
-        finally:
-            temp.unlink(missing_ok=True)
+        with self._scratch_dir("upload-") as temporary:
+            fields, file_lists = self._stream_multipart(temporary)
+            project_id = (fields.get("externalProjectId") or "").strip()
+            if not project_id:
+                raise ApiError(400, "externalProjectId is required")
+            entries = file_lists.get("file", [])
+            if not entries:
+                raise ApiError(400, "one source zip is required")
+            uploads = self.state.work_dir / "uploads"
+            uploads.mkdir(parents=True, exist_ok=True)
+            temp = uploads / f"{uuid.uuid4().hex}.zip"
+            entries[-1][1].replace(temp)
+            try:
+                result = self.state.client.upload_project(project_id, temp)
+            finally:
+                temp.unlink(missing_ok=True)
         self._json(200, result)
 
     def _create(self, project_id: str) -> None:
@@ -503,26 +552,30 @@ class _Handler(BaseHTTPRequestHandler):
         content_type = self.headers.get("Content-Type", "")
         if content_type.split(";")[0].strip().lower() != "multipart/form-data":
             raise ApiError(400, "multipart/form-data is required")
-        fields, file_lists = _parse_multipart_all(content_type, self._read_body())
-        uploaded = list(file_lists.get("files", [])) + list(file_lists.get("file", []))
-        if not uploaded:
-            raise ApiError(422, "请选择源码、ZIP 或漏洞 JSON 文件")
-        documents = file_lists.get("description_file", [])
-        if len(documents) > 1:
-            raise ApiError(422, "每批代码只关联一份说明文件")
-        description = (documents[0][0], documents[0][1]) if documents and documents[0][0] else None
-        try:
-            with self.state.scan_scheduler.slot() as budget:
-                result = scan_code(
-                    files=[(name or "source.zip", data) for name, data in uploaded],
-                    description=description,
-                    project_name=str(fields.get("project_name", "")).strip(),
-                    target_base_url=str(fields.get("target_base_url", "")).strip(),
-                    auto_generate=str(fields.get("auto_generate", "true")).strip().lower() != "false",
-                    budget=budget,
-                )
-        except ScanQueueTimeout as exc:
-            raise WorkflowError(503, str(exc), code="scan_queue_timeout") from exc
+        with self._scratch_dir("code-scan-") as temporary:
+            fields, file_lists = self._stream_multipart(temporary)
+            uploaded = list(file_lists.get("files", [])) + list(file_lists.get("file", []))
+            if not uploaded:
+                raise ApiError(422, "请选择源码、ZIP 或漏洞 JSON 文件")
+            documents = file_lists.get("description_file", [])
+            if len(documents) > 1:
+                raise ApiError(422, "每批代码只关联一份说明文件")
+            description = None
+            if documents and documents[0][0]:
+                with documents[0][1].open("rb") as reader:
+                    description = (documents[0][0], reader.read(code_workflow.MAX_DESCRIPTION + 1))
+            try:
+                with self.state.scan_scheduler.slot() as budget:
+                    result = scan_code(
+                        files=[(name or "source.zip", path) for name, path in uploaded],
+                        description=description,
+                        project_name=str(fields.get("project_name", "")).strip(),
+                        target_base_url=str(fields.get("target_base_url", "")).strip(),
+                        auto_generate=str(fields.get("auto_generate", "true")).strip().lower() != "false",
+                        budget=budget,
+                    )
+            except ScanQueueTimeout as exc:
+                raise WorkflowError(503, str(exc), code="scan_queue_timeout") from exc
         self._json(200, result)
 
     def _code_patches(self) -> None:
@@ -616,87 +669,84 @@ class _Handler(BaseHTTPRequestHandler):
         content_type = self.headers.get("Content-Type", "")
         if content_type.split(";")[0].strip().lower() != "multipart/form-data":
             raise ApiError(400, "multipart source zip is required")
-        fields, files = _parse_multipart(content_type, self._read_body())
-        if "source" not in files:
-            raise ApiError(400, "source zip is required")
-        safe_name = Path(str(files["source"][0]).replace("\\", "/")).name or "source.zip"
-        stamp = uuid.uuid4().hex
-        scratch = self.state.work_dir / "scratch"
-        scratch.mkdir(parents=True, exist_ok=True)
-        source_path = scratch / f"{stamp}-{safe_name}"
-        if source_path.suffix.lower() != ".zip":
-            source_path = source_path.with_suffix(".zip")
-        description_path = None
-        budget: dict[str, Any] = {}
-        field_budget = {
-            "scan_timeout": ("timeout_seconds", float),
-            "scan_rule_timeout": ("rule_timeout_seconds", float),
-            "scan_max_file_bytes": ("max_file_bytes", int),
-            "scan_jobs": ("jobs", int),
-            "scan_max_findings": ("max_findings", int),
-            "scan_memory_mb": ("memory_mb", int),
-        }
-        for field, (key, cast_value) in field_budget.items():
-            raw = str(fields.get(field, "")).strip()
-            if raw:
-                try:
-                    budget[key] = cast_value(raw)
-                except ValueError as exc:
-                    raise ApiError(400, f"invalid {field}") from exc
-        include_tests = str(fields.get("scan_include_tests", "")).strip()
-        if include_tests:
-            budget["include_tests"] = include_tests.lower() in {"1", "true", "yes", "on"}
-        try:
-            source_path.write_bytes(files["source"][1])
-            if "description" in files:
-                desc_name = Path(str(files["description"][0]).replace("\\", "/")).name or "description.txt"
-                description_path = scratch / f"{stamp}-desc-{desc_name}"
-                description_path.write_bytes(files["description"][1])
+        with self._scratch_dir("scan-") as temporary:
+            fields, file_lists = self._stream_multipart(temporary)
+            sources = file_lists.get("source", [])
+            if not sources:
+                raise ApiError(400, "source zip is required")
+            stamp = uuid.uuid4().hex
+            safe_name = Path(str(sources[-1][0]).replace("\\", "/")).name or "source.zip"
+            source_path = temporary / f"{stamp}-{safe_name}"
+            if source_path.suffix.lower() != ".zip":
+                source_path = source_path.with_suffix(".zip")
+            sources[-1][1].replace(source_path)
+            description_path: Path | None = None
+            descriptions = file_lists.get("description", [])
+            if descriptions:
+                desc_name = Path(str(descriptions[-1][0]).replace("\\", "/")).name or "description.txt"
+                description_path = temporary / f"{stamp}-desc-{desc_name}"
+                descriptions[-1][1].replace(description_path)
             elif fields.get("description"):
-                description_path = scratch / f"{stamp}-description.txt"
+                description_path = temporary / f"{stamp}-description.txt"
                 description_path.write_text(fields["description"], encoding="utf-8")
+            budget: dict[str, Any] = {}
+            field_budget = {
+                "scan_timeout": ("timeout_seconds", float),
+                "scan_rule_timeout": ("rule_timeout_seconds", float),
+                "scan_max_file_bytes": ("max_file_bytes", int),
+                "scan_jobs": ("jobs", int),
+                "scan_max_findings": ("max_findings", int),
+                "scan_memory_mb": ("memory_mb", int),
+            }
+            for field, (key, cast_value) in field_budget.items():
+                raw = str(fields.get(field, "")).strip()
+                if raw:
+                    try:
+                        budget[key] = cast_value(raw)
+                    except ValueError as exc:
+                        raise ApiError(400, f"invalid {field}") from exc
+            include_tests = str(fields.get("scan_include_tests", "")).strip()
+            if include_tests:
+                budget["include_tests"] = include_tests.lower() in {"1", "true", "yes", "on"}
             try:
                 with self.state.scan_scheduler.slot(budget or None) as effective_budget:
                     result = scan_source(source_path, description=description_path, budget=effective_budget)
             except ScanQueueTimeout as exc:
                 raise WorkflowError(503, str(exc), code="scan_queue_timeout") from exc
-        finally:
-            source_path.unlink(missing_ok=True)
-            if description_path is not None:
-                description_path.unlink(missing_ok=True)
         self._json(200, result)
 
     def _run(self) -> None:
         content_type = self.headers.get("Content-Type", "")
         if content_type.split(";")[0].strip().lower() != "multipart/form-data":
             raise ApiError(400, "multipart form-data is required (source zip + defects json)")
-        fields, files = _parse_multipart(content_type, self._read_body())
-        if "source" not in files:
-            raise ApiError(400, "source zip is required")
-        if "defects" in files:
-            defects_text = files["defects"][1].decode("utf-8-sig", "replace")
-        else:
-            defects_text = fields.get("defects", "")
-        if not defects_text.strip():
-            raise ApiError(400, "defects json is required")
+        with self._scratch_dir("run-") as temporary:
+            fields, file_lists = self._stream_multipart(temporary)
+            sources = file_lists.get("source", [])
+            if not sources:
+                raise ApiError(400, "source zip is required")
+            stamp = uuid.uuid4().hex
+            source_path = temporary / f"{stamp}-source.zip"
+            sources[-1][1].replace(source_path)
+            defects_path = temporary / f"{stamp}-defects.json"
+            defects_files = file_lists.get("defects", [])
+            if defects_files:
+                if defects_files[-1][1].stat().st_size == 0:
+                    raise ApiError(400, "defects json is required")
+                defects_files[-1][1].replace(defects_path)
+            else:
+                defects_text = fields.get("defects", "")
+                if not defects_text.strip():
+                    raise ApiError(400, "defects json is required")
+                defects_path.write_text(defects_text, encoding="utf-8")
 
-        stamp = uuid.uuid4().hex
-        scratch = self.state.work_dir / "scratch"
-        scratch.mkdir(parents=True, exist_ok=True)
-        source_path = scratch / f"{stamp}-source.zip"
-        defects_path = scratch / f"{stamp}-defects.json"
-        source_path.write_bytes(files["source"][1])
-        defects_path.write_text(defects_text, encoding="utf-8")
-
-        project_id = (fields.get("project_id") or fields.get("projectId") or f"api-{stamp[:8]}").strip()
-        overrides: dict[str, Any] = {}
-        if fields.get("workers"):
-            overrides["workers"] = int(fields["workers"])
-        if fields.get("approval"):
-            overrides["approval"] = fields["approval"]
-        if fields.get("task_timeout"):
-            overrides["task_timeout"] = float(fields["task_timeout"])
-        try:
+            project_id = (fields.get("project_id") or fields.get("projectId") or f"api-{stamp[:8]}").strip()
+            overrides: dict[str, Any] = {}
+            if fields.get("workers"):
+                overrides["workers"] = int(fields["workers"])
+            if fields.get("approval"):
+                overrides["approval"] = fields["approval"]
+            if fields.get("task_timeout"):
+                overrides["task_timeout"] = float(fields["task_timeout"])
             run_config = replace(self.state.config, **overrides) if overrides else self.state.config
             defects = load_defects(defects_path)
             orchestrator = Orchestrator(run_config, stream=self.state.stream)
@@ -706,9 +756,6 @@ class _Handler(BaseHTTPRequestHandler):
                 )
             finally:
                 orchestrator.close()
-        finally:
-            source_path.unlink(missing_ok=True)
-            defects_path.unlink(missing_ok=True)
 
         payload = summary.to_dict()
         payload["ok"] = True

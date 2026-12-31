@@ -14,6 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from policyguard_engine.core.code_workflow import (
+    MAX_FILE,
     MAX_UPLOAD,
     create_revision,
     parse_description,
@@ -126,7 +127,11 @@ def scan_code(*, files: list[tuple[str, bytes | Path]], description: tuple[str, 
                 raise WorkflowError(422, "本批上传文件总大小超过允许上限")
             name = filename or "source.zip"
             if name.lower().endswith(".json"):
-                payload = content.read_bytes() if isinstance(content, Path) else content
+                if isinstance(content, Path):
+                    with content.open("rb") as reader:
+                        payload = reader.read(MAX_FILE + 1)
+                else:
+                    payload = content
                 records.append((name, parse_vulnerability_json(payload, name)))
             else:
                 sources.append((name, content))

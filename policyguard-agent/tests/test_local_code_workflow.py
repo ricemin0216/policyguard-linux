@@ -347,3 +347,50 @@ def test_workflow_llm_explanation_shows_agent_thinking(api, monkeypatch):
     assert {step["actor"] for step in analysis["thinking"]} == {"harness", "agent"}
     html = client.get(scan["generation"]["visual_report_url"]).text
     assert "智能体 · LLM 解释" in html and "智能体复核" in html
+
+
+def test_scan_accepts_streamed_mixed_zip_and_vuln_json_parts(api):
+    client, tmp_path = api
+    response = client.post(
+        "/api/v1/code/scan",
+        data={"project_name": "mixed-stream", "auto_generate": "false"},
+        files=[
+            ("files", ("source.zip", _zip_bytes(tmp_path), "application/zip")),
+            ("description_file", ("notes.md", DESCRIPTION, "text/markdown")),
+            ("files", ("sql_injection_query.json", VULN_SAMPLE.read_bytes(), "application/json")),
+        ],
+    )
+    assert response.status_code == 200, response.text
+    scan = response.json()
+    assert scan["input_type"] == "mixed"
+    assert scan["uploaded_files"] == ["source.zip", "sql_injection_query.json"]
+    statuses = {finding["status"] for finding in scan["findings"]}
+    assert statuses == {"candidate", "confirmed"}
+
+
+def test_scan_streamed_multipart_limit_and_oversized_field(api, monkeypatch):
+    client, _tmp = api
+    from policyguard_agent import local_api
+
+    oversized_field = client.post(
+        "/api/v1/code/scan",
+        files=[("project_name", (None, "x" * (2 * 1024 * 1024 + 10)))],
+    )
+    assert oversized_field.status_code == 400
+    assert oversized_field.json()["message"] == "multipart form field too large"
+    follow_up = client.post("/api/v1/code/patches", json={"scan_id": "f" * 32, "selected_finding_ids": ["x"]})
+    assert follow_up.status_code == 404
+
+    monkeypatch.setattr(local_api, "MULTIPART_OVERHEAD", 0)
+    monkeypatch.setattr(local_api.code_workflow, "MAX_UPLOAD", 512)
+    monkeypatch.setattr(local_api.code_workflow, "MAX_DESCRIPTION", 512)
+    too_large = client.post(
+        "/api/v1/code/scan",
+        data={"project_name": "big", "auto_generate": "false"},
+        files=[
+            ("files", ("source.zip", b"x" * 2048, "application/zip")),
+            ("description_file", ("notes.md", DESCRIPTION, "text/markdown")),
+        ],
+    )
+    assert too_large.status_code == 413
+    assert too_large.json()["message"] == "request body too large"
