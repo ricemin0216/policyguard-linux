@@ -281,3 +281,65 @@ def test_pg_analyze_policy_tool_writes_native_pdf(tmp_path, monkeypatch):
         assert "visualReport" not in data
     finally:
         registry.close()
+
+
+def _v2_handoff(project: str, archive_sha: str, job: str, defect_ids: list[str]) -> bytes:
+    import io
+    import zipfile
+
+    manifest = {
+        "format": "cobot-verification-handoff", "schemaVersion": "1.0",
+        "projectId": project, "dynamicVerifyJobId": job,
+        "sourceArchiveSha256": archive_sha,
+        "evidence": [{"defectId": item, "dynamicVerificationTaskId": f"dv-{item}",
+                      "path": f"dynamic-verification-evidence/{item}.zip", "sha256": "a" * 64}
+                     for item in defect_ids],
+    }
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False))
+    return stream.getvalue()
+
+
+def test_v2_tools_flow_with_stub(stub, assets, tmp_path):
+    import hashlib
+
+    zip_path, _ = assets
+    archive_sha = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    handoff = tmp_path / "handoff.zip"
+    handoff.write_bytes(_v2_handoff("P-MCP-V2", archive_sha, "dv-mcp-1", ["D-tp"]))
+    defects = [
+        {"defectId": "D-tp", "filePath": "app.py", "lineNum": 13, "ruleName": "sql_injection",
+         "dynamicVerificationCompleted": True, "dynamicVerificationResult": "TP"},
+        {"defectId": "D-fp", "filePath": "app.py", "lineNum": 13, "ruleName": "sql_injection",
+         "dynamicVerificationCompleted": True, "dynamicVerificationResult": "FP"},
+    ]
+    config = AgentConfig(base_url=stub, engine="remote")
+    registry = ToolRegistry(config, work_dir=tmp_path / "mcp")
+    try:
+        names = {spec["name"] for spec in registry.specs()}
+        assert {"pg_v2_batch", "pg_v2_batch_status", "pg_v2_cancel_batch"} <= names
+        out = tmp_path / "delivery.zip"
+        result = registry.call("pg_v2_batch", {
+            "project_id": "P-MCP-V2", "source_zip": str(zip_path), "handoff_zip": str(handoff),
+            "defects": defects, "idempotency_key": "mcp-key-1", "wait": True,
+            "timeout_seconds": 5, "package_out": str(out),
+        })
+        assert result["ok"] is True, result
+        data = result["data"]
+        assert data["status"]["status"] == "PARTIAL_SUCCESS"
+        assert data["packagePath"] == str(out) and out.is_file()
+        task_id = data["batch"]["taskId"]
+        status = registry.call("pg_v2_batch_status", {"task_id": task_id})
+        assert status["ok"] is True and status["data"]["status"] == "PARTIAL_SUCCESS"
+        conflict = registry.call("pg_v2_cancel_batch", {"task_id": task_id})
+        assert conflict["ok"] is False and conflict["error"]["status"] == 409
+        pending = registry.call("pg_v2_batch", {
+            "project_id": "P-MCP-V2", "source_zip": str(zip_path), "handoff_zip": str(handoff),
+            "defects": [defects[0]], "idempotency_key": "mcp-key-2", "wait": False,
+        })
+        assert pending["ok"] is True and pending["data"]["batch"]["status"] == "PENDING"
+        canceled = registry.call("pg_v2_cancel_batch", {"task_id": pending["data"]["batch"]["taskId"]})
+        assert canceled["ok"] is True and canceled["data"]["status"] == "CANCELED"
+    finally:
+        registry.close()

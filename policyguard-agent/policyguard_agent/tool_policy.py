@@ -19,6 +19,7 @@ SCOPE_BY_TOOL = {
     # read-only / pure computation
     "pg_health": "read",
     "pg_task_status": "read",
+    "pg_v2_batch_status": "read",
     "pg_download_package": "read",
     "pg_inspect_package": "read",
     "pg_monitor": "read",
@@ -36,6 +37,8 @@ SCOPE_BY_TOOL = {
     "pg_upload_project": "task",
     "pg_create_task": "task",
     "pg_cancel_task": "task",
+    "pg_v2_batch": "task",
+    "pg_v2_cancel_batch": "task",
     "pg_run": "task",
     "pg_plan_binding": "task",
     # outbound optional LLM call

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from .brain import LLMAdvisor
@@ -90,6 +91,37 @@ TOOL_SPECS: list[JsonDict] = [
     {
         "name": "pg_cancel_task",
         "description": "取消未完成任务；重复取消幂等，已结束任务返回 409。",
+        "inputSchema": _schema({"task_id": {"type": "string", "minLength": 1}}, ["task_id"]),
+    },
+    {
+        "name": "pg_v2_batch",
+        "description": (
+            "v2 批次：上传源码 ZIP 与动态验证证据交接 ZIP，按漏洞列表创建批次（Idempotency-Key 幂等），"
+            "默认等待终态，可选下载交付 ZIP。"
+        ),
+        "inputSchema": _schema(
+            {
+                "project_id": {"type": "string", "minLength": 1},
+                "source_zip": {"type": "string", "description": "本地源码 ZIP 绝对路径"},
+                "handoff_zip": {"type": "string", "description": "本地动态验证证据交接 ZIP 绝对路径"},
+                "defects": {"type": "array", "items": {"type": "object"},
+                            "description": "漏洞列表（1-1000 条）"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+                "wait": {"type": "boolean", "description": "可选，默认 true：等待批次终态"},
+                "timeout_seconds": {"type": "number", "description": "可选，等待超时秒数（默认 300）"},
+                "package_out": {"type": "string", "description": "可选，成功时下载交付 ZIP 的保存路径"},
+            },
+            ["project_id", "source_zip", "handoff_zip", "defects", "idempotency_key"],
+        ),
+    },
+    {
+        "name": "pg_v2_batch_status",
+        "description": "查询 v2 批次状态与进度（终态返回 results）。",
+        "inputSchema": _schema({"task_id": {"type": "string", "minLength": 1}}, ["task_id"]),
+    },
+    {
+        "name": "pg_v2_cancel_batch",
+        "description": "请求取消 v2 批次（已终止任务返回 409）。",
         "inputSchema": _schema({"task_id": {"type": "string", "minLength": 1}}, ["task_id"]),
     },
     {
@@ -352,6 +384,7 @@ PATH_ARG_KEYS: frozenset[str] = frozenset({
     "output_dir", "run_dir", "vuln_path", "description_path", "defects_out",
     "visual_report_out",
     "pdf_report_out",
+    "source_zip", "handoff_zip", "package_out",
 })
 
 
@@ -485,6 +518,49 @@ class ToolRegistry:
 
     def _tool_pg_cancel_task(self, args: JsonDict) -> JsonDict:
         return self.client.cancel_task(args["task_id"])
+
+    def _wait_v2_batch(self, task_id: str, timeout: float) -> JsonDict:
+        deadline = time.monotonic() + max(0.1, timeout)
+        while True:
+            status = self.client.v2_batch_status(task_id)
+            if str(status.get("status")) not in {"PENDING", "RUNNING"}:
+                return status
+            if time.monotonic() >= deadline:
+                raise PolicyGuardError(None, f"等待 v2 批次超时：{task_id}", {"taskId": task_id})
+            time.sleep(0.2)
+
+    def _tool_pg_v2_batch(self, args: JsonDict) -> JsonDict:
+        project_id = str(args["project_id"])
+        defects = args.get("defects")
+        if not isinstance(defects, list) or not defects:
+            raise ValueError("defects 必须是非空数组（1-1000 条）")
+        archive = self.client.v2_upload_project(project_id, str(args["source_zip"]))
+        package = self.client.v2_upload_verification_package(
+            project_id, str(archive["sourceArchiveId"]), str(args["handoff_zip"]))
+        payload: JsonDict = {
+            "sourceArchiveId": archive["sourceArchiveId"],
+            "verificationPackageId": package["verificationPackageId"],
+            "dynamicVerifyJobId": package["dynamicVerifyJobId"],
+            "defects": defects,
+        }
+        created = self.client.v2_create_batch(project_id, payload, str(args["idempotency_key"]))
+        task_id = str(created["taskId"])
+        result: JsonDict = {"project": archive, "evidence": package, "batch": created}
+        if bool(args.get("wait", True)):
+            final = self._wait_v2_batch(task_id, float(args.get("timeout_seconds", 300)))
+            result["status"] = final
+            package_out = args.get("package_out")
+            if (isinstance(package_out, str) and package_out
+                    and final.get("status") in {"SUCCESS", "PARTIAL_SUCCESS"}):
+                dest = self.client.v2_batch_package(task_id, package_out)
+                result["packagePath"] = str(dest)
+        return result
+
+    def _tool_pg_v2_batch_status(self, args: JsonDict) -> JsonDict:
+        return self.client.v2_batch_status(str(args["task_id"]))
+
+    def _tool_pg_v2_cancel_batch(self, args: JsonDict) -> JsonDict:
+        return self.client.v2_cancel_batch(str(args["task_id"]))
 
     def _tool_pg_inspect_package(self, args: JsonDict) -> JsonDict:
         info = inspect_package(args["package_dir"])

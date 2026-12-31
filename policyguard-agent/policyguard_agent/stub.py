@@ -6,6 +6,7 @@ can be exercised offline. It is intentionally small and never used in production
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import threading
@@ -34,6 +35,10 @@ class StubState:
         self.projects: dict[str, JsonDict] = {}
         self.tasks: dict[str, JsonDict] = {}
         self.attempts: dict[tuple[str, str], int] = {}
+        self.v2_archives: dict[str, JsonDict] = {}
+        self.v2_packages: dict[str, JsonDict] = {}
+        self.v2_batches: dict[str, JsonDict] = {}
+        self.v2_idem: dict[tuple[str, str], str] = {}
 
     def create_task(self, project_id: str, defect: JsonDict) -> JsonDict:
         with self.lock:
@@ -195,6 +200,263 @@ class StubState:
             template = status["data"]["generationStatus"] == "TEMPLATE"
             return _build_package(defect, template)
 
+    # ------------------------------------------------------------------ v2
+    def v2_upload_project(self, project_id: str, payload: bytes) -> JsonDict:
+        with self.lock:
+            digest = hashlib.sha256(payload).hexdigest()
+            archive_id = "src-" + digest[:16]
+            self.v2_archives[archive_id] = {"projectId": project_id, "sha256": digest}
+            self.projects[project_id] = {"name": "v2-source.zip", "size": len(payload)}
+            return {"projectId": project_id, "sourceArchiveId": archive_id, "sha256": digest}
+
+    def v2_upload_package(self, project_id: str, archive_id: str,
+                          payload: bytes) -> tuple[int, JsonDict]:
+        try:
+            with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                raw: object = json.loads(archive.read("manifest.json").decode("utf-8-sig"))
+        except Exception:
+            return 400, {"code": "INVALID_HANDOFF", "message": "证据交接 ZIP 缺少有效 manifest.json"}
+        if not isinstance(raw, dict):
+            return 400, {"code": "INVALID_HANDOFF", "message": "manifest.json 必须是对象"}
+        manifest = cast(JsonDict, raw)
+        if manifest.get("format") != "cobot-verification-handoff" or manifest.get("schemaVersion") != "1.0":
+            return 400, {"code": "INVALID_HANDOFF", "message": "不支持的证据交接清单格式"}
+        evidence = manifest.get("evidence")
+        if not isinstance(evidence, list):
+            return 400, {"code": "INVALID_HANDOFF", "message": "evidence 必须是数组"}
+        job_id = manifest.get("dynamicVerifyJobId")
+        if not isinstance(job_id, str) or not job_id:
+            return 400, {"code": "INVALID_HANDOFF", "message": "缺少 dynamicVerifyJobId"}
+        digest = hashlib.sha256(payload).hexdigest()
+        with self.lock:
+            archive_info = self.v2_archives.get(archive_id)
+            if archive_info is None:
+                return 404, {"code": "NOT_FOUND", "message": "源码快照不存在或不属于该项目"}
+            if (manifest.get("projectId") != project_id
+                    or archive_info["projectId"] != project_id
+                    or manifest.get("sourceArchiveSha256") != archive_info["sha256"]):
+                return 409, {"code": "BINDING_CONFLICT", "message": "证据包与项目或源码快照绑定不一致"}
+            package_id = "ev-" + digest[:16]
+            defect_ids = [str(item.get("defectId")) for item in evidence if isinstance(item, dict)]
+            self.v2_packages[package_id] = {
+                "projectId": project_id, "sourceArchiveId": archive_id,
+                "dynamicVerifyJobId": job_id, "sha256": digest, "defectIds": set(defect_ids),
+            }
+            return 200, {
+                "projectId": project_id, "sourceArchiveId": archive_id,
+                "verificationPackageId": package_id, "dynamicVerifyJobId": job_id,
+                "sha256": digest, "evidenceCount": len(evidence),
+            }
+
+    def v2_create_batch(self, project_id: str, payload: object,
+                        idempotency_key: str | None) -> tuple[int, JsonDict]:
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 128:
+            return 400, {"code": "INVALID_REQUEST", "message": "Idempotency-Key 请求头必填（1-128 字符）"}
+        if not isinstance(payload, dict):
+            return 400, {"code": "INVALID_REQUEST", "message": "批次请求必须是 JSON 对象"}
+        body = cast(JsonDict, payload)
+        if set(body) != {"sourceArchiveId", "verificationPackageId", "dynamicVerifyJobId", "defects"}:
+            return 400, {"code": "INVALID_REQUEST",
+                         "message": "批次 JSON 字段必须为 sourceArchiveId/verificationPackageId/dynamicVerifyJobId/defects"}
+        defects_raw = body.get("defects")
+        if not isinstance(defects_raw, list) or not defects_raw or len(defects_raw) > 1000:
+            return 400, {"code": "INVALID_REQUEST", "message": "defects 必须是 1-1000 条的数组"}
+        defects: list[JsonDict] = []
+        seen: set[str] = set()
+        for item in defects_raw:
+            if not isinstance(item, dict):
+                return 400, {"code": "INVALID_REQUEST", "message": "defects 条目必须是对象"}
+            defect = cast(JsonDict, item)
+            for field in ("defectId", "filePath", "lineNum", "ruleName",
+                          "dynamicVerificationCompleted", "dynamicVerificationResult"):
+                if field not in defect:
+                    return 400, {"code": "INVALID_REQUEST", "message": f"defect 缺少必填字段 {field}"}
+            defect_id = str(defect.get("defectId") or "")
+            if not defect_id or defect_id in seen:
+                return 400, {"code": "INVALID_REQUEST", "message": "defectId 必须非空且唯一"}
+            seen.add(defect_id)
+            defects.append(defect)
+        archive_id = str(body["sourceArchiveId"])
+        package_id = str(body["verificationPackageId"])
+        job_id = str(body["dynamicVerifyJobId"])
+        request_hash = hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True,
+                                                 separators=(",", ":")).encode("utf-8")).hexdigest()
+        with self.lock:
+            archive_info = self.v2_archives.get(archive_id)
+            package_info = self.v2_packages.get(package_id)
+            if archive_info is None or archive_info["projectId"] != project_id:
+                return 404, {"code": "NOT_FOUND", "message": "源码快照不存在或不属于该项目"}
+            if (package_info is None or package_info["projectId"] != project_id
+                    or package_info["sourceArchiveId"] != archive_id
+                    or package_info["dynamicVerifyJobId"] != job_id):
+                return 409, {"code": "BINDING_CONFLICT", "message": "源码快照、证据包与验证作业绑定不一致"}
+            idem = (project_id, idempotency_key)
+            existing_id = self.v2_idem.get(idem)
+            if existing_id is not None:
+                existing = self.v2_batches[existing_id]
+                if existing["requestHash"] != request_hash:
+                    return 409, {"code": "IDEMPOTENCY_CONFLICT", "message": "相同 Idempotency-Key 对应了不同的请求内容"}
+                return 200, {"taskId": existing_id, "status": self._v2_state(existing)}
+            task_id = "B" + uuid.uuid4().hex
+            batch: JsonDict = {
+                "taskId": task_id, "projectId": project_id, "sourceArchiveId": archive_id,
+                "verificationPackageId": package_id, "dynamicVerifyJobId": job_id,
+                "defects": defects, "requestHash": request_hash, "created": time.monotonic(),
+                "cancelRequested": False, "final": None,
+                "evidenceDefects": package_info["defectIds"], "packageBytes": None,
+            }
+            self.v2_batches[task_id] = batch
+            self.v2_idem[idem] = task_id
+            return 202, {"taskId": task_id, "status": "PENDING"}
+
+    def _v2_state(self, batch: JsonDict) -> str:
+        if batch["final"] is not None:
+            return str(cast(JsonDict, batch["final"])["status"])
+        if batch["cancelRequested"]:
+            self._v2_finalize(batch)
+            return "CANCELED"
+        if any("HANG" in str(item.get("ruleName") or "").upper()
+               for item in cast(list[JsonDict], batch["defects"])):
+            return "RUNNING"
+        elapsed = time.monotonic() - float(batch["created"])
+        if elapsed >= 0.3:
+            self._v2_finalize(batch)
+            return str(cast(JsonDict, batch["final"])["status"])
+        return "RUNNING" if elapsed >= 0.12 else "PENDING"
+
+    def _v2_finalize(self, batch: JsonDict) -> JsonDict:
+        if batch["final"] is not None:
+            return cast(JsonDict, batch["final"])
+        defects = cast(list[JsonDict], batch["defects"])
+        evidence_defects = cast(set[str], batch["evidenceDefects"])
+        results: list[JsonDict] = []
+        counts = {"SUCCESS": 0, "FAILED": 0, "SKIPPED": 0, "CANCELED": 0}
+        for index, defect in enumerate(defects, 1):
+            defect_id = str(defect.get("defectId"))
+            if batch["cancelRequested"]:
+                entry: JsonDict = {"defectId": defect_id, "status": "CANCELED",
+                                   "error": {"code": "CANCELED", "message": "批次已取消"}}
+            elif (defect.get("dynamicVerificationCompleted") is True
+                  and defect.get("dynamicVerificationResult") == "TP"):
+                if defect_id in evidence_defects:
+                    inner = _v2_inner_policy(defect)
+                    entry = {"defectId": defect_id, "status": "SUCCESS",
+                             "artifact": {"path": f"policies/item-{index:04d}.zip",
+                                          "sha256": hashlib.sha256(inner).hexdigest()}}
+                else:
+                    entry = {"defectId": defect_id, "status": "SKIPPED",
+                             "error": {"code": "EVIDENCE_MISSING", "message": "本轮证据清单无此缺陷"}}
+            else:
+                entry = {"defectId": defect_id, "status": "SKIPPED",
+                         "error": {"code": "NOT_ELIGIBLE", "message": "本轮动态验证结论不是 TP"}}
+            counts[str(entry["status"])] += 1
+            results.append(entry)
+        succeeded = counts["SUCCESS"]
+        total = len(defects)
+        if batch["cancelRequested"]:
+            status, message = "CANCELED", ""
+        elif succeeded == 0:
+            status = "FAILED"
+            message = "无成功条目（failed %d，skipped %d，canceled %d）" % (
+                counts["FAILED"], counts["SKIPPED"], counts["CANCELED"])
+        elif succeeded == total:
+            status, message = "SUCCESS", ""
+        else:
+            status = "PARTIAL_SUCCESS"
+            message = "%d 条已生成，%d 条失败，%d 条跳过，%d 条取消" % (
+                succeeded, counts["FAILED"], counts["SKIPPED"], counts["CANCELED"])
+        expires = None
+        if status in {"SUCCESS", "PARTIAL_SUCCESS"}:
+            expires = datetime.fromtimestamp(time.time() + 7 * 24 * 3600, tz=timezone.utc).isoformat()
+        batch["final"] = {
+            "taskId": batch["taskId"], "status": status, "message": message,
+            "data": {
+                "projectId": batch["projectId"], "sourceArchiveId": batch["sourceArchiveId"],
+                "verificationPackageId": batch["verificationPackageId"],
+                "dynamicVerifyJobId": batch["dynamicVerifyJobId"],
+                "cancellationRequested": bool(batch["cancelRequested"]),
+                "packageAvailable": status in {"SUCCESS", "PARTIAL_SUCCESS"},
+                "packageExpiresAt": expires,
+                "progress": {"total": total, "processed": total, "succeeded": succeeded,
+                             "failed": counts["FAILED"], "skipped": counts["SKIPPED"],
+                             "canceled": counts["CANCELED"]},
+                "results": results,
+            },
+        }
+        return cast(JsonDict, batch["final"])
+
+    def v2_status(self, task_id: str) -> JsonDict | None:
+        with self.lock:
+            batch = self.v2_batches.get(task_id)
+            if batch is None:
+                return None
+            state = self._v2_state(batch)
+            if state in {"PENDING", "RUNNING"}:
+                total = len(cast(list[JsonDict], batch["defects"]))
+                return {"taskId": task_id, "status": state, "message": "", "data": {
+                    "projectId": batch["projectId"], "sourceArchiveId": batch["sourceArchiveId"],
+                    "verificationPackageId": batch["verificationPackageId"],
+                    "dynamicVerifyJobId": batch["dynamicVerifyJobId"],
+                    "cancellationRequested": bool(batch["cancelRequested"]),
+                    "packageAvailable": False, "packageExpiresAt": None,
+                    "progress": {"total": total, "processed": 0, "succeeded": 0,
+                                 "failed": 0, "skipped": 0, "canceled": 0}}}
+            return cast(JsonDict, batch["final"])
+
+    def v2_cancel(self, task_id: str) -> tuple[int, JsonDict]:
+        with self.lock:
+            batch = self.v2_batches.get(task_id)
+            if batch is None:
+                return 404, {"code": "NOT_FOUND", "message": "task not found"}
+            state = self._v2_state(batch)
+            if state in {"SUCCESS", "PARTIAL_SUCCESS", "FAILED"}:
+                return 409, {"code": "INVALID_STATE", "message": "任务已结束，不能取消"}
+            if state == "CANCELED":
+                return 200, {"taskId": task_id, "status": "CANCELED", "cancellationRequested": True}
+            batch["cancelRequested"] = True
+            self._v2_finalize(batch)
+            return 200, {"taskId": task_id, "status": "CANCELED", "cancellationRequested": True}
+
+    def v2_package(self, task_id: str) -> tuple[int, bytes | JsonDict]:
+        with self.lock:
+            batch = self.v2_batches.get(task_id)
+            if batch is None:
+                return 404, {"code": "NOT_FOUND", "message": "task not found"}
+            state = self._v2_state(batch)
+            if state not in {"SUCCESS", "PARTIAL_SUCCESS"}:
+                return 409, {"code": "PACKAGE_NOT_AVAILABLE", "message": "任务尚未成功完成，交付包不可下载"}
+            cached = batch.get("packageBytes")
+            if isinstance(cached, (bytes, bytearray)):
+                return 200, bytes(cached)
+            final = cast(JsonDict, batch["final"])
+            manifest = {"format": "cobot-temp-protection-delivery", "schemaVersion": "1.0",
+                        "taskId": task_id, "projectId": batch["projectId"],
+                        "sourceArchiveId": batch["sourceArchiveId"],
+                        "verificationPackageId": batch["verificationPackageId"],
+                        "dynamicVerifyJobId": batch["dynamicVerifyJobId"],
+                        "results": final["data"]["results"]}
+            stream = io.BytesIO()
+            with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
+                for entry in cast(list[JsonDict], final["data"]["results"]):
+                    if entry["status"] == "SUCCESS":
+                        artifact = cast(JsonDict, entry["artifact"])
+                        defect = next(item for item in cast(list[JsonDict], batch["defects"])
+                                      if item.get("defectId") == entry["defectId"])
+                        archive.writestr(str(artifact["path"]), _v2_inner_policy(defect))
+            payload = stream.getvalue()
+            batch["packageBytes"] = payload
+            return 200, payload
+
+
+def _v2_inner_policy(defect: JsonDict) -> bytes:
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("防护策略.json", json.dumps(
+            [{"finding_id": str(defect.get("defectId")), "generation_status": "template"}],
+            ensure_ascii=False))
+    return stream.getvalue()
+
 
 def _stub_visual_result(defect: JsonDict, template: bool) -> JsonDict:
     finding_id = str(defect.get("defectId") or "DEFECT")
@@ -320,6 +582,24 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlparse(self.path).path
         parts = path.strip("/").split("/")
+        # /api/v2/task/{id}/status|package
+        if len(parts) == 5 and parts[:3] == ["api", "v2", "task"]:
+            task_id, action = parts[3], parts[4]
+            if action == "status":
+                status = self.state.v2_status(task_id)
+                if status is None:
+                    self._json(404, {"code": "NOT_FOUND", "message": "task not found"})
+                else:
+                    self._json(200, status)
+                return
+            if action == "package":
+                code, payload = self.state.v2_package(task_id)
+                if code == 200 and isinstance(payload, (bytes, bytearray)):
+                    self._send(200, bytes(payload), "application/zip")
+                else:
+                    self._json(code, payload if isinstance(payload, dict)
+                               else {"code": "INTERNAL", "message": "package error"})
+                return
         # /api/v1/task/{id}/status|package
         if len(parts) == 5 and parts[:3] == ["api", "v1", "task"]:
             task_id, action = parts[3], parts[4]
@@ -363,6 +643,21 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         path = urlparse(self.path).path
         parts = path.strip("/").split("/")
+        if path == "/api/v2/project/upload":
+            self._v2_upload()
+            return
+        if len(parts) == 5 and parts[:3] == ["api", "v2", "project"] and parts[4] == "verification-package":
+            self._v2_package_upload(parts[3])
+            return
+        if len(parts) == 5 and parts[:3] == ["api", "v2", "task"]:
+            task_or_project, action = parts[3], parts[4]
+            if action == "create-batch":
+                self._v2_create_batch(task_or_project)
+                return
+            if action == "cancel":
+                code, payload = self.state.v2_cancel(task_or_project)
+                self._json(code, payload)
+                return
         if path == "/api/v1/project/upload":
             self._upload()
             return
@@ -384,6 +679,42 @@ class _Handler(BaseHTTPRequestHandler):
                 self._json(200, {"taskId": project_id, "status": "CANCELED"})
                 return
         self._json(404, {"message": "not found"})
+
+    def _v2_upload(self) -> None:
+        try:
+            fields, files = parse_multipart(self.headers.get("Content-Type", ""), self._read_body())
+        except ValueError as exc:
+            self._json(400, {"code": "INVALID_REQUEST", "message": str(exc)})
+            return
+        project_id = fields.get("externalProjectId", "").strip()
+        if not project_id or "file" not in files:
+            self._json(400, {"code": "INVALID_REQUEST", "message": "file and externalProjectId are required"})
+            return
+        _name, payload = files["file"]
+        self._json(200, self.state.v2_upload_project(project_id, payload))
+
+    def _v2_package_upload(self, project_id: str) -> None:
+        try:
+            fields, files = parse_multipart(self.headers.get("Content-Type", ""), self._read_body())
+        except ValueError as exc:
+            self._json(400, {"code": "INVALID_REQUEST", "message": str(exc)})
+            return
+        archive_id = fields.get("sourceArchiveId", "").strip()
+        if not archive_id or "file" not in files:
+            self._json(400, {"code": "INVALID_REQUEST", "message": "file and sourceArchiveId are required"})
+            return
+        _name, payload = files["file"]
+        code, body = self.state.v2_upload_package(project_id, archive_id, payload)
+        self._json(code, body)
+
+    def _v2_create_batch(self, project_id: str) -> None:
+        try:
+            payload: object = json.loads(self._read_body().decode("utf-8-sig"))
+        except (ValueError, UnicodeError):
+            self._json(400, {"code": "INVALID_REQUEST", "message": "a single JSON object is required"})
+            return
+        code, body = self.state.v2_create_batch(project_id, payload, self.headers.get("Idempotency-Key"))
+        self._json(code, body)
 
     def _upload(self) -> None:
         try:

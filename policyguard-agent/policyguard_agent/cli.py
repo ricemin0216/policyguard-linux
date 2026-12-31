@@ -7,8 +7,10 @@ import json
 import logging
 import os
 import sys
+import time
 import traceback
 from pathlib import Path
+from typing import Any, cast
 
 from policyguard_engine.scanning import ScannerError
 
@@ -322,6 +324,55 @@ def build_parser() -> argparse.ArgumentParser:
     docker_verify.add_argument("--run", action="store_true", help="生成后在 Docker 中执行自动复验（需要本机 Docker 与防护镜像）")
     docker_verify.add_argument("--timeout", type=int, default=300, help="自动复验超时秒数（默认 300）")
     docker_verify.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
+    v2 = sub.add_parser("v2", help="v2 批次接口：源码快照/证据包上传、漏洞列表建批、状态/等待、取包、取消")
+    v2_sub = v2.add_subparsers(dest="v2_command", required=True)
+
+    p = v2_sub.add_parser("upload", help="上传源码 ZIP → sourceArchiveId")
+    p.add_argument("--project", required=True)
+    p.add_argument("--source", required=True, help="本地源码 ZIP 路径")
+    p.add_argument("--json", action="store_true")
+    _common(p)
+
+    p = v2_sub.add_parser("evidence", help="上传动态验证证据交接 ZIP → verificationPackageId")
+    p.add_argument("--project", required=True)
+    p.add_argument("--archive", required=True, help="sourceArchiveId")
+    p.add_argument("--handoff", required=True, help="证据交接 ZIP 路径（cobot-verification-handoff v1.0）")
+    p.add_argument("--json", action="store_true")
+    _common(p)
+
+    p = v2_sub.add_parser("create", help="创建 v2 批次（漏洞列表 + Idempotency-Key；可等待并下载交付 ZIP）")
+    p.add_argument("--project", required=True)
+    p.add_argument("--archive", required=True, help="sourceArchiveId")
+    p.add_argument("--evidence", required=True, help="verificationPackageId")
+    p.add_argument("--job", required=True, help="dynamicVerifyJobId")
+    p.add_argument("--defects", required=True, help="漏洞列表 JSON 文件（数组，或含 defects 数组的对象）")
+    p.add_argument("--idempotency-key", dest="idempotency_key", required=True)
+    p.add_argument("--watch", action="store_true", help="轮询直到批次终态")
+    p.add_argument("--interval", type=float, default=0.5, help="轮询间隔秒（默认 0.5）")
+    p.add_argument("--wait-timeout", dest="wait_timeout", type=float, default=600.0, help="等待终态超时秒（默认 600）")
+    p.add_argument("--out", help="等待到终态且成功时下载交付 ZIP 的保存路径（隐含 --watch）")
+    p.add_argument("--json", action="store_true")
+    _common(p)
+
+    p = v2_sub.add_parser("status", help="查询 v2 批次状态（可选等待终态）")
+    p.add_argument("--task", required=True)
+    p.add_argument("--wait", action="store_true", help="轮询直到批次终态")
+    p.add_argument("--interval", type=float, default=0.5)
+    p.add_argument("--wait-timeout", dest="wait_timeout", type=float, default=600.0)
+    p.add_argument("--json", action="store_true")
+    _common(p)
+
+    p = v2_sub.add_parser("package", help="下载 v2 批次交付 ZIP")
+    p.add_argument("--task", required=True)
+    p.add_argument("--out", required=True, help="保存路径")
+    p.add_argument("--json", action="store_true")
+    _common(p)
+
+    p = v2_sub.add_parser("cancel", help="请求取消 v2 批次")
+    p.add_argument("--task", required=True)
+    p.add_argument("--json", action="store_true")
+    _common(p)
 
     demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
     demo.add_argument("--out", dest="output_dir", default="demo_run")
@@ -786,6 +837,9 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             return 0
         return 0 if executed.get("passed") else 1
 
+    if args.command == "v2":
+        return _v2_command(args)
+
     if args.command == "demo":
         from .demo import run_demo
 
@@ -794,6 +848,149 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
 
     parser.error("unknown command")
     return 2
+
+
+def _load_v2_defects(path: str) -> list[JsonDict]:
+    raw: object = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    if isinstance(raw, dict) and isinstance(raw.get("defects"), list):
+        raw = raw["defects"]
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("--defects 必须是漏洞列表 JSON 数组（1-1000 条）或含 defects 数组的对象")
+    defects: list[JsonDict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise ValueError("defects 数组条目必须是 JSON 对象")
+        defects.append(cast(JsonDict, item))
+    return defects
+
+
+def _v2_progress_line(status: JsonDict) -> str:
+    data = status.get("data")
+    data_dict: JsonDict = cast(JsonDict, data) if isinstance(data, dict) else {}
+    progress = data_dict.get("progress")
+    progress_dict: JsonDict = cast(JsonDict, progress) if isinstance(progress, dict) else {}
+    return (
+        f"批次 {status.get('taskId')} {status.get('status')} · "
+        f"{int(progress_dict.get('processed') or 0)}/{int(progress_dict.get('total') or 0)} "
+        f"（成功 {progress_dict.get('succeeded', 0)} 失败 {progress_dict.get('failed', 0)} "
+        f"跳过 {progress_dict.get('skipped', 0)} 取消 {progress_dict.get('canceled', 0)}）"
+    )
+
+
+def _render_v2_status(status: JsonDict) -> str:
+    lines = [_v2_progress_line(status)]
+    message = status.get("message")
+    if message:
+        lines.append(f"说明：{message}")
+    data = status.get("data")
+    data_dict: JsonDict = cast(JsonDict, data) if isinstance(data, dict) else {}
+    if data_dict.get("packageExpiresAt"):
+        lines.append(f"交付包保留截止：{data_dict.get('packageExpiresAt')}")
+    results = data_dict.get("results")
+    if isinstance(results, list):
+        for item in results:
+            if not isinstance(item, dict):
+                continue
+            entry = cast(JsonDict, item)
+            artifact = entry.get("artifact")
+            error = entry.get("error")
+            if isinstance(artifact, dict):
+                detail = f"产物 {artifact.get('path')} ({artifact.get('sha256')})"
+            elif isinstance(error, dict):
+                detail = f"{error.get('code')}：{error.get('message')}"
+            else:
+                detail = ""
+            lines.append(f"  - {entry.get('defectId')} {entry.get('status')} {detail}".rstrip())
+    return "\n".join(lines)
+
+
+def _v2_wait(client: Any, task_id: str, interval: float, timeout: float, echo: bool) -> JsonDict:
+    deadline = time.monotonic() + max(0.1, timeout)
+    last_state = ""
+    while True:
+        status = cast(JsonDict, client.v2_batch_status(task_id))
+        state = str(status.get("status") or "")
+        if state not in {"PENDING", "RUNNING"}:
+            if echo:
+                print(_render_v2_status(status))
+            return status
+        if echo and state != last_state:
+            print(_v2_progress_line(status))
+            last_state = state
+        if time.monotonic() >= deadline:
+            raise ValueError(f"等待 v2 批次超时：{task_id}（当前 {state}）")
+        time.sleep(max(0.05, interval))
+
+
+def _v2_command(args: argparse.Namespace) -> int:
+    config = _config(args)
+    command = args.v2_command
+    if command == "upload":
+        with build_client(config) as client:
+            uploaded = client.v2_upload_project(args.project, args.source)
+        print(json.dumps(uploaded, ensure_ascii=False, indent=2) if args.json else
+              f"sourceArchiveId：{uploaded.get('sourceArchiveId')}（sha256 {uploaded.get('sha256')}）")
+        return 0
+    if command == "evidence":
+        with build_client(config) as client:
+            package = client.v2_upload_verification_package(
+                args.project, args.archive, args.handoff)
+        if args.json:
+            print(json.dumps(package, ensure_ascii=False, indent=2))
+        else:
+            print(f"verificationPackageId：{package.get('verificationPackageId')} · "
+                  f"dynamicVerifyJobId：{package.get('dynamicVerifyJobId')} · "
+                  f"证据 {package.get('evidenceCount')} 条")
+        return 0
+    if command == "create":
+        defects = _load_v2_defects(args.defects)
+        payload: JsonDict = {
+            "sourceArchiveId": args.archive, "verificationPackageId": args.evidence,
+            "dynamicVerifyJobId": args.job, "defects": defects,
+        }
+        with build_client(config) as client:
+            created = client.v2_create_batch(args.project, payload, args.idempotency_key)
+            response: JsonDict = {"batch": created}
+            if args.watch or args.out:
+                final = _v2_wait(client, str(created["taskId"]), args.interval,
+                                 args.wait_timeout, echo=not args.json)
+                response["status"] = final
+                if args.out and final.get("status") in {"SUCCESS", "PARTIAL_SUCCESS"}:
+                    path = client.v2_batch_package(str(created["taskId"]), args.out)
+                    response["packagePath"] = str(path)
+        if args.json:
+            print(json.dumps(response, ensure_ascii=False, indent=2))
+        else:
+            print(f"批次已受理：{created.get('taskId')}（{created.get('status')}）")
+            if response.get("packagePath"):
+                print(f"交付包已写入：{response['packagePath']}")
+        return 0
+    if command == "status":
+        with build_client(config) as client:
+            if args.wait:
+                status = _v2_wait(client, args.task, args.interval, args.wait_timeout, echo=not args.json)
+            else:
+                status = client.v2_batch_status(args.task)
+        print(json.dumps(status, ensure_ascii=False, indent=2) if args.json else _render_v2_status(status))
+        return 0
+    if command == "package":
+        with build_client(config) as client:
+            dest = client.v2_batch_package(args.task, args.out)
+        if args.json:
+            print(json.dumps({"taskId": args.task, "path": str(dest)}, ensure_ascii=False))
+        else:
+            print(f"交付包已写入：{dest}")
+        return 0
+    if command == "cancel":
+        with build_client(config) as client:
+            canceled = client.v2_cancel_batch(args.task)
+        if args.json:
+            print(json.dumps(canceled, ensure_ascii=False, indent=2))
+        else:
+            print(f"批次 {canceled.get('taskId')}：{canceled.get('status')}"
+                  f"（cancellationRequested={canceled.get('cancellationRequested')}）")
+        return 0
+    raise ValueError(f"未知 v2 子命令：{command}")
 
 
 def main(argv: list[str] | None = None) -> int:

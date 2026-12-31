@@ -52,7 +52,7 @@ def test_mcp_http_initialize_list_call_notification_and_alias(tmp_path):
 
         listing = client.post("/mcp", json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         names = {tool["name"] for tool in listing.json()["result"]["tools"]}
-        assert len(names) == 21
+        assert len(names) == 24
         assert "pg_analyze_policy" in names
 
         call = client.post("/mcp", json={
@@ -91,7 +91,7 @@ def test_mcp_http_batch_errors_and_get_method(tmp_path):
         assert batch.status_code == 200
         responses = batch.json()
         assert [item["id"] for item in responses] == [1, 2]
-        assert len(responses[1]["result"]["tools"]) == 21
+        assert len(responses[1]["result"]["tools"]) == 24
 
         notifications = client.post("/mcp", json=[{"jsonrpc": "2.0", "method": "notifications/initialized"}])
         assert notifications.status_code == 202
