@@ -30,3 +30,5 @@ cd policyguard-agent
   复验要暴露的差异，可按需把 `expect` 改为 `blocked` 或调整交付包策略。
 - APISIX 路由隔离（`block_uri`）下同路由请求（含攻击/benign）均 403，`/health` 经兜底路由 200；
   v2 交付包中的多个成功条目会合并为多条 APISIX 路由（各自 hosts/vars/plugins）。
+- `probes` 可省略或写 `"auto"`：按交付包条目推导 `route:<target_path>`（策略含路由隔离规则时预期 `blocked`，否则 `allowed`）与 `health` 探针；需要精准攻击载荷时仍建议显式列出探针。
+- `--write-back`（配合 `--run` 或已有结果）：ZIP 包生成 `<name>.verified.zip`（`manifest.json` 注入 `verification` 摘要并追加 `verification/` 结果文件，原包不变）；目录包写 `verification/docker_verify_summary.json`；`--verified-out` 指定输出路径。

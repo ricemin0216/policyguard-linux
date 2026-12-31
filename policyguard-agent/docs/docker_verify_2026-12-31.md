@@ -105,6 +105,18 @@ pg-agent docker-verify --package <交付包目录或ZIP> --input <docker_input.j
   语义正确）、APISIX 多条目交付包生成、CLI 离线生成与错误退出。
 - 修复：验证包配置与结果改用原始字节写出（避免 Windows 文本模式换行转换导致 sha256 不一致）。
 
+## v0.64.0 扩展：自动探针推导与结果回写
+
+- **自动探针**：docker 输入可省略 `probes` 或设为 `"auto"`（`autoProbes=true`）；生成计划时按交付包条目推导：
+  - 每条有 `target_path`（以 `/` 开头）的条目：`route:<path>`，方法取 `target_method`（默认 GET），期望由 `route_isolation` 决定——策略规则含 `block_uri`（products 含 `waf`/`api_gateway`）或 APISIX `rendered.plugins` 含 `uri-blocker` 时为 `blocked`，否则 `allowed`；
+  - 追加 `health`：`app.healthPath`（默认 `/health`），期望 `allowed`（与已有路由不重复时）；
+  - 显式 `probes: []` 仍为 `INVALID_DOCKER_INPUT`；无任何可推导路由时 `NO_RENDERED_RULES`。
+- **结果回写**：`annotate_package(package, bundle_dir, dest)` + CLI `--write-back`/`--verified-out`：
+  - ZIP 包（含 v2 交付 ZIP）：生成 `<name>.verified.zip` 副本，`manifest.json` 注入 `verification` 摘要（`format=policyguard-docker-verify-summary`、`passed`、`generatedAt`、`protectionProduct`、`protectionConfigSha256`、`probes[]`），新增 `verification/docker_verify_summary.json` 与 `verification/docker_verify_result.json`，**原包字节不变**；
+  - 目录包：写 `<package>/verification/docker_verify_summary.json`；
+  - 验证包中无 `docker_verify_result.json` 时报 `VERIFY_NO_RESULT`；CLI JSON 报告新增 `annotatedPackage`。
+- 测试：`tests/test_docker_verify.py` 6→9 项（自动探针推导含 route_isolation 判定与显式空 probes 拒绝、ZIP/目录回写与原包不变、CLI `--write-back` 使用已有结果）；本轮未重跑 Docker 实测（runner 模板未改动，v0.57/v0.61 已实测同一 runner）。
+
 ## 局限与后续
 
 - OpenRASP 插件不纳入 Docker runner（由 `labs/docker_matrix/rasp_harness.js` 的 Node 运行时
