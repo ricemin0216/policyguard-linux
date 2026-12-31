@@ -1,14 +1,15 @@
 # 上游项目与缺陷接口
 
-应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。原始对照材料保存为 `upstream-design-v2.1.md`。
+应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。
 
-五个接口按受信内网协议免登录，原网页及管理接口继续要求登录和请求校验。需要由部署网络或反向代理限制这五个接口的访问范围。Windows 本机程序仍只监听本机；远程对接需使用受控的 Linux 服务。
+五个对接接口与追加的只读进度接口按受信内网协议免登录，原网页及管理接口继续要求登录和请求校验。需要由部署网络或反向代理限制这些接口的访问范围。Windows 本机程序仍只监听本机；远程对接需使用受控的 Linux 服务。
 
 | 方法 | 路径 | 功能 |
 | --- | --- | --- |
 | POST | `/api/v1/project/upload` | `file=source.zip`、`externalProjectId`，返回相同项目 ID |
 | POST | `/api/v1/task/{projectId}/create` | 单个缺陷 JSON，返回 `{taskId,status:"PENDING"}` |
 | GET | `/api/v1/task/{taskId}/status` | 只返回 `status/message/data` |
+| GET | `/api/v1/task/{taskId}/progress` | 任务进度（只读追加）：排队位次或阶段/百分比/说明/起止时间；未知任务 404 |
 | GET | `/api/v1/task/{taskId}/package` | SUCCESS 返回 ZIP，其余状态 409 |
 | POST | `/api/v1/task/{taskId}/cancel` | 取消未完成任务；重复取消幂等；结束任务 409 |
 
@@ -46,6 +47,19 @@ curl -s -X POST "$BASE/task/T实际任务编号/cancel"
 
 创建请求只接受单个 JSON 对象；四个必填字段为 `defectId/filePath/lineNum/ruleName`，行号为大于零的整数。未知字段允许，可选字段的 null 和类型规则见契约。项目归属仅由路径 `projectId` 确定；请求体中的可选 `projectId` 作为上游缺陷元数据保留，不再要求与路径相同，也不用于切换项目。新接口无需额外说明文件；网页源码上传仍要求说明文件。
 
+## 任务进度（追加扩展，2026-12-31）
+
+`GET /api/v1/task/{taskId}/progress` 返回进行中任务的阶段进度，供上游展示与排障；原 `/status` 仍固定返回 `status/message/data` 三字段（未完成/失败/取消时 `data={}`）。
+
+```json
+{"taskId":"T...","status":"RUNNING","progress":{"stage":"analyze","stageLabel":"策略分析","step":2,"totalSteps":4,"percent":50,"detail":"生成防护策略（规则映射或智能体核心算法，可能含 LLM 多轮）","startedAt":"2026-12-31T04:00:00+00:00","updatedAt":"2026-12-31T04:00:02+00:00","queuePosition":null,"elapsedSeconds":2.0}}
+```
+
+- 阶段（`stage`）：`queued` 排队中（PENDING，`queuePosition` 为当前排队位次，`percent=0`）→ `prepare` 准备缺陷上下文（25%）→ `analyze` 策略分析（50%，含智能体核心算法/LLM 多轮）→ `package` 导出与打包（75%）→ `done` 完成（100%）；失败 `failed`、取消 `canceled` 保留已到达的步骤与百分比，并带 `finishedAt` 与说明。
+- `step/totalSteps/percent` 为 4 步粗粒度进度；`startedAt/updatedAt/finishedAt` 为 RFC 3339 UTC；`elapsedSeconds` 由服务端按查询时刻计算，任务开始前为 null。
+- 未知或非法 `taskId` 返回 404 `{message}`；本接口只读，不接受请求体与查询参数。
+- Agent 侧 `PolicyGuardClient.task_progress`/`LocalEngineClient.task_progress` 读取该接口；`pg-agent run` 轮询发现阶段变化时输出 `缺陷ID STATE · 阶段 百分比% 说明`；旧服务端无该路径（404）时自动忽略。
+
 ## 任务成功与模板
 
 SUCCESS 表示已完整生成交付包，可能包含待绑定模板。四个必填字段不含实际业务地址，因此默认可能返回：
@@ -75,7 +89,7 @@ SUCCESS 表示已完整生成交付包，可能包含待绑定模板。四个必
 
 新数据位于实际数据目录的 `integration/`：SQLite 存储项目映射、固定源码版本和任务状态；`sources/` 保存原 ZIP，`tasks/` 保存成功报告和包。不会修改原 `auth/scans/projects` 数据。新接口需要持久保存源码，备份时应包含该目录；没有自动删除历史源码的任务。
 
-`POLICY_GUARD_TASK_WORKERS` 默认 1，最大 16；`POLICY_GUARD_TASK_TIMEOUT_SECONDS` 默认 60 秒，包含子进程启动时间。主机上以文件锁协调唯一队列管理者，实际工作在可终止的独立进程执行。使用本地数据卷，不使用网络共享目录承载 SQLite 和进程锁。
+`POLICY_GUARD_TASK_WORKERS` 默认 1，最大 32（v0.51.0 起可用 runtime.json 的 task_workers 1-32 配置，文件优先于环境变量）；`POLICY_GUARD_TASK_TIMEOUT_SECONDS` 默认 60 秒，包含子进程启动时间。主机上以文件锁协调唯一队列管理者，实际工作在可终止的独立进程执行。使用本地数据卷，不使用网络共享目录承载 SQLite 和进程锁。
 
 重启后 PENDING 继续排队；遗留 RUNNING 变为 FAILED，message 含 `EXECUTION_INTERRUPTED`。超时为 `EXECUTION_TIMEOUT`。取消会终止任务进程并清理暂存产物，终态不能被后台完成覆盖。SUCCESS 文件意外丢失时取包返回 500，应从备份恢复或重新创建任务。
 
