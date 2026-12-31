@@ -1,0 +1,275 @@
+{
+  "startedAt": "2026-12-31T09:24:31.444252+00:00",
+  "baseUrl": "http://127.0.0.1:27080",
+  "project": "v2-soak-16",
+  "defectsPerRound": 16,
+  "rounds": 3,
+  "roundResults": [
+    {
+      "round": 1,
+      "project": "v2-soak-16",
+      "taskId": "Be1ea93c645944556b23a64a950561ca0",
+      "defects": 16,
+      "status": "SUCCESS",
+      "message": "",
+      "elapsedSeconds": 11.67,
+      "idempotentReplay": true,
+      "progress": {
+        "total": 16,
+        "processed": 16,
+        "succeeded": 16,
+        "failed": 0,
+        "skipped": 0,
+        "canceled": 0
+      },
+      "packageAvailable": true,
+      "progressSamples": [
+        {
+          "t": 1.05,
+          "status": "RUNNING",
+          "processed": 0,
+          "succeeded": 0
+        },
+        {
+          "t": 8.52,
+          "status": "RUNNING",
+          "processed": 2,
+          "succeeded": 2
+        },
+        {
+          "t": 8.77,
+          "status": "RUNNING",
+          "processed": 4,
+          "succeeded": 4
+        },
+        {
+          "t": 9.02,
+          "status": "RUNNING",
+          "processed": 8,
+          "succeeded": 8
+        },
+        {
+          "t": 9.3,
+          "status": "RUNNING",
+          "processed": 11,
+          "succeeded": 11
+        },
+        {
+          "t": 9.61,
+          "status": "RUNNING",
+          "processed": 12,
+          "succeeded": 12
+        },
+        {
+          "t": 9.88,
+          "status": "RUNNING",
+          "processed": 13,
+          "succeeded": 13
+        },
+        {
+          "t": 10.12,
+          "status": "RUNNING",
+          "processed": 14,
+          "succeeded": 14
+        },
+        {
+          "t": 10.64,
+          "status": "RUNNING",
+          "processed": 15,
+          "succeeded": 15
+        },
+        {
+          "t": 11.67,
+          "status": "SUCCESS",
+          "processed": 16,
+          "succeeded": 16
+        }
+      ],
+      "packageBytes": 741211,
+      "manifestOk": true,
+      "allSuccess": true
+    },
+    {
+      "round": 2,
+      "project": "v2-soak-16",
+      "taskId": "B4e639fd6aef24251b0936535b279d6eb",
+      "defects": 16,
+      "status": "SUCCESS",
+      "message": "",
+      "elapsedSeconds": 11.94,
+      "idempotentReplay": true,
+      "progress": {
+        "total": 16,
+        "processed": 16,
+        "succeeded": 16,
+        "failed": 0,
+        "skipped": 0,
+        "canceled": 0
+      },
+      "packageAvailable": true,
+      "progressSamples": [
+        {
+          "t": 1.05,
+          "status": "RUNNING",
+          "processed": 0,
+          "succeeded": 0
+        },
+        {
+          "t": 7.99,
+          "status": "RUNNING",
+          "processed": 2,
+          "succeeded": 2
+        },
+        {
+          "t": 8.24,
+          "status": "RUNNING",
+          "processed": 3,
+          "succeeded": 3
+        },
+        {
+          "t": 8.5,
+          "status": "RUNNING",
+          "processed": 5,
+          "succeeded": 5
+        },
+        {
+          "t": 9.02,
+          "status": "RUNNING",
+          "processed": 6,
+          "succeeded": 6
+        },
+        {
+          "t": 9.28,
+          "status": "RUNNING",
+          "processed": 9,
+          "succeeded": 9
+        },
+        {
+          "t": 9.61,
+          "status": "RUNNING",
+          "processed": 14,
+          "succeeded": 14
+        },
+        {
+          "t": 9.88,
+          "status": "RUNNING",
+          "processed": 15,
+          "succeeded": 15
+        },
+        {
+          "t": 11.94,
+          "status": "SUCCESS",
+          "processed": 16,
+          "succeeded": 16
+        }
+      ],
+      "packageBytes": 739928,
+      "manifestOk": true,
+      "allSuccess": true
+    },
+    {
+      "round": 3,
+      "project": "v2-soak-16",
+      "taskId": "B313fe1b02c8c4aa1bbf2fa82ada2995e",
+      "defects": 16,
+      "status": "SUCCESS",
+      "message": "",
+      "elapsedSeconds": 15.5,
+      "idempotentReplay": true,
+      "progress": {
+        "total": 16,
+        "processed": 16,
+        "succeeded": 16,
+        "failed": 0,
+        "skipped": 0,
+        "canceled": 0
+      },
+      "packageAvailable": true,
+      "progressSamples": [
+        {
+          "t": 2.84,
+          "status": "RUNNING",
+          "processed": 0,
+          "succeeded": 0
+        },
+        {
+          "t": 9.52,
+          "status": "RUNNING",
+          "processed": 1,
+          "succeeded": 1
+        },
+        {
+          "t": 10.3,
+          "status": "RUNNING",
+          "processed": 3,
+          "succeeded": 3
+        },
+        {
+          "t": 10.56,
+          "status": "RUNNING",
+          "processed": 5,
+          "succeeded": 5
+        },
+        {
+          "t": 10.81,
+          "status": "RUNNING",
+          "processed": 7,
+          "succeeded": 7
+        },
+        {
+          "t": 11.33,
+          "status": "RUNNING",
+          "processed": 10,
+          "succeeded": 10
+        },
+        {
+          "t": 11.59,
+          "status": "RUNNING",
+          "processed": 11,
+          "succeeded": 11
+        },
+        {
+          "t": 12.11,
+          "status": "RUNNING",
+          "processed": 12,
+          "succeeded": 12
+        },
+        {
+          "t": 12.38,
+          "status": "RUNNING",
+          "processed": 13,
+          "succeeded": 13
+        },
+        {
+          "t": 13.67,
+          "status": "RUNNING",
+          "processed": 14,
+          "succeeded": 14
+        },
+        {
+          "t": 14.19,
+          "status": "RUNNING",
+          "processed": 15,
+          "succeeded": 15
+        },
+        {
+          "t": 15.25,
+          "status": "RUNNING",
+          "processed": 16,
+          "succeeded": 16
+        }
+      ],
+      "packageBytes": 739604,
+      "manifestOk": true,
+      "allSuccess": true
+    }
+  ],
+  "summary": {
+    "rounds": 3,
+    "totalDefects": 48,
+    "allSuccessDefects": 48,
+    "allRoundsOk": true,
+    "totalElapsedSeconds": 39.11
+  },
+  "finishedAt": "2026-12-31T09:25:11.010400+00:00"
+}

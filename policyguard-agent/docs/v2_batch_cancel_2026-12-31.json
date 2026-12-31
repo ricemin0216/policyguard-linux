@@ -1,0 +1,47 @@
+{
+  "startedAt": "2026-12-31T09:25:32.892766+00:00",
+  "baseUrl": "http://127.0.0.1:27080",
+  "project": "v2-cancel-12",
+  "defectsPerRound": 0,
+  "rounds": 0,
+  "roundResults": [],
+  "cancelCheck": {
+    "taskId": "B4a7e76dc734143c19fa5bf7c76005606",
+    "defects": 12,
+    "cancelHttpStatus": 200,
+    "cancelBody": {
+      "taskId": "B4a7e76dc734143c19fa5bf7c76005606",
+      "status": "CANCELED",
+      "cancellationRequested": true
+    },
+    "finalStatus": "CANCELED",
+    "cancellationRequested": true,
+    "progress": {
+      "total": 12,
+      "processed": 12,
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 0,
+      "canceled": 12
+    },
+    "resultCounts": {
+      "SUCCESS": 0,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "CANCELED": 12
+    },
+    "packageStatusAfterCancel": 409,
+    "packageErrorCode": "PACKAGE_NOT_AVAILABLE",
+    "elapsedSeconds": 0.25,
+    "ok": true
+  },
+  "summary": {
+    "rounds": 0,
+    "totalDefects": 0,
+    "allSuccessDefects": 0,
+    "allRoundsOk": true,
+    "totalElapsedSeconds": 0,
+    "cancelCheckOk": true
+  },
+  "finishedAt": "2026-12-31T09:25:33.628793+00:00"
+}
