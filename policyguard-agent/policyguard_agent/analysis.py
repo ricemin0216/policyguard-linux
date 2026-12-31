@@ -17,6 +17,7 @@ import os
 import re
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse, urlunparse
 
 import httpx
@@ -737,8 +738,14 @@ def _run_rounds(base_url: str, model: str, api_key: str | None, prompt: str,
     proposal_explanations: list[str | None] = []
     explanations: list[str] = []
     errors: list[str] = []
-    for round_no in range(1, rounds + 1):
-        proposal, explanation, error, trace = _propose_round(base_url, model, api_key, prompt, baseline, vuln)
+    # 各轮并发发起（每轮同 prompt、互不依赖），再按轮次顺序汇总，多数表决与思考轨迹顺序保持稳定。
+    with ThreadPoolExecutor(max_workers=rounds, thread_name_prefix="pg-agent-llm") as pool:
+        futures = [pool.submit(_propose_round, base_url, model, api_key, prompt, baseline, vuln)
+                   for _ in range(rounds)]
+        results: list[tuple[Policy | None, str | None, str | None, JsonDict]] = [
+            future.result() for future in futures
+        ]
+    for round_no, (proposal, explanation, error, trace) in enumerate(results, 1):
         thinking.extend(_round_steps(round_no, model, trace))
         if explanation is not None:
             explanations.append(explanation)

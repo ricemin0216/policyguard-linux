@@ -84,6 +84,7 @@ def _llm_server(monkeypatch, responses: list[object]) -> Iterator[list[dict[str,
     """Fake OpenAI-compatible endpoint; each response is a str (content), dict (message) or int (status)."""
     captured: list[dict[str, Any]] = []
     state = {"index": 0}
+    lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: object) -> None:
@@ -96,8 +97,9 @@ def _llm_server(monkeypatch, responses: list[object]) -> Iterator[list[dict[str,
                 "auth": self.headers.get("Authorization"),
                 "json": json.loads(self.rfile.read(length).decode("utf-8")),
             })
-            reply = responses[min(state["index"], len(responses) - 1)]
-            state["index"] += 1
+            with lock:
+                reply = responses[min(state["index"], len(responses) - 1)]
+                state["index"] += 1
             if isinstance(reply, int):
                 self.send_response(reply)
                 self.end_headers()
@@ -236,6 +238,54 @@ def test_llm_proposal_majority_with_fenced_json(monkeypatch):
     assert "VULN-2026-0001" in prompt
     assert "基线策略" in prompt
     assert "禁止分析、评论、扩展或生成针对其它漏洞" in prompt
+
+
+def test_llm_rounds_are_requested_concurrently(monkeypatch):
+    payload = _draft_payload()
+    barrier = threading.Barrier(3, timeout=10)
+    seen: list[int] = []
+    lock = threading.Lock()
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *args: object) -> None:
+            pass
+
+        def do_POST(self) -> None:
+            length = int(self.headers.get("Content-Length") or 0)
+            self.rfile.read(length)
+            with lock:
+                seen.append(1)
+            try:
+                barrier.wait()  # 三轮必须同时在飞：串行实现会在超时后得到 500，测试失败
+            except threading.BrokenBarrierError:
+                self.send_response(500)
+                self.end_headers()
+                return
+            content = json.dumps({"explanation": "并发轮次说明：仅解释不替换基线"}, ensure_ascii=False)
+            body = json.dumps({"choices": [{"message": {"content": content}}]}, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setenv("PG_AGENT_LLM_BASE_URL", f"http://127.0.0.1:{server.server_address[1]}/v1")
+    monkeypatch.setenv("PG_AGENT_LLM_MODEL", "test-model")
+    try:
+        result = analyze_policy({**payload, "rounds": 3})
+    finally:
+        server.shutdown()
+        server.server_close()
+    analysis = result["analysis"]
+    assert len(seen) == 3
+    assert analysis["mode"] == "llm-explanation"
+    assert analysis["rounds"] == 3
+    assert analysis["valid_rounds"] == 0
+    assert analysis["round_errors"] is None
+    assert analysis["explanation"] == "并发轮次说明：仅解释不替换基线"
 
 
 def test_llm_proposal_explanation_follows_chosen_policy(monkeypatch):
@@ -384,7 +434,7 @@ def test_llm_invalid_json_and_empty_rounds_fall_back(monkeypatch):
     assert analysis["mode"] == "engine-fallback"
     assert analysis["policy_source"] == "engine-baseline"
     assert analysis["fallback_reason"] == "invalid-proposals"
-    assert analysis["round_errors"] == ["invalid-json", "invalid-policy"]
+    assert sorted(analysis["round_errors"] or []) == ["invalid-json", "invalid-policy"]
     assert _normalize(result["policy"]) == _normalize(base_policy)
 
 
@@ -688,24 +738,28 @@ def test_thinking_trace_failed_rounds_and_fallback_decide(monkeypatch):
     analysis = result["analysis"]
     assert analysis["mode"] == "engine-fallback"
     assert analysis["fallback_reason"] == "invalid-proposals"
-    assert analysis["round_errors"] == ["invalid-json", "llm-error"]
+    assert sorted(analysis["round_errors"] or []) == ["invalid-json", "llm-error"]
     thinking = _thinking(result)
     assert [step["stage"] for step in thinking] == [
         "input", "facts", "baseline", "prompt", "round", "validate", "round", "validate", "decide",
     ]
-    first_agent, first_gate, second_agent, second_gate = thinking[4:8]
-    assert first_agent["status"] == "warn"
-    assert first_agent["error"] == "invalid-json"
-    assert "不是有效 JSON" in first_agent["detail"]
-    assert first_agent["output"] == "not-json-at-all"
-    assert first_gate["status"] == "warn"
-    assert first_gate["error"] == "invalid-json"
-    assert "本轮作废：模型输出无法解析为 JSON 对象" in first_gate["detail"]
-    assert second_agent["status"] == "error"
-    assert second_agent["error"] == "llm-error"
-    assert "output" not in second_agent and "reasoning" not in second_agent
-    assert second_gate["status"] == "error"
-    assert "本轮作废：模型调用失败，未获得响应" in second_gate["detail"]
+    # 各轮并发请求，响应与轮次号的对应不固定：按 error 归类校验两条失败轨迹。
+    agents = {step["error"]: step for step in (thinking[4], thinking[6])}
+    gates = {step["error"]: step for step in (thinking[5], thinking[7])}
+    invalid_agent = agents["invalid-json"]
+    assert invalid_agent["status"] == "warn"
+    assert "不是有效 JSON" in invalid_agent["detail"]
+    assert invalid_agent["output"] == "not-json-at-all"
+    assert gates["invalid-json"]["status"] == "warn"
+    assert gates["invalid-json"]["round"] == invalid_agent["round"]
+    assert "本轮作废：模型输出无法解析为 JSON 对象" in gates["invalid-json"]["detail"]
+    error_agent = agents["llm-error"]
+    assert error_agent["status"] == "error"
+    assert "output" not in error_agent and "reasoning" not in error_agent
+    assert gates["llm-error"]["status"] == "error"
+    assert gates["llm-error"]["round"] == error_agent["round"]
+    assert "本轮作废：模型调用失败，未获得响应" in gates["llm-error"]["detail"]
+    assert {invalid_agent["round"], error_agent["round"]} == {1, 2}
     decide = thinking[-1]
     assert decide["title"] == "回退规则引擎基线"
     assert decide["status"] == "warn"
