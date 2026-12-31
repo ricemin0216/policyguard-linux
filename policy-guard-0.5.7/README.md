@@ -21,7 +21,7 @@
 ## 源码、ZIP 与漏洞 JSON 的使用流程
 
 1. 启动程序，按启动窗口显示的地址打开浏览器。首次创建管理员，随后用账号密码登录。
-2. 多选源码、ZIP 或漏洞 JSON。文件数量无固定上限，默认每批上传总量 512 MiB、源码解压总量 2048 MiB（2 GiB）、单个源文件或 JSON 2 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`/`POLICY_GUARD_MAX_UNPACKED_BYTES` 可调）。
+2. 多选源码、ZIP 或漏洞 JSON。文件数量无固定上限，默认每批上传总量 512 MiB、源码解压总量 2048 MiB（2 GiB）、单个源文件或 JSON 2 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`/`POLICY_GUARD_MAX_UNPACKED_BYTES` 可调）；上传与解压为流式落盘（分块写临时文件、逐成员解压，不再整包读入内存），ZIP 条目默认上限 20000（`POLICY_GUARD_MAX_ARCHIVE_MEMBERS`）。
 3. 包含源码或 ZIP 时必须上传 TXT、MD 或 DOCX 代码说明（最大 2 MiB），每条位置使用相对路径、具体行号或范围和漏洞类型。例如 `app.py:11 命令执行`。服务器会验证路径和行号，来源相同且路径重复的文件需先整理为一个 ZIP。
 4. 目标业务地址可选。JSON 优先读取自身目标或请求 URI，源码可自动提取受支持的路由注解。缺少真实主机或接口时输出待绑定模板（`.template.txt`），填写真实地址及接口后重新生成。
 5. 处理完成后，每条发现会自动生成配置包或明确的失败结果。成功条目提供独立 ZIP、README 和详细 Markdown 报告，失败条目只提供原因和报告。

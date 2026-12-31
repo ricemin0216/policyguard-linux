@@ -16,7 +16,7 @@
 
 项目 ID 大小写敏感，不依赖网页原有的项目名哈希。重复上传原子切换项目源码，已创建任务继续使用创建时的快照。上传保留 ZIP 根目录及全部文件路径，不剥离顶层目录。缺陷路径必须使用 `/`，相对 ZIP 根目录精确匹配。空包、损坏包、加密、符号链接、不安全或重复路径返回 400。
 
-源码 ZIP 默认不超过 512 MiB，解压总量默认 2048 MiB（2 GiB）；支持原有 `POLICY_GUARD_MAX_UPLOAD_BYTES`、`POLICY_GUARD_MAX_UNPACKED_BYTES` 配置（按部署资源调整）。单条缺陷 JSON 上限为 1,000,000 字节；单个待分析源文件不超过 2 MiB。接收和解压均检查字节预算，超限 413。
+源码 ZIP 默认不超过 512 MiB，解压总量默认 2048 MiB（2 GiB）；支持原有 `POLICY_GUARD_MAX_UPLOAD_BYTES`、`POLICY_GUARD_MAX_UNPACKED_BYTES` 配置（按部署资源调整）；代码上传与解压采用流式落盘（分块写临时文件/逐成员流式解压，不再整包读入内存），ZIP 条目数默认上限 20000（`POLICY_GUARD_MAX_ARCHIVE_MEMBERS`）。单条缺陷 JSON 上限为 1,000,000 字节；单个待分析源文件不超过 2 MiB。接收和解压均检查字节预算，超限 413。
 
 ## 调用示例
 
@@ -80,7 +80,7 @@ ZIP 根目录 `manifest.json` 示例：
 
 批次状态：`SUCCESS`（全部成功）/`PARTIAL_SUCCESS`（至少 1 条成功且有失败/跳过）/`FAILED`（无成功条目或交付失败）/`CANCELED`。交付 ZIP 的 `manifest.json` 为 `cobot-temp-protection-delivery` v1.0（taskId/projectId/sourceArchiveId/verificationPackageId/dynamicVerifyJobId/results[]），每个成功条目为 `policies/item-000N.zip`。
 
-请求上限：批次 1000 条（超限 413 `TOO_LARGE`）、批次 JSON 10 MiB、源码 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`）、解压总量默认 2048 MiB（`POLICY_GUARD_MAX_UNPACKED_BYTES`）、证据 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_EVIDENCE_BYTES`）。未知批次/项目/快照 404；幂等冲突 `IDEMPOTENCY_CONFLICT` 409；终态取消 `INVALID_STATE` 409。
+请求上限：批次 1000 条（超限 413 `TOO_LARGE`）、批次 JSON 10 MiB、源码 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`）、解压总量默认 2048 MiB（`POLICY_GUARD_MAX_UNPACKED_BYTES`）、证据 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_EVIDENCE_BYTES`）；源码 ZIP 成员数默认上限 20000（`POLICY_GUARD_MAX_ARCHIVE_MEMBERS`）。未知批次/项目/快照 404；幂等冲突 `IDEMPOTENCY_CONFLICT` 409；终态取消 `INVALID_STATE` 409。
 
 保留期与队列：批次保留期默认 168 小时（7 天，`POLICY_GUARD_V2_RETENTION_HOURS`，从终态 `finished_at` 起算）：终态批次过期后 `status`/`cancel` 返回 410 `BATCH_EXPIRED`，成功交付包下载返回 410 `PACKAGE_EXPIRED`；超过保留期 + 清理宽限期（`POLICY_GUARD_V2_CLEANUP_GRACE_HOURS` 默认 24 小时）由清理（启动恢复 `recover_batches` 或 `cleanup_expired_batches`）删除索引与批次文件，之后查询返回 404 `NOT_FOUND`。队列容量默认 2000 条（全库 `PENDING`/`RUNNING` v2 条目合计，`POLICY_GUARD_MAX_PENDING_BATCH_ITEMS`，设为 0 可用于拒绝新批次），满时 429 `BUSY` 并带 `Retry-After`（默认 5 秒，`POLICY_GUARD_RETRY_AFTER_SECONDS`）。漏洞条目校验：`dynamicVerificationTaskId` 不超过 128 字符、`cvssScore` 为 0–10 数值。批量契约请使用 [openapi-v2.yaml](openapi-v2.yaml)。
 
