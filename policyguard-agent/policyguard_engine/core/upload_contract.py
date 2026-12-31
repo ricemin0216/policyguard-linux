@@ -33,6 +33,8 @@ DESCRIPTION_ALIASES = {
     "原型链污染": "prototype_pollution", "prototype_pollution": "prototype_pollution",
     "未授权访问": "unauthorized_access", "unauthorized_access": "unauthorized_access",
     "整数溢出": "integer_overflow", "整数回绕": "integer_overflow", "integer_overflow": "integer_overflow",
+    "缓冲区溢出": "buffer_overflow", "buffer_overflow": "buffer_overflow",
+    "未初始化内存": "uninitialized_memory", "uninitialized_memory": "uninitialized_memory",
     "释放后使用": "use_after_free", "use_after_free": "use_after_free",
     "会话固定": "session_fixation", "session_fixation": "session_fixation",
     "敏感信息泄露": "sensitive_data_exposure", "敏感数据泄露": "sensitive_data_exposure",

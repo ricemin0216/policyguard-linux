@@ -196,6 +196,38 @@ def test_invalid_ambiguous_and_fixed_description_hints_are_ignored():
     assert findings == []
 
 
+def test_buffer_overflow_description_hint_is_recognized_and_unmapped():
+    from app.core.registry import VULN_STRATEGY_MAP
+
+    sources = {"devname.c": "void f(char *in) {\n    char buf[32];\n    strcpy(buf, in);\n}\n"}
+    findings = []
+    warnings = []
+    result = scanner._apply_description_hints({"text": "devname.c:3 缓冲区溢出"}, findings, sources, warnings)
+
+    assert result == {"recognized": 1, "matched": 0, "added": 1}
+    assert findings[0]["vuln_type"] == "buffer_overflow"
+    assert findings[0]["rule_id"] == "description.hint.buffer_overflow"
+    assert findings[0]["detection_source"] == "description"
+    assert findings[0]["language"] == "c"
+    assert "buffer_overflow" not in VULN_STRATEGY_MAP
+
+
+def test_uninitialized_memory_description_hint_is_recognized_and_unmapped():
+    from app.core.registry import VULN_STRATEGY_MAP
+
+    sources = {"pin_check.c": "int verify(void) {\n    int ok;\n    return ok;\n}\n"}
+    findings = []
+    warnings = []
+    result = scanner._apply_description_hints({"text": "pin_check.c:3 未初始化内存"}, findings, sources, warnings)
+
+    assert result == {"recognized": 1, "matched": 0, "added": 1}
+    assert findings[0]["vuln_type"] == "uninitialized_memory"
+    assert findings[0]["rule_id"] == "description.hint.uninitialized_memory"
+    assert findings[0]["detection_source"] == "description"
+    assert findings[0]["language"] == "c"
+    assert "uninitialized_memory" not in VULN_STRATEGY_MAP
+
+
 @requires_engine
 def test_cross_language_function_summaries_and_safe_call_controls(tmp_path):
     examples = {

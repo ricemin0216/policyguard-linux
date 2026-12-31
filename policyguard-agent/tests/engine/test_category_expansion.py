@@ -248,3 +248,23 @@ def test_category_semantics_ignore_safe_counterparts():
     }
     found = find_category_findings(sources, time.monotonic() + 5)
     assert found == []
+
+
+def test_buffer_overflow_description_alias_stays_unmapped(tmp_path):
+    assert DESCRIPTION_ALIASES["缓冲区溢出"] == "buffer_overflow"
+    assert DESCRIPTION_ALIASES["buffer_overflow"] == "buffer_overflow"
+    assert _description_vuln_type("devname.c:2 缓冲区溢出") == "buffer_overflow"
+    assert "buffer_overflow" not in VULN_STRATEGY_MAP
+    (tmp_path / "devname.c").write_text("char name[32];\nstrcpy(name, input);\n", encoding="utf-8")
+    locations = validate_description({"text": "devname.c:2 缓冲区溢出"}, tmp_path)
+    assert locations == [{"file": "devname.c", "line": 2, "end_line": 2, "vuln_type": "buffer_overflow"}]
+
+
+def test_uninitialized_memory_description_alias_stays_unmapped(tmp_path):
+    assert DESCRIPTION_ALIASES["未初始化内存"] == "uninitialized_memory"
+    assert DESCRIPTION_ALIASES["uninitialized_memory"] == "uninitialized_memory"
+    assert _description_vuln_type("pin_check.c:3 未初始化内存") == "uninitialized_memory"
+    assert "uninitialized_memory" not in VULN_STRATEGY_MAP
+    (tmp_path / "pin_check.c").write_text("int f(void) {\n    int v;\n    return v;\n}\n", encoding="utf-8")
+    locations = validate_description({"text": "pin_check.c:3 未初始化内存"}, tmp_path)
+    assert locations == [{"file": "pin_check.c", "line": 3, "end_line": 3, "vuln_type": "uninitialized_memory"}]
