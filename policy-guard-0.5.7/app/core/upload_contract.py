@@ -99,7 +99,7 @@ def validate_description(description: dict, folder: Path) -> list[dict]:
     return locations
 
 
-def unpack_batch(uploads: list[tuple[str, bytes]], folder: Path) -> int:
+def unpack_batch(uploads: list[tuple[str, bytes | Path]], folder: Path) -> int:
     from app.core.code_workflow import MAX_UNPACKED, unpack_sources
 
     count = 0

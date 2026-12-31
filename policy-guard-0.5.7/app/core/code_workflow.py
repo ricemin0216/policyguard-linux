@@ -14,6 +14,7 @@ import sys
 import threading
 import uuid
 import zipfile
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse, urlunparse
@@ -28,6 +29,7 @@ from app.core.http_scope import authority, host_pattern, scoped_conditions
 
 MAX_UPLOAD = int(os.environ.get("POLICY_GUARD_MAX_UPLOAD_BYTES", 512 * 1024 * 1024))
 MAX_UNPACKED = int(os.environ.get("POLICY_GUARD_MAX_UNPACKED_BYTES", 2048 * 1024 * 1024))
+MAX_ARCHIVE_MEMBERS = int(os.environ.get("POLICY_GUARD_MAX_ARCHIVE_MEMBERS", 20000))
 
 
 def _upload_limit_label(size: int) -> str:
@@ -198,20 +200,31 @@ def vulnerability_json_scan(vuln: VulnRecord, filename: str) -> dict:
     }
 
 
-def unpack_sources(content: bytes, filename: str, destination: Path) -> int:
-    if not content or len(content) > MAX_UPLOAD:
-        raise ValueError(f"上传文件为空或超过 {_upload_limit_label(MAX_UPLOAD)}")
+def unpack_sources(content: bytes | Path, filename: str, destination: Path) -> int:
+    if isinstance(content, Path):
+        size = content.stat().st_size if content.exists() else 0
+        if size <= 0 or size > MAX_UPLOAD:
+            raise ValueError(f"上传文件为空或超过 {_upload_limit_label(MAX_UPLOAD)}")
+        archive_source: Path | io.BytesIO = content
+    else:
+        size = len(content)
+        if not content or size > MAX_UPLOAD:
+            raise ValueError(f"上传文件为空或超过 {_upload_limit_label(MAX_UPLOAD)}")
+        archive_source = io.BytesIO(content)
     if filename.lower().endswith(".zip"):
         try:
-            archive = zipfile.ZipFile(io.BytesIO(content))
+            archive = zipfile.ZipFile(archive_source)
         except zipfile.BadZipFile as exc:
             raise ValueError("文件不是有效的 ZIP 压缩包") from exc
         with archive:
             entries = archive.infolist()
+            if len(entries) > MAX_ARCHIVE_MEMBERS:
+                raise ValueError("ZIP 条目数超过允许上限")
             if sum(i.file_size for i in entries) > MAX_UNPACKED:
                 raise ValueError("ZIP 解压大小超过允许上限")
             count = 0
             seen = set()
+            extracted = 0
             for info in entries:
                 name = info.filename.replace("\\", "/")
                 path = PurePosixPath(name)
@@ -234,16 +247,35 @@ def unpack_sources(content: bytes, filename: str, destination: Path) -> int:
                 target = destination.joinpath(*path.parts)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 try:
-                    payload = archive.read(info)
-                except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError) as exc:
+                    with archive.open(info) as member, target.open("wb") as output:
+                        written = 0
+                        while chunk := member.read(64 * 1024):
+                            written += len(chunk)
+                            if written > MAX_FILE:
+                                raise ValueError(f"源文件超过 2 MiB: {path.name}")
+                            extracted += len(chunk)
+                            if extracted > MAX_UNPACKED:
+                                raise ValueError("ZIP 解压大小超过允许上限")
+                            output.write(chunk)
+                except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError,
+                        EOFError, zlib.error) as exc:
+                    target.unlink(missing_ok=True)
                     raise ValueError("ZIP 文件损坏、加密或使用了不支持的压缩方式") from exc
-                target.write_bytes(payload)
+                except ValueError:
+                    target.unlink(missing_ok=True)
+                    raise
                 count += 1
     else:
         name = Path(filename.replace("\\", "/")).name
-        if Path(name).suffix.lower() not in SOURCE_EXTENSIONS or len(content) > MAX_FILE:
+        if Path(name).suffix.lower() not in SOURCE_EXTENSIONS or size > MAX_FILE:
             raise ValueError("请上传 ZIP 或受支持的源代码文件（单文件不超过 2 MiB）")
-        (destination / name).write_bytes(content)
+        target_file = destination / name
+        if isinstance(content, Path):
+            with content.open("rb") as reader, target_file.open("wb") as output:
+                while chunk := reader.read(64 * 1024):
+                    output.write(chunk)
+        else:
+            target_file.write_bytes(content)
         count = 1
     if not count:
         raise ValueError("上传内容中没有受支持的 Python、Java、JS/TS、PHP、C 或 Go 源文件")

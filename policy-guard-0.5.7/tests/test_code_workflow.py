@@ -493,3 +493,40 @@ def test_upload_limits_default_to_512_mib_and_env_override():
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert done.stdout.split()[0] == "1536"
+
+
+def test_unpack_sources_accepts_path_and_enforces_member_limit(monkeypatch, tmp_path):
+    archive_path = tmp_path / "source.zip"
+    archive_path.write_bytes(_archive([("a.py", "print(1)\n"), ("sub/b.py", "print(2)\n")]))
+    out = tmp_path / "out"
+    out.mkdir()
+    assert workflow.unpack_sources(archive_path, "source.zip", out) == 2
+    assert (out / "a.py").read_text(encoding="utf-8") == "print(1)\n"
+    assert (out / "sub" / "b.py").read_text(encoding="utf-8") == "print(2)\n"
+    single = tmp_path / "solo.py"
+    single.write_text("x = 1\n", encoding="utf-8")
+    out2 = tmp_path / "out2"
+    out2.mkdir()
+    assert workflow.unpack_sources(single, "solo.py", out2) == 1
+    assert (out2 / "solo.py").read_text(encoding="utf-8") == "x = 1\n"
+    monkeypatch.setattr(workflow, "MAX_ARCHIVE_MEMBERS", 1)
+    out3 = tmp_path / "out3"
+    out3.mkdir()
+    with pytest.raises(ValueError, match="条目数"):
+        workflow.unpack_sources(archive_path, "source.zip", out3)
+
+
+def test_scan_endpoint_streams_upload_and_enforces_total_budget(source_client, monkeypatch):
+    from app.api import routes_code
+
+    client, observed = source_client
+    monkeypatch.setattr(routes_code, "MAX_UPLOAD", 32)
+    response = client.post("/api/v1/code/scan", data={
+        "project_name": "orders", "target_base_url": "https://service.internal", "auto_generate": "false",
+    }, files={
+        "file": ("app.py", b"print('a long source line for budget')\n" * 4, "text/plain"),
+        "description_file": ("notes.md", "app.py:1 SQL注入".encode(), "text/markdown"),
+    })
+    assert response.status_code == 422
+    assert "总大小超过允许上限" in response.text
+    assert observed["folders"] == []

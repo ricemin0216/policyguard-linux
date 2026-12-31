@@ -54,7 +54,7 @@ def scan_source(source: str | Path, description: str | Path | None = None,
             if src.suffix.lower() != ".zip":
                 raise ValueError("source must be a ZIP archive or a directory")
             with tempfile.TemporaryDirectory(prefix="pg-scan-") as tmp:
-                code_workflow.unpack_sources(src.read_bytes(), src.name, Path(tmp))
+                code_workflow.unpack_sources(src, src.name, Path(tmp))
                 result = scan_directory(Path(tmp), description=description_obj, rule_path=rules, budget=budget)
     result["source"] = str(src)
     if output:

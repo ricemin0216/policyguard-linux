@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from app.core.patch_reports import REPORT_FILENAME
 from app.core.visual_report import VISUAL_REPORT_FILENAME, visual_report_html
 
-from app.core.code_workflow import (MAX_DESCRIPTION, MAX_UPLOAD, create_revision,
+from app.core.code_workflow import (MAX_DESCRIPTION, MAX_FILE, MAX_UPLOAD, create_revision,
                                     parse_description, parse_vulnerability_json, protection_history, read_scan,
                                     revision_archive, revisions, save_scan, vulnerability_json_scan)
 
@@ -34,43 +34,61 @@ async def scan_code(request: Request) -> dict:
         description_file = documents[0] if documents else None
         name = str(form.get("project_name", "")).strip()
         target_text = str(form.get("target_base_url", "")).strip()
-        sources, records = [], []
+        sources: list[tuple[str, Path]] = []
+        records = []
         total = 0
         try:
-            for file in files:
-                content = await file.read(MAX_UPLOAD - total + 1)
-                total += len(content)
-                if total > MAX_UPLOAD:
-                    raise ValueError("本批上传文件总大小超过允许上限")
-                filename = file.filename or "source.zip"
-                if filename.lower().endswith(".json"):
-                    records.append((filename, parse_vulnerability_json(content, filename)))
+            with TemporaryDirectory(prefix="policy-guard-upload-") as upload_tmp:
+                upload_dir = Path(upload_tmp)
+                for index, file in enumerate(files):
+                    filename = file.filename or "source.zip"
+                    if filename.lower().endswith(".json"):
+                        content = await file.read(min(MAX_FILE, MAX_UPLOAD - total) + 1)
+                        total += len(content)
+                        if total > MAX_UPLOAD:
+                            raise ValueError("本批上传文件总大小超过允许上限")
+                        records.append((filename, parse_vulnerability_json(content, filename)))
+                        continue
+                    destination = upload_dir / f"upload-{index}.bin"
+                    with destination.open("wb") as stream:
+                        while True:
+                            chunk = await file.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            total += len(chunk)
+                            if total > MAX_UPLOAD:
+                                raise ValueError("本批上传文件总大小超过允许上限")
+                            stream.write(chunk)
+                    sources.append((filename, destination))
+                description = None
+                if sources:
+                    if not isinstance(description_file, FormUpload) or not description_file.filename:
+                        raise ValueError("上传源码或 ZIP 时必须提供代码说明文件，包含路径、漏洞类型和行号")
+                    description = parse_description(await description_file.read(MAX_DESCRIPTION + 1), description_file.filename)
+                    from app.scanning import ScannerError, scan_directory
+                    with TemporaryDirectory(prefix="policy-guard-source-") as temporary:
+                        folder = Path(temporary)
+
+                        def _unpack_and_validate() -> int:
+                            unpacked = unpack_batch(sources, folder)
+                            description["locations"] = validate_description(description, folder)
+                            return unpacked
+
+                        count = await run_in_threadpool(_unpack_and_validate)
+                        try:
+                            result = await run_in_threadpool(scan_directory, folder, description)
+                        except ScannerError as exc:
+                            raise HTTPException(503, {"code": exc.code, "message": str(exc)}) from exc
+                        from app.core.source_context import attach_contexts
+                        await run_in_threadpool(attach_contexts, folder, result.get("findings", []))
+                    result["uploaded_source_files"] = count
+                    target, target_status = resolve_target(target_text)
                 else:
-                    sources.append((filename, content))
-            description = None
-            if sources:
-                if not isinstance(description_file, FormUpload) or not description_file.filename:
-                    raise ValueError("上传源码或 ZIP 时必须提供代码说明文件，包含路径、漏洞类型和行号")
-                description = parse_description(await description_file.read(MAX_DESCRIPTION + 1), description_file.filename)
-                from app.scanning import ScannerError, scan_directory
-                with TemporaryDirectory(prefix="policy-guard-source-") as temporary:
-                    folder = Path(temporary)
-                    count = unpack_batch(sources, folder)
-                    description["locations"] = validate_description(description, folder)
-                    try:
-                        result = await run_in_threadpool(scan_directory, folder, description)
-                    except ScannerError as exc:
-                        raise HTTPException(503, {"code": exc.code, "message": str(exc)}) from exc
-                    from app.core.source_context import attach_contexts
-                    await run_in_threadpool(attach_contexts, folder, result.get("findings", []))
-                result["uploaded_source_files"] = count
-                target, target_status = resolve_target(target_text)
-            else:
-                if description_file is not None:
-                    raise ValueError("漏洞 JSON 输入使用其自身描述，无需代码说明文件")
-                result = {"engine": "confirmed-vulnerability-json", "findings": [], "warnings": []}
-                target = ""
-                target_status = "placeholder"
+                    if description_file is not None:
+                        raise ValueError("漏洞 JSON 输入使用其自身描述，无需代码说明文件")
+                    result = {"engine": "confirmed-vulnerability-json", "findings": [], "warnings": []}
+                    target = ""
+                    target_status = "placeholder"
             for filename, vuln in records:
                 member = vulnerability_json_scan(vuln, filename)
                 if target_text:

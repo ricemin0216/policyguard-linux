@@ -108,7 +108,7 @@ def _enrich_policies(overrides: dict[str, JsonDict], ttl: int) -> Callable[[Json
     return finalize
 
 
-def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] | None = None,
+def scan_code(*, files: list[tuple[str, bytes | Path]], description: tuple[str, bytes] | None = None,
               project_name: str = "", target_base_url: str = "", auto_generate: bool = True,
               budget: JsonDict | None = None) -> JsonDict:
     """Port of ``POST /api/v1/code/scan`` (source/ZIP files + vuln JSON, optional description)."""
@@ -116,17 +116,18 @@ def scan_code(*, files: list[tuple[str, bytes]], description: tuple[str, bytes] 
 
     if not files:
         raise WorkflowError(422, "请选择源码、ZIP 或漏洞 JSON 文件")
-    sources: list[tuple[str, bytes]] = []
+    sources: list[tuple[str, bytes | Path]] = []
     records = []
     total = 0
     try:
         for filename, content in files:
-            total += len(content)
+            total += content.stat().st_size if isinstance(content, Path) else len(content)
             if total > MAX_UPLOAD:
                 raise WorkflowError(422, "本批上传文件总大小超过允许上限")
             name = filename or "source.zip"
             if name.lower().endswith(".json"):
-                records.append((name, parse_vulnerability_json(content, name)))
+                payload = content.read_bytes() if isinstance(content, Path) else content
+                records.append((name, parse_vulnerability_json(payload, name)))
             else:
                 sources.append((name, content))
         description_parsed = None

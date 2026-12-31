@@ -101,7 +101,7 @@ def validate_description(description: JsonDict, folder: Path) -> list[JsonDict]:
     return locations
 
 
-def unpack_batch(uploads: list[tuple[str, bytes]], folder: Path) -> int:
+def unpack_batch(uploads: list[tuple[str, bytes | Path]], folder: Path) -> int:
     from policyguard_engine.core.code_workflow import MAX_UNPACKED, unpack_sources
 
     count = 0
