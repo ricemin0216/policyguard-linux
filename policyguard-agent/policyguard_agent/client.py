@@ -140,6 +140,16 @@ class PolicyGuardClient:
             raise PolicyGuardError(response.status_code, "状态响应缺少 status 字段", body)
         return body
 
+    def task_progress(self, task_id: str) -> JsonDict:
+        """Read the optional stage-progress endpoint; older servers without it raise PolicyGuardError."""
+        response = self._get(f"/task/{task_id}/progress")
+        if response.status_code != 200:
+            self._raise(response)
+        body = self._safe_json(response)
+        if not isinstance(body, dict) or "progress" not in body:
+            raise PolicyGuardError(response.status_code, "进度响应缺少 progress 字段", body)
+        return body
+
     def download_package(self, task_id: str, dest_path: str | Path) -> Path:
         dest = Path(dest_path)
         dest.parent.mkdir(parents=True, exist_ok=True)

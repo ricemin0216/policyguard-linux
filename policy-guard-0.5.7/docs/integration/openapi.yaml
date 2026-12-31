@@ -127,6 +127,32 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
+  /task/{taskId}/progress:
+    get:
+      tags:
+      - Task
+      summary: 查看任务执行进度（追加扩展，不改变原五个路径契约）
+      description: '无查询参数。任务执行期间返回具体进度：排队位次（PENDING）或阶段
+        prepare/analyze/package/done/failed/canceled、步骤（step/totalSteps/percent）、
+        说明 detail、起止时间与已耗时（elapsedSeconds）。
+
+        仅追加只读路径；原 status/message/data 三字段契约保持不变。未知任务返回 404。
+
+        '
+      operationId: getTaskProgress
+      parameters:
+      - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: 任务进度
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskProgressResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /task/{taskId}/package:
     get:
       tags:
@@ -304,6 +330,82 @@ components:
             - FAILED
           data:
             maxProperties: 0
+    TaskProgress:
+      type: object
+      description: 任务进度对象（/task/{taskId}/progress 只读扩展）
+      required:
+      - stage
+      - stageLabel
+      - step
+      - totalSteps
+      - percent
+      - detail
+      - updatedAt
+      properties:
+        stage:
+          type: string
+          enum:
+          - queued
+          - prepare
+          - analyze
+          - package
+          - done
+          - failed
+          - canceled
+          description: queued=排队，prepare=准备缺陷上下文，analyze=策略分析，package=导出打包，done=完成，failed=失败，canceled=已取消
+        stageLabel:
+          type: string
+          example: 策略分析
+        step:
+          type: integer
+          minimum: 0
+          example: 2
+        totalSteps:
+          type: integer
+          minimum: 1
+          example: 4
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          example: 50
+        detail:
+          type: string
+          example: 生成防护策略（规则映射或智能体核心算法，可能含 LLM 多轮）
+        startedAt:
+          type: string
+          nullable: true
+          description: 任务开始执行时间（RFC 3339 UTC）；排队阶段为 null
+        updatedAt:
+          type: string
+        finishedAt:
+          type: string
+          nullable: true
+          description: 终态完成时间；进行中省略
+        queuePosition:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: 仅 PENDING 时给出：当前排队位次（1 起）
+        elapsedSeconds:
+          type: number
+          nullable: true
+          description: 已耗时（秒）；开始前为 null
+      additionalProperties: false
+    TaskProgressResponse:
+      type: object
+      required:
+      - taskId
+      - status
+      - progress
+      properties:
+        taskId:
+          type: string
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        progress:
+          $ref: '#/components/schemas/TaskProgress'
+      additionalProperties: false
     CancelResponse:
       type: object
       required:

@@ -95,6 +95,26 @@ class TaskStatusResponse(ExactResponse):
         return self
 
 
+class TaskProgress(ExactResponse):
+    stage: str
+    stageLabel: str
+    step: Annotated[StrictInt, Field(ge=0)]
+    totalSteps: Annotated[StrictInt, Field(ge=1)]
+    percent: Annotated[StrictInt, Field(ge=0, le=100)]
+    detail: str
+    startedAt: StrictStr | None = None
+    updatedAt: StrictStr
+    finishedAt: StrictStr | None = None
+    queuePosition: Annotated[StrictInt, Field(ge=1)] | None = None
+    elapsedSeconds: float | None = None
+
+
+class TaskProgressResponse(ExactResponse):
+    taskId: str
+    status: TaskStatus
+    progress: TaskProgress
+
+
 class CancelResponse(ExactResponse):
     taskId: str
     status: Literal["CANCELED"] = "CANCELED"

@@ -68,6 +68,25 @@ def test_client_timeout_cancels_task(stub, assets, tmp_path):
     assert summary.outcomes[0].status == "TIMEOUT"
 
 
+def test_orchestrator_logs_stage_progress_from_status_polling(config, assets, tmp_path):
+    import io
+
+    zip_path, _ = assets
+    defect = Defect.from_mapping(
+        {"defectId": "D-PROG", "filePath": "app.py", "lineNum": 13, "ruleName": "xss", "cweId": "CWE-79"}
+    )
+    stream = io.StringIO()
+    orchestrator = Orchestrator(config, stream=stream)
+    try:
+        summary = orchestrator.run("P-progress", zip_path, [defect], run_dir=tmp_path / "run")
+    finally:
+        orchestrator.close()
+    assert summary.outcomes[0].status in {"SUCCESS", "AWAITING_APPROVAL"}
+    output = stream.getvalue()
+    assert "D-PROG" in output
+    assert ("· 排队中 0%" in output) or ("· 准备缺陷上下文 25%" in output)
+
+
 def test_approval_report_mode_keeps_success(stub, assets, tmp_path):
     zip_path, _ = assets
     config = AgentConfig(

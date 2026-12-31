@@ -1,6 +1,7 @@
 """Transactional project snapshots and a durable, single-host work queue."""
 
 from contextlib import contextmanager
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -13,6 +14,51 @@ from app.models.integration import IntegrationError
 def integration_root() -> Path:
     from app.core.code_workflow import data_dir
     return data_dir() / "integration"
+
+
+PROGRESS_TOTAL_STEPS = 4
+PROGRESS_STEPS = {"prepare": 1, "analyze": 2, "package": 3, "done": 4}
+PROGRESS_LABELS = {
+    "queued": "排队中",
+    "prepare": "准备缺陷上下文",
+    "analyze": "策略分析",
+    "package": "导出与打包",
+    "done": "完成",
+    "failed": "失败",
+    "canceled": "已取消",
+}
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def build_progress(stage: str, detail: str, previous: dict | None = None) -> dict:
+    """Build the persisted progress object for one task stage transition."""
+    before: dict = previous or {}
+    now = _utc_now()
+    started = before.get("startedAt")
+    if not started and stage in PROGRESS_STEPS:
+        started = now
+    if stage == "queued":
+        step = 0
+    elif stage in PROGRESS_STEPS:
+        step = PROGRESS_STEPS[stage]
+    else:
+        step = int(before.get("step", 0))
+    payload: dict = {
+        "stage": stage,
+        "stageLabel": PROGRESS_LABELS[stage],
+        "step": step,
+        "totalSteps": PROGRESS_TOTAL_STEPS,
+        "percent": int(round(step * 100 / PROGRESS_TOTAL_STEPS)),
+        "detail": detail,
+        "startedAt": started,
+        "updatedAt": now,
+    }
+    if stage in {"done", "failed", "canceled"}:
+        payload["finishedAt"] = now
+    return payload
 
 
 class Store:
@@ -32,6 +78,9 @@ class Store:
                     run_token TEXT, created_order INTEGER);
                 CREATE INDEX IF NOT EXISTS task_status ON tasks(status, created_order);
             """)
+            columns = {row[1] for row in db.execute("PRAGMA table_info(tasks)")}
+            if "progress" not in columns:
+                db.execute("ALTER TABLE tasks ADD COLUMN progress TEXT NOT NULL DEFAULT '{}'")
 
     @contextmanager
     def connection(self, write=False):
@@ -77,6 +126,7 @@ class Store:
         value = dict(row)
         value["defect"] = json.loads(value["defect"])
         value["result"] = json.loads(value["result"])
+        value["progress"] = json.loads(value["progress"] or "{}")
         return value
 
     def snapshot(self, revision):
@@ -92,13 +142,46 @@ class Store:
         return {"status": status, "message": task["message"] if status == "FAILED" else "",
                 "data": task["result"] if status == "SUCCESS" else {}}
 
+    def task_progress(self, task_id) -> dict:
+        task = self.task(task_id)
+        status = task["status"]
+        progress: dict = dict(task["progress"] or {})
+        queue_position: int | None = None
+        if status == "PENDING":
+            with self.connection() as db:
+                queue_position = db.execute(
+                    "SELECT COUNT(*) FROM tasks WHERE status='PENDING' AND created_order <= ?",
+                    (task["created_order"],)).fetchone()[0]
+            progress = build_progress("queued", f"排队等待工作进程（当前第 {queue_position} 位）")
+        elif not progress:
+            fallback = {"RUNNING": "prepare", "SUCCESS": "done", "FAILED": "failed", "CANCELED": "canceled"}
+            progress = build_progress(fallback.get(status, "queued"), "")
+        progress["queuePosition"] = queue_position
+        elapsed: float | None = None
+        started = progress.get("startedAt")
+        if started:
+            try:
+                begin = datetime.fromisoformat(str(started))
+                end = (datetime.fromisoformat(str(progress["finishedAt"]))
+                       if progress.get("finishedAt") else datetime.now(timezone.utc))
+                elapsed = round(max(0.0, (end - begin).total_seconds()), 1)
+            except ValueError:
+                elapsed = None
+        progress["elapsedSeconds"] = elapsed
+        return {"taskId": task_id, "status": status, "progress": progress}
+
     def cancel(self, task_id):
         self.task(task_id)
         with self.connection(write=True) as db:
-            status = db.execute("SELECT status FROM tasks WHERE task_id=?", (task_id,)).fetchone()[0]
+            row = db.execute("SELECT status,progress FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+            status = row[0]
             if status in {"SUCCESS", "FAILED"}:
                 raise IntegrationError(409, "task already finished", status)
-            db.execute("UPDATE tasks SET status='CANCELED',message='',result='{}' WHERE task_id=?", (task_id,))
+            previous = json.loads(row[1] or "{}")
+            detail = "任务已取消（执行中被终止）" if status == "RUNNING" else "任务在排队阶段被取消"
+            progress = json.dumps(build_progress("canceled", detail, previous), ensure_ascii=False)
+            db.execute("UPDATE tasks SET status='CANCELED',message='',result='{}',progress=? WHERE task_id=?",
+                       (progress, task_id))
 
     def claim(self):
         with self.connection(write=True) as db:
@@ -106,13 +189,32 @@ class Store:
             if row is None:
                 return None
             token = uuid.uuid4().hex
-            db.execute("UPDATE tasks SET status='RUNNING',run_token=? WHERE task_id=?", (token, row[0]))
+            progress = json.dumps(build_progress("prepare", "校验缺陷输入并读取源码快照定位"), ensure_ascii=False)
+            db.execute("UPDATE tasks SET status='RUNNING',run_token=?,progress=? WHERE task_id=?",
+                       (token, progress, row[0]))
             return row[0], token
+
+    def report_progress(self, task_id, token, stage, detail) -> bool:
+        with self.connection(write=True) as db:
+            row = db.execute("SELECT progress FROM tasks WHERE task_id=? AND status='RUNNING' AND run_token=?",
+                             (task_id, token)).fetchone()
+            if row is None:
+                return False
+            previous = json.loads(row[0] or "{}")
+            progress = json.dumps(build_progress(stage, detail, previous), ensure_ascii=False)
+            db.execute("UPDATE tasks SET progress=? WHERE task_id=? AND status='RUNNING' AND run_token=?",
+                       (progress, task_id, token))
+            return True
 
     def fail(self, task_id, message, token=None):
         with self.connection(write=True) as db:
-            sql = "UPDATE tasks SET status='FAILED',message=?,result='{}' WHERE task_id=? AND status='RUNNING'"
-            args = [message, task_id]
+            row = db.execute("SELECT progress FROM tasks WHERE task_id=? AND status='RUNNING'", (task_id,)).fetchone()
+            if row is None:
+                return
+            previous = json.loads(row[0] or "{}")
+            progress = json.dumps(build_progress("failed", message[:200], previous), ensure_ascii=False)
+            sql = "UPDATE tasks SET status='FAILED',message=?,result='{}',progress=? WHERE task_id=? AND status='RUNNING'"
+            args = [message, progress, task_id]
             if token is not None:
                 sql += " AND run_token=?"
                 args.append(token)
@@ -120,18 +222,25 @@ class Store:
 
     def recover(self):
         with self.connection(write=True) as db:
-            db.execute("UPDATE tasks SET status='FAILED',message='EXECUTION_INTERRUPTED: 服务重启，任务执行中断',result='{}' WHERE status='RUNNING'")
+            rows = db.execute("SELECT task_id,progress FROM tasks WHERE status='RUNNING'").fetchall()
+            for task_id, raw in rows:
+                previous = json.loads(raw or "{}")
+                progress = json.dumps(build_progress("failed", "服务重启，任务执行中断", previous), ensure_ascii=False)
+                db.execute("UPDATE tasks SET status='FAILED',message='EXECUTION_INTERRUPTED: 服务重启，任务执行中断',"
+                           "result='{}',progress=? WHERE task_id=? AND status='RUNNING'", (progress, task_id))
 
     def publish(self, task_id, token, staging: Path, result):
         # The status transaction arbitrates completion versus cancellation.
         with self.connection(write=True) as db:
-            row = db.execute("SELECT status,run_token FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+            row = db.execute("SELECT status,run_token,progress FROM tasks WHERE task_id=?", (task_id,)).fetchone()
             if row is None or row[0] != "RUNNING" or row[1] != token:
                 return False
             final = self.root / "tasks" / task_id / "published"
             staging.replace(final)
-            db.execute("UPDATE tasks SET status='SUCCESS',message='',result=? WHERE task_id=?",
-                       (json.dumps(result, ensure_ascii=False), task_id))
+            previous = json.loads(row[2] or "{}")
+            progress = json.dumps(build_progress("done", "防护策略已生成并发布交付包", previous), ensure_ascii=False)
+            db.execute("UPDATE tasks SET status='SUCCESS',message='',result=?,progress=? WHERE task_id=?",
+                       (json.dumps(result, ensure_ascii=False), progress, task_id))
         return True
 
     def package(self, task_id):

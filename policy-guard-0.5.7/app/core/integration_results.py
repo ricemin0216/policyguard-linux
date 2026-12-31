@@ -34,11 +34,13 @@ def execute_task(store, task_id, token, prepare=None):
     parent.mkdir(parents=True, exist_ok=True)
     try:
         scan, finding = adapt_defect(store, task)
+        store.report_progress(task_id, token, 'analyze', '生成防护策略（规则映射或智能体核心算法，可能含 LLM 多轮）')
         item = generate_finding(scan, finding, {}, 72)
         if prepare is not None:
             item = prepare(scan, finding, item)
         if item['generation_status'] == 'failed':
             raise TaskFailure(item['error']['code'] + ': ' + item['error']['message'])
+        store.report_progress(task_id, token, 'package', '导出交付包（归档校验、报告与结果清单）')
         private = {**scan, 'revision': task_id, 'created_at': datetime.now(timezone.utc).isoformat(),
                    'findings_count': 1, 'policies': [item], 'warnings': [
                        '输入为上游静态缺陷，未做动态漏洞复现或目标产品加载验证。'],

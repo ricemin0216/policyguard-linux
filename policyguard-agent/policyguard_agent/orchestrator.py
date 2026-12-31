@@ -85,6 +85,7 @@ class Orchestrator:
         self.progress = Progress(stream=stream)
         self._running: dict[str, Defect] = {}
         self._running_lock = threading.Lock()
+        self._progress_seen: dict[str, tuple[str, object]] = {}
         self._cancel = threading.Event()
 
     def close(self) -> None:
@@ -277,6 +278,8 @@ class Orchestrator:
                             error_kind="status", error_message=exc.message,
                         )
                     state = status.get("status")
+                    if state in {"PENDING", "RUNNING"}:
+                        self._report_progress(defect, task_id, state)
                     if state == "SUCCESS":
                         return self._collect(key, defect, project_id, status, root, task_id, attempts, ledger)
                     if state == "FAILED":
@@ -318,8 +321,27 @@ class Orchestrator:
                     time.sleep(delay)
                     delay = min(self.config.poll_max, delay * 2)
             finally:
+                self._progress_seen.pop(task_id, None)
                 with self._running_lock:
                     self._running.pop(task_id, None)
+
+    def _report_progress(self, defect: Defect, task_id: str, state: str) -> None:
+        """Best-effort stage progress from the tool; log only when stage/percent changes."""
+        try:
+            payload = self.client.task_progress(task_id)
+        except PolicyGuardError:
+            return
+        progress = payload.get("progress") if isinstance(payload, dict) else None
+        if not isinstance(progress, dict):
+            return
+        key = (str(progress.get("stage") or ""), progress.get("percent"))
+        with self._running_lock:
+            if self._progress_seen.get(task_id) == key:
+                return
+            self._progress_seen[task_id] = key
+        label = str(progress.get("stageLabel") or progress.get("stage") or "")
+        detail = str(progress.get("detail") or "")
+        self.progress.log(f"  {defect.defect_id} {state} · {label} {progress.get('percent')}% {detail}".rstrip())
 
     # --------------------------------------------------------------- collect
     def _collect(self, key: str, defect: Defect, project_id: str, status: JsonDict, root: Path,

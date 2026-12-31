@@ -109,6 +109,13 @@ class LocalEngineClient:
         except IntegrationError as exc:
             raise _translate(exc) from exc
 
+    def task_progress(self, task_id: str) -> JsonDict:
+        try:
+            result: JsonDict = self.store.task_progress(task_id)
+            return result
+        except IntegrationError as exc:
+            raise _translate(exc) from exc
+
     def download_package(self, task_id: str, dest_path: str | Path) -> Path:
         try:
             source = self.store.package(task_id)

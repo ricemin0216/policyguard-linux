@@ -132,6 +132,27 @@ class StubState:
                 return {"status": "RUNNING", "message": "", "data": {}}
             return {"status": "PENDING", "message": "", "data": {}}
 
+    def progress(self, task_id: str) -> JsonDict | None:
+        status = self.status(task_id)
+        if status is None:
+            return None
+        state = str(status["status"])
+        stage = {"PENDING": "queued", "RUNNING": "prepare", "SUCCESS": "done",
+                 "FAILED": "failed", "CANCELED": "canceled"}.get(state, "queued")
+        labels = {"queued": "排队中", "prepare": "准备缺陷上下文", "done": "完成",
+                  "failed": "失败", "canceled": "已取消"}
+        steps = {"queued": 0, "prepare": 1, "done": 4, "failed": 1, "canceled": 0}
+        step = steps[stage]
+        return {"taskId": task_id, "status": state,
+                "progress": {"stage": stage, "stageLabel": labels[stage], "step": step,
+                             "totalSteps": 4, "percent": step * 25, "detail": "stub progress",
+                             "startedAt": None if stage == "queued" else "2026-01-01T00:00:00+00:00",
+                             "updatedAt": "2026-01-01T00:00:00+00:00",
+                             "finishedAt": None if stage not in {"done", "failed", "canceled"}
+                             else "2026-01-01T00:00:01+00:00",
+                             "queuePosition": 1 if stage == "queued" else None,
+                             "elapsedSeconds": None}}
+
     def package(self, task_id: str) -> bytes | None:
         with self.lock:
             task = self.tasks.get(task_id)
@@ -283,6 +304,13 @@ class _Handler(BaseHTTPRequestHandler):
                     self._json(404, {"message": "task not found"})
                 else:
                     self._json(200, status)
+                return
+            if action == "progress":
+                progress = self.state.progress(task_id)
+                if progress is None:
+                    self._json(404, {"message": "task not found"})
+                else:
+                    self._json(200, progress)
                 return
             if action == "package":
                 data = self.state.package(task_id)

@@ -44,6 +44,35 @@ def test_single_defect_template_is_success_and_does_not_echo_inputs(tmp_path):
         assert archive.read('waf/modsecurity.conf') == b''
 
 
+
+
+def test_task_progress_reports_queued_to_done(tmp_path):
+    store = Store(tmp_path)
+    add_project(store, 'P', {'src/app.py': SOURCE})
+    task = store.create_task('P', {'defectId': 'D-progress', 'filePath': 'src/app.py', 'lineNum': 5,
+                                   'ruleName': '命令执行'})
+    pending = store.task_progress(task)
+    assert pending['status'] == 'PENDING'
+    assert pending['progress']['stage'] == 'queued'
+    assert pending['progress']['queuePosition'] == 1
+    assert pending['progress']['percent'] == 0
+    assert store.report_progress(task, 'wrong-token', 'analyze', 'x') is False
+    claimed, token = store.claim()
+    assert claimed == task
+    running = store.task_progress(task)
+    assert running['status'] == 'RUNNING'
+    assert (running['progress']['stage'], running['progress']['step'], running['progress']['percent']) == (
+        'prepare', 1, 25)
+    assert running['progress']['startedAt']
+    assert store.report_progress(task, token, 'analyze', '生成防护策略') is True
+    execute_task(store, task, token)
+    done = store.task_progress(task)
+    assert done['status'] == 'SUCCESS'
+    assert (done['progress']['stage'], done['progress']['percent']) == ('done', 100)
+    assert done['progress']['finishedAt'] and done['progress']['detail']
+    assert store.status(task)['data']['generationStatus'] == 'TEMPLATE'
+
+
 def test_project_binding_generates_configuration(tmp_path):
     store = Store(tmp_path)
     add_project(store, 'P', {'src/app.py': SOURCE})

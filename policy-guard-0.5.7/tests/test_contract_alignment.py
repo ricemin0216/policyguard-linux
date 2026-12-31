@@ -69,4 +69,5 @@ def test_delivered_conflict_schema_is_unambiguous_and_preserves_original_referen
     conflict = spec['components']['responses']['Conflict']['content']['application/json']['schema']
     assert conflict == {'$ref':'#/components/schemas/TaskStateError'}
     assert len(original['components']['responses']['Conflict']['content']['application/json']['schema']['oneOf']) == 2
-    assert set(spec['paths']) == set(original['paths'])
+    assert set(original['paths']) <= set(spec['paths'])
+    assert set(spec['paths']) - set(original['paths']) == {'/task/{taskId}/progress'}
