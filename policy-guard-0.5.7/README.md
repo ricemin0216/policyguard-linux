@@ -31,6 +31,10 @@
 
 可用环境变量 `POLICY_GUARD_MAX_UPLOAD_BYTES`、`POLICY_GUARD_MAX_UNPACKED_BYTES` 调整批次字节上限。每次扫描默认超时 60 秒。源码仅解析，不执行或安装依赖。
 
+**分析范围限定（v0.51.0）**：上传源码时只分析代码说明列表中列出的漏洞——扫描结果中与说明位置匹配（`description_hint=true`）或已确认的漏洞 JSON 记录才会保留并参与自动生成/修订，其它扫描发现一律忽略（不分析、不生成策略、不上报）；扫描记录带 `analysis_scope`（`mode: description-list`、`listed`、`kept`、`excluded`）并在 `warnings` 中提示；不带说明的漏洞 JSON 输入为 `mode: input-list`。委托智能体的分析请求与提示词同样限定只分析当前条目、禁止分析或扩展其它漏洞。
+
+**并发配置 runtime.json（v0.51.0）**：`POLICY_GUARD_CONFIG_FILE` 或 `<data_dir>/settings/runtime.json`（设为空字符串禁用）可配置集成任务并发：`task_workers`（1-32，默认 1；等价于并优先于 `POLICY_GUARD_TASK_WORKERS`）与 `task_timeout_seconds`（1-3600，默认 60；等价于并优先于 `POLICY_GUARD_TASK_TIMEOUT_SECONDS`）；值越界/类型错误启动即报错。示例：`{"task_workers": 16, "task_timeout_seconds": 300}`（同一文件可同时放 Agent 的 `agent_workers`）。
+
 ### 核心算法委托给智能体（可选，保留系统后端与前端）
 
 系统后端接口与前端页面保持不变，可通过管理后台或环境变量把**策略生成核心**（`/api/v1/code/*` 修订生成与 `/api/v1/policies/generate`）委托给 Agent 的本地/内网 API `POST /api/v1/analyze/policy`：
