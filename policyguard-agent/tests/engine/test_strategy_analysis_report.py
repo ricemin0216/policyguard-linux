@@ -1,6 +1,7 @@
 """strategy_analysis is written into protection reports and history records (vendored engine)."""
 
 import json
+import re
 import zipfile
 from datetime import datetime, timezone
 
@@ -288,6 +289,41 @@ def test_visual_report_single_item_failed_and_builtin_variants():
     assert "通用 draft（无专门映射）" in generic_html
     assert "该漏洞类型无专门策略映射：基线为通用 draft 隔离策略" in generic_html
 
+
+
+def test_visual_report_reference_chrome_and_evidence_manifest():
+    html = visual_report_html(_result(_visual_item()))
+    assert 'http-equiv="Content-Security-Policy"' in html and "default-src 'none'" in html
+    assert '<script type="application/json" id="report-data">' in html
+    match = re.search(r'<script type="application/json" id="report-data">(.*?)</script>', html, re.S)
+    assert match is not None
+    data = json.loads(match.group(1))
+    assert data["schema"] == "policyguard-report-v1" and data["findingsCount"] == 1
+    assert data["verdict"]["label"] == "已生成配置"
+    by_id = {entry["id"]: entry for entry in data["evidence"]}
+    assert set(by_id) >= {"ev-1-source", "ev-1-waf", "ev-1-apisix", "ev-1-rasp", "ev-1-policy"}
+    assert by_id["ev-1-waf"]["state"] == "packaged" and len(by_id["ev-1-waf"]["sha256"]) == 64
+    assert by_id["ev-1-source"]["state"] == "frozen"
+    assert 'class="report-nav no-print"' in html and 'aria-label="报告目录"' in html
+    assert 'href="#overview"' in html and 'href="#finding-1"' in html and 'href="#evidence-manifest"' in html
+    assert '<article class="slide" id="finding-1">' in html
+    assert '<span class="chapter-no">01</span>' in html and '<span class="chapter-no">02</span>' in html
+    assert '<span class="chapter-no">03</span>' in html
+    assert 'href="#ev-1-waf"' in html and 'id="ev-1-waf"' in html
+    assert 'id="ev-1-source"' in html and 'id="ev-1-policy"' in html
+    assert 'data-lang="modsecurity"' in html and 'data-lang="json"' in html and 'data-lang="js"' in html
+    assert 'class="copy-btn no-print"' in html and 'class="expand-btn no-print"' in html
+    assert 'id="config-dialog"' in html and "showModal" in html
+    assert "判定 · 已生成配置" in html and "结构完整性与冲突校验" in html
+    assert "证据与清单" in html and "完整 SHA-256" in html
+
+    truncated = _visual_item()
+    truncated["finding"]["source_context"]["code"] += "\n  …: 省略"
+    page = re.search(r'<script type="application/json" id="report-data">(.*?)</script>',
+                     visual_report_html(_result(truncated)), re.S)
+    assert page is not None
+    states = {entry["id"]: entry["state"] for entry in json.loads(page.group(1))["evidence"]}
+    assert states["ev-1-source"] == "truncated"
 
 def test_archive_includes_visual_report_html(tmp_path):
     path = tmp_path / "result.zip"

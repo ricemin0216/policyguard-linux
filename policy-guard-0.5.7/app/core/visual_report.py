@@ -9,6 +9,7 @@ so the browser's print dialog exports a PDF copy without extra libraries.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
@@ -84,7 +85,52 @@ _CSS = """
 html,body{margin:0;padding:0}
 body{background:#e9eef6;color:var(--ink);font:12px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .report{max-width:1180px;margin:0 auto;padding:24px 20px 32px}
-.print-button{position:fixed;top:14px;right:16px;z-index:10;padding:7px 14px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 4px 14px rgba(40,86,217,.3)}
+.print-button{flex:0 0 auto;padding:6px 12px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;font-size:11.5px;cursor:pointer;box-shadow:0 3px 10px rgba(40,86,217,.25)}
+.report-nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px 18px;background:rgba(255,255,255,.94);border-bottom:1px solid #d7e2f0;backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(41,70,101,.06)}
+.report-nav .nav-brand{font-weight:800;font-size:12.5px;color:#1f3656;white-space:nowrap}
+.report-nav .nav-links{display:flex;gap:4px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
+.report-nav .nav-links a{padding:4px 9px;border-radius:999px;color:#48607f;text-decoration:none;font-size:11px;white-space:nowrap}
+.report-nav .nav-links a:hover{background:#eef4ff;color:#2856b5}
+.report-nav .nav-links a.active{background:#e3ecfb;color:#1f4fae;font-weight:700}
+.report-overview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(41,70,101,.06)}
+.verdict-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.verdict-badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.2px}
+.verdict-badge.ok{background:#e6f5ec;color:#1f6b49}
+.verdict-badge.warn{background:#fff3df;color:#93600d}
+.verdict-badge.error{background:#ffecee;color:#a92935}
+.verdict-summary{margin:0;color:#2b415f;font-size:11.5px;line-height:1.7;overflow-wrap:anywhere}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:9px}
+.chapter-no{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:6px;background:#1f3656;color:#fff;font-size:10px;font-weight:800;letter-spacing:.4px}
+.section-title{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13.5px;color:#1f3656}
+.cite{display:inline-flex;margin-left:6px;padding:0 6px;border:1px solid #cfe0f5;border-radius:999px;background:#f3f8ff;color:#2558b0;font-size:9.5px;font-weight:700;text-decoration:none;vertical-align:1px;cursor:pointer}
+.cite:hover{background:#e3eefc}
+.copy-wrap{position:relative}
+.copy-wrap .actions{position:absolute;top:5px;right:5px;z-index:2;display:flex;gap:3px}
+.copy-btn,.expand-btn{padding:2px 7px;border:1px solid #d5e0ee;border-radius:6px;background:rgba(255,255,255,.92);color:#3f5a7c;font-size:9.5px;font-weight:700;cursor:pointer}
+.copy-wrap pre.config-excerpt{padding-right:86px}
+.copy-btn:hover,.expand-btn:hover{background:#eef4ff;color:#2558b0}
+.copy-btn.done{background:#e6f5ec;color:#1f6b49;border-color:#bfe3cf}
+.hash-chip{display:inline-block;margin-left:5px;padding:0 5px;border-radius:4px;background:#eef2f7;color:#5d6c81;font:9px ui-monospace,SFMono-Regular,Consolas,monospace}
+pre[data-lang] .tok-k{color:#b52b46;font-weight:700}
+pre[data-lang] .tok-s{color:#0a6e4a}
+pre[data-lang] .tok-c{color:#7d8a9d;font-style:italic}
+pre[data-lang] .tok-n{color:#2856d9}
+pre[data-lang] .tok-v{color:#7a3db8}
+.manifest-table{width:100%;border-collapse:collapse;font-size:10px}
+.manifest-table th{padding:5px 6px;text-align:left;background:#f1f5fb;color:var(--muted);font-size:9.5px}
+.manifest-table td{padding:5px 6px;border-top:1px solid #e6ecf4;vertical-align:top;overflow-wrap:anywhere}
+.manifest-table code{font:9.5px ui-monospace,SFMono-Regular,Consolas,monospace;color:#2c4666}
+.state-chip{display:inline-flex;padding:1px 6px;border-radius:5px;font-size:9.5px;font-weight:700}
+.state-chip.frozen{background:#e6f5ec;color:#1f6b49}
+.state-chip.packaged{background:#e7f1ff;color:#2358b0}
+.state-chip.truncated{background:#fff3df;color:#83530d}
+.report-manifest{margin-bottom:12px}
+dialog#config-dialog{max-width:min(920px,92vw);width:100%;border:1px solid #cfdaea;border-radius:12px;padding:0;box-shadow:0 20px 60px rgba(20,40,80,.28)}
+dialog#config-dialog::backdrop{background:rgba(22,35,56,.45)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid #e1e9f3;background:#f7f9fd}
+.dialog-head strong{font-size:12px}
+.dialog-close{padding:3px 9px;border:1px solid #d5e0ee;border-radius:6px;background:#fff;color:#3f5a7c;font-size:10px;font-weight:700;cursor:pointer}
+.dialog-body{margin:0;padding:12px;max-height:70vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#2c4666;background:#f6f9fc}
 .report-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
 .eyebrow{margin:0 0 3px;color:var(--blue);font-size:10px;font-weight:700;letter-spacing:1px}
 .report-header h1{margin:0;font-size:22px;line-height:1.3;letter-spacing:-.3px}
@@ -297,20 +343,22 @@ def _sink_lines(finding: dict[str, Any]) -> set[int]:
     return lines
 
 
-def _source_card(item: dict[str, Any], finding: dict[str, Any]) -> str:
+def _source_card(item: dict[str, Any], finding: dict[str, Any], index: int = 1) -> str:
     vuln_label = _vuln_label(_vuln_type(item, finding))
     severity_key = str(_severity_raw(finding) or "").strip().lower()
     severity = SEVERITY_NAMES.get(severity_key, "未评级")
     file_name = str(finding.get("file") or "未知文件")
     line_no = finding.get("line")
     ctx = _as_dict(finding.get("source_context"))
+    code = ctx.get("code")
+    has_code = isinstance(code, str) and bool(code.strip())
+    cite = f'<a class="cite" href="#ev-{index}-source" title="定位到证据清单">证据</a>' if has_code else ""
     parts = ['<section class="card source-card">']
     parts.append(
-        '<h2>源码节选'
+        '<h2>源码节选' + cite +
         f'<span class="card-sub">{_esc(file_name)}:{_esc(line_no if line_no is not None else "?")} · '
         f'{_esc(vuln_label)} · {_esc(severity)}</span></h2>'
     )
-    code = ctx.get("code")
     if isinstance(code, str) and code.strip():
         start, end = ctx.get("start_line"), ctx.get("end_line")
         span = f"行 {start}-{end}" if start and end else ""
@@ -338,7 +386,7 @@ def _source_card(item: dict[str, Any], finding: dict[str, Any]) -> str:
                             f'<code>{_esc(text)}</code></div>')
         if not matched and line_no is not None:
             parts.append('<p class="card-note">命中行不在节选范围内，请结合完整源码核对。</p>')
-        parts.append('<div class="code-block">' + "".join(rows) + "</div>")
+        parts.append(f'<div class="code-block" id="ev-{index}-source">' + "".join(rows) + "</div>")
     else:
         parts.append('<div class="empty-note">未附带源码上下文（仅使用漏洞 JSON 输入或未启用源码片段增强时出现）。</div>')
     bullets: list[str] = []
@@ -531,14 +579,26 @@ def _rule_conditions(rule: dict[str, Any]) -> str:
     return " 且 ".join(items) or "—"
 
 
-def _rendered_excerpt(rendered_key: str, value: object) -> str:
+def _excerpt_block(title: str, lang: str, text: str, evidence_id: str = "") -> str:
+    ident = f' id="{_esc(evidence_id)}"' if evidence_id else ""
+    cite = f'<a class="cite" href="#{_esc(evidence_id)}" title="定位到证据清单">证据</a>' if evidence_id else ""
+    return (
+        f'<div class="sub-head">{_esc(title)}{cite}</div>'
+        f'<div class="copy-wrap"{ident}><div class="actions">'
+        f'<button class="copy-btn no-print" type="button" data-title="{_esc(title)}">复制</button>'
+        f'<button class="expand-btn no-print" type="button" data-title="{_esc(title)}">放大</button></div>'
+        f'<pre class="config-excerpt" data-lang="{_esc(lang)}">{_esc(text)}</pre></div>'
+    )
+
+
+def _rendered_excerpt(rendered_key: str, value: object, evidence_id: str = "") -> str:
     if rendered_key == "modsecurity" and isinstance(value, str) and value.strip():
         lines = [line for line in value.splitlines() if line.startswith("SecRule ")] or value.splitlines()
         text = "\n".join(lines)[:1400]
-        return f'<div class="sub-head">ModSecurity 规则节选</div><pre class="config-excerpt">{_esc(text)}</pre>'
+        return _excerpt_block("ModSecurity 规则节选", "modsecurity", text, evidence_id)
     if rendered_key == "apisix" and isinstance(value, dict) and value:
         text = json.dumps(value, ensure_ascii=False, indent=2)[:1400]
-        return f'<div class="sub-head">APISIX 路由插件节选</div><pre class="config-excerpt">{_esc(text)}</pre>'
+        return _excerpt_block("APISIX 路由插件节选", "json", text, evidence_id)
     if rendered_key == "openrasp" and isinstance(value, dict) and value:
         parts: list[str] = []
         notes = [str(note) for note in _as_list(value.get("notes")) if note]
@@ -552,13 +612,13 @@ def _rendered_excerpt(rendered_key: str, value: object) -> str:
             line += "</p>"
             parts.append(line)
             if plugin:
-                parts.append(f'<pre class="config-excerpt">{_esc(plugin[:1200])}</pre>')
+                parts.append(_excerpt_block("OpenRASP 插件源码", "js", plugin[:1200], evidence_id))
         return "".join(parts)
     return ""
 
 
 def _product_card(item: dict[str, Any], rendered_key: str, product_key: str,
-                  title: str, subtitle: str) -> str:
+                  title: str, subtitle: str, index: int = 1) -> str:
     policy = _as_dict(item.get("policy"))
     rules = [rule for rule in _as_list(policy.get("rules"))
              if isinstance(rule, dict) and product_key in _as_list(rule.get("products"))]
@@ -590,7 +650,9 @@ def _product_card(item: dict[str, Any], rendered_key: str, product_key: str,
                 '</li>'
             )
         parts.append('<ul class="product-rules">' + "".join(items) + "</ul>")
-    excerpt = _rendered_excerpt(rendered_key, rendered.get(rendered_key))
+    evidence_id = {"modsecurity": f"ev-{index}-waf", "apisix": f"ev-{index}-apisix",
+                   "openrasp": f"ev-{index}-rasp"}.get(rendered_key, "")
+    excerpt = _rendered_excerpt(rendered_key, rendered.get(rendered_key), evidence_id)
     if excerpt:
         parts.append(excerpt)
     elif not rules:
@@ -599,20 +661,21 @@ def _product_card(item: dict[str, Any], rendered_key: str, product_key: str,
     return "\n".join(parts)
 
 
-def _products_row(item: dict[str, Any]) -> str:
-    cards = [_product_card(item, *spec) for spec in PRODUCT_CARDS]
+def _products_row(item: dict[str, Any], index: int = 1) -> str:
+    cards = [_product_card(item, *spec, index=index) for spec in PRODUCT_CARDS]
     return '<div class="products-row">' + "\n".join(cards) + "</div>"
 
 
-def _rules_card(item: dict[str, Any]) -> str:
+def _rules_card(item: dict[str, Any], index: int = 1) -> str:
     policy = _as_dict(item.get("policy"))
     rules = [rule for rule in _as_list(policy.get("rules")) if isinstance(rule, dict)]
     validation = _as_dict(item.get("validation"))
     integrity = bool(validation.get("integrity_passed"))
     conflict_free = bool(validation.get("conflict_free"))
+    cite = f'<a class="cite" href="#ev-{index}-policy" title="定位到证据清单">证据</a>' if rules else ""
     parts = [
         '<section class="card width-2 rules-card">',
-        '<div class="card-heading"><h2>防护策略（Policy IR）</h2><div class="badge-row">'
+        f'<div class="card-heading"><h2>防护策略（Policy IR）{cite}</h2><div class="badge-row">'
         f'<span class="badge {"ok" if integrity else "error"}">完整性{"通过" if integrity else "未通过或待检查"}</span>'
         f'<span class="badge {"ok" if conflict_free else "error"}">'
         f'{"未发现规则冲突" if conflict_free else "存在冲突或待检查"}</span>'
@@ -650,9 +713,9 @@ def _rules_card(item: dict[str, Any]) -> str:
                 "</tr>"
             )
         parts.append(
-            '<table class="rules-table"><thead><tr><th>规则 ID</th><th>类型</th><th>条件</th><th>动作</th>'
+            f'<div id="ev-{index}-policy"><table class="rules-table"><thead><tr><th>规则 ID</th><th>类型</th><th>条件</th><th>动作</th>'
             "<th>适用产品</th><th>阶段</th><th class=\"col-priority\">优先级</th><th>备注</th></tr></thead><tbody>"
-            + "".join(rows) + "</tbody></table>"
+            + "".join(rows) + "</tbody></table></div>"
         )
     else:
         parts.append('<div class="empty-note">未生成策略规则。</div>')
@@ -728,6 +791,317 @@ def _compare_row(item: dict[str, Any]) -> str:
     return '<div class="compare-row">' + "\n".join(baseline + agent) + "</div>"
 
 
+def _sha256_text(text: str) -> tuple[str, int]:
+    payload = text.encode("utf-8")
+    return hashlib.sha256(payload).hexdigest(), len(payload)
+
+
+def _canonical_json(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+EVIDENCE_STATES = {
+    "frozen": ("冻结", "打包时原文哈希，未截断"),
+    "packaged": ("打包", "随交付包生成的配置原文哈希"),
+    "truncated": ("截断", "节选含省略号，仅对节选内容计算哈希"),
+}
+
+
+def _evidence_items(policies: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for index, item in enumerate(policies, start=1):
+        finding = _as_dict(item.get("finding"))
+        file_name = str(finding.get("file") or "未知文件")
+        line_no = finding.get("line")
+        ctx = _as_dict(finding.get("source_context"))
+        code = ctx.get("code")
+        if isinstance(code, str) and code.strip():
+            digest, size = _sha256_text(code)
+            state = "truncated" if "…" in code else "frozen"
+            items.append({"id": f"ev-{index}-source", "kind": "源码节选",
+                          "name": f"发现 {index} 源码节选 {file_name}:{line_no}",
+                          "sha256": digest, "size": size, "state": state})
+        rendered = _as_dict(item.get("rendered"))
+        modsec = rendered.get("modsecurity")
+        if isinstance(modsec, str) and modsec.strip():
+            digest, size = _sha256_text(modsec)
+            items.append({"id": f"ev-{index}-waf", "kind": "WAF 渲染",
+                          "name": f"发现 {index} ModSecurity SecRule",
+                          "sha256": digest, "size": size, "state": "packaged"})
+        apisix = rendered.get("apisix")
+        if isinstance(apisix, dict) and apisix:
+            digest, size = _sha256_text(_canonical_json(apisix))
+            items.append({"id": f"ev-{index}-apisix", "kind": "网关渲染",
+                          "name": f"发现 {index} APISIX 配置",
+                          "sha256": digest, "size": size, "state": "packaged"})
+        openrasp = rendered.get("openrasp")
+        if isinstance(openrasp, dict) and openrasp:
+            plugin = openrasp.get("plugin_source")
+            text = plugin if isinstance(plugin, str) and plugin.strip() else _canonical_json(openrasp)
+            digest, size = _sha256_text(text)
+            filename = openrasp.get("plugin_filename")
+            name = f"发现 {index} OpenRASP 插件" + (f" {filename}" if filename else "")
+            items.append({"id": f"ev-{index}-rasp", "kind": "RASP 渲染", "name": name,
+                          "sha256": digest, "size": size, "state": "packaged"})
+        policy = _as_dict(item.get("policy"))
+        if [rule for rule in _as_list(policy.get("rules")) if isinstance(rule, dict)]:
+            digest, size = _sha256_text(_canonical_json(policy))
+            items.append({"id": f"ev-{index}-policy", "kind": "防护策略 IR",
+                          "name": f"发现 {index} 防护策略（Policy IR）",
+                          "sha256": digest, "size": size, "state": "packaged"})
+    return items
+
+
+def _overall_verdict(policies: list[dict[str, Any]]) -> tuple[str, str, str]:
+    statuses = [str(item.get("generation_status") or "success") for item in policies]
+    total = len(policies)
+    if not total:
+        return "neutral", "无策略条目", "本次结果没有可展示的策略条目。"
+    failed = statuses.count("failed")
+    template = statuses.count("template")
+    success = statuses.count("success")
+    if failed == total:
+        return "error", "全部生成失败", f"共 {total} 项发现，全部生成失败，请查看各项错误信息。"
+    if template == total:
+        return "warn", "待绑定模板", (
+            f"共 {total} 项发现，均为待绑定模板（缺少目标地址或接口路径），补齐绑定后可生成可部署配置。")
+    counts: list[str] = []
+    if success:
+        counts.append(f"{success} 项已生成配置")
+    if template:
+        counts.append(f"{template} 项待绑定模板")
+    if failed:
+        counts.append(f"{failed} 项生成失败")
+    if failed == 0 and template == 0:
+        return "ok", "已生成配置", f"共 {total} 项发现：" + "，".join(counts) + "。"
+    if failed == 0:
+        return "warn", "部分待绑定", f"共 {total} 项发现：" + "，".join(counts) + "。"
+    return "error", "存在失败项", f"共 {total} 项发现：" + "，".join(counts) + "。"
+
+
+def _overview_section(result: dict[str, Any], policies: list[dict[str, Any]],
+                      evidence: list[dict[str, Any]],
+                      verdict: tuple[str, str, str]) -> str:
+    css, label, summary = verdict
+    combined = _as_dict(result.get("combined_validation"))
+    kinds = list(dict.fromkeys(
+        str(_vuln_type(item, _as_dict(item.get("finding")))) for item in policies))
+    kind_labels = "、".join(VULNERABILITY_NAMES.get(kind, kind) for kind in kinds if kind) or "无"
+    targets: list[str] = []
+    for item in policies:
+        policy = _as_dict(item.get("policy"))
+        host, path = policy.get("target_host"), policy.get("target_path")
+        if host or path:
+            method = str(policy.get("target_method") or "*")
+            target = f"{method} {host or '待绑定'}{path or ''}"
+            if target not in targets:
+                targets.append(target)
+    facts: list[tuple[str, str]] = [("发现条目", f"{len(policies)} 项"), ("漏洞类型", kind_labels)]
+    if combined:
+        facts.append(("组合校验", f"完整性{'通过' if combined.get('integrity_passed') else '未通过'} · "
+                                   f"{'无冲突' if combined.get('conflict_free') else '有冲突'}"))
+    facts.append(("证据条目", f"{len(evidence)} 项"))
+    facts.append(("验证层级", "结构完整性与冲突校验（不含动态复验）"))
+    if targets:
+        facts.append(("目标入口", "；".join(targets[:3]) + (" 等" if len(targets) > 3 else "")))
+    cells = "".join(
+        f'<div class="fact"><span>{_esc(name)}</span><strong>{_esc(value)}</strong></div>'
+        for name, value in facts)
+    return (
+        '<section class="report-overview" id="overview">'
+        '<h2 class="section-title"><span class="chapter-no">01</span>报告概要</h2>'
+        f'<div class="verdict-banner"><span class="verdict-badge {css}">判定 · {_esc(label)}</span>'
+        f'<p class="verdict-summary">{_esc(summary)}</p></div>'
+        f'<div class="overview-grid">{cells}</div></section>'
+    )
+
+
+def _manifest_section(evidence: list[dict[str, Any]], chapter_no: int) -> str:
+    if not evidence:
+        return ""
+    rows: list[str] = []
+    for entry in evidence:
+        state = str(entry["state"])
+        state_label, state_tip = EVIDENCE_STATES.get(state, (state, ""))
+        rows.append(
+            "<tr>"
+            f'<td><a class="cite" href="#{_esc(entry["id"])}">{_esc(entry["id"])}</a></td>'
+            f'<td>{_esc(entry["kind"])}</td>'
+            f'<td>{_esc(entry["name"])}</td>'
+            f'<td><span class="state-chip {_esc(state)}" title="{_esc(state_tip)}">{_esc(state_label)}</span></td>'
+            f'<td>{_esc(entry["size"])}</td>'
+            f'<td><code title="{_esc(entry["sha256"])}">{_esc(str(entry["sha256"])[:16])}…</code>'
+            f'<span class="hash-chip" title="完整 SHA-256">{_esc(entry["sha256"])}</span></td>'
+            "</tr>"
+        )
+    return (
+        '<section class="card report-manifest" id="evidence-manifest">'
+        f'<h2 class="section-title"><span class="chapter-no">{chapter_no:02d}</span>证据与清单</h2>'
+        '<p class="card-note">SHA-256 由报告生成时对包内对应内容计算；点击证据编号可跳转到正文对应块。'
+        '状态：冻结=原文未截断，截断=节选含省略号仅对节选计算，打包=随交付包生成的配置原文。</p>'
+        '<table class="manifest-table"><thead><tr><th>证据</th><th>类别</th><th>名称</th><th>状态</th>'
+        '<th>字节</th><th>SHA-256</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></section>"
+    )
+
+
+def _nav(policies: list[dict[str, Any]], has_manifest: bool) -> str:
+    links = ['<a href="#overview">01 概要</a>']
+    for index, item in enumerate(policies, start=1):
+        finding = _as_dict(item.get("finding"))
+        file_name = str(finding.get("file") or "未知文件")
+        line_no = finding.get("line")
+        label = f"{index + 1:02d} {_clip(file_name, 22)}:{line_no if line_no is not None else '?'}"
+        links.append(f'<a href="#finding-{index}">{_esc(label)}</a>')
+    if has_manifest:
+        links.append('<a href="#evidence-manifest">证据清单</a>')
+    return (
+        '<nav class="report-nav no-print" aria-label="报告目录"><span class="nav-brand">防护分析报告</span>'
+        '<div class="nav-links">' + "".join(links) + '</div>'
+        '<button class="print-button" type="button" onclick="window.print()">打印 / 导出 PDF</button></nav>'
+    )
+
+
+def _report_data(result: dict[str, Any], policies: list[dict[str, Any]],
+                 evidence: list[dict[str, Any]],
+                 verdict: tuple[str, str, str]) -> str:
+    css, label, summary = verdict
+    findings: list[dict[str, Any]] = []
+    for index, item in enumerate(policies, start=1):
+        finding = _as_dict(item.get("finding"))
+        policy = _as_dict(item.get("policy"))
+        kind, engine_label, _ = _engine_info(item)
+        findings.append({
+            "index": index,
+            "findingId": item.get("finding_id"),
+            "file": finding.get("file"),
+            "line": finding.get("line"),
+            "vulnType": _vuln_type(item, finding),
+            "severity": _severity_raw(finding),
+            "generationStatus": str(item.get("generation_status") or "success"),
+            "engine": kind,
+            "engineLabel": engine_label,
+            "policyId": policy.get("policy_id"),
+            "ruleCount": len([r for r in _as_list(policy.get("rules")) if isinstance(r, dict)]),
+        })
+    data = {
+        "schema": "policyguard-report-v1",
+        "title": VISUAL_REPORT_TITLE,
+        "project": result.get("project_name") or "",
+        "revision": result.get("revision") or "",
+        "createdAt": result.get("created_at") or "",
+        "findingsCount": len(policies),
+        "verdict": {"state": css, "label": label, "summary": summary},
+        "combinedValidation": _as_dict(result.get("combined_validation")),
+        "warnings": [str(note) for note in _as_list(result.get("warnings")) if note],
+        "findings": findings,
+        "evidence": evidence,
+    }
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=str)
+    return text.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+
+
+_DIALOG_HTML = (
+    '<dialog id="config-dialog" class="no-print"><div class="dialog-head">'
+    '<strong id="config-dialog-title">配置原文</strong>'
+    '<button class="dialog-close" type="button" data-dialog-close>关闭</button></div>'
+    '<pre class="dialog-body" id="config-dialog-body"></pre></dialog>'
+)
+
+_JS = r'''
+(function(){
+  'use strict';
+  function tokensFor(lang){
+    if(lang==='json') return /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?\b)|\b(true|false|null)\b/g;
+    if(lang==='js') return /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(var|function|return|if|else|for|while|new|true|false|null|this|typeof|RASP)\b|\b(\d+(?:\.\d+)?)\b/g;
+    return /(#[^\n]*)|("(?:[^"\\]|\\.)*")|(@rx|@streq|@eq|@gt|@ipMatch|!@streq|SecRule|SecAction|Include|chain|deny|pass|log|status:\d+|phase:\d+|id:\d+|msg:|t:none|nolog)|(REQUEST_[A-Z_]+|&REQUEST_[A-Z_]+|ARGS:[A-Za-z0-9_]+)/g;
+  }
+  function paint(el){
+    if(!el || el.getAttribute('data-painted')) return;
+    var lang=el.getAttribute('data-lang')||'text';
+    var re=tokensFor(lang); var text=el.textContent||'';
+    var frag=document.createDocumentFragment(); var last=0; var m;
+    while((m=re.exec(text))){
+      if(m.index>last){ frag.appendChild(document.createTextNode(text.slice(last,m.index))); }
+      var cls;
+      if(lang==='json'){ cls=m[1]?(m[2]?'tok-k':'tok-s'):(m[3]?'tok-n':'tok-v'); }
+      else if(lang==='js'){ cls=m[1]?'tok-c':m[2]?'tok-s':m[3]?'tok-k':'tok-n'; }
+      else { cls=m[1]?'tok-c':m[2]?'tok-s':m[3]?'tok-k':'tok-v'; }
+      var span=document.createElement('span'); span.className=cls; span.textContent=m[0]; frag.appendChild(span);
+      last=re.lastIndex;
+    }
+    if(last<text.length){ frag.appendChild(document.createTextNode(text.slice(last))); }
+    el.textContent=''; el.appendChild(frag); el.setAttribute('data-painted','1');
+  }
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); var ok=false;
+    try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta); return ok;
+  }
+  function copyText(text, done){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(fallbackCopy(text)); });
+      return;
+    }
+    done(fallbackCopy(text));
+  }
+  function initToc(){
+    var links=Array.prototype.slice.call(document.querySelectorAll('.report-nav .nav-links a'));
+    if(!links.length || !('IntersectionObserver' in window)) return;
+    var map={};
+    links.forEach(function(a){
+      var href=a.getAttribute('href')||''; if(href.charAt(0)!=='#') return;
+      var el=document.getElementById(href.slice(1)); if(el) map[href.slice(1)]=a;
+    });
+    var setActive=function(id){
+      links.forEach(function(a){ a.classList.remove('active'); a.removeAttribute('aria-current'); });
+      var target=map[id]; if(target){ target.classList.add('active'); target.setAttribute('aria-current','true'); }
+    };
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){ if(entry.isIntersecting) setActive(entry.target.id); });
+    }, {rootMargin:'-35% 0px -55% 0px', threshold:0});
+    Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+    if(map.overview) setActive('overview');
+  }
+  document.addEventListener('click', function(ev){
+    var target=ev.target; if(!target || !target.closest) return;
+    var copyBtn=target.closest('.copy-btn');
+    if(copyBtn){
+      var wrap=copyBtn.closest('.copy-wrap'); var pre=wrap?wrap.querySelector('pre,code'):null;
+      var text=pre?(pre.textContent||''):'';
+      copyText(text, function(ok){
+        copyBtn.textContent=ok?'已复制':'复制失败'; copyBtn.classList.toggle('done', ok);
+        window.setTimeout(function(){ copyBtn.textContent='复制'; copyBtn.classList.remove('done'); }, 1400);
+      });
+      return;
+    }
+    var expandBtn=target.closest('.expand-btn');
+    if(expandBtn){
+      var box=expandBtn.closest('.copy-wrap'); var code=box?box.querySelector('pre,code'):null;
+      var dlg=document.getElementById('config-dialog');
+      if(code && dlg && dlg.showModal){
+        var body=document.getElementById('config-dialog-body'); if(body) body.textContent=code.textContent||'';
+        var title=document.getElementById('config-dialog-title');
+        if(title) title.textContent=expandBtn.getAttribute('data-title')||'配置原文';
+        dlg.showModal();
+      }
+      return;
+    }
+    if(target.closest('[data-dialog-close]')){
+      var d=document.getElementById('config-dialog'); if(d && d.close) d.close(); return;
+    }
+    var dialog=document.getElementById('config-dialog');
+    if(dialog && dialog.open && target===dialog && dialog.close){ dialog.close(); }
+  });
+  function init(){
+    Array.prototype.forEach.call(document.querySelectorAll('pre[data-lang]'), paint);
+    initToc();
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+'''
+
+
 def _slide(item: dict[str, Any], index: int, total: int) -> str:
     finding = _as_dict(item.get("finding"))
     vuln_label = _vuln_label(_vuln_type(item, finding))
@@ -740,14 +1114,15 @@ def _slide(item: dict[str, Any], index: int, total: int) -> str:
     line_no = finding.get("line")
     engine_kind, engine_label, _ = _engine_info(item)
     parts = [
-        '<article class="slide">', '<div class="slide-head">',
+        f'<article class="slide" id="finding-{index}">', '<div class="slide-head">',
+        f'<span class="chapter-no">{index + 1:02d}</span>',
         f'<span class="slide-index">发现 {index}/{total}</span>',
         f'<h2 class="slide-title">{_esc(file_name)}:{_esc(line_no if line_no is not None else "?")} · '
         f'{_esc(vuln_label)} <span class="severity {severity_class}">{_esc(severity)}</span></h2>',
         f'<span class="badge status-{status}">{_esc(GENERATION_STATUS_LABELS.get(status, status))}</span>',
         f'<span class="badge {engine_kind}">{_esc(engine_label)}</span>',
         "</div>", '<div class="slide-grid">',
-        _source_card(item, finding),
+        _source_card(item, finding, index),
         _analysis_card(item),
     ]
     if status == "failed":
@@ -757,8 +1132,8 @@ def _slide(item: dict[str, Any], index: int, total: int) -> str:
                      f'{_esc(error.get("message") or "策略生成失败")}</div></section>')
     else:
         parts.append(_propagation_card(finding))
-        parts.append(_products_row(item))
-        parts.append(_rules_card(item))
+        parts.append(_products_row(item, index))
+        parts.append(_rules_card(item, index))
         parts.append(_compare_row(item))
     parts.append("</div></article>")
     return "\n".join(parts)
@@ -793,6 +1168,8 @@ def visual_report_html(result: dict[str, Any], item: dict[str, Any] | None = Non
     if item is not None:
         result = {**result, "policies": [item], "findings_count": 1}
     policies = [entry for entry in _as_list(result.get("policies")) if isinstance(entry, dict)]
+    evidence = _evidence_items(policies)
+    verdict = _overall_verdict(policies)
     slides = [_slide(entry, index, len(policies)) for index, entry in enumerate(policies, start=1)]
     if not slides:
         slides.append('<article class="slide"><div class="empty-note">本次结果没有可展示的策略条目。</div></article>')
@@ -807,12 +1184,19 @@ def visual_report_html(result: dict[str, Any], item: dict[str, Any] | None = Non
     return (
         '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; '
+        'style-src \'unsafe-inline\'; img-src data:">\n'
         f"<title>{_esc(title)}</title>\n<style>\n{_CSS}\n</style>\n</head>\n<body>\n"
-        '<button class="print-button no-print" type="button" onclick="window.print()">打印 / 导出 PDF</button>\n'
-        '<main class="report">\n'
+        + _nav(policies, bool(evidence)) + "\n"
+        + '<main class="report">\n'
         + _header(result, policies) + "\n"
+        + _overview_section(result, policies, evidence, verdict) + "\n"
         + "\n".join(slides) + "\n"
         + warning_html + "\n"
+        + _manifest_section(evidence, 2 + len(policies)) + "\n"
         + '<footer class="report-footer">本报告由临时防护策略生成工具在本地生成，可在浏览器中“打印 → 另存为 PDF”。'
-          "部署前应验证产品兼容性、漏洞拦截效果和正常业务影响。</footer>\n</main>\n</body>\n</html>\n"
+          "部署前应验证产品兼容性、漏洞拦截效果和正常业务影响。</footer>\n</main>\n"
+        + _DIALOG_HTML + "\n"
+        + '<script type="application/json" id="report-data">' + _report_data(result, policies, evidence, verdict)
+        + "</script>\n<script>\n" + _JS + "\n</script>\n</body>\n</html>\n"
     )
