@@ -1,6 +1,6 @@
 # 上游项目与缺陷接口
 
-应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress` 与 `GET /api/v1/project/{projectId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。
+应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress` 与 `GET /api/v1/project/{projectId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。同一日新增 `/api/v2` 批次输入（漏洞列表 + 动态验证证据包，见「v2 批次输入」节）；v1 全部路径保持不变。
 
 五个对接接口与追加的只读进度接口按受信内网协议免登录，原网页及管理接口继续要求登录和请求校验。需要由部署网络或反向代理限制这些接口的访问范围。Windows 本机程序仍只监听本机；远程对接需使用受控的 Linux 服务。
 
@@ -47,6 +47,42 @@ curl -s -X POST "$BASE/task/T实际任务编号/cancel"
 ```
 
 创建请求只接受单个 JSON 对象；四个必填字段为 `defectId/filePath/lineNum/ruleName`，行号为大于零的整数。未知字段允许，可选字段的 null 和类型规则见契约。项目归属仅由路径 `projectId` 确定；请求体中的可选 `projectId` 作为上游缺陷元数据保留，不再要求与路径相同，也不用于切换项目。新接口无需额外说明文件；网页源码上传仍要求说明文件。
+
+## v2 批次输入（/api/v2，2026-12-31）
+
+v2 把输入从「单缺陷任务」改为「漏洞列表 + 动态验证证据包」，每条缺陷以漏洞说明/验证结论描述；v1 全部接口与响应契约保持不变。错误统一为 `{"code","message"}`，成功响应与 v1 同样 `application/json; charset=utf-8`；同样按受信内网免登录。
+
+| 方法 | 路径 | 功能 |
+| --- | --- | --- |
+| POST | `/api/v2/project/upload` | `file`（源码 ZIP）+ `externalProjectId` → `{projectId, sourceArchiveId, sha256}`；同项目同字节重复上传返回同一 `sourceArchiveId`，不同字节生成独立不可变快照 |
+| POST | `/api/v2/project/{projectId}/verification-package` | `file`（证据交接 ZIP）+ `sourceArchiveId` → `{projectId, sourceArchiveId, verificationPackageId, dynamicVerifyJobId, sha256, evidenceCount}` |
+| POST | `/api/v2/task/{projectId}/create-batch` | 必填请求头 `Idempotency-Key`；JSON `{sourceArchiveId, verificationPackageId, dynamicVerifyJobId, defects[]}`（1-1000 条漏洞列表）→ 202 `{taskId, status:"PENDING"}`；同键同参重放 200 原 taskId、同键异参 409 |
+| GET | `/api/v2/task/{taskId}/status` | 批次状态 `PENDING/RUNNING/SUCCESS/PARTIAL_SUCCESS/FAILED/CANCELED` + `data.progress{total,processed,succeeded,failed,skipped,canceled}`；终态附 `results[]` |
+| GET | `/api/v2/task/{taskId}/package` | SUCCESS/PARTIAL_SUCCESS 可下载交付 ZIP（`manifest.json` + `policies/<item>.zip`），其余 409 |
+| POST | `/api/v2/task/{taskId}/cancel` | 批次级取消：停止派发新条目、排队条目记 `CANCELED`，执行中条目完成后批次转 `CANCELED`（不发布交付包） |
+
+### 证据交接包（`cobot-verification-handoff` v1.0）
+
+ZIP 根目录 `manifest.json` 示例：
+
+```json
+{"format":"cobot-verification-handoff","schemaVersion":"1.0","projectId":"P-demo","dynamicVerifyJobId":"dv-job-1","sourceArchiveSha256":"<同 sourceArchive 的 sha256>","evidence":[{"defectId":"D-1","dynamicVerificationTaskId":"dv-task-1","path":"dynamic-verification-evidence/evidence-1.zip","sha256":"<子包 sha256>"}]}
+```
+
+- 工具校验：格式/版本、项目与源码 sha 绑定（不一致 409 `BINDING_CONFLICT`）、清单列出的子包存在且 sha256 一致（否则 400 `INVALID_HANDOFF`）、路径安全与解压预算（`POLICY_GUARD_MAX_EVIDENCE_BYTES`，默认 512 MiB；成员上限 5000）；`evidence` 可为空。
+- 子包 `sast-evidence-bundle-v2`：定位根或唯一一层目录的 `manifest.json` → `entries.result` → `result.json`（`task_id`、`verdict` TP/FP/inconclusive、可选 `validation_level/scopes`），存在 `files` 清单时核对结果文件大小与 sha256。
+
+### 漏洞列表条目（defects[]）
+
+必填 `defectId/filePath/lineNum/ruleName/dynamicVerificationCompleted/dynamicVerificationResult`；可带 `dynamicVerificationTaskId/Level/Entry`、`contextualSeverity`（超危/高危/中危/低危/无风险）、`defectCategory/SubCategory`、`cweId`、`cvssScore`、`descript`（漏洞说明）等。类型判定链：`cweId` → 规则名（`ruleName`）→ 漏洞说明（`descript`/`description`）；`descript` 同时作为分析消息（`message`）。
+
+条目状态与错误码：`dynamicVerificationCompleted != true` 或 `dynamicVerificationResult != "TP"` → `SKIPPED/NOT_ELIGIBLE`；无证据条目 → `SKIPPED/EVIDENCE_MISSING`；任务 ID 或结论与证据不一致 → `FAILED/EVIDENCE_MISMATCH`；未知子包格式/结构 → `SKIPPED/EVIDENCE_UNSUPPORTED`；源码快照缺文件/不支持类型沿用 v1 错误码（`SOURCE_FILE_NOT_FOUND`、`UNSUPPORTED_DEFECT_TYPE`…）；超时 `ITEM_TIMEOUT`、取消 `CANCELED`、重启中断 `EXECUTION_INTERRUPTED`。
+
+批次状态：`SUCCESS`（全部成功）/`PARTIAL_SUCCESS`（至少 1 条成功且有失败/跳过）/`FAILED`（无成功条目或交付失败）/`CANCELED`。交付 ZIP 的 `manifest.json` 为 `cobot-temp-protection-delivery` v1.0（taskId/projectId/sourceArchiveId/verificationPackageId/dynamicVerifyJobId/results[]），每个成功条目为 `policies/item-000N.zip`。
+
+请求上限：批次 1000 条（超限 413 `TOO_LARGE`）、批次 JSON 10 MiB、源码 ZIP 默认 25 MiB（`POLICY_GUARD_MAX_UPLOAD_BYTES`）、证据 ZIP 默认 512 MiB（`POLICY_GUARD_MAX_EVIDENCE_BYTES`）。未知批次/项目/快照 404；幂等冲突 `IDEMPOTENCY_CONFLICT` 409；终态取消 `INVALID_STATE` 409。
+
+Agent 侧：`PolicyGuardClient`/`LocalEngineClient` 提供 `v2_upload_project`、`v2_upload_verification_package`、`v2_create_batch`、`v2_batch_status`、`v2_batch_package`、`v2_cancel_batch`（本地引擎共用同一 `integration_batch` 实现与 SQLite 存储）。
 
 ## 任务进度（追加扩展，2026-12-31）
 
