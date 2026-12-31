@@ -306,6 +306,23 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--summary-only", action="store_true", help="仅输出汇总指标，不含逐样本 details")
     evaluate.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
 
+    docker_verify = sub.add_parser(
+        "docker-verify",
+        help="Docker 复验（独立阶段）：由交付包与 docker 输入生成验证脚本/验证包，并可选在 Docker 中自动测试防护策略",
+    )
+    docker_verify.add_argument(
+        "--package", required=True,
+        help="PolicyGuard 交付包（目录或 ZIP；含 防护策略.json，或 v2 交付包 manifest.json）",
+    )
+    docker_verify.add_argument("--input", required=True, help="docker 输入 JSON（policyguard-docker-input）")
+    docker_verify.add_argument(
+        "--out",
+        help="验证包输出目录（默认：目录包 <package>/verification/docker；ZIP 包 <同级>/<stem>_verification_docker）",
+    )
+    docker_verify.add_argument("--run", action="store_true", help="生成后在 Docker 中执行自动复验（需要本机 Docker 与防护镜像）")
+    docker_verify.add_argument("--timeout", type=int, default=300, help="自动复验超时秒数（默认 300）")
+    docker_verify.add_argument("--json", action="store_true", help="stdout 输出完整 JSON")
+
     demo = sub.add_parser("demo", help="离线自检：启动本地 stub 并跑完整流程")
     demo.add_argument("--out", dest="output_dir", default="demo_run")
 
@@ -748,6 +765,26 @@ def _dispatch(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                   f"({float(checks.get('accuracy', 0)) * 100:.1f}%)")
             print(f"策略类型覆盖：{result.get('strategy_type_coverage')}")
         return 0
+
+    if args.command == "docker-verify":
+        from .docker_verify import DockerVerifyError, prepare_bundle, render_text, run_verification
+
+        try:
+            bundle_dir, plan = prepare_bundle(args.package, args.input, out_dir=args.out)
+            executed = run_verification(bundle_dir, timeout=args.timeout) if args.run else None
+        except DockerVerifyError as exc:
+            print(f"错误：{exc}", file=sys.stderr)
+            return 1
+        verify_report: JsonDict = {"bundleDir": str(bundle_dir), "plan": plan, "executed": executed}
+        if args.json:
+            print(json.dumps(verify_report, ensure_ascii=False, indent=2))
+        else:
+            print(render_text(verify_report))
+            if executed is None:
+                print(f"验证包已生成：{bundle_dir}")
+        if executed is None:
+            return 0
+        return 0 if executed.get("passed") else 1
 
     if args.command == "demo":
         from .demo import run_demo

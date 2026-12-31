@@ -1,0 +1,666 @@
+"""Docker-as-input verification stage (requirement 6, independent of generation).
+
+Given a PolicyGuard delivery package (directory/ZIP, or v2 delivery ZIP) and a
+``policyguard-docker-input`` JSON describing how to run the target application
+in Docker plus the attack/benign probes, this module:
+
+1. extracts the rendered ModSecurity rules from the package;
+2. writes a self-contained verification bundle (plan.json, generated
+   ``modsecurity_override.conf``, standalone ``verify_docker.py`` runner and a
+   README) into the output directory (by default ``<package>/verification/docker``);
+3. optionally runs the standalone runner, which builds/starts the app container
+   and a ModSecurity container loading only the generated rules, sends the
+   probes and writes ``docker_verify_result.json``.
+
+The stage is deliberately separate from policy generation: it consumes an
+existing package and never alters task state or the original ZIP.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import subprocess
+import sys
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import cast
+
+from .type_aliases import JsonDict
+
+INPUT_FORMAT = "policyguard-docker-input"
+PLAN_FORMAT = "policyguard-docker-verify-plan"
+RESULT_FORMAT = "policyguard-docker-verify-result"
+DELIVERY_FORMAT = "cobot-temp-protection-delivery"
+POLICY_FILE = "防护策略.json"
+WAF_CONF_FILE = "waf/modsecurity.conf"
+
+
+class DockerVerifyError(ValueError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.message = message
+
+
+def _require_str(value: object, code: str, field: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise DockerVerifyError(code, f"{field} 必须是非空字符串")
+    return value.strip()
+
+
+def _require_port(value: object, code: str, field: str, default: int) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 65535:
+        raise DockerVerifyError(code, f"{field} 必须是 1-65535 的整数")
+    return value
+
+
+def load_docker_input(input_path: str | Path) -> JsonDict:
+    """Load and validate a ``policyguard-docker-input`` JSON file."""
+    path = Path(input_path)
+    if not path.is_file():
+        raise DockerVerifyError("DOCKER_INPUT_NOT_FOUND", f"docker 输入文件不存在：{path}")
+    try:
+        raw: object = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as exc:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", f"无法解析 docker 输入 JSON：{exc}") from exc
+    if not isinstance(raw, dict):
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "docker 输入必须是 JSON 对象")
+    data = cast(JsonDict, raw)
+    if "format" in data and data["format"] != INPUT_FORMAT:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", f"format 必须是 {INPUT_FORMAT}")
+    if "schemaVersion" in data and data["schemaVersion"] != "1.0":
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "schemaVersion 必须是 1.0")
+
+    app_raw = data.get("app")
+    if not isinstance(app_raw, dict):
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "缺少 app 对象")
+    app: JsonDict = cast(JsonDict, app_raw)
+    image = app.get("image")
+    build = app.get("build")
+    if image is not None and build is not None:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "app.image 与 app.build 只能二选一")
+    if image is None and build is None:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "app 需要 image 或 build 之一")
+    normalized_app: JsonDict = {
+        "image": _require_str(image, "INVALID_DOCKER_INPUT", "app.image") if image is not None else None,
+        "build": None,
+        "dockerfile": None,
+        "port": _require_port(app.get("port"), "INVALID_DOCKER_INPUT", "app.port", 8000),
+        "healthPath": app.get("healthPath", "/health"),
+        "host": _require_str(app.get("host", "verify-app"), "INVALID_DOCKER_INPUT", "app.host"),
+    }
+    if not isinstance(normalized_app["healthPath"], str) or not normalized_app["healthPath"].startswith("/"):
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "app.healthPath 必须以 / 开头")
+    if build is not None:
+        build_text = _require_str(build, "INVALID_DOCKER_INPUT", "app.build")
+        build_path = Path(build_text).expanduser()
+        if not build_path.is_absolute():
+            build_path = (path.parent / build_path).resolve()
+        if not build_path.is_dir():
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"app.build 目录不存在：{build_path}")
+        dockerfile = app.get("dockerfile", "Dockerfile")
+        dockerfile_text = _require_str(dockerfile, "INVALID_DOCKER_INPUT", "app.dockerfile")
+        dockerfile_path = Path(dockerfile_text)
+        if not dockerfile_path.is_absolute():
+            dockerfile_path = build_path / dockerfile_path
+        if not dockerfile_path.is_file():
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"app.dockerfile 不存在：{dockerfile_path}")
+        normalized_app["build"] = str(build_path)
+        normalized_app["dockerfile"] = str(dockerfile_path)
+
+    protection_raw = data.get("protection")
+    if not isinstance(protection_raw, dict):
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "缺少 protection 对象")
+    protection: JsonDict = cast(JsonDict, protection_raw)
+    product = protection.get("product", "modsecurity")
+    if product != "modsecurity":
+        raise DockerVerifyError("UNSUPPORTED_PRODUCT", f"当前 Docker 复验仅支持 modsecurity，收到：{product}")
+    backend = protection.get("backend", "http://{host}:{port}")
+    if not isinstance(backend, str) or "{host}" not in backend or "{port}" not in backend:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "protection.backend 必须是含 {host}/{port} 的字符串")
+    normalized_protection: JsonDict = {
+        "product": "modsecurity",
+        "image": _require_str(protection.get("image"), "INVALID_DOCKER_INPUT", "protection.image"),
+        "port": _require_port(protection.get("port"), "INVALID_DOCKER_INPUT", "protection.port", 8080),
+        "backend": backend,
+    }
+
+    host_header = data.get("hostHeader")
+    if host_header is None:
+        host_header = f"{normalized_app['host']}:{normalized_app['port']}"
+    if not isinstance(host_header, str) or not host_header.strip():
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "hostHeader 必须是非空字符串")
+
+    probes_raw = data.get("probes")
+    if not isinstance(probes_raw, list) or not probes_raw:
+        raise DockerVerifyError("INVALID_DOCKER_INPUT", "probes 至少需要 1 条探针")
+    probes: list[JsonDict] = []
+    seen: set[str] = set()
+    for index, probe_raw in enumerate(probes_raw):
+        if not isinstance(probe_raw, dict):
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"probes[{index}] 必须是对象")
+        probe: JsonDict = cast(JsonDict, probe_raw)
+        name = _require_str(probe.get("name"), "INVALID_DOCKER_INPUT", f"probes[{index}].name")
+        if name in seen:
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"探针名称重复：{name}")
+        seen.add(name)
+        path_text = _require_str(probe.get("path"), "INVALID_DOCKER_INPUT", f"probes[{index}].path")
+        if not path_text.startswith("/"):
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"probes[{index}].path 必须以 / 开头")
+        method = probe.get("method", "GET")
+        if not isinstance(method, str) or not method.strip():
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"probes[{index}].method 必须是字符串")
+        expect = probe.get("expect")
+        if expect not in {"blocked", "allowed"}:
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"probes[{index}].expect 必须是 blocked 或 allowed")
+        headers_raw = probe.get("headers", {})
+        if not isinstance(headers_raw, dict):
+            raise DockerVerifyError("INVALID_DOCKER_INPUT", f"probes[{index}].headers 必须是对象")
+        headers: dict[str, str] = {}
+        for key, value in headers_raw.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                raise DockerVerifyError("INVALID_DOCKER_INPUT", f"probes[{index}].headers 必须为字符串键值")
+            headers[key] = value
+        probes.append({
+            "name": name, "method": method.strip().upper(), "path": path_text,
+            "headers": headers, "expect": expect,
+        })
+
+    return {
+        "app": normalized_app,
+        "protection": normalized_protection,
+        "hostHeader": host_header.strip(),
+        "probes": probes,
+    }
+
+
+def _parse_policy_items(raw: object, fallback_conf: str, prefix: str) -> tuple[list[JsonDict], list[str]]:
+    entries: list[JsonDict] = []
+    warnings: list[str] = []
+    if not isinstance(raw, list):
+        raise DockerVerifyError("INVALID_PACKAGE", f"{POLICY_FILE} 必须是数组")
+    for index, item_raw in enumerate(raw):
+        if not isinstance(item_raw, dict):
+            continue
+        item: JsonDict = cast(JsonDict, item_raw)
+        rendered = item.get("rendered")
+        modsecurity = ""
+        if isinstance(rendered, dict):
+            candidate = cast(JsonDict, rendered).get("modsecurity")
+            if isinstance(candidate, str):
+                modsecurity = candidate.strip()
+        if not modsecurity and fallback_conf:
+            modsecurity = fallback_conf
+        name = f"{prefix}#{index + 1}"
+        policy = item.get("policy")
+        target_host = None
+        target_path = None
+        target_method = None
+        if isinstance(policy, dict):
+            policy_dict: JsonDict = cast(JsonDict, policy)
+            for key in ("target_host", "target_path", "target_method"):
+                value = policy_dict.get(key)
+                if isinstance(value, str):
+                    if key == "target_host":
+                        target_host = value
+                    elif key == "target_path":
+                        target_path = value
+                    else:
+                        target_method = value
+        if not modsecurity:
+            warnings.append(f"{name} 没有可用的 ModSecurity 渲染结果，已跳过")
+            continue
+        entries.append({
+            "name": name, "modsecurity": modsecurity,
+            "target_host": target_host, "target_path": target_path, "target_method": target_method,
+        })
+    return entries, warnings
+
+
+def _load_from_zip_bytes(payload: bytes, prefix: str) -> tuple[list[JsonDict], list[str]]:
+    try:
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            names = set(archive.namelist())
+            if POLICY_FILE not in names:
+                raise DockerVerifyError("INVALID_PACKAGE", f"{prefix} 中缺少 {POLICY_FILE}")
+            raw: object = json.loads(archive.read(POLICY_FILE).decode("utf-8-sig"))
+            fallback = ""
+            if WAF_CONF_FILE in names:
+                fallback = archive.read(WAF_CONF_FILE).decode("utf-8-sig").strip()
+            return _parse_policy_items(raw, fallback, prefix)
+    except zipfile.BadZipFile as exc:
+        raise DockerVerifyError("INVALID_PACKAGE", f"{prefix} 不是有效 ZIP：{exc}") from exc
+
+
+def load_policy_package(package_path: str | Path) -> JsonDict:
+    """Load rendered ModSecurity rules from a package directory or ZIP."""
+    path = Path(package_path)
+    entries: list[JsonDict] = []
+    warnings: list[str] = []
+    if path.is_dir():
+        policy_file = path / POLICY_FILE
+        if not policy_file.is_file():
+            raise DockerVerifyError("INVALID_PACKAGE", f"目录中缺少 {POLICY_FILE}：{path}")
+        try:
+            raw: object = json.loads(policy_file.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError) as exc:
+            raise DockerVerifyError("INVALID_PACKAGE", f"无法解析 {POLICY_FILE}：{exc}") from exc
+        fallback = ""
+        waf_conf = path / WAF_CONF_FILE
+        if waf_conf.is_file():
+            fallback = waf_conf.read_text(encoding="utf-8-sig").strip()
+        entries, warnings = _parse_policy_items(raw, fallback, path.name)
+    elif path.is_file():
+        try:
+            with zipfile.ZipFile(path) as archive:
+                names = set(archive.namelist())
+                if POLICY_FILE in names:
+                    raw = json.loads(archive.read(POLICY_FILE).decode("utf-8-sig"))
+                    fallback = ""
+                    if WAF_CONF_FILE in names:
+                        fallback = archive.read(WAF_CONF_FILE).decode("utf-8-sig").strip()
+                    entries, warnings = _parse_policy_items(raw, fallback, path.stem)
+                elif "manifest.json" in names:
+                    try:
+                        manifest: object = json.loads(archive.read("manifest.json").decode("utf-8-sig"))
+                    except ValueError as exc:
+                        raise DockerVerifyError("INVALID_PACKAGE", f"manifest.json 无法解析：{exc}") from exc
+                    if not isinstance(manifest, dict) or cast(JsonDict, manifest).get("format") != DELIVERY_FORMAT:
+                        raise DockerVerifyError("INVALID_PACKAGE", "ZIP 不是 PolicyGuard 交付包")
+                    item_names = sorted(n for n in names if n.startswith("policies/item-") and n.endswith(".zip"))
+                    if not item_names:
+                        raise DockerVerifyError("INVALID_PACKAGE", "交付包中没有任何 policies/item-*.zip")
+                    for item_name in item_names:
+                        item_entries, item_warnings = _load_from_zip_bytes(
+                            archive.read(item_name), Path(item_name).stem)
+                        entries.extend(item_entries)
+                        warnings.extend(item_warnings)
+                else:
+                    raise DockerVerifyError("INVALID_PACKAGE", f"ZIP 中缺少 {POLICY_FILE} 或交付包 manifest.json")
+        except zipfile.BadZipFile as exc:
+            raise DockerVerifyError("INVALID_PACKAGE", f"ZIP 无法读取：{exc}") from exc
+    else:
+        raise DockerVerifyError("PACKAGE_NOT_FOUND", f"交付包不存在：{path}")
+    if not entries:
+        raise DockerVerifyError("NO_MODSECURITY_CONFIG", "交付包中没有可用的 ModSecurity 渲染配置")
+    return {
+        "package": str(path),
+        "entries": entries,
+        "warnings": warnings,
+    }
+
+
+def build_verification_plan(package: JsonDict, docker_input: JsonDict,
+                            package_label: str) -> tuple[JsonDict, str]:
+    """Combine package rules and docker input into a verification plan + override config."""
+    entries = cast(list[JsonDict], package["entries"])
+    sections: list[str] = []
+    entry_meta: list[JsonDict] = []
+    for entry in entries:
+        text = cast(str, entry["modsecurity"]).rstrip()
+        sections.append(f"# --- entry: {entry['name']} ---\n{text}")
+        entry_meta.append({
+            "name": entry["name"],
+            "target_host": entry.get("target_host"),
+            "target_path": entry.get("target_path"),
+            "target_method": entry.get("target_method"),
+        })
+    combined = "\n\n".join(sections) + "\n"
+    if not any(line.startswith("SecRule ") for line in combined.splitlines()):
+        raise DockerVerifyError("NO_RENDERED_RULES", "交付包渲染结果中没有任何 ModSecurity SecRule")
+    digest = hashlib.sha256(combined.encode("utf-8")).hexdigest()
+    plan: JsonDict = {
+        "format": PLAN_FORMAT,
+        "schemaVersion": "1.0",
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "package": package_label,
+        "app": docker_input["app"],
+        "protection": docker_input["protection"],
+        "hostHeader": docker_input["hostHeader"],
+        "probes": docker_input["probes"],
+        "modsecurityConfFile": "modsecurity_override.conf",
+        "modsecurityConfSha256": digest,
+        "entries": entry_meta,
+        "warnings": package.get("warnings", []),
+    }
+    return plan, combined
+
+
+def _bundle_readme(plan: JsonDict) -> str:
+    app = cast(JsonDict, plan["app"])
+    protection = cast(JsonDict, plan["protection"])
+    probes = cast(list[JsonDict], plan["probes"])
+    lines = [
+        "# Docker 防护策略复验包",
+        "",
+        "本目录由 `pg-agent docker-verify` 生成，独立于策略生成阶段，用于在 Docker 中验证交付包内的",
+        "ModSecurity 临时防护规则。",
+        "",
+        "## 文件",
+        "",
+        "- `plan.json`：复验计划（应用/防护镜像、主机头、探针与期望）。",
+        "- `modsecurity_override.conf`：从交付包提取的 ModSecurity SecRule（仅加载这些规则，不含 CRS）。",
+        "- `verify_docker.py`：自包含复验脚本（仅标准库 + docker CLI）。",
+        "- `docker_verify_result.json`：`--run` 或手动执行后的结果。",
+        "",
+        "## 计划摘要",
+        "",
+        f"- 应用：`{app.get('image') or app.get('build')}`（端口 {app.get('port')}，健康检查 `{app.get('healthPath')}`）",
+        f"- 防护：`{protection.get('image')}`（{protection.get('product')}）",
+        f"- 请求 Host 头：`{plan.get('hostHeader')}`",
+        f"- 交付包：`{plan.get('package')}`",
+        "",
+        "| 探针 | 方法 | 路径 | 期望 |",
+        "| --- | --- | --- | --- |",
+    ]
+    for probe in probes:
+        lines.append(f"| {probe['name']} | {probe.get('method', 'GET')} | `{probe['path']}` | {probe['expect']} |")
+    lines += [
+        "",
+        "## 运行",
+        "",
+        "```bash",
+        "python verify_docker.py",
+        "```",
+        "",
+        "需要本机 Docker 可用（Linux 容器）；脚本会启动应用容器与 ModSecurity 容器，结束后自动清理。",
+        "退出码 0 表示全部探针符合期望。",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_bundle(plan: JsonDict, override_conf: str, out_dir: str | Path) -> Path:
+    target = Path(out_dir)
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "plan.json").write_bytes(
+        json.dumps(plan, ensure_ascii=False, indent=2).encode("utf-8"))
+    (target / "modsecurity_override.conf").write_bytes(override_conf.encode("utf-8"))
+    (target / "verify_docker.py").write_bytes(STANDALONE_RUNNER.encode("utf-8"))
+    (target / "README.md").write_bytes(_bundle_readme(plan).encode("utf-8"))
+    return target
+
+
+def default_bundle_dir(package_path: str | Path) -> Path:
+    path = Path(package_path).resolve()
+    if path.is_dir():
+        return path / "verification" / "docker"
+    return path.parent / f"{path.stem}_verification_docker"
+
+
+def prepare_bundle(package_path: str | Path, input_path: str | Path,
+                   out_dir: str | Path | None = None) -> tuple[Path, JsonDict]:
+    """Generate the verification bundle from a package + docker input."""
+    docker_input = load_docker_input(input_path)
+    package = load_policy_package(package_path)
+    label = Path(package_path).name
+    plan, override_conf = build_verification_plan(package, docker_input, label)
+    target = Path(out_dir) if out_dir is not None else default_bundle_dir(package_path)
+    bundle = write_bundle(plan, override_conf, target)
+    return bundle, plan
+
+
+def run_verification(bundle_dir: str | Path, timeout: int = 300) -> JsonDict:
+    """Execute the generated standalone runner and return its result JSON."""
+    bundle = Path(bundle_dir).resolve()
+    runner = bundle / "verify_docker.py"
+    if not runner.is_file():
+        raise DockerVerifyError("BUNDLE_INVALID", f"验证包缺少 verify_docker.py：{bundle}")
+    result_path = bundle / "docker_verify_result.json"
+    result_path.unlink(missing_ok=True)
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(runner)], cwd=str(bundle), capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise DockerVerifyError("VERIFY_TIMEOUT", f"Docker 复验超时（{timeout}s）") from exc
+    if not result_path.is_file():
+        detail = (proc.stderr or proc.stdout or "").strip()[-600:]
+        raise DockerVerifyError("VERIFY_NO_RESULT", f"验证脚本未写出结果（退出码 {proc.returncode}）：{detail}")
+    try:
+        raw: object = json.loads(result_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        raise DockerVerifyError("VERIFY_NO_RESULT", f"结果 JSON 无法解析：{exc}") from exc
+    if not isinstance(raw, dict):
+        raise DockerVerifyError("VERIFY_NO_RESULT", "结果 JSON 不是对象")
+    result = cast(JsonDict, raw)
+    result["scriptExitCode"] = proc.returncode
+    result["scriptStdout"] = proc.stdout[-2000:]
+    result["scriptStderr"] = proc.stderr[-2000:]
+    return result
+
+
+def render_text(report: JsonDict) -> str:
+    lines = ["Docker 防护策略复验"]
+    plan = cast(JsonDict | None, report.get("plan"))
+    if plan:
+        lines.append(f"- 验证包目录：{report.get('bundleDir')}")
+        lines.append(f"- 交付包：{plan.get('package')}")
+        probes = cast(list[JsonDict], plan.get("probes", []))
+        lines.append(f"- 探针（{len(probes)}）：" + "、".join(
+            f"{p['name']}({p['expect']})" for p in probes))
+    executed = report.get("executed")
+    if isinstance(executed, dict):
+        result: JsonDict = cast(JsonDict, executed)
+        verdict = "PASS" if result.get("passed") else "FAIL"
+        lines.append(f"- 执行结果：{verdict}")
+        if result.get("error"):
+            lines.append(f"- 错误：{result['error']}")
+        for probe in cast(list[JsonDict], result.get("probes", [])):
+            status = probe.get("status")
+            lines.append(
+                f"  - {probe.get('name')}: HTTP {status}（期望 {probe.get('expect')}）"
+                f" {'PASS' if probe.get('pass') else 'FAIL'}")
+    else:
+        lines.append("- 未执行（加 --run 自动在 Docker 中复验，或手动运行验证包内 verify_docker.py）")
+    return "\n".join(lines)
+
+
+STANDALONE_RUNNER = r'''#!/usr/bin/env python3
+"""PolicyGuard docker verification runner (generated; stdlib + docker CLI only)."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.client
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+BUNDLE_DIR = Path(__file__).resolve().parent
+SETUP_TEMPLATE = (
+    "# PolicyGuard docker verification: generated rules only, OWASP CRS excluded\n"
+    "Include /etc/modsecurity.d/modsecurity.conf\n"
+    "Include /etc/modsecurity.d/modsecurity-override.conf\n"
+)
+
+
+class VerifyError(RuntimeError):
+    pass
+
+
+def docker(*args: str, check: bool = True, timeout: int = 600) -> subprocess.CompletedProcess[str]:
+    done = subprocess.run(
+        ["docker", *args], capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=timeout,
+    )
+    if check and done.returncode != 0:
+        tail = (done.stderr or done.stdout or "").strip()[-800:]
+        raise VerifyError(f"docker {' '.join(args[:3])} failed: {tail}")
+    return done
+
+
+def free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def http_request(port: int, path: str, host_header: str, method: str = "GET",
+                 headers: dict[str, str] | None = None,
+                 timeout: float = 10.0) -> tuple[int, str]:
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
+    merged = {"Host": host_header, "User-Agent": "PolicyGuard-DockerVerify/1.0",
+              "Accept": "*/*", "Connection": "close"}
+    if headers:
+        merged.update(headers)
+    try:
+        conn.request(method, path, headers=merged)
+        response = conn.getresponse()
+        body = response.read().decode("utf-8", errors="replace")
+        return response.status, body
+    finally:
+        conn.close()
+
+
+def wait_ready(port: int, path: str, host_header: str, deadline_seconds: float,
+               container: str) -> None:
+    deadline = time.monotonic() + deadline_seconds
+    last = "no response"
+    while time.monotonic() < deadline:
+        try:
+            status, _ = http_request(port, path, host_header, timeout=3.0)
+            if status < 600:
+                return
+            last = f"status {status}"
+        except OSError as exc:
+            last = str(exc)
+        alive = docker("ps", "--filter", f"name={container}",
+                       "--format", "{{.Status}}", check=False).stdout.strip()
+        if not alive:
+            logs = docker("logs", container, check=False)
+            raise VerifyError(f"container {container} exited before ready: "
+                              f"{(logs.stderr or logs.stdout or '')[-800:]}")
+        time.sleep(0.4)
+    raise VerifyError(f"service on port {port} not ready: {last}")
+
+
+def probe_passed(status: int, expect: str) -> bool:
+    blocked = status == 403
+    return blocked if expect == "blocked" else 200 <= status < 300
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--result", default=str(BUNDLE_DIR / "docker_verify_result.json"))
+    args = parser.parse_args()
+    plan = json.loads((BUNDLE_DIR / "plan.json").read_text(encoding="utf-8"))
+    conf_path = BUNDLE_DIR / plan.get("modsecurityConfFile", "modsecurity_override.conf")
+    conf_bytes = conf_path.read_bytes()
+    conf_sha = hashlib.sha256(conf_bytes).hexdigest()
+    result: dict[str, object] = {
+        "format": "policyguard-docker-verify-result",
+        "schemaVersion": "1.0",
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "planFormat": plan.get("format"),
+        "package": plan.get("package"),
+        "modsecurityConfSha256": conf_sha,
+        "probes": [],
+        "passed": False,
+    }
+    result_path = Path(args.result)
+    started = time.monotonic()
+    suffix = f"{os.getpid()}-{int(started)}"
+    app_container = f"pgver-app-{suffix}"
+    modsec_container = f"pgver-modsec-{suffix}"
+    network = f"pgver-net-{suffix}"
+    conf_dir: Path | None = None
+    keep_net = False
+    try:
+        expected_sha = plan.get("modsecurityConfSha256")
+        if isinstance(expected_sha, str) and expected_sha and expected_sha != conf_sha:
+            raise VerifyError("modsecurity_override.conf 与 plan.json 记录的 sha256 不一致")
+        app = plan["app"]
+        protection = plan["protection"]
+        host_header = plan.get("hostHeader") or f"{app['host']}:{app['port']}"
+        app_image = app.get("image")
+        if not app_image:
+            build = Path(str(app.get("build", "")))
+            dockerfile = Path(str(app.get("dockerfile") or (build / "Dockerfile")))
+            if not build.is_dir() or not dockerfile.is_file():
+                raise VerifyError(f"docker 输入中的 build/dockerfile 不存在：{build}")
+            app_image = f"pg-docker-verify-app:{suffix}"
+            docker("build", "-t", app_image, "-f", str(dockerfile), str(build))
+        result["appImage"] = app_image
+        result["modsecurityImage"] = protection["image"]
+        docker("network", "create", network)
+        keep_net = True
+        app_port_host = free_port()
+        docker("run", "-d", "--name", app_container, "--network", network,
+               "--network-alias", app["host"],
+               "-p", f"127.0.0.1:{app_port_host}:{int(app['port'])}", app_image)
+        wait_ready(app_port_host, app.get("healthPath", "/health"), host_header,
+                   60.0, app_container)
+        conf_dir = Path(tempfile.mkdtemp(prefix="pgver-conf-"))
+        (conf_dir / "setup.conf.template").write_bytes(SETUP_TEMPLATE.encode("utf-8"))
+        (conf_dir / "modsecurity-override.conf.template").write_bytes(conf_bytes)
+        backend = str(protection.get("backend", "http://{host}:{port}")).format(
+            host=app["host"], port=int(app["port"]))
+        modsec_host_port = free_port()
+        docker("run", "-d", "--name", modsec_container, "--network", network,
+               "-p", f"127.0.0.1:{modsec_host_port}:{int(protection.get('port', 8080))}",
+               "-e", f"BACKEND={backend}",
+               "-e", f"SERVER_NAME={app['host']}",
+               "-v", f"{conf_dir / 'setup.conf.template'}"
+                     ":/etc/nginx/templates/modsecurity.d/setup.conf.template:ro",
+               "-v", f"{conf_dir / 'modsecurity-override.conf.template'}"
+                     ":/etc/nginx/templates/modsecurity.d/modsecurity-override.conf.template:ro",
+               protection["image"])
+        wait_ready(modsec_host_port, app.get("healthPath", "/health"), host_header,
+                   45.0, modsec_container)
+        probes_out: list[dict[str, object]] = []
+        for probe in plan.get("probes", []):
+            status, body = http_request(
+                modsec_host_port, probe["path"], host_header,
+                method=str(probe.get("method", "GET")),
+                headers=probe.get("headers") or {})
+            expect = str(probe["expect"])
+            probes_out.append({
+                "name": probe["name"], "status": status, "blocked": status == 403,
+                "expect": expect, "pass": probe_passed(status, expect),
+                "bytes": len(body.encode("utf-8")),
+            })
+        result["probes"] = probes_out
+        result["passed"] = bool(probes_out) and all(bool(item["pass"]) for item in probes_out)
+    except VerifyError as exc:
+        result["error"] = str(exc)
+    except Exception as exc:  # noqa: BLE001 - report unexpected runner failures
+        result["error"] = f"{type(exc).__name__}: {exc}"
+    finally:
+        docker("rm", "-f", modsec_container, check=False)
+        docker("rm", "-f", app_container, check=False)
+        if keep_net:
+            docker("network", "rm", network, check=False)
+        if conf_dir is not None:
+            shutil.rmtree(conf_dir, ignore_errors=True)
+        result["durationSeconds"] = round(time.monotonic() - started, 3)
+        result_path.parent.mkdir(parents=True, exist_ok=True)
+        result_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    if result.get("error"):
+        print(f"Docker verification error: {result['error']}", file=sys.stderr)
+        return 2
+    verdict = "PASS" if result.get("passed") else "FAIL"
+    print(f"Docker verification {verdict}")
+    for probe in result.get("probes", []):
+        print(f"  {probe['name']}: HTTP {probe['status']} (expect {probe['expect']}) "
+              f"{'PASS' if probe['pass'] else 'FAIL'}")
+    return 0 if result.get("passed") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''

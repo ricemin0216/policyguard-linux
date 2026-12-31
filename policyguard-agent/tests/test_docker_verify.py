@@ -1,0 +1,206 @@
+"""Offline unit tests for the Docker-as-input verification stage (``docker-verify``)."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import importlib.util
+import io
+import json
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from policyguard_agent.cli import main
+from policyguard_agent.docker_verify import (
+    DockerVerifyError,
+    build_verification_plan,
+    load_docker_input,
+    load_policy_package,
+    prepare_bundle,
+    render_text,
+)
+
+RULE = (
+    'SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\\-app(?::[0-9]+)?$" '
+    '"id:143716600,phase:1,deny,status:403,chain,msg:\'block route\'"\n'
+    'SecRule REQUEST_URI "@rx ^/search$" "t:none"\n'
+)
+
+
+def _docker_input(tmp_path: Path, **overrides: object) -> Path:
+    build = tmp_path / "app"
+    build.mkdir(exist_ok=True)
+    (build / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
+    data: dict[str, object] = {
+        "format": "policyguard-docker-input",
+        "schemaVersion": "1.0",
+        "app": {"build": "app", "port": 8000, "host": "matrix-app"},
+        "protection": {"image": "pg-modsecurity-crs:lab"},
+        "probes": [
+            {"name": "attack", "path": "/search?q=%27+OR+%271%27%3D%271", "expect": "blocked"},
+            {"name": "health", "path": "/health", "expect": "allowed"},
+        ],
+    }
+    data.update(overrides)
+    path = tmp_path / "docker_input.json"
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def _policy_payload(modsecurity: str, *, fallback_empty: bool = False) -> list[dict[str, object]]:
+    rendered: dict[str, object] = {"modsecurity": "" if fallback_empty else modsecurity}
+    return [{
+        "finding_id": "f" * 20,
+        "policy": {"target_host": "matrix-app", "target_path": "/search", "target_method": "GET"},
+        "rendered": rendered,
+    }]
+
+
+def _dir_package(tmp_path: Path, name: str = "pkg", *, modsecurity: str = RULE,
+                 fallback_empty: bool = False, fallback_conf: str = "") -> Path:
+    package = tmp_path / name
+    package.mkdir(parents=True, exist_ok=True)
+    (package / "防护策略.json").write_text(
+        json.dumps(_policy_payload(modsecurity, fallback_empty=fallback_empty), ensure_ascii=False),
+        encoding="utf-8")
+    if fallback_conf:
+        (package / "waf").mkdir(exist_ok=True)
+        (package / "waf" / "modsecurity.conf").write_text(fallback_conf, encoding="utf-8")
+    return package
+
+
+def _zip_package(tmp_path: Path, name: str = "pkg.zip", *, modsecurity: str = RULE) -> Path:
+    path = tmp_path / name
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("防护策略.json", json.dumps(_policy_payload(modsecurity), ensure_ascii=False))
+    path.write_bytes(stream.getvalue())
+    return path
+
+
+def _delivery_zip(tmp_path: Path, name: str = "delivery.zip") -> Path:
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("防护策略.json", json.dumps(_policy_payload(RULE), ensure_ascii=False))
+    path = tmp_path / name
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("manifest.json", json.dumps({
+            "format": "cobot-temp-protection-delivery", "schemaVersion": "1.0"}))
+        archive.writestr("policies/item-0001.zip", inner.getvalue())
+    return path
+
+
+def test_docker_input_defaults_and_validation(tmp_path: Path) -> None:
+    loader = _docker_input(tmp_path)
+    loaded = load_docker_input(loader)
+    assert loaded["hostHeader"] == "matrix-app:8000"
+    assert loaded["app"]["build"] == str(tmp_path / "app")
+    assert loaded["app"]["dockerfile"] == str(tmp_path / "app" / "Dockerfile")
+    assert loaded["app"]["healthPath"] == "/health"
+    assert loaded["protection"] == {
+        "product": "modsecurity", "image": "pg-modsecurity-crs:lab", "port": 8080,
+        "backend": "http://{host}:{port}",
+    }
+    assert [p["name"] for p in loaded["probes"]] == ["attack", "health"]
+    assert all(p["method"] == "GET" for p in loaded["probes"])
+
+    with pytest.raises(DockerVerifyError) as bad_expect:
+        load_docker_input(_docker_input(tmp_path, probes=[{"name": "a", "path": "/", "expect": "maybe"}]))
+    assert bad_expect.value.code == "INVALID_DOCKER_INPUT"
+    with pytest.raises(DockerVerifyError) as no_probes:
+        load_docker_input(_docker_input(tmp_path, probes=[]))
+    assert no_probes.value.code == "INVALID_DOCKER_INPUT"
+    with pytest.raises(DockerVerifyError) as product:
+        load_docker_input(_docker_input(tmp_path, protection={"product": "apisix", "image": "x"}))
+    assert product.value.code == "UNSUPPORTED_PRODUCT"
+    with pytest.raises(DockerVerifyError) as both:
+        load_docker_input(_docker_input(tmp_path, app={"image": "a", "build": "app"}))
+    assert both.value.code == "INVALID_DOCKER_INPUT"
+    with pytest.raises(DockerVerifyError) as missing:
+        load_docker_input(tmp_path / "missing.json")
+    assert missing.value.code == "DOCKER_INPUT_NOT_FOUND"
+
+
+def test_policy_package_loaders_support_dir_zip_and_delivery(tmp_path: Path) -> None:
+    package = load_policy_package(_dir_package(tmp_path, "dir_pkg"))
+    assert len(package["entries"]) == 1
+    assert "SecRule REQUEST_URI" in package["entries"][0]["modsecurity"]
+    assert package["entries"][0]["target_host"] == "matrix-app"
+
+    fallback = load_policy_package(_dir_package(tmp_path, "fallback_pkg", fallback_empty=True,
+                                                fallback_conf=RULE))
+    assert "SecRule REQUEST_URI" in fallback["entries"][0]["modsecurity"]
+
+    zipped = load_policy_package(_zip_package(tmp_path))
+    assert "SecRule REQUEST_URI" in zipped["entries"][0]["modsecurity"]
+
+    delivery = load_policy_package(_delivery_zip(tmp_path))
+    assert len(delivery["entries"]) == 1 and delivery["entries"][0]["name"] == "item-0001#1"
+
+    with pytest.raises(DockerVerifyError) as missing:
+        load_policy_package(tmp_path / "nope.zip")
+    assert missing.value.code == "PACKAGE_NOT_FOUND"
+    empty_pkg = _dir_package(tmp_path, "empty_pkg", modsecurity="")
+    with pytest.raises(DockerVerifyError) as no_conf:
+        load_policy_package(empty_pkg)
+    assert no_conf.value.code == "NO_MODSECURITY_CONFIG"
+
+
+def test_prepare_bundle_generates_plan_override_and_standalone_runner(tmp_path: Path) -> None:
+    package_dir = _dir_package(tmp_path)
+    input_path = _docker_input(tmp_path)
+    out_dir = tmp_path / "bundle"
+    bundle, plan = prepare_bundle(package_dir, input_path, out_dir=out_dir)
+    assert bundle == out_dir
+    files = {path.name for path in out_dir.iterdir()}
+    assert {"plan.json", "modsecurity_override.conf", "verify_docker.py", "README.md"} <= files
+    override = (out_dir / "modsecurity_override.conf").read_text(encoding="utf-8")
+    assert override.startswith("# --- entry: pkg#1 ---")
+    assert 'SecRule REQUEST_URI "@rx ^/search$" "t:none"' in override
+    assert plan["format"] == "policyguard-docker-verify-plan"
+    assert plan["modsecurityConfSha256"] == hashlib.sha256(override.encode("utf-8")).hexdigest()
+    assert plan["hostHeader"] == "matrix-app:8000"
+    assert plan["entries"][0]["target_host"] == "matrix-app"
+    readme = (out_dir / "README.md").read_text(encoding="utf-8")
+    assert "matrix-app:8000" in readme and "attack" in readme and "blocked" in readme
+    runner_source = (out_dir / "verify_docker.py").read_text(encoding="utf-8")
+    ast.parse(runner_source)
+    spec = importlib.util.spec_from_file_location("pg_generated_verify_docker", out_dir / "verify_docker.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.probe_passed(403, "blocked") is True
+    assert module.probe_passed(200, "blocked") is False
+    assert module.probe_passed(200, "allowed") is True
+    assert module.probe_passed(403, "allowed") is False
+
+    package = load_policy_package(package_dir)
+    docker_input = load_docker_input(input_path)
+    with pytest.raises(DockerVerifyError) as no_rules:
+        empty = _dir_package(tmp_path, "norules_pkg", modsecurity="just a comment\n")
+        loaded_empty = load_policy_package(empty)
+        build_verification_plan(loaded_empty, docker_input, "norules_pkg")
+    assert no_rules.value.code == "NO_RENDERED_RULES"
+    assert package["entries"] and docker_input["probes"]
+
+
+def test_cli_docker_verify_generates_bundle_offline(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    package_dir = _dir_package(tmp_path)
+    input_path = _docker_input(tmp_path)
+    code = main(["docker-verify", "--package", str(package_dir), "--input", str(input_path), "--json"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    bundle_dir = Path(payload["bundleDir"])
+    assert bundle_dir == package_dir / "verification" / "docker"
+    assert (bundle_dir / "plan.json").is_file()
+    assert payload["executed"] is None
+
+    text = render_text({"bundleDir": str(bundle_dir), "plan": payload["plan"], "executed": {
+        "passed": True,
+        "probes": [{"name": "attack", "status": 403, "expect": "blocked", "pass": True}],
+    }})
+    assert "PASS" in text and "attack" in text and "HTTP 403" in text
+    assert main(["docker-verify", "--package", str(tmp_path / "missing.zip"),
+                 "--input", str(input_path)]) == 1
