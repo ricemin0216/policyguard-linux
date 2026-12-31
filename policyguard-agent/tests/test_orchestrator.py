@@ -85,6 +85,7 @@ def test_orchestrator_logs_stage_progress_from_status_polling(config, assets, tm
     output = stream.getvalue()
     assert "D-PROG" in output
     assert ("· 排队中 0%" in output) or ("· 准备缺陷上下文 25%" in output)
+    assert "已完成 1/1 个漏洞代码配置建议" in output
 
 
 def test_approval_report_mode_keeps_success(stub, assets, tmp_path):

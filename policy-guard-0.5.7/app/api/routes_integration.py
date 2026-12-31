@@ -16,8 +16,8 @@ from app.core.code_workflow import MAX_UPLOAD
 from app.core.integration_projects import safe_member, upload_project
 from app.core.integration_store import Store, integration_root
 from app.models.integration import (CancelResponse, CreateTaskResponse, Defect, IntegrationError,
-                                    TaskProgressResponse, TaskStatusResponse, UploadResponse, ErrorResponse,
-                                    TaskStateError)
+                                    ProjectProgressResponse, TaskProgressResponse, TaskStatusResponse,
+                                    UploadResponse, ErrorResponse, TaskStateError)
 
 MAX_DEFECT_BYTES = 1_000_000
 
@@ -141,6 +141,12 @@ def status(taskId: str, request: Request):
 @router.get('/task/{taskId}/progress', response_model=TaskProgressResponse, operation_id='getTaskProgress')
 def progress(taskId: str, request: Request):
     return store_for(request).task_progress(taskId)
+
+
+@router.get('/project/{projectId}/progress', response_model=ProjectProgressResponse,
+            operation_id='getProjectProgress')
+def project_progress(projectId: str, request: Request):
+    return store_for(request).project_progress(projectId)
 
 
 @router.get('/task/{taskId}/package', operation_id='downloadPackage', response_class=FileResponse,

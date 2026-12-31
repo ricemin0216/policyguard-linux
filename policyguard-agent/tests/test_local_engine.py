@@ -18,7 +18,7 @@ from policyguard_engine import ENGINE_VERSION
 from policyguard_engine.paths import engine_root
 
 PUBLIC_METHODS = ("health", "upload_project", "create_task", "task_status", "task_progress",
-                  "download_package", "cancel_task")
+                  "project_progress", "download_package", "cancel_task")
 
 
 def _local_config(tmp_path, **overrides):

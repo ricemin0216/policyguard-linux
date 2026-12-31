@@ -113,6 +113,21 @@ class TaskProgressResponse(ExactResponse):
     progress: TaskProgress
 
 
+class ProjectProgressResponse(ExactResponse):
+    projectId: str
+    total: int
+    completed: int
+    percent: Annotated[StrictInt, Field(ge=0, le=100)]
+    succeeded: int
+    template: int
+    configuration: int
+    failed: int
+    canceled: int
+    pending: int
+    running: int
+    updatedAt: StrictStr
+
+
 class CancelResponse(ExactResponse):
     taskId: str
     status: Literal["CANCELED"] = "CANCELED"

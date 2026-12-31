@@ -169,6 +169,7 @@ class Orchestrator:
                     outcome.status = entry["status"]
                     results[index] = outcome
                     self.progress.item(defect.defect_id, f"{outcome.status}(复用)", f"task={outcome.task_id or '-'}")
+                    self._log_suggestion_progress(results)
                     reused = True
             if not reused:
                 pending.append((index, key, defect))
@@ -199,6 +200,7 @@ class Orchestrator:
                         results[index] = outcome
                         extra = f"task={outcome.task_id}" if outcome.task_id else ""
                         self.progress.item(defect.defect_id, outcome.status, extra)
+                        self._log_suggestion_progress(results)
                 except KeyboardInterrupt:
                     interrupted = True
                     self._cancel.set()
@@ -324,6 +326,20 @@ class Orchestrator:
                 self._progress_seen.pop(task_id, None)
                 with self._running_lock:
                     self._running.pop(task_id, None)
+
+    def _log_suggestion_progress(self, results: list[TaskOutcome | None]) -> None:
+        """Report how many vulnerability config suggestions have completed so far."""
+        total = len(results)
+        counts: dict[str, int] = {}
+        generated = 0
+        for item in results:
+            if item is None:
+                continue
+            counts[item.status] = counts.get(item.status, 0) + 1
+            if item.status in {"SUCCESS", "AWAITING_APPROVAL", "TEMPLATE"}:
+                generated += 1
+        detail = "，".join(f"{name} {value}" for name, value in sorted(counts.items()))
+        self.progress.log(f"  已完成 {generated}/{total} 个漏洞代码配置建议（{detail}）")
 
     def _report_progress(self, defect: Defect, task_id: str, state: str) -> None:
         """Best-effort stage progress from the tool; log only when stage/percent changes."""

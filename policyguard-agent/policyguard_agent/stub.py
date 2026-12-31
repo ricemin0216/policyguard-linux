@@ -153,6 +153,34 @@ class StubState:
                              "queuePosition": 1 if stage == "queued" else None,
                              "elapsedSeconds": None}}
 
+    def project_progress(self, project_id: str) -> JsonDict | None:
+        with self.lock:
+            if project_id not in self.projects:
+                return None
+            task_ids = [task_id for task_id, task in self.tasks.items() if task["project"] == project_id]
+        counts = {"PENDING": 0, "RUNNING": 0, "SUCCESS": 0, "FAILED": 0, "CANCELED": 0}
+        template = 0
+        configuration = 0
+        for task_id in task_ids:
+            status = self.status(task_id)
+            if status is None:
+                continue
+            state = str(status["status"])
+            counts[state] = counts.get(state, 0) + 1
+            if state == "SUCCESS":
+                if (status.get("data") or {}).get("generationStatus") == "TEMPLATE":
+                    template += 1
+                else:
+                    configuration += 1
+        total = len(task_ids)
+        completed = counts["SUCCESS"] + counts["FAILED"] + counts["CANCELED"]
+        return {"projectId": project_id, "total": total, "completed": completed,
+                "percent": int(round(completed * 100 / total)) if total else 0,
+                "succeeded": counts["SUCCESS"], "template": template, "configuration": configuration,
+                "failed": counts["FAILED"], "canceled": counts["CANCELED"],
+                "pending": counts["PENDING"], "running": counts["RUNNING"],
+                "updatedAt": "2026-01-01T00:00:00+00:00"}
+
     def package(self, task_id: str) -> bytes | None:
         with self.lock:
             task = self.tasks.get(task_id)
@@ -323,6 +351,13 @@ class _Handler(BaseHTTPRequestHandler):
                 else:
                     self._send(200, data, "application/zip")
                 return
+        if len(parts) == 5 and parts[:3] == ["api", "v1", "project"] and parts[4] == "progress":
+            progress = self.state.project_progress(parts[3])
+            if progress is None:
+                self._json(404, {"message": "project not found"})
+            else:
+                self._json(200, progress)
+            return
         self._json(404, {"message": "not found"})
 
     def do_POST(self) -> None:

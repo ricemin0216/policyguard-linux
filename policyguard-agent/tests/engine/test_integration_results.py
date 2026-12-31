@@ -129,3 +129,27 @@ def test_export_failure_and_cancel_race_never_publish_zip(tmp_path, monkeypatch)
     execute_task(store, task, token)
     assert store.status(task)['status'] == 'CANCELED'
     assert not list((tmp_path / 'tasks').rglob('*.zip'))
+
+
+def test_project_progress_counts_completed_suggestions(tmp_path):
+    from policyguard_engine.models.integration import IntegrationError
+    store = Store(tmp_path)
+    add_project(store, 'P', {'src/app.py': SOURCE})
+    first = store.create_task('P', {'defectId': 'D-1', 'filePath': 'src/app.py', 'lineNum': 5,
+                                    'ruleName': '命令执行'})
+    claimed, token = store.claim()
+    assert claimed == first
+    execute_task(store, first, token)
+    second = store.create_task('P', {'defectId': 'D-2', 'filePath': 'src/app.py', 'lineNum': 5,
+                                     'ruleName': '命令执行'})
+    progress = store.project_progress('P')
+    assert progress['projectId'] == 'P'
+    assert progress['total'] == 2 and progress['completed'] == 1 and progress['percent'] == 50
+    assert progress['succeeded'] == 1 and progress['template'] == 1 and progress['configuration'] == 0
+    assert progress['pending'] == 1 and progress['running'] == 0 and progress['failed'] == 0
+    store.cancel(second)
+    progress = store.project_progress('P')
+    assert progress['completed'] == 2 and progress['canceled'] == 1 and progress['percent'] == 100
+    with pytest.raises(IntegrationError) as missing:
+        store.project_progress('missing')
+    assert missing.value.http_status == 404

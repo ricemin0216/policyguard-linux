@@ -66,6 +66,32 @@ paths:
           $ref: '#/components/responses/TooLarge'
         '500':
           $ref: '#/components/responses/ServerError'
+  /project/{projectId}/progress:
+    get:
+      tags:
+      - Project
+      summary: 查看项目配置建议完成进度（追加扩展）：已完成多少个漏洞代码配置建议
+      description: '无查询参数。按项目聚合其全部任务（每条缺陷任务生成 1 条漏洞代码配置建议）：
+
+        返回 total/completed/percent 以及 succeeded（已生成配置建议，含模板）/template/configuration/failed/canceled/pending/running。
+
+        仅追加只读路径；原 status/message/data 三字段契约不变。未知项目返回 404。
+
+        '
+      operationId: getProjectProgress
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: 项目进度
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectProgressResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /task/{projectId}/create:
     post:
       tags:
@@ -330,6 +356,56 @@ components:
             - FAILED
           data:
             maxProperties: 0
+    ProjectProgressResponse:
+      type: object
+      description: 项目级配置建议完成进度（/project/{projectId}/progress 只读扩展）
+      required:
+      - projectId
+      - total
+      - completed
+      - percent
+      - succeeded
+      - template
+      - configuration
+      - failed
+      - canceled
+      - pending
+      - running
+      - updatedAt
+      properties:
+        projectId:
+          type: string
+        total:
+          type: integer
+          description: 项目下漏洞代码配置建议（任务）总数
+        completed:
+          type: integer
+          description: 已到达终态的数量（succeeded+failed+canceled）
+        percent:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: completed/total 的整数百分比
+        succeeded:
+          type: integer
+          description: 已生成配置建议的数量（SUCCESS，含待绑定模板）
+        template:
+          type: integer
+          description: succeeded 中 generationStatus=TEMPLATE 的数量
+        configuration:
+          type: integer
+          description: succeeded 中已绑定生成配置的数量（succeeded-template）
+        failed:
+          type: integer
+        canceled:
+          type: integer
+        pending:
+          type: integer
+        running:
+          type: integer
+        updatedAt:
+          type: string
+      additionalProperties: false
     TaskProgress:
       type: object
       description: 任务进度对象（/task/{taskId}/progress 只读扩展）

@@ -2,7 +2,10 @@
 
 import time
 
+import pytest
+
 from app.core.integration_store import Store, integration_root
+from app.models.integration import IntegrationError
 from test_integration_api import api, upload, create, finish
 from test_integration_projects import add_project
 
@@ -173,3 +176,73 @@ def test_progress_endpoint_reports_running_and_terminal_stages(api, monkeypatch)
     assert api.get('/api/v1/task/not-a-task/progress').status_code == 404
     query = api.get(f'/api/v1/task/{task}/progress?verbose=1')
     assert query.status_code == 400 and set(query.json()) == {'message'}
+
+
+def _publish(store, task_id, token, tmp_path, generation="TEMPLATE"):
+    staging = tmp_path / f"stage-{task_id}"
+    staging.mkdir()
+    (staging / "package.zip").write_bytes(b"zip")
+    (tmp_path / "tasks" / task_id).mkdir(parents=True, exist_ok=True)
+    result = {"generationStatus": generation, "deployable": generation != "TEMPLATE",
+              "missingFields": ["targetBaseUrl"] if generation == "TEMPLATE" else [],
+              "validation": {"integrityPassed": True, "conflictFree": True, "scope": "structure_and_conflicts_only"},
+              "products": []}
+    assert store.publish(task_id, token, staging, result) is True
+
+
+def test_project_progress_counts_completed_suggestions(tmp_path):
+    store = Store(tmp_path)
+    add_project(store, 'P', {'src/app.py': SOURCE})
+
+    for generation in ("TEMPLATE", "CONFIGURATION"):
+        task = store.create_task('P', DEFECT)
+        task_id, token = store.claim()
+        assert task_id == task
+        _publish(store, task_id, token, tmp_path, generation)
+
+    failed = store.create_task('P', DEFECT)
+    task_id, token = store.claim()
+    assert task_id == failed
+    store.fail(task_id, 'EXECUTION_TIMEOUT: 任务执行超时', token)
+
+    canceled = store.create_task('P', DEFECT)
+    store.cancel(canceled)
+
+    running = store.create_task('P', DEFECT)
+    pending = store.create_task('P', DEFECT)
+    task_id, token = store.claim()
+    assert task_id == running
+
+    progress = store.project_progress('P')
+    assert set(progress) == {'projectId', 'total', 'completed', 'percent', 'succeeded', 'template',
+                             'configuration', 'failed', 'canceled', 'pending', 'running', 'updatedAt'}
+    assert progress['projectId'] == 'P'
+    assert progress['total'] == 6 and progress['completed'] == 4 and progress['percent'] == 67
+    assert progress['succeeded'] == 2 and progress['template'] == 1 and progress['configuration'] == 1
+    assert progress['failed'] == 1 and progress['canceled'] == 1
+    assert progress['pending'] == 1 and progress['running'] == 1
+    assert progress['updatedAt']
+
+    with pytest.raises(IntegrationError) as missing:
+        store.project_progress('missing-project')
+    assert missing.value.http_status == 404
+
+
+def test_project_progress_endpoint_reports_completed_counts(api):
+    assert upload(api).status_code == 200
+    first = create(api).json()['taskId']
+    second = create(api, defectId='D-source-second').json()['taskId']
+    assert finish(api, first)['status'] == 'SUCCESS'
+    assert finish(api, second)['status'] == 'SUCCESS'
+    response = api.get('/api/v1/project/upstream-P/progress')
+    assert response.status_code == 200
+    assert response.headers['content-type'] == JSON_MIME
+    body = response.json()
+    assert set(body) == {'projectId', 'total', 'completed', 'percent', 'succeeded', 'template',
+                         'configuration', 'failed', 'canceled', 'pending', 'running', 'updatedAt'}
+    assert body['projectId'] == 'upstream-P'
+    assert body['total'] == 2 and body['completed'] == 2 and body['percent'] == 100
+    assert body['succeeded'] == 2 and body['template'] == 2 and body['configuration'] == 0
+    assert body['failed'] == 0 and body['canceled'] == 0 and body['pending'] == 0 and body['running'] == 0
+    missing = api.get('/api/v1/project/no-such-project/progress')
+    assert missing.status_code == 404 and set(missing.json()) == {'message'}

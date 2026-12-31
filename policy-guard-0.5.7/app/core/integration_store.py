@@ -170,6 +170,43 @@ class Store:
         progress["elapsedSeconds"] = elapsed
         return {"taskId": task_id, "status": status, "progress": progress}
 
+    def project_progress(self, project_id) -> dict:
+        with self.connection() as db:
+            project = db.execute("SELECT revision FROM projects WHERE external_id=?", (project_id,)).fetchone()
+            if project is None:
+                raise IntegrationError(404, "project not found")
+            rows = db.execute("SELECT status,result FROM tasks WHERE external_id=?", (project_id,)).fetchall()
+        counts = {"PENDING": 0, "RUNNING": 0, "SUCCESS": 0, "FAILED": 0, "CANCELED": 0}
+        template = 0
+        for status, raw in rows:
+            counts[status] = counts.get(status, 0) + 1
+            if status == "SUCCESS":
+                try:
+                    result = json.loads(raw or "{}")
+                except ValueError:
+                    result = {}
+                if isinstance(result, dict) and result.get("generationStatus") == "TEMPLATE":
+                    template += 1
+        succeeded = counts["SUCCESS"]
+        failed = counts["FAILED"]
+        canceled = counts["CANCELED"]
+        completed = succeeded + failed + canceled
+        total = len(rows)
+        return {
+            "projectId": project_id,
+            "total": total,
+            "completed": completed,
+            "percent": int(round(completed * 100 / total)) if total else 0,
+            "succeeded": succeeded,
+            "template": template,
+            "configuration": succeeded - template,
+            "failed": failed,
+            "canceled": canceled,
+            "pending": counts["PENDING"],
+            "running": counts["RUNNING"],
+            "updatedAt": _utc_now(),
+        }
+
     def cancel(self, task_id):
         self.task(task_id)
         with self.connection(write=True) as db:

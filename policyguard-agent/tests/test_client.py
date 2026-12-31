@@ -66,3 +66,32 @@ def test_download_before_success_conflicts(stub, assets, tmp_path):
         with pytest.raises(PolicyGuardError) as info:
             client.download_package(created["taskId"], tmp_path / "x.zip")
     assert info.value.status == 409
+
+
+def test_task_and_project_progress_from_stub(stub, assets):
+    zip_path, _defects = assets
+    from policyguard_agent.config import AgentConfig
+
+    config = AgentConfig(base_url=stub, timeout=5)
+    with PolicyGuardClient(config) as client:
+        client.upload_project("P-progress", zip_path)
+        created = client.create_task(
+            "P-progress",
+            {"defectId": "D1", "filePath": "app.py", "lineNum": 13, "ruleName": "sql_injection", "cweId": "CWE-89"},
+        )
+        task_id = created["taskId"]
+        progress = client.task_progress(task_id)
+        assert progress["taskId"] == task_id
+        assert progress["progress"]["totalSteps"] == 4
+        assert progress["progress"]["stage"] in {"queued", "prepare", "done"}
+        deadline = time.monotonic() + 3
+        aggregate = client.project_progress("P-progress")
+        while aggregate["completed"] < 1 and time.monotonic() < deadline:
+            time.sleep(0.05)
+            aggregate = client.project_progress("P-progress")
+        assert aggregate["projectId"] == "P-progress"
+        assert aggregate["total"] == 1 and aggregate["completed"] == 1 and aggregate["percent"] == 100
+        assert aggregate["succeeded"] == 1 and aggregate["configuration"] == 1 and aggregate["template"] == 0
+        with pytest.raises(PolicyGuardError) as info:
+            client.project_progress("missing")
+        assert info.value.status == 404

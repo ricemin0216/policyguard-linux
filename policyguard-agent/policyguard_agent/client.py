@@ -150,6 +150,16 @@ class PolicyGuardClient:
             raise PolicyGuardError(response.status_code, "进度响应缺少 progress 字段", body)
         return body
 
+    def project_progress(self, project_id: str) -> JsonDict:
+        """Aggregate progress: how many vulnerability config suggestions have completed for a project."""
+        response = self._get(f"/project/{project_id}/progress")
+        if response.status_code != 200:
+            self._raise(response)
+        body = self._safe_json(response)
+        if not isinstance(body, dict) or "completed" not in body:
+            raise PolicyGuardError(response.status_code, "项目进度响应缺少 completed 字段", body)
+        return body
+
     def download_package(self, task_id: str, dest_path: str | Path) -> Path:
         dest = Path(dest_path)
         dest.parent.mkdir(parents=True, exist_ok=True)
