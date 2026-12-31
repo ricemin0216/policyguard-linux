@@ -1,6 +1,6 @@
 # 上游项目与缺陷接口
 
-应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。
+应用版本 0.5.7；对接契约版本 2.1.2。[机器可读契约](openapi.yaml) 保留上游五个路径，修正了冲突响应重叠、固定状态和非成功结果为空对象的约束。2026-12-31 追加只读进度路径 `GET /api/v1/task/{taskId}/progress` 与 `GET /api/v1/project/{projectId}/progress`（不改变原五个路径与 `status/message/data` 三字段契约）。原始对照材料保存为 `upstream-design-v2.1.md`。
 
 五个对接接口与追加的只读进度接口按受信内网协议免登录，原网页及管理接口继续要求登录和请求校验。需要由部署网络或反向代理限制这些接口的访问范围。Windows 本机程序仍只监听本机；远程对接需使用受控的 Linux 服务。
 
@@ -10,6 +10,7 @@
 | POST | `/api/v1/task/{projectId}/create` | 单个缺陷 JSON，返回 `{taskId,status:"PENDING"}` |
 | GET | `/api/v1/task/{taskId}/status` | 只返回 `status/message/data` |
 | GET | `/api/v1/task/{taskId}/progress` | 任务进度（只读追加）：排队位次或阶段/百分比/说明/起止时间；未知任务 404 |
+| GET | `/api/v1/project/{projectId}/progress` | 项目级进度（只读追加）：已完成多少个漏洞代码配置建议（total/completed/percent/succeeded/template/configuration/failed/canceled/pending/running） |
 | GET | `/api/v1/task/{taskId}/package` | SUCCESS 返回 ZIP，其余状态 409 |
 | POST | `/api/v1/task/{taskId}/cancel` | 取消未完成任务；重复取消幂等；结束任务 409 |
 
@@ -59,6 +60,19 @@ curl -s -X POST "$BASE/task/T实际任务编号/cancel"
 - `step/totalSteps/percent` 为 4 步粗粒度进度；`startedAt/updatedAt/finishedAt` 为 RFC 3339 UTC；`elapsedSeconds` 由服务端按查询时刻计算，任务开始前为 null。
 - 未知或非法 `taskId` 返回 404 `{message}`；本接口只读，不接受请求体与查询参数。
 - Agent 侧 `PolicyGuardClient.task_progress`/`LocalEngineClient.task_progress` 读取该接口；`pg-agent run` 轮询发现阶段变化时输出 `缺陷ID STATE · 阶段 百分比% 说明`；旧服务端无该路径（404）时自动忽略。
+
+## 项目级配置建议进度（追加扩展，2026-12-31）
+
+`GET /api/v1/project/{projectId}/progress` 按项目聚合全部任务，回答“已完成多少个漏洞代码配置建议”（每条任务生成 1 条配置建议）：
+
+```json
+{"projectId":"P-demo","total":10,"completed":6,"percent":60,"succeeded":4,"template":1,"configuration":3,"failed":1,"canceled":1,"pending":3,"running":1,"updatedAt":"2026-12-31T05:30:00+00:00"}
+```
+
+- `total`：项目下任务总数（漏洞代码配置建议总数）；`completed = succeeded + failed + canceled`（已达终态）；`percent = round(completed/total*100)`（无任务为 0）。
+- `succeeded`：已生成配置建议的数量（任务 `SUCCESS`，含待绑定模板）；`template` 为其中 `generationStatus=TEMPLATE` 的数量，`configuration = succeeded - template`。
+- `failed` / `canceled` / `pending` / `running` 为其余各状态数量；`updatedAt` 为查询时刻（RFC 3339 UTC）。
+- 未知项目返回 404 `{message}`；只读，不接受请求体与查询参数。Agent `pg-agent run` 每完成一条即输出 `已完成 生成数/总数 个漏洞代码配置建议（状态分项）`。
 
 ## 任务成功与模板
 

@@ -37,6 +37,8 @@
 
 **任务进度（v0.53.0）**：新增只读接口 `GET /api/v1/task/{taskId}/progress`（与集成接口同款免登录、UTF-8 JSON）：PENDING 返回 `stage=queued` 与 `queuePosition` 排队位次；RUNNING 按 `prepare`（25%）→ `analyze`（50%，策略生成/智能体 LLM 多轮）→ `package`（75%）→ `done`（100%）返回 `stage/stageLabel/step/totalSteps/percent/detail/startedAt/updatedAt/elapsedSeconds`；失败/取消为 `failed`/`canceled` 并保留已到步骤与 `finishedAt`。原 `GET /api/v1/task/{taskId}/status` 的 `status/message/data` 三字段契约保持不变；进度持久化在任务表 `progress` 列（旧库启动时自动 `ALTER TABLE` 迁移）。
 
+**项目级进度（v0.54.0）**：新增只读 `GET /api/v1/project/{projectId}/progress`——按项目聚合全部任务，返回“已完成多少个漏洞代码配置建议”：`total`、`completed`（succeeded+failed+canceled）、`percent`、`succeeded`（已生成配置建议，含模板）、`template`、`configuration`、`failed`、`canceled`、`pending`、`running`、`updatedAt`；未知项目 404。
+
 ### 核心算法委托给智能体（可选，保留系统后端与前端）
 
 系统后端接口与前端页面保持不变，可通过管理后台或环境变量把**策略生成核心**（`/api/v1/code/*` 修订生成与 `/api/v1/policies/generate`）委托给 Agent 的本地/内网 API `POST /api/v1/analyze/policy`：
